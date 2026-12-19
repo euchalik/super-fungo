@@ -50193,11 +50193,12 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
         const BF=iceRefl ? {refl:0.9, rip:0} : marshRefl ? {refl:0.78, rip:0.55} : (window.B2FLOAT||{refl:0.45, rip:1}), G=ZFo.grp, wy=marshRefl ? window.__marshWL : iceRefl ? -window.__iceWL*TL : vaseRefl ? -vaseWL : (SPL.wg!=null ? -SPL.wg : BEACH.water*TL);
         if(!SPL.rf){ const rt=new T3.WebGLRenderTarget(256, 256); rt.texture.minFilter=rt.texture.magFilter=T3.LinearFilter; rt.texture.generateMipmaps=false;
           const rc=new T3.PerspectiveCamera(50, 1, 1, 9000); rc.matrixAutoUpdate=false; rc.layers.set(6);
-          const U={ uT:{value:rt.texture}, uBox:{value:new T3.Vector4()}, uTime:FOGU.time, uK:{value:0.45}, uRip:{value:1}, uTL:{value:TL}, uSink:{value:0}, uTint:{value:new T3.Vector3(0.30,0.70,0.86)}, uDeep:{value:0.45} };
+          const U={ uT:{value:rt.texture}, uBox:{value:new T3.Vector4()}, uTime:FOGU.time, uK:{value:0.45}, uRip:{value:1}, uTL:{value:TL}, uSink:{value:0}, uTint:{value:new T3.Vector3(0.30,0.70,0.86)}, uDeep:{value:0.45}, uMask:{value:null}, uMB:{value:new T3.Vector4(0,0,1,1)}, uUseM:{value:0} };
           const m=new T3.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:U,
             vertexShader:`varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-            fragmentShader:`uniform sampler2D uT; uniform vec4 uBox; uniform float uTime, uK, uRip, uTL, uSink, uDeep; uniform vec3 uTint; varying vec3 vW;
-              void main(){ vec2 q=(gl_FragCoord.xy-uBox.xy)/uBox.zw; vec2 w=vW.xz/uTL;
+            fragmentShader:`uniform sampler2D uT, uMask; uniform vec4 uBox, uMB; uniform float uTime, uK, uRip, uTL, uSink, uDeep, uUseM; uniform vec3 uTint; varying vec3 vW;
+              void main(){ if(uUseM>0.5){ vec2 mq=(vW.xz-uMB.xy)/uMB.zw; if(mq.x<0.0||mq.x>1.0||mq.y<0.0||mq.y>1.0||texture2D(uMask,mq).r<0.5) discard; }   /* (v1166) on the ice: only over the ice itself */
+                vec2 q=(gl_FragCoord.xy-uBox.xy)/uBox.zw; vec2 w=vW.xz/uTL;
                 float far=1.0-clamp(q.y*1.6,0.0,1.0);                                  /* 0 at his water line, 1 well below it */
                 q.x += (sin(w.y*5.2+uTime*1.6)*0.016 + sin(w.y*11.0-uTime*2.2+w.x*1.3)*0.007)*(0.25+far*1.3)*uRip;
                 q.y += sin(w.x*3.1+uTime*2.1+w.y*2.0)*0.006*uRip;
@@ -50214,6 +50215,21 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
           const q=new T3.Mesh(new T3.PlaneGeometry(1,1), m); q.rotation.x=-Math.PI/2; q.frustumCulled=false; const sc=new T3.Scene(); sc.add(q);
           SPL.rf={ rt, rc, U, q, sc, M:new T3.Matrix4(), K:new T3.Matrix4(), keep:new T3.Matrix4() }; }
         const F_=SPL.rf, db=renderer.getDrawingBufferSize(new T3.Vector2());
+        /* (v1166, Eric: "This is not correct for how the reflection should work on just the ice") his image on the pond stays inside the
+           ice: a footprint of the Blender ice mesh (seen from above) is drawn once into a mask, and the reflection is cut to it */
+        if(iceRefl && !SPL.iceMask){ let ice=null; scene.traverse(o=>{ if(!ice && o.isMesh && o.userData && o.userData.mat==="wn_ice") ice=o; });
+          if(ice){ ice.updateMatrixWorld(true); const pa=ice.geometry.attributes.position, ix=ice.geometry.index, v=new T3.Vector3(), P_=new Float32Array(pa.count*2); let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+            for(let i=0;i<pa.count;i++){ v.fromBufferAttribute(pa,i).applyMatrix4(ice.matrixWorld); P_[i*2]=v.x; P_[i*2+1]=v.z; x0=Math.min(x0,v.x); x1=Math.max(x1,v.x); z0=Math.min(z0,v.z); z1=Math.max(z1,v.z); }
+            const MW=512, MH=128, M_=new Uint8Array(MW*MH*4), sx_=(MW-1)/(x1-x0), sz_=(MH-1)/(z1-z0), nT=ix ? ix.count/3 : pa.count/3;
+            for(let t=0;t<nT;t++){ const ia=ix?ix.getX(t*3):t*3, ib=ix?ix.getX(t*3+1):t*3+1, ic=ix?ix.getX(t*3+2):t*3+2;
+              const ax=(P_[ia*2]-x0)*sx_, az=(P_[ia*2+1]-z0)*sz_, bx=(P_[ib*2]-x0)*sx_, bz=(P_[ib*2+1]-z0)*sz_, cx_=(P_[ic*2]-x0)*sx_, cz=(P_[ic*2+1]-z0)*sz_;
+              const mnx=Math.max(0,Math.floor(Math.min(ax,bx,cx_))), mxx=Math.min(MW-1,Math.ceil(Math.max(ax,bx,cx_))), mnz=Math.max(0,Math.floor(Math.min(az,bz,cz))), mxz=Math.min(MH-1,Math.ceil(Math.max(az,bz,cz)));
+              const d=(bz-cz)*(ax-cx_)+(cx_-bx)*(az-cz); if(Math.abs(d)<1e-9) continue;
+              for(let zz=mnz;zz<=mxz;zz++) for(let xx=mnx;xx<=mxx;xx++){ const l1=((bz-cz)*(xx-cx_)+(cx_-bx)*(zz-cz))/d, l2=((cz-az)*(xx-cx_)+(ax-cx_)*(zz-cz))/d, l3=1-l1-l2;
+                if(l1>=-0.02&&l2>=-0.02&&l3>=-0.02) M_[(zz*MW+xx)*4]=255; } }
+            const tx=new T3.DataTexture(M_, MW, MH, T3.RGBAFormat); tx.minFilter=tx.magFilter=T3.LinearFilter; tx.needsUpdate=true;
+            SPL.iceMask={ tx, b:[x0, z0, x1-x0, z1-z0] }; } else SPL.iceMask={ tx:null }; }
+        if(iceRefl && SPL.iceMask && SPL.iceMask.tx){ F_.U.uMask.value=SPL.iceMask.tx; F_.U.uMB.value.set(...SPL.iceMask.b); F_.U.uUseM.value=1; } else F_.U.uUseM.value=0;
         const gp=G.getWorldPosition(new T3.Vector3()), wl=V3(gp.x, wy, gp.z), right=V3(1,0,0).applyQuaternion(camera.quaternion);
         /* (v1097) high on a stork his image lies far below the water line: the box grows to hold it */
         const boxR=marshRefl ? Math.max(player.h*2.3, (Math.max(0, gp.y-wy)+player.h*1.5)*0.62) : player.h*2.3;
