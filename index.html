@@ -14858,7 +14858,9 @@ function bdPlace(){ const L=LEVELS[levelIdx]; if(!L || !L.three) return; const t
     picks.push([m,r]); }
   picks.sort((a,b)=>a[1]-b[1] || a[0]-b[0]);
   const ks=prac ? ["snail","frog"] : BD_K;
-  picks.forEach(([m,r],j)=>{ const e={ x:m*TILE+6, y:(r-1)*TILE+8, w:20, h:22, vx:52*(j%2 ? 1 : -1), dead:0, plane:0, bd:ks[j%ks.length] }; bdSize(e); enemies.push(e); });
+  /* (v1171, Eric: "Get rid of porcupine on ice") no hedgehog on Snowfall's pond: one there is a snail or a frog instead */
+  const onPond=(m)=>th==="snow" && typeof WN_PARAMS!=="undefined" && WN_PARAMS.pond && m>=WN_PARAMS.pond.x0-1 && m<=WN_PARAMS.pond.x1+1;
+  picks.forEach(([m,r],j)=>{ let k=ks[j%ks.length]; if(k==="hedge" && onPond(m)) k=(j%2 ? "snail" : "frog"); const e={ x:m*TILE+6, y:(r-1)*TILE+8, w:20, h:22, vx:52*(j%2 ? 1 : -1), dead:0, plane:0, bd:k }; bdSize(e); enemies.push(e); });
   /* (v1066, Eric: "swap out the dust bunnie in livingroom with these guys") the Living Room's dust guys are his fuzzies now */
   if(th==="living"){ let j=0; for(const e of enemies) if(!e.bd && e.plane===0){ e.bd="fuzz"; e.fs=(j++%2) ? 2.2 : 1; bdSize(e); e.vx=0; } }   /* (v1067, Eric: "Puffs need to have two size. This and large fungo size") every other one is Fungo-sized */
   /* (v1066, Eric: "these are zats ... add them as friendlies for now") up to 3 zats a level, on open ground away from the others */
@@ -16023,7 +16025,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1170 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1171 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -41657,6 +41659,36 @@ void main(){
       /* the star on the last tree */
       { const A=AT.star, T_=P.trees.find(q=>q.id==="p3"), m=take("wn_star")[0]; if(A && m && T_){ const pv=new T3.Group(); piv([m], A.x, 0, pv); const H_=(-T_.top)-(wnH(T_.x)-P.G-1.6);
           pv.position.set((T_.x+T_.lean*H_)*TL, (-T_.top+1.0)*TL, -(T_.r+1.7)*TL); pv.scale.setScalar(1.9); K.grp.add(pv); K.star=pv; const h=K.glowS(0xfff0b0, 190); h.material.opacity=0; pv.add(h); K.starH=h; } }
+      /* (v1171, Eric: "remodel these platforms so that the bottom which is walk through able is snow ... it needs to leave like a curved
+         hole so the platform isn't floating") THE PADS ON THE POND stand on drifted snow now, not a boulder he walks through: a bank of
+         snow behind his path rises and sweeps over to hold the pad, its underside hollowed in a smooth curve where he passes, so the
+         way through is open and the pad is held up. (The boulders are hidden; the pads stay as they were.) */
+      { const rocks=gp.children.filter(m=>m.userData.mat==="wn_rock"), boxes=[];
+        for(const m of rocks){ const pa=m.geometry.attributes.position.array; const parts={};
+          for(let i=0;i<pa.length;i+=3){ const x=pa[i], k=(P.rock||[]).reduce((b,R,j)=>Math.abs(x-(R.c+R.w/2))<Math.abs(x-((P.rock[b]||{c:1e9,w:0}).c+(P.rock[b]||{w:0}).w/2))?j:b, 0);
+            const B=parts[k]||(parts[k]={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9}); B.x0=Math.min(B.x0,x); B.x1=Math.max(B.x1,x); B.y0=Math.min(B.y0,pa[i+1]); B.y1=Math.max(B.y1,pa[i+1]); B.z0=Math.min(B.z0,pa[i+2]); B.z1=Math.max(B.z1,pa[i+2]); }
+          for(const k in parts) boxes.push(parts[k]); m.visible=false; }
+        K.archs=[];
+        for(const B of boxes){ const xa=B.x0-0.15, xb=B.x1+0.15, y0=B.y0-0.25, y1=B.y1-0.05, dF=Math.min(-B.z1, -1.05)-0.05, dB=Math.max(-B.z0, 1.7)+0.5, dIn=0.95, ry=y1-0.12-y0, rd=dIn-dF;
+          /* the profile across the path (depth, height), from the bank's foot behind, up and over, to the pad's front edge, then the hollow back down */
+          const prof=[]; const NB=8, NT=6, NA=18;
+          for(let i=0;i<=NB;i++){ const t=i/NB, a=t*Math.PI/2; prof.push([dB-0.55*Math.sin(a)*Math.sin(a)-0.1*t, y0+(y1-y0)*Math.sin(a), 0.75+0.25*t]); }
+          for(let i=1;i<=NT;i++){ const t=i/NT; prof.push([dB-0.65+(dF+0.25-(dB-0.65))*t, y1+0.06*Math.sin(t*Math.PI), 1]); }
+          prof.push([dF-0.08, y1-0.10, 1]); prof.push([dF-0.12, y1-0.28, 1]); prof.push([dF-0.04, y1-0.44, 0.95]);   /* a rolled lip of snow along the front */
+          for(let i=1;i<=NA;i++){ const th=i/NA*Math.PI/2; prof.push([dF+0.04+(rd-0.04)*Math.sin(th), y0+(ry-0.4)*Math.cos(th), 0.9-0.35*Math.pow(Math.sin(th),0.6)]); }
+          const NU=26, nv=prof.length, n=(NU+1)*nv, Pp=new Float32Array(n*3), Nn=new Float32Array(n*3), Uu=new Float32Array(n*2), Cc=new Float32Array(n*3), Aa=new Float32Array(n), X=[];
+          for(let iu=0;iu<=NU;iu++){ const u=iu/NU, x=xa-0.55+(xb-xa+1.1)*u, eu=Math.min(1, Math.min(x-(xa-0.55), (xb+0.55)-x)/1.1), e=Math.sqrt(Math.max(0,Math.sin(Math.min(1,eu)*Math.PI/2)));
+            for(let iv=0;iv<nv;iv++){ const [d,y,ao]=prof[iv], k=iu*nv+iv, wob=0.05*Math.sin(x*3.1+iv*0.7)*Math.sin(iv*0.45);
+              const dd=dIn+(d-dIn)*e+wob, yy=y0+(y-y0)*(0.35+0.65*e);
+              Pp[k*3]=x; Pp[k*3+1]=yy; Pp[k*3+2]=-dd; Uu[k*2]=x/3; Uu[k*2+1]=(iv/nv)*2.2; const g=0.95+0.04*Math.sin(x*2.3+iv), cave=iv>NB+NT+3 ? Math.pow((iv-NB-NT-3)/NA,0.8) : 0; Cc[k*3]=(0.95-0.16*cave)*g; Cc[k*3+1]=(0.97-0.10*cave)*g; Cc[k*3+2]=1.0*g; Aa[k]=ao*(0.8+0.2*e); } }
+          for(let iu=0;iu<NU;iu++) for(let iv=0;iv<nv-1;iv++){ const a_=iu*nv+iv, b_=a_+nv; X.push(a_, a_+1, b_, a_+1, b_+1, b_); }
+          /* normals from the grid */
+          for(let iu=0;iu<=NU;iu++) for(let iv=0;iv<nv;iv++){ const k=iu*nv+iv, ku0=Math.max(0,iu-1)*nv+iv, ku1=Math.min(NU,iu+1)*nv+iv, kv0=iu*nv+Math.max(0,iv-1), kv1=iu*nv+Math.min(nv-1,iv+1);
+            const ax=Pp[ku1*3]-Pp[ku0*3], ay=Pp[ku1*3+1]-Pp[ku0*3+1], az=Pp[ku1*3+2]-Pp[ku0*3+2], bx=Pp[kv1*3]-Pp[kv0*3], by=Pp[kv1*3+1]-Pp[kv0*3+1], bz=Pp[kv1*3+2]-Pp[kv0*3+2];
+            let nx=-(ay*bz-az*by), ny=-(az*bx-ax*bz), nz=-(ax*by-ay*bx); const l=Math.hypot(nx,ny,nz)||1; Nn[k*3]=nx/l; Nn[k*3+1]=ny/l; Nn[k*3+2]=nz/l; }
+          const g=new T3.BufferGeometry(); g.setAttribute("position", new T3.BufferAttribute(Pp,3)); g.setAttribute("normal", new T3.BufferAttribute(Nn,3)); const ua=new T3.BufferAttribute(Uu,2); g.setAttribute("auv", ua); g.setAttribute("uv", ua);
+          g.setAttribute("acol", new T3.BufferAttribute(Cc,3)); g.setAttribute("aao", new T3.BufferAttribute(Aa,1)); g.setIndex(X);
+          const am=new T3.Mesh(g, snowM); am.userData.mat="wn_archsnow"; am.userData.noGround=true; am.frustumCulled=false; gp.add(am); K.archs.push(am); } }
       /* what is left is in place: the fence, the boulders, the mailbox. The snow packed on the rails and the boulders is ground */
       gp.scale.setScalar(TL); gp.traverse(o=>{ if(o.isMesh){ o.frustumCulled=true; o.userData.noGround = o.userData.mat!=="wn_pad"; } }); K.grp.add(gp); K.props=gp;
     }
