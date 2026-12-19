@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:430,height:932},deviceScaleFactor:2});
+p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://localhost:8798/index.html');await p.waitForTimeout(3000);
+const L=await p.evaluate(()=>LEVELS.findIndex(l=>l.name==="Retro Consoles"));
+await p.evaluate((L)=>{levelIdx=L;startGame();},L);
+await p.waitForFunction(()=>state==='play'&&window.__ZF&&window.__ZF.state==='ready',null,{timeout:400000});
+await p.waitForFunction(()=>window.__rtRdy && window.__rtRdy.m>=8 && window.__rtDrag && window.__rtFight,null,{timeout:300000});
+await p.evaluate(()=>{ENTRY.on=false; window.__rtFight.go=()=>{}; player.x=7.6*TILE; player.y=11*TILE-player.h; player.vy=0; player.preX=player.x; player.preY=player.y; });
+await p.waitForTimeout(15000); const r=await p.evaluate(()=>{ const o=[]; window.__rtDino.piv.parent.traverse(m=>{ if(m.materialawait p.waitForTimeout(20000); await p.screenshot({path:'/home/claude/main/shots/drag_idle.png'});await p.waitForTimeout(20000); await p.screenshot({path:'/home/claude/main/shots/drag_idle.png'});m.material.mapawait p.waitForTimeout(20000); await p.screenshot({path:'/home/claude/main/shots/drag_idle.png'});await p.waitForTimeout(20000); await p.screenshot({path:'/home/claude/main/shots/drag_idle.png'});m.renderOrder===2){ m.material.color.set(0xff0000); m.material.depthTest=false; o.push([m.position.x,m.position.y,m.position.z,m.scale.x,m.visible]); } }); return o; }); console.log(JSON.stringify(r)); await p.waitForTimeout(3000); await p.screenshot({path:"/home/claude/main/shots/shad_dbg.png"});
+await b.close();})();
