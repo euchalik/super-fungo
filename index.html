@@ -10,7 +10,7 @@ try{ for(let i=localStorage.length-1;i>=0;i--){ const k=localStorage.key(i); if(
 </script>
 <script>/* (v1065) the big model files are stored gzipped (as .gz.wasm, a binary type the artifact serves) to keep the game small: a request for one of them fetches the
    packed file and unpacks it here, before the code that asked for it sees it */
-(function(){ const of=window.fetch.bind(window), GZ=new Set(["models/stk2","models/stk2_env","models/cr_spin","models/cr_static","models/cr_animals","fsword_add","fungo64_add","fungo_zb","hood_zb","jawa3_zb","jawa_zb","models/accord","models/art_brush","models/art_kit","models/art_props","models/art_ride","models/art_world","models/b2_castle","models/b2_drinkumb","models/b2_grove","models/b2_gull_fly","models/b2_gull_stand","models/b2_hammock","models/b2_interior","models/b2_life","models/b2_lounge","models/b2_palms","models/b2_party","models/b2_sanderling","models/b2_spots","models/b2_towelset","models/b2_toys","models/bd_frog","models/bd_fuzz","models/bd_hedge","models/bd_snail","models/bd_zatb","models/bd_zatg","models/bd_zato","models/bq_lib","models/bq_room","models/bq_stems","models/bth_plant","models/bth_towel","models/bth_tub","models/bx_chest","models/bx_dolphin","models/bx_fish","models/bx_hermitA","models/bx_hermitB","models/bx_whale","models/car_cabin","models/car_int","models/console_tv","models/cookie_table","models/couch","models/couch_toy","models/frog","models/lv_ambx","models/lv_bd","models/lv_crown","models/lv_drift","models/lv_fwk","models/lv_gate","models/lv_goldnut","models/lv_nest","models/lv_pile","models/lv_rake","models/lv_run","models/lv_shed","models/lv_sq","models/lv_yt","models/mk_bananas","models/mk_checkout","models/mk_freezer","models/mk_gum","models/mk_items","models/mk_produce","models/mk_scale","models/mk_store","models/mold_broom","models/mold_cane","models/mold_deer","models/mold_gingerbread","models/mold_santa","models/mold_snowman","models/mold_soldier","models/ob_deco","models/ob_fx","models/ob_isles","models/ob_parts","models/ob_turtle","models/pie","models/recliner","models/rf2_crust","models/rf2_fish","models/rf2_props","models/rf_coral","models/rocking_horse","models/roof_snow","models/rt2_tv","models/rt3_chair","models/rt3_n64","models/rt3_nes","models/rt3_snes","models/rt3_snescon","models/rt3_wires","models/rw_squirrel","models/sp_clouds","models/sp_land","models/sp_props","models/sp_rocks","models/tg_candle","models/tg_center","models/tg_cran","models/tg_gravy","models/tg_ladle","models/tg_mash","models/tg_plates","models/tg_rolls","models/tg_setting","models/tg_turkey","models/tree_gifts","models/tree_maple","models/tv_clip","models/wn_babies","models/wn_far","models/wn_fx","models/wn_needles_b","models/wn_needles_p","models/wn_pines","models/wn_props","models/wn_terrain","models/xm_bow","models/xm_clock","models/xm_pinecone","models/xm_stand"]);
+(function(){ const of=window.fetch.bind(window), GZ=new Set(["models/stk2","models/stk2_env","models/cr_spin","models/cr_static","models/cr_animals","fsword_add","fungo64_add","fungo_zb","hood_zb","jawa3_zb","jawa_zb","models/accord","models/art_brush","models/art_kit","models/art_props","models/art_ride","models/art_world","models/b2_castle","models/b2_drinkumb","models/b2_grove","models/b2_gull_fly","models/b2_gull_stand","models/b2_hammock","models/b2_interior","models/b2_life","models/b2_lounge","models/b2_palms","models/b2_party","models/b2_sanderling","models/b2_spots","models/b2_towelset","models/b2_toys","models/bd_frog","models/bd_fuzz","models/bd_hedge","models/bd_snail","models/bd_zatb","models/bd_zatg","models/bd_zato","models/bq_lib","models/bq_room","models/bq_stems","models/bth_plant","models/bth_towel","models/bth_tub","models/bx_chest","models/bx_dolphin","models/bx_fish","models/bx_hermitA","models/bx_hermitB","models/bx_whale","models/car_cabin","models/car_int","models/console_tv","models/cookie_table","models/couch","models/couch_toy","models/frog","models/lv_ambx","models/lv_bd","models/lv_crown","models/lv_drift","models/lv_fwk","models/lv_gate","models/lv_goldnut","models/lv_nest","models/lv_pile","models/lv_rake","models/lv_run","models/lv_shed","models/lv_sq","models/lv_yt","models/mk_bananas","models/mk_checkout","models/mk_freezer","models/mk_gum","models/mk_items","models/mk_produce","models/mk_scale","models/mk_store","models/mold_broom","models/mold_cane","models/mold_deer","models/mold_gingerbread","models/mold_santa","models/mold_snowman","models/mold_soldier","models/ob_deco","models/ob_fx","models/ob_isles","models/ob_parts","models/ob_turtle","models/pie","models/recliner","models/rf2_crust","models/rf2_fish","models/rf2_props","models/rf_coral","models/rf3_reef","models/rf3_fish","models/rocking_horse","models/roof_snow","models/rt2_tv","models/rt3_chair","models/rt3_n64","models/rt3_nes","models/rt3_snes","models/rt3_snescon","models/rt3_wires","models/rw_squirrel","models/sp_clouds","models/sp_land","models/sp_props","models/sp_rocks","models/tg_candle","models/tg_center","models/tg_cran","models/tg_gravy","models/tg_ladle","models/tg_mash","models/tg_plates","models/tg_rolls","models/tg_setting","models/tg_turkey","models/tree_gifts","models/tree_maple","models/tv_clip","models/wn_babies","models/wn_far","models/wn_fx","models/wn_needles_b","models/wn_needles_p","models/wn_pines","models/wn_props","models/wn_terrain","models/xm_bow","models/xm_clock","models/xm_pinecone","models/xm_stand"]);
   window.fetch=function(u,o){ const s=typeof u==="string" ? u : (u && u.url) || ""; const m=s.match(/^([^?#]*)\.json([?#].*)?$/);
     if(!m || !GZ.has(m[1].replace(/^\.?\//,""))) return of(u,o);
     return of(m[1]+".gz.wasm"+(m[2]||""),o).then(async (r)=>{ if(!r.ok) return of(u,o);
@@ -16023,7 +16023,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* glTF as JSON with its buffer inlined (base64): the page's host serves .json */
   /* (v192) a level built before its models arrived is built again once the last one lands (a big one can take a
      few seconds on a phone); window.__modelsMissed holds the names a build asked for while they were on their way */
-  const NMS=["bd_frog","bd_snail","bd_hedge","bd_fuzz","bd_zatb","bd_zatg","bd_zato","wn_terrain","wn_pines","wn_babies","wn_props","wn_far","ob_isles","ob_parts","ob_deco","ob_turtle","sp_rocks","sp_props","sp_land","sp_clouds","sp_fly","rf_coral","rf2_props","rf2_fish","rf2_crust","bq_lib","bq_room","bq_stems","b2_palms","b2_hammock","b2_party","pie","bth_plant","bth_tub","bth_faucet","bth_lever","bth_towel","mold_broom","art_brush","xm_stand","xm_bow","rocking_horse","recliner","console_tv","tree_gifts","mold_deer","mold_cane","mold_santa","couch","cookie_table","couch_toy","c9_big","roof_snow","mold_snowman","mold_gingerbread","mold_soldier","xm_pinecone","frog","tv_clip","accord","tree_pine","tree_maple","car_cabin","art_props","art_ride","art_kit","art_world","xm_clock","b2_towelset","b2_lounge","b2_grove","b2_spots","b2_life","b2_toys","b2_gull_stand","b2_gull_fly","b2_sanderling","b2_castle","acc_sun_wayfarer","b2_drinkumb","b2_interior","mk_store","mk_produce","mk_freezer","mk_checkout","mk_items","mk_scale","mk_bananas","mk_dinobox","mk_gum","tg_mash","tg_rolls","tg_gravy","tg_turkey","tg_cran","tg_candle","tg_plates","tg_center","tg_ladle","tg_setting","lv_pile","rw_squirrel","lv_bd","lv_yt","lv_yard","lv_run","lv_shed","lv_rake","lv_gate","lv_goldnut","lv_drift","lv_ambx","lv_tuft","lv_tuft","lv_snt"];
+  const NMS=["bd_frog","bd_snail","bd_hedge","bd_fuzz","bd_zatb","bd_zatg","bd_zato","wn_terrain","wn_pines","wn_babies","wn_props","wn_far","ob_isles","ob_parts","ob_deco","ob_turtle","sp_rocks","sp_props","sp_land","sp_clouds","sp_fly","rf3_reef","rf3_fish","rf2_props","rf2_fish","rf2_crust","bq_lib","bq_room","bq_stems","b2_palms","b2_hammock","b2_party","pie","bth_plant","bth_tub","bth_faucet","bth_lever","bth_towel","mold_broom","art_brush","xm_stand","xm_bow","rocking_horse","recliner","console_tv","tree_gifts","mold_deer","mold_cane","mold_santa","couch","cookie_table","couch_toy","c9_big","roof_snow","mold_snowman","mold_gingerbread","mold_soldier","xm_pinecone","frog","tv_clip","accord","tree_pine","tree_maple","car_cabin","art_props","art_ride","art_kit","art_world","xm_clock","b2_towelset","b2_lounge","b2_grove","b2_spots","b2_life","b2_toys","b2_gull_stand","b2_gull_fly","b2_sanderling","b2_castle","acc_sun_wayfarer","b2_drinkumb","b2_interior","mk_store","mk_produce","mk_freezer","mk_checkout","mk_items","mk_scale","mk_bananas","mk_dinobox","mk_gum","tg_mash","tg_rolls","tg_gravy","tg_turkey","tg_cran","tg_candle","tg_plates","tg_center","tg_ladle","tg_setting","lv_pile","rw_squirrel","lv_bd","lv_yt","lv_yard","lv_run","lv_shed","lv_rake","lv_gate","lv_goldnut","lv_drift","lv_ambx","lv_tuft","lv_tuft","lv_snt"];
   /* (v1090, Eric: "Offload carousel as much as possible, I'm not going to work on it right now") the carousel's models (about 8 MB)
      are never fetched in the background: only when the Carousel level itself is started (its loading card waits for them) */
   const ONDEMAND={ carousel:["cr_static","cr_spin","cr_animals"], stork:["stk2","stk2_env"] };
@@ -16031,7 +16031,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1172 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1173 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -16043,7 +16043,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v322, Eric: the Art level crashed loading, once came up stale) the models came down ALL AT ONCE (about 60 MB of JSON
      parsed and decoded at the same moment: a phone ran out of memory). Now ONE AT A TIME, and the level being played first:
      startGame moves its models to the front of the queue (window.__modelsFirst) */
-  const GROUPS={ carousel:["cr_static","cr_spin","cr_animals"], stork:["stk2","stk2_env"], snow:["wn_terrain","wn_pines","wn_babies","wn_props","wn_far"], orbit:["ob_isles","ob_parts","ob_deco","ob_turtle"], leaves:["lv_pile","lv_bd","lv_yard","lv_run","lv_shed","lv_rake","lv_gate","lv_goldnut","lv_drift","lv_ambx","lv_snt"], reef:["rf_coral","rf2_props","rf2_fish","rf2_crust"], vase:["bq_lib","bq_room","bq_stems","pie","tg_mash","tg_rolls","tg_gravy","tg_turkey","tg_cran","tg_candle","tg_plates","tg_center","tg_ladle","tg_setting"], market:["mk_store","mk_produce","mk_freezer","mk_checkout","mk_items","mk_scale","mk_bananas","mk_dinobox","mk_gum"], bath:["bth_plant","bth_tub","bth_faucet","bth_lever","bth_towel"], art:["art_world","art_props","art_ride","art_kit","art_brush"], car:["car_cabin","accord","tree_pine","tree_maple","tv_clip"], practice:["frog","sp_rocks","sp_props","sp_land","sp_clouds","sp_fly"],
+  const GROUPS={ carousel:["cr_static","cr_spin","cr_animals"], stork:["stk2","stk2_env"], snow:["wn_terrain","wn_pines","wn_babies","wn_props","wn_far"], orbit:["ob_isles","ob_parts","ob_deco","ob_turtle"], leaves:["lv_pile","lv_bd","lv_yard","lv_run","lv_shed","lv_rake","lv_gate","lv_goldnut","lv_drift","lv_ambx","lv_snt"], reef:["rf3_reef","rf3_fish","rf2_props","rf2_fish","rf2_crust"], vase:["bq_lib","bq_room","bq_stems","pie","tg_mash","tg_rolls","tg_gravy","tg_turkey","tg_cran","tg_candle","tg_plates","tg_center","tg_ladle","tg_setting"], market:["mk_store","mk_produce","mk_freezer","mk_checkout","mk_items","mk_scale","mk_bananas","mk_dinobox","mk_gum"], bath:["bth_plant","bth_tub","bth_faucet","bth_lever","bth_towel"], art:["art_world","art_props","art_ride","art_kit","art_brush"], car:["car_cabin","accord","tree_pine","tree_maple","tv_clip"], practice:["frog","sp_rocks","sp_props","sp_land","sp_clouds","sp_fly"],
     retro:[], xmas:["pie","mold_broom","xm_stand","xm_bow","xm_clock","couch","recliner","console_tv","tree_gifts","rocking_horse","cookie_table","couch_toy","c9_big","roof_snow","mold_deer","mold_cane","mold_santa","mold_snowman","mold_gingerbread","mold_soldier","xm_pinecone"], beach2:["b2_towelset","b2_lounge","b2_grove","b2_palms","b2_hammock","b2_party","b2_spots","b2_life","b2_toys","b2_gull_stand","b2_gull_fly","b2_sanderling","b2_castle","acc_sun_wayfarer","b2_drinkumb","b2_interior"] };
   window.__modelGroups=GROUPS; window.__modelsFailed=new Set();
   /* (v661, Eric: "loading time on models has been way too long on the load level screen") the level's own models come down
@@ -27651,7 +27651,7 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
        (reef/build_coral.py, each piece after a photo: staghorn x2, elkhorn, brain, boulder, sea fan, tree soft coral,
        table, bubble-tip anemone, tube sponges, reef rock). Each copy is placed (tile x, d, up, size, turn) in a color;
        all the copies of a piece in a color are merged into one mesh. Without the model the coded pieces below stay. */
-    const MSr=window.__models||{}, RC=(()=>{ const g=xmModel("rf_coral", {default:M.sand}); if(!g) return null; const o={}; for(const m of g.children) o[m.userData.mat]=m.geometry; return o; })();
+    let MSr=window.__models||{}, RC=(()=>{ const g=xmModel("rf_coral", {default:M.sand}); if(!g) return null; const o={}; for(const m of g.children) o[m.userData.mat]=m.geometry; return o; })();
     const RCOL={ orange:[1.00,0.52,0.30], pink:[1.00,0.44,0.66], violet:[0.70,0.46,1.00], yellow:[1.00,0.84,0.34], teal:[0.30,0.86,0.80],
       red:[0.98,0.30,0.36], lime:[0.62,0.92,0.38], blue:[0.42,0.62,1.00], purple:[0.66,0.30,0.86], peach:[1.00,0.72,0.56], gold:[0.94,0.74,0.30],
       green:[0.50,0.82,0.44], lav:[0.80,0.66,1.00], cream:[1.00,0.93,0.80], rock:[0.92,0.80,0.70], rockD:[0.78,0.66,0.62], white:[1,1,1] };
@@ -27788,7 +27788,10 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
        walls, table corals as shelves, kelp to climb. Every piece is a Blender model made against a reference photo.
        ================================================================================================================ */
     const RP=(()=>{ const g=xmModel("rf2_props", {default:M.sand}); if(!g) return null; const o={}; for(const m of g.children) o[m.userData.mat]=m.geometry; return o; })();
-    if(RC && RP) Object.assign(RC, RP);
+    /* (v1173) the remade reef (rf3_reef) */
+    const R3=(()=>{ const g=xmModel("rf3_reef", {default:M.sand}); if(!g) return null; const o={}; for(const m of g.children) o[m.userData.mat]=m.geometry; return o; })(); const R3G={};
+    if(RP){ if(!RC) RC={}; Object.assign(RC, RP); }
+    if(R3){ if(!RC) RC={}; Object.assign(RC, R3); }
     window.__rfGeo = RC;
     /* (for the phone) the far, the front fringe and the many use each piece's low version; hi=true keeps the full one */
     const gput=(piece, col, x, d, u, s, yaw, sx, sy, sz, hi)=>{ if(!hi && RC && RC[piece+"_lo"] && (d>5.4 || d<-1.2)) piece+="_lo";
@@ -27799,7 +27802,7 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
     const CAVES=[[12.5, 36.5, 17], [45.5, 73.0, 18]];
     const inCave=(x,pad)=> CAVES.some(c=> x>c[0]-(pad||0) && x<c[1]+(pad||0));
     const LIGHTS=[];       /* where the light comes in: the roof's skylights and the holes in the walls */
-    if(RP){
+    if(RP && !R3){
       for(const [x0,x1,ch] of CAVES){
         const top=GY+ch, W_=x1-x0, stone=x0<20 ? "peach" : "lav";
         /* the back wall: panels 18 wide, 16.5 tall, standing at d 7 (their faces bulge to about d 6.4) */
@@ -27822,7 +27825,7 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
     /* ---------- the ledges: giant table corals ---------- */
     const runs=[]; for(let r=0;r<rows;r++){ let c=0; while(c<cols){ if(g[r][c]==="="){ let c2=c; while(c2<cols && g[r][c2]==="=") c2++; runs.push([r,c,c2-c]); c=c2; } else c++; } }
     let li=0;
-    for(const [r,c0,n] of runs){
+    if(!R3) for(const [r,c0,n] of runs){
       const up=-r, x0=c0, x1=c0+n, xc=x0+n/2, hw=n/2+0.35, d=0.35, col=["teal","lav","gold","peach","lime","pink"][li++%6];
       /* the table's top (0.74 up in the model) is where he stands; its foot reaches down to whatever is under it */
       rput("table", col, xc, d, up-0.74*1.8-0.02, 1, U(rb,-0.15,0.15), hw/0.75, 1.8, 1.05/0.72, true);
@@ -27837,7 +27840,7 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
 
     /* ---------- GIANT KELP to climb: stacked Blender segments (2 tiles each) up each '|' run ---------- */
     const kelpStack=(x, d, bot, top, col, s)=>{ const n=Math.max(1, Math.round((top-bot)/(2*(s||1)))), sy=(top-bot)/(n*2);
-      for(let i=0;i<n;i++) gput("kelpSeg", col, x, d, bot+i*2*sy, 1, U(rb,0,6.28), s||1, sy, s||1); };
+      for(let i=0;i<n;i++) gput("kelpSeg", col, x, d, bot+i*2*sy, 1, U(rb,0,6.28), s||1, sy, s||1); OBST.push({x, d, u0:bot, u1:top, r:1.0*(s||1), col:true}); };
     for(let c=0;c<cols;c++){ let r=0; while(r<rows){ if(g[r][c]!=="|"){ r++; continue; }
       let r2=r; while(r2<rows && g[r2][c]==="|") r2++;
       const x=c+0.5, d=0.3, bot=Hr(x,d)-0.15, top=-r+0.9;
@@ -27861,7 +27864,7 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
     const nearPool=(x,pad)=> false;
     const nearThing=(x,pad)=> (REEF2.u.concat(REEF2.k).some(q=>Math.abs(q.x/TL-x)<pad)) || shrooms.some(s=>Math.abs((s.x+TL/2)/TL-x)<pad) || (vents||[]).some(v=>Math.abs(v.x/TL-x)<pad);
     const CLOWN=[];
-    if(RC){
+    if(RC && !R3){
       /* giant anemones: a meadow at the start, more along behind the path, inside the caverns too */
       let nHiA=0; const anem=(x, d, s)=>{ if(s<0.5) s=0.5+s*0.3; const u=Hr(x,d)-0.15; gput(d>4.0 || nHiA++>=3 ? "anemG_lo" : "anemG", ac(), x, d, u, s); if(d<4.5 && s>0.4) CLOWN.push([x, d, u+s*2.2]); };
       for(const [x,d,s] of [[2,3.4,0.62],[6.5,5.2,0.75],[10.5,3.0,0.5],[-3,6.5,0.9],[8.8,8.5,0.85]]) anem(x,d,s);
@@ -27898,7 +27901,7 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
 
     /* ---------- THE SECRET SPOTS (the back lane) ---------- */
     const staghornR=(x,d,up,s)=> gput("stagB", pc(), x, d, up, s*2.2), anemR=(x,d,up,s)=> gput("brain", ac(), x, d, up-0.1, s*1.2), fanR=(x,d,up,s)=> gput("softB", rb()<0.5?"purple":"red", x, d, up, s*1.6), brainR=(x,d,up,s)=> gput("brain", "gold", x, d, up, s*1.8);
-    if(SP.length){
+    if(SP.length && !R3){
       for(const sp of SP){
         const {x0,x1,top}=sp, xc=(x0+x1)/2, hw=(x1-x0)/2, up=-top, ground=Hr(xc,DB);
         const isLedge = grids[1][top][x0]==="=";
@@ -27949,6 +27952,130 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
         }
         backGlint(xc, up+2.4, DB);
       }
+    }
+    /* ================================================================================================================
+       (v1173, Eric: "make coral reef a better level. Better art. No shitty clipping through stuff or strange overlapping")
+       THE REEF, REMADE in Blender (reef3/pieces.py -> rf3_reef): brain coral with real meanders, pillar coral columns,
+       table corals, staghorn, tube sponges, soft coral trees, giant anemones, sea fans, reef rock in coralline colors.
+       Rules: nothing stands in his lane (|d| < 1.5) but what he walks on; nothing tall in front of it; every piece sits on
+       the sand under its whole footprint (never floats); big pieces don't run into each other; the caverns are giant
+       table corals overhead on pillar-coral columns, with the light falling through the gaps.
+       ================================================================================================================ */
+    if(R3){
+      Object.assign(OB_R, { r3_brain:[0.95,0.45], r3_brain2:[0.95,0.45], r3_brainLo:[0.95,0.45], r3_rock:[1.15,0.35], r3_rock2:[1.15,0.35], r3_rockLo:[1.15,0.35],
+        r3_stag:[0.55,0.45], r3_stagLo:[0.55,0.45], r3_tube:[0.25,0.5], r3_soft:[0.35,0.55], r3_soft2:[0.35,0.55], r3_anem:[0.55,0.45], r3_fan:[0.6,0.6], r3_fan2:[0.6,0.6] });
+      Object.assign(RSW, { r3_anem:{sway:14, swayL:60, swayR:5.5, glow:0.30}, r3_fan:{sway:3, swayL:50, double:true, glow:0.15}, r3_fan2:{sway:3, swayL:50, double:true, glow:0.15},
+        r3_soft:{sway:1.4, swayL:80, glow:0.25}, r3_soft2:{sway:1.4, swayL:80, glow:0.25}, r3_brain:{bump:1.6, glow:0.05}, r3_brain2:{bump:1.6, glow:0.05}, r3_brainLo:{bump:1.6, glow:0.05},
+        r3_rock:{bump:2.4, glow:0.02}, r3_rock2:{bump:2.4, glow:0.02}, r3_rockLo:{bump:2.4, glow:0.02}, r3_table:{bump:1.2, glow:0.08}, r3_pillar:{bump:1.8, glow:0.08}, r3_pillarLo:{bump:1.8, glow:0.08},
+        r3_stag:{bump:1.0, glow:0.12}, r3_stagLo:{bump:1.0, glow:0.12}, r3_tube:{bump:1.2, glow:0.35} });
+      /* each piece's own size, read from the model: [half-width, height] in its units */
+      const DIM={}; for(const k in R3){ const P=R3[k].attributes.position.array; let mx=0, my=0, mny=1e9; for(let i=0;i<P.length;i+=3){ mx=Math.max(mx, Math.abs(P[i]), Math.abs(P[i+2])); my=Math.max(my, P[i+1]); mny=Math.min(mny,P[i+1]); } DIM[k]={r:mx, h:my, y0:mny}; }
+      window.__r3dim=DIM;
+      const PL=[]; const GRAZE=[]; CLOWN.length=0;
+      const gmin=(x,d,r)=>{ let m=1e9; for(const [ox,od] of [[0,0],[r,0],[-r,0],[0,r],[0,-r],[r*0.7,r*0.7],[-r*0.7,r*0.7],[r*0.7,-r*0.7],[-r*0.7,-r*0.7]]) m=Math.min(m, Hr(x+ox,d+od)); return m; };
+      const freeAt=(x,d,r,k)=>!PL.some(q=>Math.hypot(q.x-x,(q.d-d))<(r+q.r)*(k||0.85));
+      /* nothing stands where he goes: the lane, the mechanics, the ledges' undersides near the front */
+      const things=REEF2.u.concat(REEF2.k).map(q=>q.x/TL).concat(shrooms.map(s=>(s.x+TL/2)/TL)).concat((vents||[]).map(v=>v.x/TL));
+      const nearThing2=(x,pad)=>things.some(t=>Math.abs(t-x)<pad);
+      const put3=(piece, col, x, d, s, yaw, sx, sy, sz, opt)=>{ const D=DIM["r3_"+piece]; if(!D) return null; const rr=D.r*s*Math.max(sx||1,sz||1);
+        if(d>0 && !(opt&&opt.lane)) d=Math.max(d, 1.4+rr*0.8);   /* nothing grows into the lane he walks */
+        const u=(opt&&opt.u!=null) ? opt.u : gmin(x,d,rr*0.8)-0.08*s - D.y0*s*(sy||1);
+        rput("r3_"+piece, col||"white", x, d, u, s, yaw==null ? rb()*6.2832 : yaw, sx, sy, sz, true);
+        const q={x, d, r:rr, u, top:u+D.h*s*(sy||1), piece}; if(!(opt&&opt.nopl)) PL.push(q);
+        if(/^pillar/.test(piece)) OBST.push({x, d, u0:u, u1:q.top, r:0.32*s*Math.max(sx||1,sz||1), col:true});
+        return q; };
+      const TINT=["white","white","white","pink","peach","lav","gold","teal","lime","orange","violet"], tc=()=>TINT[Math.floor(rb()*TINT.length)];
+      const CVS=[[12.5, 36.5, 17], [45.5, 73.0, 18]];
+      const inCv=(x,pad)=>CVS.some(c=>x>c[0]-(pad||0) && x<c[1]+(pad||0));
+
+      /* ---------- the ledges: table corals, their tops exactly where he stands, each held up by a pillar-coral column behind his lane ---------- */
+      const runs3=[]; for(let r=0;r<rows;r++){ let c=0; while(c<cols){ if(g[r][c]==="="){ let c2=c; while(c2<cols && g[r][c2]==="=") c2++; runs3.push([r,c,c2-c]); c=c2; } else c++; } }
+      const LEDGE=[];
+      for(const [r,c0,n] of runs3){ const up=-r, xc=c0+n/2, D=DIM.r3_table, sx=(n/2+0.45)/D.r, sz=1.35/D.r, S=1;
+        /* the plate's top (D.h) at the tile top; the model's stalk hangs under it */
+        rput("r3_table", ["white","teal","lav","gold","peach"][LEDGE.length%5], xc, 0.25, up-D.h*sx*0.55, 1, 0, sx, sx*0.55, sz, true);
+        const gnd=gmin(xc,1.4,0.8), bot=up-D.h*sx*0.55+0.2;
+        if(bot-gnd>0.4) put3("pillar", "white", xc+U(rb,-0.4,0.4), 1.55, 1, null, 0.55, (bot-gnd+0.3)/DIM.r3_pillar.h, 0.55, {u:gnd-0.2, nopl:true});
+        LEDGE.push({x0:c0-0.3, x1:c0+n+0.3, up});
+        OBST.push({x:xc, d:0.25, u:up-0.08, r:Math.max(0.6, n/2*0.6)}); }
+      const underLedge=(x,d,h)=>LEDGE.some(L=>x>L.x0-0.6 && x<L.x1+0.6 && d<1.9);
+
+      /* ---------- the caverns: giant table corals as the roof, layered, on great columns of pillar coral ---------- */
+      for(const [x0,x1,ch] of CVS){ const W_=x1-x0, top=GY+ch;
+        /* the columns: at the mouths and along the back, behind his lane */
+        const colX=[x0, x0+W_*0.36, x0+W_*0.7, x1];
+        /* the columns: reef rock piled up to the roof, coral growing out of it */
+        for(const cx of colX){ const d=U(rb,4.8,6.0); let u=gmin(cx,d,1.6)-0.4, k=0;
+          while(u<top-0.5 && k<6){ const s=U(rb,1.5,2.0), rk=rb()<0.5?"rock":"rock2"; const q=put3(rk, k%2?"lav":"white", cx+U(rb,-0.4,0.4), d+U(rb,-0.3,0.3), s, null, 1, U(rb,1.2,1.6), 1, {u, nopl:k>0});
+            OBST.push({x:cx, d, u0:u, u1:q.top, r:s*1.1, col:true});
+            if(rb()<0.6) put3(rb()<0.5?"soft":"soft2", "white", cx+U(rb,-1,1), d-1.2, U(rb,1.2,2.0), null, 1,1,1, {u:u+U(rb,0.4,1.2), nopl:true});
+            else put3(rb()<0.5?"fan":"fan2", "white", cx+U(rb,-1,1), d-1.1, U(rb,1.2,1.8), U(rb,-0.4,0.4), 1,1,1, {u:u+0.4, nopl:true});
+            u=q.top-0.7; k++; } }
+        /* the roof: plates 8 to 12 wide, staggered in height, reaching out over the path */
+        for(let x=x0-1; x<x1+1; x+=U(rb,5.5,7.5)){ const R_=U(rb,4.5,6.5), d=U(rb,0.5,3.0), uu=top+U(rb,-1.2,1.0);
+          rput("r3_table", ["white","teal","lav","gold"][Math.floor(rb()*4)], x, d, uu-DIM.r3_table.h*R_*0.55, 1, rb()*6.28, R_, R_*0.55, R_*0.9, true);
+          OBST.push({x, d, u:uu, r:R_*0.7});
+          LIGHTS.push([x+R_*0.9, d+0.5, uu-0.5, U(rb,0.8,1.3)]); }
+        /* the back wall: reef rock piled two high, crowded with coral */
+        for(let x=x0-1; x<x1+1; x+=U(rb,2.6,3.6)){ const d=U(rb,7.0,9.0), s=U(rb,2.2,3.2);
+          const q=put3(rb()<0.5?"rock":"rock2", rb()<0.6?"white":"lav", x, d, s, null, 1, U(rb,0.9,1.4), U(rb,0.8,1.1));
+          const s2=U(rb,1.6,2.4); const q2=put3(rb()<0.5?"rock2":"rock", "white", x+U(rb,-1,1), d+0.8, s2, null, 1, U(rb,1.0,1.6), 1, {u:q.top-0.6*s2, nopl:true});
+          /* coral on the rocks: soft coral trees, fans, brains, sponges */
+          for(let k=0;k<2;k++){ const pk=rb(), px=x+U(rb,-1.5,1.5), top2=(k%2?q2:q).top;
+            if(pk<0.3) put3(rb()<0.5?"soft":"soft2", "white", px, d-U(rb,0.6,1.2), U(rb,1.6,2.6), null, 1,1,1, {u:top2-0.4, nopl:true});
+            else if(pk<0.55) put3(rb()<0.5?"fan":"fan2", "white", px, d-0.8, U(rb,1.6,2.6), U(rb,-0.4,0.4), 1,1,1, {u:top2-0.5, nopl:true});
+            else if(pk<0.8) put3("brainLo", tc(), px, d-0.6, U(rb,0.8,1.3), null, 1,0.8,1, {u:top2-0.5, nopl:true});
+            else put3("tube", rb()<0.5?"gold":"orange", px, d-0.7, U(rb,1.5,2.5), null, 1,1,1, {u:top2-0.4, nopl:true}); } }
+      }
+
+      /* ---------- behind his lane, near (d 1.7 to 4.5): anemones (the clownfish live here), brains, staghorn, sponges, soft corals, fans ---------- */
+      for(let x=-4; x<cols+4; x+=U(rb,2.0,3.0)){ const d=U(rb,1.9,4.2), pk=rb();
+        if(nearThing2(x,1.2)) continue;
+        if(pk<0.16){ const s=U(rb,1.4,2.0); if(freeAt(x,d,DIM.r3_anem.r*s*0.9)){ const q=put3("anem", ["white","pink","peach","lav"][Math.floor(rb()*4)], x, Math.max(d,2.2), s); if(q) CLOWN.push([x, q.d, q.top]); } }
+        else if(pk<0.36){ const s=U(rb,0.9,1.6); if(freeAt(x,d,s)) { const q=put3(s>1.3 && d<3.6 ? "brain" : "brain2", ["white","white","lime","gold","peach"][Math.floor(rb()*5)], x, d+0.3, s, null, 1, U(rb,0.75,1.0), 1); if(q) GRAZE.push([x, q.d-q.r*0.6, q.top-0.3]); } }
+        else if(pk<0.54){ const s=U(rb,1.8,2.8); if(freeAt(x,d,0.5*s)){ const q=put3(rb()<0.3?"stag":"stagLo", ["white","orange","lav","gold","pink"][Math.floor(rb()*5)], x, d, s); if(q) GRAZE.push([x, q.d-0.4, q.top-0.4]); } }
+        else if(pk<0.66){ const s=U(rb,1.6,2.6); if(freeAt(x,d,0.3*s)) put3("tube", ["lav","orange","gold","pink"][Math.floor(rb()*4)], x, d, s); }
+        else if(pk<0.80){ const s=U(rb,2.0,3.2); if(freeAt(x,d,0.35*s)){ const q=put3(rb()<0.5?"soft":"soft2", "white", x, d, s); if(q) GRAZE.push([x, q.d-0.5, q.top-0.5]); } }
+        else if(pk<0.90){ const s=U(rb,1.8,2.8); if(freeAt(x,d+0.6,0.4*s)) put3(rb()<0.5?"fan":"fan2", "white", x, d+0.6, s, U(rb,-0.35,0.35)); }
+        else { const s=U(rb,0.7,1.1); if(freeAt(x,d,s*1.1)) put3("rock", rb()<0.5?"white":"lav", x, d+0.4, s, null, 1, 0.7, 1); } }
+
+      /* ---------- further back (d 5 to 11): big brain domes, pillar clusters, rock bommies topped with tables ---------- */
+      for(let x=-8; x<cols+8; x+=U(rb,3.0,4.6)){ const d=U(rb,5.0,10.5), pk=rb(); if(inCv(x,0) && d>6.4) continue;
+        if(pk<0.3){ const s=U(rb,2.0,3.6); if(freeAt(x,d,s)){ const q=put3("brainLo", ["white","lime","gold","peach","green"][Math.floor(rb()*5)], x, d, s, null, 1, U(rb,0.7,0.95), 1); if(q && d<7) GRAZE.push([x, q.d-q.r*0.7, q.top-0.6]); } }
+        else if(pk<0.55){ const s=U(rb,1.8,3.0); if(freeAt(x,d,0.4*s)) put3("pillarLo", ["white","peach","lav"][Math.floor(rb()*3)], x, d, s); }
+        else if(pk<0.8){ const s=U(rb,1.6,2.6); if(freeAt(x,d,s*1.1)){ const q=put3("rock", "white", x, d, s, null, 1, U(rb,0.9,1.3), 1);
+            if(q && rb()<0.6){ const R_=U(rb,1.6,2.6); rput("r3_table", ["white","teal","gold"][Math.floor(rb()*3)], x+U(rb,-0.6,0.6), d, q.top-0.3-DIM.r3_table.y0*R_, 1, rb()*6.28, R_, R_*0.6, R_, true); } } }
+        else { const s=U(rb,2.4,3.6); if(freeAt(x,d,0.5*s)) put3("stagLo", tc(), x, d, s); } }
+
+      /* ---------- far (d 12 to 34): the reef's edge in the blue, low versions ---------- */
+      for(let x=-16; x<cols+16; x+=U(rb,6,9)){ const d=U(rb,12,34), pk=rb();
+        if(pk<0.4) put3("brainLo", "white", x, d, U(rb,3,6), null, 1, U(rb,0.6,0.9), 1);
+        else if(pk<0.7) put3("rock2", "white", x, d, U(rb,3,5), null, 1, U(rb,1.0,1.8), 1);
+        else put3("rockLo", "white", x, d, U(rb,3,6), null, 1, U(rb,0.8,1.6), 1); }
+
+      /* ---------- the front fringe: low and small only, so it never hides him ---------- */
+      for(let x=-6; x<cols+6; x+=U(rb,1.0,1.9)){ const d=-U(rb,1.7,6.5), pk=rb(), lim=0.35+Math.max(0,-d-2)*0.12;   /* how tall it may be, by how far in front */
+        if(pk<0.3){ const s=Math.min(U(rb,0.5,0.9), lim/0.55); if(freeAt(x,d,s)) put3("brainLo", ["white","lime","gold"][Math.floor(rb()*3)], x, d, s, null, 1, 0.6, 1); }
+        else if(pk<0.55){ const s=Math.min(U(rb,0.6,1.2), lim/0.5); if(freeAt(x,d,0.4*s)) put3("stagLo", tc(), x, d, s, null, 1, 0.55, 1); }
+        else if(pk<0.75){ const s=U(rb,0.35,0.7); if(freeAt(x,d,s)) put3("rockLo", rb()<0.5?"white":"lav", x, d, s, null, 1, 0.5, 1); }
+        else if(pk<0.88){ const s=Math.min(U(rb,0.9,1.3), lim/0.7); if(freeAt(x,d,0.5*s)) put3("anem", ["pink","lime","peach"][Math.floor(rb()*3)], x, d, s, null, 1, 0.6, 1); }
+        else grass(x, d, Hr(x,d), U(rb,0.5,0.8)); }
+
+      /* ---------- the vents: a rock with a brain beside it, the bubbles rise from a crack ---------- */
+      for(const v of (vents||[])){ const x=v.x/TL; put3("rock", "lav", x, 1.6, 1.0, null, 1, 0.8, 1); put3("brainLo", "gold", x+1.4, 2.4, 0.8); }
+      /* ---------- the kelp's holdfasts ---------- */
+      for(let c=0;c<cols;c++){ let r=0; while(r<rows){ if(g[r][c]!=="|"){ r++; continue; } let r2=r; while(r2<rows && g[r2][c]==="|") r2++; put3("rockLo", "white", c+0.6, 0.9, 0.7, null, 1, 0.5, 1, {nopl:true, lane:true}); r=r2; } }
+
+      /* ---------- the secret spots in the back lane ---------- */
+      if(SP.length) for(const sp of SP){ const {x0,x1,top}=sp, xc=(x0+x1)/2, hw=(x1-x0)/2, up=-top, ground=Hr(xc,DB);
+        const isLedge = grids[1][top][x0]==="=";
+        if(isLedge){ for(const px of [x0-0.7, x1+0.7]) put3("pillar", "white", px, DB+0.5, 1, null, 0.7, (up-ground+0.5)/DIM.r3_pillar.h, 0.7, {u:ground-0.3, nopl:true});
+          rput("r3_table", "teal", xc, DB+0.1, up-DIM.r3_table.h*(hw+0.9)/DIM.r3_table.r*0.5, 1, 0, (hw+0.9)/DIM.r3_table.r, (hw+0.9)/DIM.r3_table.r*0.5, 1.5/DIM.r3_table.r, true); }
+        else { const s=(hw+1.2)/DIM.r3_rock.r; rput("r3_rock", "white", xc, DB+0.3, ground-0.3, s, 0, 1, Math.max(0.5,(up-ground+0.3)/(DIM.r3_rock.h*s)), 1, true);
+          rput("r3_table", "lav", xc, DB+0.1, up-DIM.r3_table.h*(hw+0.8)/DIM.r3_table.r*0.4, 1, 0, (hw+0.8)/DIM.r3_table.r, (hw+0.8)/DIM.r3_table.r*0.4, 1.3/DIM.r3_table.r, true); }
+        put3("stagLo", tc(), x0-1.4, DB+0.8, 1.6, null, 1,1,1, {nopl:true}); put3("fan", "white", x1+1.4, DB+0.9, 1.8, 0, 1,1,1, {nopl:true});
+        backGlint(xc, up+2.4, DB); }
+      R3G.graze=GRAZE; R3G.pl=PL; window.__r3pl=PL;
     }
     rFlush();
     for(const k in B) if(B[k].I.length) B[k].mesh(M[k]);
@@ -28042,20 +28169,59 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
       for(const k of REEF2.k){ const g0=new T3.Group(), mk=(geo,m)=>{ const o=new T3.Mesh(geo,m); o.frustumCulled=false; o.userData.noGround=true; g0.add(o); return o; };
         const f=mk(RC.clamF, shM), b=mk(RC.clamB, shM), mn=mk(RC.clamM, mnM), pl=mk(RC.clamP, plM);
         g0.scale.setScalar(TL*0.68); g0.rotation.y=0.08; scene.add(g0); R.clams.push({g:g0, f, b, mn, pl, k}); } }
-    /* the fish */
+    /* (v1173, Eric: "Make all fish super great and detailed ... Make the fish smarter npcs") THE REEF FISH, remodeled in Blender
+       (reef3/species.py -> rf3_fish): clownfish, blue tang, yellow tang, Moorish idol, copperband butterflyfish, emperor
+       angelfish, anthias, parrotfish, humphead wrasse; each with its own fins (the pectorals beat), a proper eye, its markings.
+       Each fish has a mind (tickReef): anthias school round their coral head and scatter into it when he comes near; clownfish
+       keep to their anemone, one comes out to chase him off, the other ducks into the tentacles; tangs, butterflyfish, the idols
+       and angelfish go from coral to coral grazing and turn away from him, the curious ones come to look; parrotfish bite the
+       rock; the big wrasse comes down to see him. They steer round every piece of the reef and each other, never through. */
     R.schools=[]; R.clowns=[]; R.cruise=[]; R.hero=null; R.turtle=null; R.manta=null; R.whale=null;
+    R.fish=[]; R.graze=R3G.graze||[];
+    const F3=(()=>{ const g=xmModel("rf3_fish", {default:M.sand}); if(!g) return null; const o={}; for(const m of g.children) o[m.userData.mat]=m.geometry; return o; })();
+    if(F3){
+      const PIV={"pecL":[0.2,-0.03,-0.07],"pecR":[0.2,-0.03,0.07]};
+      const SPEC={ clown:{len:1.3, sp:1.6, amp:0.06, fr:9}, tang:{len:1.6, sp:1.9, amp:0.05, fr:7}, ytang:{len:1.45, sp:1.8, amp:0.05, fr:7}, idol:{len:1.6, sp:1.6, amp:0.045, fr:6},
+        cbutter:{len:1.3, sp:1.5, amp:0.05, fr:7}, emperor:{len:2.1, sp:1.6, amp:0.045, fr:6}, anth:{len:0.6, sp:2.6, amp:0.08, fr:12}, parrot:{len:3.0, sp:1.6, amp:0.05, fr:5}, hump:{len:5.2, sp:1.8, amp:0.035, fr:3.2} };
+      const mkF=(sp)=>{ const S=SPEC[sp], root=new T3.Group(), body=new T3.Group(); root.add(body);
+        const bm=lit({clay:1, vcol:true, tint:[1,1,1], bump:0.5, glow:0.10, gloss:1.6, fish:[S.amp,S.fr,4.5,0.5]}), fm=lit({clay:1, vcol:true, tint:[1,1,1], bump:0.2, glow:0.14, gloss:0.6, trans:0.8, double:true, fish:[S.amp,S.fr,4.5,0.5]}),
+          em=lit({clay:1, vcol:true, tint:[1,1,1], glow:0.05, gloss:3.5});
+        for(const [k,m] of [["body",bm],["fins",fm],["eye",em]]){ const geo=F3["f3"+sp+"_"+k]; if(!geo) continue; const o=new T3.Mesh(geo,m); o.frustumCulled=false; o.userData.noGround=true; body.add(o); }
+        const pecs=[]; for(const k of ["pecL","pecR"]){ const geo=F3["f3"+sp+"_"+k]; if(!geo) continue; geo.computeBoundingBox(); const bb=geo.boundingBox, pv=new T3.Group();
+          const px=bb.max.x, py=(bb.min.y+bb.max.y)/2, pz=k==="pecL" ? bb.max.z : bb.min.z; pv.position.set(px,py,pz); const o=new T3.Mesh(geo, fm); o.position.set(-px,-py,-pz); o.frustumCulled=false; o.userData.noGround=true; pv.add(o); body.add(pv); pecs.push({pv, s:k==="pecL"?-1:1}); }
+        root.scale.setScalar(TL*S.len); scene.add(root);
+        return { sp, S, root, body, bm, fm, pecs, len:S.len, p:[0,0,0], v:[0,0,0], yaw:rb()*6.28, pitch:0, roll:0, st:"wander", t:0, dur:U(rb,1,3), tgt:null, ph:rb()*6.28, flap:rb()*6.28 }; };
+      const near=(x,d)=>R3G.graze ? R3G.graze.filter(q=>Math.abs(q[0]-x)<14) : [];
+      /* anthias: three schools, each round a coral head */
+      const homes=(R3G.graze||[]).filter(q=>q[1]>2.2).sort(()=>rb()-0.5);
+      const schoolX=[cols*0.18, cols*0.5, cols*0.82];
+      schoolX.forEach((sx,j)=>{ const h=(R3G.graze||[]).slice().sort((a,b)=>Math.abs(a[0]-sx)-Math.abs(b[0]-sx))[0] || [sx,4,GY+3];
+        const S={home:[h[0], h[2]+2.4, h[1]+0.6], f:[], scare:0, c:[h[0], h[2]+2.4, h[1]+0.6], ph:rb()*6.28};
+        for(let i=0;i<11;i++){ const f=mkF("anth"); f.p=[S.home[0]+U(rb,-2,2), S.home[1]+U(rb,-1,1), S.home[2]+U(rb,-1,1)]; f.school=S; f.st="school"; R.fish.push(f); S.f.push(f); }
+        (R.schools3=R.schools3||[]).push(S); });
+      /* clownfish: a pair at each anemone by the path */
+      CLOWN.slice(0,6).forEach((c,j)=>{ for(let i=0;i<2;i++){ const f=mkF("clown"); f.home=[c[0], c[2]+0.35, c[1]]; f.p=[c[0]+U(rb,-0.4,0.4), c[2]+0.5, c[1]]; f.st="anem"; f.role=i; f.mate=null; R.fish.push(f); if(i) { f.mate=R.fish[R.fish.length-2]; R.fish[R.fish.length-2].mate=f; } } });
+      /* grazers, spread along the reef */
+      const GZ=[["ytang",4],["tang",4],["cbutter",3],["emperor",2],["idol",3]];
+      let gi=0; for(const [sp,n] of GZ) for(let i=0;i<n;i++){ const f=mkF(sp), x=6+((gi++*0.618034)%1)*(cols-12); f.terr=x; f.p=[x, GY+U(rb,2.5,5), U(rb,2.5,6)]; f.st="wander"; f.curious = sp==="idol"||sp==="emperor"; R.fish.push(f); }
+      /* parrotfish */
+      for(let i=0;i<2;i++){ const f=mkF("parrot"), x=cols*(0.3+0.4*i); f.terr=x; f.p=[x, GY+3, 5]; f.st="wander"; R.fish.push(f); }
+      /* the humphead wrasse that comes down to look at him */
+      { const f=mkF("hump"); f.st="away"; f.trig=[9,46,76]; f.ti=0; f.p=[-20, GY+8, 14]; f.root.visible=false; R.fish.push(f); R.hump3=f; }
+    }
+
     if(FG){
       /* schools of anthias wheeling through the caverns and over the sand */
       const SCH=[["fAnth",10,0.55],["fAnth",9,0.55],["fTang",5,1.25],["fAnth",10,0.5]];
-      SCH.forEach(([nm,n,len],j)=>{ const S={cx:U(rb,8,cols-8), cd:U(rb,3.5,12), cu:GY+U(rb,4,11), rx:U(rb,8,16), rd:U(rb,2,4), sp:U(rb,0.05,0.09)*(j%2?1:-1), ph:rb()*6.28, f:[]};
+      if(!R.fish.length) SCH.forEach(([nm,n,len],j)=>{ const S={cx:U(rb,8,cols-8), cd:U(rb,3.5,12), cu:GY+U(rb,4,11), rx:U(rb,8,16), rd:U(rb,2,4), sp:U(rb,0.05,0.09)*(j%2?1:-1), ph:rb()*6.28, f:[]};
         for(let i=0;i<n;i++){ const gF=fishMesh(nm, len*U(rb,0.9,1.1), nm==="fTang"?[0.05,7,4,0.5]:[0.08,12,6,0.5]); if(gF) S.f.push({g:gF, o:[U(rb,-1.6,1.6),U(rb,-0.8,0.8),U(rb,-0.7,0.7)], ph:rb()*6.28, w:U(rb,0.8,1.3)}); }
         R.schools.push(S); });
       /* clownfish at home in the anemones by the path: twice his size */
-      for(const c of CLOWN.slice(0,8)) for(let i=0;i<2;i++){ const gF=fishMesh("fClown", 1.35, [0.06,9,5,0.5]); if(gF) R.clowns.push({g:gF, x:c[0]+U(rb,-0.6,0.6), d:c[1]-0.4, up:c[2]-0.6, ph:rb()*6.28}); }
+      if(!R.fish.length) for(const c of CLOWN.slice(0,8)) for(let i=0;i<2;i++){ const gF=fishMesh("fClown", 1.35, [0.06,9,5,0.5]); if(gF) R.clowns.push({g:gF, x:c[0]+U(rb,-0.6,0.6), d:c[1]-0.4, up:c[2]-0.6, ph:rb()*6.28}); }
       /* parrotfish cruising along behind the path */
-      for(let i=0;i<3;i++){ const gF=fishMesh("fParr", 3.0, [0.06,5,4.5,0.5]); if(gF) R.cruise.push({g:gF, x:U(rb,0,cols), d:U(rb,3.5,8), u:GY+U(rb,2,6), v:U(rb,0.7,1.1)*(i%2?1:-1), ph:rb()*6.28}); }
+      if(!R.fish.length) for(let i=0;i<3;i++){ const gF=fishMesh("fParr", 3.0, [0.06,5,4.5,0.5]); if(gF) R.cruise.push({g:gF, x:U(rb,0,cols), d:U(rb,3.5,8), u:GY+U(rb,2,6), v:U(rb,0.7,1.1)*(i%2?1:-1), ph:rb()*6.28}); }
       /* THE BIG FISH: a humphead wrasse that swims down to him, looks at him, and swims off (see tickReef) */
-      { const gF=fishMesh("fHump", 5.5, [0.04,3.2,4,0.5]); if(gF){ gF.visible=false; R.hero={g:gF, st:"wait", t:0, trig:[9, 46, 76], ti:0, p:new T3.Vector3(), yaw:0, pitch:0}; } }
+      if(!R.fish.length){ const gF=fishMesh("fHump", 5.5, [0.04,3.2,4,0.5]); if(gF){ gF.visible=false; R.hero={g:gF, st:"wait", t:0, trig:[9, 46, 76], ti:0, p:new T3.Vector3(), yaw:0, pitch:0}; } }
       /* far off: a green sea turtle, a giant manta, a whale shark */
       if(FG.tShell){ const tm=fmat({}), fm=fmat({double:true}), tg=new T3.Group(); tg.add(new T3.Mesh(FG.tShell, tm)); if(FG.tShellEye) tg.add(new T3.Mesh(FG.tShellEye, tm));
         const fl=[]; for(const [geo,x,y,z,sz] of [[FG.tFlipF,0.24,0.0,0.30,1],[FG.tFlipF,0.24,0.0,-0.30,-1],[FG.tFlipB,-0.33,-0.02,0.24,1],[FG.tFlipB,-0.33,-0.02,-0.24,-1]]){
@@ -28179,6 +28345,80 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
           g0.position.set(H.sx*TL, H.su*TL, -H.sd*TL); } g0.rotation.set(0, H.yaw, H.pitch);
         /* it swims slow and lazy while it looks */
         g0.children[0].material.uniforms.uFish.value.x = H.st==="look" ? 0.02 : 0.045; } }
+    /* (v1173) THE FISH THINK: see buildReef. Positions are [x, up, depth] in tiles. */
+    if(R.fish && R.fish.length && typeof player!=="undefined"){
+      const PX=(player.x+player.w/2)/TL, PU=-(player.y+player.h*0.55)/TL, PD=(player.plane===1 && typeof backD==="function") ? backD() : 0, dtc=Math.min(dt,0.05);
+      const dF=(p)=>Math.hypot(p[0]-PX, p[1]-PU, (p[2]-PD)*0.8);
+      /* the schools' middles, and whether he's scaring them */
+      for(const S of (R.schools3||[])){ let cx=0,cu=0,cd=0; for(const f of S.f){ cx+=f.p[0]; cu+=f.p[1]; cd+=f.p[2]; } const n=S.f.length||1; S.c=[cx/n,cu/n,cd/n];
+        if(dF(S.c)<4.0) S.scare=2.6; S.scare=Math.max(0,S.scare-dtc); S.ph+=dtc*0.35; }
+      const graze=(R.graze||[]);
+      for(const f of R.fish){ f.t+=dtc; f.cool=(f.cool||0)-dtc; const S=f.S, p=f.p; let tg=null, spd=S.sp, face=null, arrive=1.2;
+        const dist=dF(p);
+        if(f.st==="school"){ const Sc=f.school, a=Sc.ph+f.ph*0.3;
+          if(Sc.scare>0){ tg=[Sc.home[0]+Math.cos(f.ph*5)*0.8, Sc.home[1]-1.2+Math.sin(f.ph*3)*0.4, Sc.home[2]+0.9+Math.sin(f.ph*7)*0.4]; spd*=1.7; }   /* into the coral */
+          else tg=[Sc.home[0]+Math.cos(a)*2.6+Math.cos(f.ph*4)*0.7, Sc.home[1]+Math.sin(a*1.7)*0.9+Math.sin(f.ph*5)*0.5, Sc.home[2]+Math.sin(a)*1.2+Math.sin(f.ph*6)*0.5];
+          /* stay with the school: toward its middle, apart from neighbours */
+          tg[0]=tg[0]*0.7+Sc.c[0]*0.3; tg[1]=tg[1]*0.7+Sc.c[1]*0.3; tg[2]=tg[2]*0.7+Sc.c[2]*0.3; }
+        else if(f.st==="anem"){ const h=f.home;
+          if(f.role===0 && dist<3.2 && f.cool<=0){ f.st="chase"; f.t=0; f.cool=6; }
+          const hide = f.role===1 && dist<3.5;
+          tg = hide ? [h[0]+Math.cos(f.t*2)*0.15, h[1]-0.55, h[2]] : [h[0]+Math.cos(f.t*0.9+f.ph)*0.55, h[1]+0.2+Math.sin(f.t*1.3+f.ph)*0.18, h[2]+Math.sin(f.t*0.9+f.ph)*0.35];
+          spd*=0.7; arrive=0.6; }
+        else if(f.st==="chase"){ /* out at him, a wiggle in his face, back home */
+          const away=[p[0]-PX, p[1]-PU, p[2]-PD], al=Math.hypot(...away)||1;
+          tg=[PX+away[0]/al*1.2, PU+away[1]/al*1.2+0.2, PD+away[2]/al*1.2]; spd*=1.6; face=[PX,PU,PD];
+          if(f.t>1.6 || Math.abs(PX-f.home[0])>6){ f.st="anem"; f.t=0; } }
+        else if(f.st==="wander"){
+          if(!f.tgt || f.t>8){ const pool=graze.filter(q=>Math.abs(q[0]-f.terr)<11); const q=pool.length ? pool[Math.floor(Math.random()*pool.length)] : [f.terr+U(Math.random,-6,6), 4, R.GY+3]; f.tgt=[q[0], q[2]+(f.sp==="parrot"?0.2:0.4), q[1]-(f.sp==="parrot"?0.9:0.55)]; f.t=0; }
+          tg=f.tgt; spd*=0.75;
+          if(Math.hypot(p[0]-tg[0],p[1]-tg[1],p[2]-tg[2])<0.45){ f.st="graze"; f.t=0; f.dur=U(Math.random,2,4.5); }
+          if(dist<2.4){ f.st="flee"; f.t=0; }
+          else if(f.curious && dist<7 && f.cool<=0 && Math.random()<dtc*0.25){ f.st="look"; f.t=0; f.side=p[0]<PX?-1:1; } }
+        else if(f.st==="graze"){ /* nose to the coral, little bites */
+          tg=[f.tgt[0], f.tgt[1]+Math.sin(f.t*6)*0.03, f.tgt[2]+0.12*Math.max(0,Math.sin(f.t*3.2))]; spd*=0.4; arrive=0.4; face=[f.tgt[0], f.tgt[1]-0.1, f.tgt[2]+2];
+          if(f.sp==="parrot" && Math.sin(f.t*3.2)>0.98 && R.puffs && typeof crPuff==="function") crPuff(R.puffs, f.tgt[0], f.tgt[1], f.tgt[2]);
+          if(f.t>f.dur){ f.st="wander"; f.tgt=null; } if(dist<2.4){ f.st="flee"; f.t=0; } }
+        else if(f.st==="flee"){ const a=[p[0]-PX, p[1]-PU, p[2]-PD], al=Math.hypot(...a)||1; tg=[p[0]+a[0]/al*3, p[1]+a[1]/al*1.5+0.5, p[2]+Math.abs(a[2]/al)*3+1]; spd*=2.0; if(f.t>1.3){ f.st="wander"; f.tgt=null; } }
+        else if(f.st==="look"){ tg=[PX+f.side*2.3, PU+0.6, Math.max(1.6,PD+1.8)]; face=[PX,PU,PD]; spd*=0.8; arrive=0.8; if(f.t>3.2 || dist<1.6){ f.st="flee"; f.t=0; f.cool=14; } }
+        else if(f.st==="away"){ /* the big wrasse waits off in the blue until he reaches a mark */
+          f.root.visible=false; if(f.ti<f.trig.length && PX>f.trig[f.ti]){ f.ti++; f.st="in"; f.t=0; f.side=1; f.p=[PX+16, PU+7, 12]; f.v=[0,0,0]; f.root.visible=true; } }
+        else if(f.st==="in"){ tg=[PX+3.6, PU+1.3, 2.6]; spd*=1.0; arrive=2.5; if(Math.hypot(p[0]-tg[0],p[1]-tg[1],p[2]-tg[2])<0.6 || f.t>7){ f.st="hlook"; f.t=0; } }
+        else if(f.st==="hlook"){ tg=[PX+3.4, PU+1.2+Math.sin(f.t*0.8)*0.15, 2.6]; face=[PX,PU,PD]; spd*=0.4; arrive=1.5; if(f.t>3.0){ f.st="out"; f.t=0; } }
+        else if(f.st==="out"){ tg=[p[0]-14, p[1]+6, 16]; spd*=1.2; if(f.t>6){ f.st="away"; } }
+        /* steer toward the target: slow down coming in */
+        if(tg){ const dx=tg[0]-p[0], du=tg[1]-p[1], dd=tg[2]-p[2], L=Math.hypot(dx,du,dd)||1e-4, k=Math.min(1, L/arrive), sp=spd*k;
+          const des=[dx/L*sp, du/L*sp, dd/L*sp];
+          /* personal space round him: never through Fungo */
+          const ax=p[0]-PX, au=p[1]-PU, ad=p[2]-PD, aL=Math.hypot(ax,au,ad), keep=0.9+f.len*0.35;
+          if(aL<keep*1.4 && f.st!=="chase"){ const q=(keep*1.4-aL)/(keep*1.4)*spd*2.2; des[0]+=ax/(aL||1)*q; des[1]+=au/(aL||1)*q; des[2]+=ad/(aL||1)*q; }
+          /* apart from schoolmates and its mate */
+          if(f.school){ for(const o of f.school.f){ if(o===f) continue; const ox=p[0]-o.p[0], ou=p[1]-o.p[1], od=p[2]-o.p[2], oL=ox*ox+ou*ou+od*od; if(oL<0.2 && oL>1e-6){ const q=0.6/Math.sqrt(oL); des[0]+=ox*q; des[1]+=ou*q; des[2]+=od*q; } } }
+          if(f.mate){ const o=f.mate, ox=p[0]-o.p[0], ou=p[1]-o.p[1], od=p[2]-o.p[2], oL=Math.hypot(ox,ou,od); if(oL<1.8 && oL>1e-4){ des[0]+=ox/oL*1.6; des[1]+=ou/oL*0.6; des[2]+=od/oL*1.6; } }
+          /* look ahead: an obstacle in the way turns it before it gets there */
+          if(R.obst){ const lx=p[0]+f.v[0]*0.6, lu=p[1]+f.v[1]*0.6, ld=p[2]+f.v[2]*0.6, rad=f.len*0.35;
+            for(const o of R.obst){ if(o.col){ if(lu<o.u0||lu>o.u1) continue; const ox=lx-o.x, od=ld-o.d, oL=Math.hypot(ox,od), m=o.r+rad+0.3; if(oL<m){ const q=(m-oL)/m*spd*2; des[0]+=ox/(oL||1)*q; des[2]+=od/(oL||1)*q; } continue; }
+              const ox=lx-o.x, ou=lu-o.u, od=ld-o.d, oL=Math.hypot(ox,ou,od), m=o.r+rad+0.3; if(oL<m){ const q=(m-oL)/m*spd*2; des[0]+=ox/(oL||1)*q; des[1]+=ou/(oL||1)*q; des[2]+=od/(oL||1)*q; } } }
+          const acc=f.sp==="anth" ? 6 : f.sp==="hump" ? 1.6 : 3.2;
+          for(let i=0;i<3;i++) f.v[i]+=(des[i]-f.v[i])*Math.min(1,acc*dtc); }
+        else for(let i=0;i<3;i++) f.v[i]*=Math.max(0,1-3*dtc);
+        const ox=p[0], od=p[2]; p[0]+=f.v[0]*dtc; p[1]+=f.v[1]*dtc; p[2]+=f.v[2]*dtc;
+        /* nor inside another fish: push apart by their body lengths */
+        for(const o of R.fish){ if(o===f || !o.root.visible) continue; const k=(f.len+o.len)*(f.sp===o.sp && f.st==="school" ? 0.32 : 0.45), ex=p[0]-o.p[0], eu=p[1]-o.p[1], ed=p[2]-o.p[2], eL=Math.hypot(ex,eu,ed);
+          if(eL<k){ const m=(k-eL)*0.5/(eL||1e-3); p[0]+=ex*m; p[1]+=eu*m; p[2]+=ed*m; } }
+        /* the hard rule: never inside a piece of the reef or the sand */
+        if(R.clear){ const q=R.clear(p[0], p[1], p[2], f.len*0.32); p[0]=q[0]; p[1]=q[1]; p[2]=q[2]; }
+        /* turn to where it's going (or to what it's looking at), lean into turns, nose up or down with its climb */
+        const vh=Math.hypot(f.v[0], f.v[2]), spN=Math.hypot(f.v[0],f.v[1],f.v[2]);
+        let yawT=f.yaw; if(face){ yawT=Math.atan2(face[2]-p[2], face[0]-p[0]); } else if(vh>0.08) yawT=Math.atan2(f.v[2], f.v[0]);
+        let dy=yawT-f.yaw; while(dy>Math.PI) dy-=6.2832; while(dy<-Math.PI) dy+=6.2832; const turn=Math.max(-3.5,Math.min(3.5,dy*4)); f.yaw+=turn*dtc;
+        const pitchT=Math.max(-0.5,Math.min(0.5, Math.atan2(f.v[1], Math.max(0.2,vh))*0.7)); f.pitch+=(pitchT-f.pitch)*Math.min(1,4*dtc);
+        f.roll+=(Math.max(-0.45,Math.min(0.45,-turn*0.12))-f.roll)*Math.min(1,3*dtc);
+        f.root.position.set(p[0]*TL, p[1]*TL, -p[2]*TL); f.root.rotation.set(f.roll, f.yaw, f.pitch, "YZX");
+        const e=Math.min(1.6, spN/(f.S.sp*0.8)); f.bm.uniforms.uFish.value.x=f.S.amp*(0.35+0.65*e); f.bm.uniforms.uFish.value.y=f.S.fr*(0.55+0.6*e);
+        f.fm.uniforms.uFish.value.x=f.bm.uniforms.uFish.value.x; f.fm.uniforms.uFish.value.y=f.bm.uniforms.uFish.value.y;
+        f.flap+=dtc*(5+e*5); for(const P_ of f.pecs){ P_.pv.rotation.set(0.15*Math.sin(f.flap+1), P_.s*(0.35+0.35*Math.sin(f.flap)), 0); } }
+    }
     /* far off: the turtle gliding, the manta flying, the whale shark */
     if(R.turtle){ const a=t*0.022, cx=W*0.5+Math.cos(a)*W*0.6, cd=17+Math.sin(a)*3, cu=GY_REEF()+9+Math.sin(t*0.15)*1.5;
       R.turtle.g.position.set(cx*TL, cu*TL, -cd*TL); R.turtle.g.rotation.set(0, Math.atan2(Math.cos(a)*3, -Math.sin(a)*W*0.6), Math.sin(t*0.3)*0.06);
@@ -49663,10 +49903,10 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
       if(THEME()==="reef" && rfPiece("rf2_props","barrel",M.cap)){
         /* (v624, Eric: "bouncy coral/sponges") THE REEF'S BOUNCES, in turn: a giant barrel sponge and a giant brain coral (Blender:
            rf2_props, rf_coral). The bounce lifts to the top of each, so he lands on the rim / the dome */
-        const k=(window.__rfB=(window.__rfB||0)+1)%2, sc=k?0.72:1.9;
-        const mm=lit({clay:1, vcol:true, tint:k?[1.0,0.58,0.44]:[1.0,0.84,0.40], bump:k?2.0:2.5, glow:0.18});
-        const m=rfPiece(k?"rf2_props":"rf_coral", k?"barrel":"brain", mm);
-        if(m){ m.scale.setScalar(TL*sc); m.rotation.y=(s.x*0.37)%6.28; g.add(m); s.lift=(k?2.2:0.6)*sc*TL-24; }
+        const k=(window.__rfB=(window.__rfB||0)+1)%2, sc=k?0.72:1.0;
+        const mm=lit({clay:1, vcol:true, tint:k?[1.0,0.58,0.44]:[1.0,1.0,1.0], bump:k?2.0:1.6, glow:0.18});
+        const m=rfPiece(k?"rf2_props":"rf3_reef", k?"barrel":"r3_brain", mm);
+        if(m){ m.scale.setScalar(TL*sc); m.rotation.y=(s.x*0.37)%6.28; g.add(m); s.lift=(k?2.2:1.0)*sc*TL-24; }
         g.userData.sc=1;
       } else if(THEME()==="toy" || THEME()==="living"){
         /* A TOY DRUM: red shell, white skin, gold cord zigzagging round it */
