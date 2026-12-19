@@ -49890,7 +49890,9 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     if(renderer.getPixelRatio()!==pr) renderer.setPixelRatio(pr);
     const w=innerWidth, h=innerHeight;
     const sz=renderer.getSize(new T3.Vector2());
-    if(sz.x!==w || sz.y!==h) renderer.setSize(w, h, false);
+    /* (v1167, iPhone 17 Home Screen app stretched tall) the canvas's CSS size is set to exactly the size it draws at; it was 100vw x 100vh,
+       which on a Home Screen web app can be taller than innerHeight, so the picture was stretched */
+    if(sz.x!==w || sz.y!==h || el.style.height!==h+'px' || el.style.width!==w+'px') renderer.setSize(w, h, true);
     const vh = viewH/(cam.z||1)*(THEME()==='car' ? (window.__carZoom||1) : 1), cx0 = cam.x+viewW/2, cy0 = cam.y+viewH/2;   /* (v285) outside the car the camera stands clear of it */
     /* (v657, Eric: inside the car "a normal camera view") the normal lens, kept on him */
     const kIn = THEME()==='car' ? (window.__carInK||0) : 0, cx = cx0 + ((player.x+player.w/2) - cx0)*kIn, cy = cy0;   /* (v658) the camera keeps its height: lowered onto him it sank into the seat and floor */
