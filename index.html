@@ -7366,6 +7366,7 @@ function wnSledAt(t){ const A=WN_PARAMS.sled.path, f=Math.max(0, Math.min(A.leng
     Object.assign(WN, { t:0, ride:null, prevFoot:0, inert:0, fx:[], safe:null, camK:0, camZ:0.87, lead:0, wasG:false, pvx:0, onIce:false, nlit:0, maxX:0, fenceX:0, fenceN:0, finale:0, prints:[], stepD:0, foot:0, kickT:0, wt:5, snow:1 });
     WN.baby=P.baby.map(B=>Object.assign({}, B, { lit:false, litT:0, sh:0, shV:0, cool:0 }));
     WN.pile=P.pile.map(p=>Object.assign({}, p, { gone:false, t:0, orbs:[] }));
+    WN.fill=(P.rock||[]).map(R=>({ x:R.c+R.w/2, w:R.w, gone:false, t:0 }));   /* (v1172) the snow packed under each pond pad: it bursts as he runs into it */
     WN.bough=P.bough.map(b=>Object.assign({}, b, { dumped:false, t:0 }));
     WN.tree={}; for(const T of P.trees) WN.tree[T.id]={ lit:0, n:P.bough.filter(b=>b.tree===T.id).length };
     WN.floe=P.floe.map((F,i)=>({ x:F.x, w:F.w, row:F.row, y:F.row, dx:0, dy:0, vx:0, sink:0, sinkV:0, tilt:0, tiltV:0, ph:i*2.1, k:"floe" }));
@@ -7490,6 +7491,11 @@ function wnCamHook(){ if(window.__camFocus && window.__camFocus.__wn) return; co
     for(const p of WN.pile){ if(p.gone){ p.t+=dt; continue; }
       if(onPath && !entry && Math.abs(col-p.x)<p.r*0.72 && foot/TILE>p.row-p.r*0.95 && player.y/TILE<p.row+0.2){ p.gone=true; p.t=0; for(const s of p.orbs) s.hid=false; sfx("wnPoof"); squashKick(-7); player.vx*=0.72;
         WN.fx.push({k:"burst", x:p.x, y:p.row-p.r*0.4, r:p.r, t:0, dir:player.vx>=0 ? 1 : -1}); } }
+    /* (v1172, Eric: "snow that puffs and disappears like ... the rest of the level") the snow under a pond pad bursts as he runs into it,
+       the way a pile does, and leaves the curved hollow under the pad; standing on the pad does not touch it */
+    for(const f of (WN.fill||[])){ if(f.gone){ f.t+=dt; continue; }
+      const gr=wnRow(f.x); if(onPath && !entry && Math.abs(col-f.x)<f.w/2+1.15 && foot/TILE>gr-1.2){ f.gone=true; f.t=0; sfx("wnPoof"); squashKick(-7); player.vx*=0.8;
+        WN.fx.push({k:"burst", x:f.x, y:gr-0.9, r:1.4, t:0, dir:player.vx>=0 ? 1 : -1}); } }
     /* ---------- BOUGHS: the snow on one comes down when he lands on it; the tree lights that far up ---------- */
     if(onPath && player.grounded && !WN.ride){ const rf=Math.floor((foot+2)/TILE), c=Math.floor(cx/TILE);
       for(const b of WN.bough){ if(b.dumped){ continue; } if(rf===b.row && c>=b.c0 && c<=b.c1){ b.dumped=true; b.t=0; sfx("wnDump"); WN.fx.push({k:"dump", x:(b.c0+b.c1+1)/2, y:b.row, w:b.c1-b.c0+1, t:0, id:b.id});
@@ -16025,7 +16031,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1171 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1172 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -41663,32 +41669,47 @@ void main(){
          hole so the platform isn't floating") THE PADS ON THE POND stand on drifted snow now, not a boulder he walks through: a bank of
          snow behind his path rises and sweeps over to hold the pad, its underside hollowed in a smooth curve where he passes, so the
          way through is open and the pad is held up. (The boulders are hidden; the pads stay as they were.) */
-      { const rocks=gp.children.filter(m=>m.userData.mat==="wn_rock"), boxes=[];
+      { const rocks=gp.children.filter(m=>m.userData.mat==="wn_rock"), boxes=[], RK=P.rock||[];
         for(const m of rocks){ const pa=m.geometry.attributes.position.array; const parts={};
-          for(let i=0;i<pa.length;i+=3){ const x=pa[i], k=(P.rock||[]).reduce((b,R,j)=>Math.abs(x-(R.c+R.w/2))<Math.abs(x-((P.rock[b]||{c:1e9,w:0}).c+(P.rock[b]||{w:0}).w/2))?j:b, 0);
-            const B=parts[k]||(parts[k]={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9}); B.x0=Math.min(B.x0,x); B.x1=Math.max(B.x1,x); B.y0=Math.min(B.y0,pa[i+1]); B.y1=Math.max(B.y1,pa[i+1]); B.z0=Math.min(B.z0,pa[i+2]); B.z1=Math.max(B.z1,pa[i+2]); }
+          for(let i=0;i<pa.length;i+=3){ const x=pa[i]; let k=0, bd=1e9; RK.forEach((R,j)=>{ const dd=Math.abs(x-(R.c+R.w/2)); if(dd<bd){ bd=dd; k=j; } });
+            const B=parts[k]||(parts[k]={k, x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9}); B.x0=Math.min(B.x0,x); B.x1=Math.max(B.x1,x); B.y0=Math.min(B.y0,pa[i+1]); B.y1=Math.max(B.y1,pa[i+1]); B.z0=Math.min(B.z0,pa[i+2]); B.z1=Math.max(B.z1,pa[i+2]); }
           for(const k in parts) boxes.push(parts[k]); m.visible=false; }
-        K.archs=[];
-        for(const B of boxes){ const xa=B.x0-0.15, xb=B.x1+0.15, y0=B.y0-0.25, y1=B.y1-0.05, dF=Math.min(-B.z1, -1.05)-0.05, dB=Math.max(-B.z0, 1.7)+0.5, dIn=0.95, ry=y1-0.12-y0, rd=dIn-dF;
-          /* the profile across the path (depth, height), from the bank's foot behind, up and over, to the pad's front edge, then the hollow back down */
-          const prof=[]; const NB=8, NT=6, NA=18;
-          for(let i=0;i<=NB;i++){ const t=i/NB, a=t*Math.PI/2; prof.push([dB-0.55*Math.sin(a)*Math.sin(a)-0.1*t, y0+(y1-y0)*Math.sin(a), 0.75+0.25*t]); }
-          for(let i=1;i<=NT;i++){ const t=i/NT; prof.push([dB-0.65+(dF+0.25-(dB-0.65))*t, y1+0.06*Math.sin(t*Math.PI), 1]); }
-          prof.push([dF-0.08, y1-0.10, 1]); prof.push([dF-0.12, y1-0.28, 1]); prof.push([dF-0.04, y1-0.44, 0.95]);   /* a rolled lip of snow along the front */
-          for(let i=1;i<=NA;i++){ const th=i/NA*Math.PI/2; prof.push([dF+0.04+(rd-0.04)*Math.sin(th), y0+(ry-0.4)*Math.cos(th), 0.9-0.35*Math.pow(Math.sin(th),0.6)]); }
-          const NU=26, nv=prof.length, n=(NU+1)*nv, Pp=new Float32Array(n*3), Nn=new Float32Array(n*3), Uu=new Float32Array(n*2), Cc=new Float32Array(n*3), Aa=new Float32Array(n), X=[];
-          for(let iu=0;iu<=NU;iu++){ const u=iu/NU, x=xa-0.55+(xb-xa+1.1)*u, eu=Math.min(1, Math.min(x-(xa-0.55), (xb+0.55)-x)/1.1), e=Math.sqrt(Math.max(0,Math.sin(Math.min(1,eu)*Math.PI/2)));
-            for(let iv=0;iv<nv;iv++){ const [d,y,ao]=prof[iv], k=iu*nv+iv, wob=0.05*Math.sin(x*3.1+iv*0.7)*Math.sin(iv*0.45);
-              const dd=dIn+(d-dIn)*e+wob, yy=y0+(y-y0)*(0.35+0.65*e);
-              Pp[k*3]=x; Pp[k*3+1]=yy; Pp[k*3+2]=-dd; Uu[k*2]=x/3; Uu[k*2+1]=(iv/nv)*2.2; const g=0.95+0.04*Math.sin(x*2.3+iv), cave=iv>NB+NT+3 ? Math.pow((iv-NB-NT-3)/NA,0.8) : 0; Cc[k*3]=(0.95-0.16*cave)*g; Cc[k*3+1]=(0.97-0.10*cave)*g; Cc[k*3+2]=1.0*g; Aa[k]=ao*(0.8+0.2*e); } }
+        boxes.sort((a,b)=>a.k-b.k); K.archs=[]; K.fills=[]; window.__archDbg=[];
+        /* a lofted surface along x from a profile (depth, height, shade); normals turned to face out from the profile's middle */
+        const loft=(prof, xa, xb, endTaper, cave0, pivot)=>{ const NU=26, nv=prof.length, n=(NU+1)*nv, Pp=new Float32Array(n*3), Nn=new Float32Array(n*3), Uu=new Float32Array(n*2), Cc=new Float32Array(n*3), Aa=new Float32Array(n), X=[];
+          let cd=0, cy=0; for(const q of prof){ cd+=q[0]; cy+=q[1]; } cd/=nv; cy/=nv; const CEN=[];
+          for(let iu=0;iu<=NU;iu++){ const u=iu/NU, x=xa+(xb-xa)*u, eu=Math.min(1, Math.min(x-xa, xb-x)/1.1), e=endTaper ? Math.sqrt(Math.max(0,Math.sin(Math.min(1,eu)*Math.PI/2))) : 1;
+            for(let iv=0;iv<nv;iv++){ const [d,y,ao,clr]=prof[iv], k=iu*nv+iv, wob=0.04*Math.sin(x*3.1+iv*0.7)*Math.sin(iv*0.45);
+              let dd=pivot[0]+(d-pivot[0])*e+wob, yy=(clr && d<0.95) ? y : pivot[1]+(y-pivot[1])*(0.35+0.65*e);   /* over his way it keeps its height and only draws back */
+              if(clr && dd<0.95 && dd>-1.0) yy=Math.max(yy, clr);   /* never down into the space he walks through */
+              Pp[k*3]=x; Pp[k*3+1]=yy; Pp[k*3+2]=-dd; Uu[k*2]=x/3; Uu[k*2+1]=(iv/nv)*2.2;
+              const g=0.95+0.04*Math.sin(x*2.3+iv), cave=(cave0>=0 && iv>=cave0) ? Math.pow((iv-cave0)/Math.max(1,nv-1-cave0),0.8) : 0; Cc[k*3]=(0.95-0.16*cave)*g; Cc[k*3+1]=(0.97-0.10*cave)*g; Cc[k*3+2]=1.0*g; Aa[k]=ao*(0.8+0.2*e); }
+            CEN.push([pivot[0]+(cd-pivot[0])*e, pivot[1]+(cy-pivot[1])*(0.35+0.65*e)]); }
           for(let iu=0;iu<NU;iu++) for(let iv=0;iv<nv-1;iv++){ const a_=iu*nv+iv, b_=a_+nv; X.push(a_, a_+1, b_, a_+1, b_+1, b_); }
-          /* normals from the grid */
           for(let iu=0;iu<=NU;iu++) for(let iv=0;iv<nv;iv++){ const k=iu*nv+iv, ku0=Math.max(0,iu-1)*nv+iv, ku1=Math.min(NU,iu+1)*nv+iv, kv0=iu*nv+Math.max(0,iv-1), kv1=iu*nv+Math.min(nv-1,iv+1);
             const ax=Pp[ku1*3]-Pp[ku0*3], ay=Pp[ku1*3+1]-Pp[ku0*3+1], az=Pp[ku1*3+2]-Pp[ku0*3+2], bx=Pp[kv1*3]-Pp[kv0*3], by=Pp[kv1*3+1]-Pp[kv0*3+1], bz=Pp[kv1*3+2]-Pp[kv0*3+2];
-            let nx=-(ay*bz-az*by), ny=-(az*bx-ax*bz), nz=-(ax*by-ay*bx); const l=Math.hypot(nx,ny,nz)||1; Nn[k*3]=nx/l; Nn[k*3+1]=ny/l; Nn[k*3+2]=nz/l; }
+            let nx=ay*bz-az*by, ny=az*bx-ax*bz, nz=ax*by-ay*bx; const l=Math.hypot(nx,ny,nz)||1; nx/=l; ny/=l; nz/=l;
+            const C_=CEN[iu], oy=Pp[k*3+1]-C_[1], oz=Pp[k*3+2]-(-C_[0]); if(ny*oy+nz*oz<0){ nx=-nx; ny=-ny; nz=-nz; } Nn[k*3]=nx; Nn[k*3+1]=ny; Nn[k*3+2]=nz; }
           const g=new T3.BufferGeometry(); g.setAttribute("position", new T3.BufferAttribute(Pp,3)); g.setAttribute("normal", new T3.BufferAttribute(Nn,3)); const ua=new T3.BufferAttribute(Uu,2); g.setAttribute("auv", ua); g.setAttribute("uv", ua);
           g.setAttribute("acol", new T3.BufferAttribute(Cc,3)); g.setAttribute("aao", new T3.BufferAttribute(Aa,1)); g.setIndex(X);
-          const am=new T3.Mesh(g, snowM); am.userData.mat="wn_archsnow"; am.userData.noGround=true; am.frustumCulled=false; gp.add(am); K.archs.push(am); } }
+          const m=new T3.Mesh(g, snowM); m.userData.noGround=true; m.frustumCulled=false; gp.add(m); return m; };
+        for(const B of boxes){ const R=RK[B.k]||{c:(B.x0+B.x1)/2-1, w:2}, gy=B.y0+0.22, y0=B.y0-0.25, y1=B.y1-0.05, dF=Math.min(-B.z1, -1.05)-0.05, dB=Math.max(-B.z0, 1.7)+0.5, dIn=0.95;
+          const clr=gy+1.6, lipB=Math.max(clr, y1-0.44), ry=lipB-y0, rd=dIn-dF, xa=B.x0-0.7, xb=B.x1+0.7;
+          const arch=[]; const NA=16; for(let i=1;i<=NA;i++){ const th=i/NA*Math.PI/2; arch.push([dF+0.04+(rd-0.04)*Math.sin(th), y0+ry*Math.cos(th), 0.9-0.35*Math.pow(Math.sin(th),0.6), clr]); }
+          /* the bank that stays: up from its foot behind, over, the rolled lip along the front, then the hollow back down */
+          const shell=[]; const NB=8, NT=6;
+          for(let i=0;i<=NB;i++){ const t=i/NB, a=t*Math.PI/2; shell.push([dB-0.55*Math.sin(a)*Math.sin(a)-0.1*t, y0+(y1-y0)*Math.sin(a), 0.75+0.25*t, 0]); }
+          for(let i=1;i<=NT;i++){ const t=i/NT; shell.push([dB-0.65+(dF+0.25-(dB-0.65))*t, y1+0.06*Math.sin(t*Math.PI), 1, 0]); }
+          shell.push([dF-0.08, y1-0.10, 1, 0], [dF-0.12, (y1+lipB)/2, 1, 0], [dF-0.04, lipB, 0.95, 0]);
+          for(const q of shell) if(q[0]<0.95) q[3]=clr;
+          const cave0=shell.length; for(const q of arch) shell.push(q);
+          K.archs.push(loft(shell, xa, xb, true, cave0, [dB, y0]));
+          /* the packed snow that fills the hollow until he bursts it: one of the level's own snow piles (the ones that burst), stretched to fill the space under the pad */
+          { const src=(K.pile||[]).find(Boolean), sm=src && src.children[0]; if(sm){ const pa=sm.geometry.attributes.position.array; let bx0=1e9,bx1=-1e9,by0=1e9,by1=-1e9,bz0=1e9,bz1=-1e9;
+              for(let i=0;i<pa.length;i+=3){ bx0=Math.min(bx0,pa[i]); bx1=Math.max(bx1,pa[i]); by0=Math.min(by0,pa[i+1]); by1=Math.max(by1,pa[i+1]); bz0=Math.min(bz0,pa[i+2]); bz1=Math.max(bz1,pa[i+2]); }
+              const W_=(B.x1-B.x0)+1.0, H_=(y1+0.12)-(gy-0.15), D_=(dIn+0.35)-(dF-0.35), sx=W_/(bx1-bx0), sy=H_/(by1-by0), sz=D_/(bz1-bz0), cx=(B.x0+B.x1)/2, cz=-((dIn+0.35)+(dF-0.35))/2;
+              const fm=new T3.Mesh(sm.geometry, snowM); fm.scale.set(sx,sy,sz); fm.position.set(cx-(bx0+bx1)/2*sx, (gy-0.15)-by0*sy, cz-(bz0+bz1)/2*sz); fm.userData.noGround=true; fm.userData.mat="wn_fill"; fm.frustumCulled=false; gp.add(fm); K.fills.push(fm); } }
+          window.__archDbg.push({k:B.k, gy:+gy.toFixed(2), y1:+y1.toFixed(2), clr:+clr.toFixed(2), lipB:+lipB.toFixed(2), dF:+dF.toFixed(2), x:[+xa.toFixed(1), +xb.toFixed(1)]}); } }
       /* what is left is in place: the fence, the boulders, the mailbox. The snow packed on the rails and the boulders is ground */
       gp.scale.setScalar(TL); gp.traverse(o=>{ if(o.isMesh){ o.frustumCulled=true; o.userData.noGround = o.userData.mat!=="wn_pad"; } }); K.grp.add(gp); K.props=gp;
     }
@@ -41776,6 +41797,7 @@ void main(){
         if(R.sk>0){ R.sk=Math.max(0, R.sk-dt/0.22); for(const m of R.snow){ m.scale.setScalar(Math.max(0.001, R.sk)*TL); if(R.sk<=0) m.visible=false; } } }
       R.mat.uniforms.uN.value=R.on; });
     /* ---------- the piles ---------- */
+    (O.fill||[]).forEach((f,i)=>{ const m=K.fills && K.fills[i]; if(!m) return; m.visible=!f.gone || f.t<0.05; });
     (O.pile||[]).forEach((p,i)=>{ const pv=K.pile && K.pile[i]; if(!pv) return; if(p.gone){ const k=Math.max(0, 1-p.t/0.12); pv.scale.setScalar(Math.max(0.001, k)*pv.userData.s0); pv.visible=k>0; } else { pv.visible=true; pv.scale.setScalar(pv.userData.s0); } });
     /* ---------- the snowman: squashed when he is bounced on, his head turning to watch ---------- */
     if(K.man && O.man){ const M_=O.man, sq=M_.sq||0, S=P.snowman; K.man.sq.scale.set(1+sq*0.03, 1-sq*0.04, 1+sq*0.03);
