@@ -9,6 +9,7 @@ sys.path.insert(0,'/home/claude/lob'); sys.path.insert(0,'/home/claude/reef3')
 from crust import Rig, g, acc
 from reeflib import noise3
 from glw import write
+from limbs import chain_tube
 TAU=2*math.pi
 def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 def C(*a): return np.array(a,float)
@@ -102,6 +103,12 @@ def limb_seg(mb, J0, J1, r0, r1, colf, flat=0.7, curve=None, n=14, sides=16, tip
     tube(mb, pts, rad, sides=sides, flat=flat, colf=colf, upref=upref)
     if knuckle: sphere(mb, J1, knuckle[0]*0.9, knuckle[1])
 
+def put_chain(res, Mmap, prefix, extra=None):
+    for own,(P,F,Cc) in res.items():
+        mb=MB(); mb.add(P,F,Cc)
+        if extra and own in extra:
+            for fn in extra[own]: fn(mb)
+        emit(prefix, own, mb, Mmap[own if own in Mmap else 'body']['W'])
 # ================================================================ CRAB
 def build_crab():
     r=Rig('crab'); W,M=measure(r); old=r.posed('idle',0)
@@ -141,54 +148,45 @@ def build_crab():
     mb=MB(); 
     for sx in (1,-1): sphere(mb,(0.10*sx,0.66,0.58),0.13,C(0.95,0.78,0.60),scale=(0.75,0.35,0.6))
     P,F_,Cc=mb.get(); mb2=MB(); mb2.add(P,F_,np.c_[Cc,np.full(len(P),0.8)]); emit('cr_','mouth',mb2,M['mouth']['W'])
-    # ---- eyes ----
+    # ---- eyes: a stalk from inside the shell, the eye on its end ----
     for s_ in 'LR':
-        m=M['eye'+s_]; mb=MB(); J=m['J']; E=J+m['ax']*m['L']*0.85
-        tube(mb, bez(J,(J+E)/2,E,8), np.linspace(0.055,0.045,8), sides=12, colf=lambda P,T: np.c_[np.tile(C(0.88,0.38,0.14),(len(P),1)),np.ones(len(P))])
-        sphere(mb, E+m['ax']*0.03, 0.075, np.r_[C(0.05,0.04,0.04),1.0])
-        emit('cr_','eye'+s_,mb,m['W'])
-    # ---- walking legs: flattened, banded, knuckled, pointed ----
-    def legcol(tint):
-        def f(P,T):
-            band=ss(0.86,0.99,T[:,0])
-            c=mixc(np.tile(tint,(len(P),1)), C(0.95,0.55,0.25), band*0.5)
-            c=mixc(c, C(0.98,0.80,0.55), ss(-0.3,-0.9,np.cos(T[:,1]))*0.35)      # paler underneath
-            c=detail(P,c,9,0.12,14); return np.c_[c, 0.75+0.25*np.cos(T[:,1])**2]
-        return f
+        m=M['eye'+s_]; J=m['J']; E=J+m['ax']*m['L']*0.85
+        res=chain_tube([J-m['ax']*0.18, J, (J+E)/2, E], [0.06,0.055,0.05,0.045], ['eye'+s_]*3, sides=12, colf=lambda P,T: np.c_[np.tile(C(0.88,0.38,0.14),(len(P),1)),np.ones(len(P))])
+        put_chain(res, M, 'cr_', {'eye'+s_:[lambda mb,E=E,ax=m['ax']: sphere(mb, E+ax*0.03, 0.075, np.r_[C(0.05,0.04,0.04),1.0])]})
+    # ---- walking legs: ONE smooth surface from inside the shell to the tip, through every joint ----
+    def legcol(P,T):
+        c=np.tile(C(0.80,0.24,0.10),(len(P),1))
+        c=mixc(c, C(0.98,0.80,0.55), ss(-0.3,-0.9,np.cos(T[:,1]))*0.35)
+        c=mixc(c, C(0.20,0.10,0.05), ss(0.90,1.0,T[:,0]))
+        return np.c_[detail(P,c,9,0.12,14), 0.75+0.25*np.cos(T[:,1])**2]
     for s_ in 'LR':
         for k in range(4):
-            ch=['leg%s%d%s'%(s_,k,x) for x in 'abc']
-            for i,nm in enumerate(ch):
-                m=M[nm]; mb=MB(); J0=m['J']
-                if i<2:
-                    J1=M[ch[i+1]]['J']; r0=[0.105,0.085][i]; r1=[0.085,0.062][i]
-                    limb_seg(mb,J0,J1,r0,r1,legcol(C(0.80,0.24,0.10)),flat=0.58,knuckle=(r1,np.r_[C(0.82,0.30,0.12),0.85]))
-                else:
-                    J1=J0+m['ax']*m['L']*1.02
-                    limb_seg(mb,J0,J1,0.062,0.0,lambda P,T: np.c_[mixc(np.tile(C(0.85,0.30,0.12),(len(P),1)),C(0.20,0.10,0.05),ss(0.65,1.0,T[:,0])),np.ones(len(P))],flat=0.7,tip=True,curve=np.array([0,0,0.0]))
-                emit('cr_',nm,mb,m['W'])
-    # ---- claws ----
+            a,b,c=[M['leg%s%d%s'%(s_,k,x)] for x in 'abc']
+            dA=(b['J']-a['J']); dA/=np.linalg.norm(dA); tip=c['J']+c['ax']*c['L']*1.02
+            knots=[a['J']-dA*0.28, a['J'], (a['J']+b['J'])/2, b['J'], (b['J']+c['J'])/2, c['J'], (c['J']+tip)/2, tip]
+            radii=[0.11,0.105,0.11,0.085,0.09,0.062,0.045,0.003]
+            own=['leg%s%da'%(s_,k)]*3+['leg%s%db'%(s_,k)]*2+['leg%s%dc'%(s_,k)]*2
+            put_chain(chain_tube(knots,radii,own,sides=16,flat=0.6,colf=legcol), M, 'cr_')
+    # ---- claws: arm, wrist, swollen palm running into the fixed finger, all one surface; the moving finger grows out of the palm ----
+    red=C(0.86,0.24,0.10)
+    def clawcol(P,T):
+        cc=np.tile(red,(len(P),1)); cc=mixc(cc,C(0.98,0.62,0.36),ss(-0.2,0.6,-np.cos(T[:,1]))*0.35)
+        cc=mixc(cc,C(0.12,0.07,0.05),ss(0.80,0.93,T[:,0])); cc=mixc(cc,C(0.96,0.90,0.78),ss(0.95,1.0,T[:,0]))
+        return np.c_[detail(P,cc,13,0.16,10),0.8+0.2*np.cos(T[:,1])**2]
     for s_ in 'LR':
         a,b,c,d=[M['cl%s%s'%(s_,x)] for x in 'abcd']
-        red=C(0.86,0.24,0.10)
-        def clawcol(P,T,dark=False):
-            cc=np.tile(red,(len(P),1)); cc=mixc(cc,C(0.98,0.62,0.36),ss(-0.2,0.6,-np.cos(T[:,1]))*0.35)   # paler underneath
-            cc=detail(P,cc,13,0.16,10); return np.c_[cc,0.8+0.2*np.cos(T[:,1])**2]
-        mb=MB(); limb_seg(mb,a['J'],b['J'],0.10,0.12,clawcol,flat=0.7,knuckle=(0.12,np.r_[red,0.85])); emit('cr_','cl%sa'%s_,mb,a['W'])
-        mb=MB(); limb_seg(mb,b['J'],c['J'],0.13,0.15,clawcol,flat=0.8,n=8,knuckle=(0.15,np.r_[red,0.85])); emit('cr_','cl%sb'%s_,mb,b['W'])
-        # the hand: a swollen palm, then the fixed finger curving toward the moving one
-        mb=MB(); J=c['J']; ax=c['ax']; L=c['L']; off=(d['J']-J); off=off-ax*(off@ax)
-        palm_end=J+ax*L*0.48+off*0.25
-        pts=bez(J-ax*0.08, J+ax*L*0.22+off*0.12, palm_end, 14); t=np.linspace(0,1,14)
-        tube(mb, pts, 0.17+0.14*np.sin(np.clip(t*1.15,0,1)*math.pi)**0.7, sides=22, flat=0.62, colf=clawcol, upref=off/ (np.linalg.norm(off)+1e-9))
-        ft=J+ax*L*1.02+off*0.62
-        def fingercol(P,T): 
-            cc=mixc(np.tile(red,(len(P),1)),C(0.12,0.07,0.05),ss(0.35,0.75,T[:,0])); cc=mixc(cc,C(0.96,0.90,0.78),ss(0.86,1.0,T[:,0])); return np.c_[cc,np.ones(len(P))]
-        tube(mb, bez(palm_end-ax*0.06-off*0.12, palm_end+ax*L*0.28-off*0.10, ft, 12), 0.12*(1-np.linspace(0,1,12))**0.85+0.006, sides=14, flat=0.65, colf=fingercol)
-        emit('cr_','cl%sc'%s_,mb,c['W'])
-        mb=MB(); Jd=d['J']; tipd=Jd+d['ax']*d['L']*1.02-off*0.40
-        tube(mb, bez(Jd, Jd+d['ax']*d['L']*0.55+off*0.12, tipd, 14), 0.10*(1-np.linspace(0,1,14))**0.85+0.006, sides=14, flat=0.65, colf=fingercol)
-        sphere(mb, Jd, 0.085, np.r_[red,0.9]); emit('cr_','cl%sd'%s_,mb,d['W'])
+        J=c['J']; ax=c['ax']; L=c['L']; off=(d['J']-J); off=off-ax*(off@ax)
+        dA=(b['J']-a['J']); dA/=np.linalg.norm(dA)
+        P1=J+ax*L*0.22+off*0.12; P2=J+ax*L*0.48+off*0.22; tip=J+ax*L*1.02+off*0.62; F1=P2+(tip-P2)*0.45
+        knots=[a['J']-dA*0.25, a['J'], (a['J']+b['J'])/2, b['J'], J, P1, P2, F1, tip]
+        radii=[0.10,0.10,0.12,0.14,0.17,0.27,0.24,0.11,0.004]
+        own=['cl%sa'%s_]*3+['cl%sb'%s_]+['cl%sc'%s_]*4
+        put_chain(chain_tube(knots,radii,own,sides=22,flat=0.62,colf=clawcol,n_per=8), M, 'cr_')
+        Jd=d['J']; tipd=Jd+d['ax']*d['L']*1.02-off*0.40
+        knots=[Jd-d['ax']*0.16, Jd, Jd+d['ax']*d['L']*0.45+off*0.10, tipd]
+        def fcol(P,T):
+            cc=mixc(np.tile(red,(len(P),1)),C(0.12,0.07,0.05),ss(0.35,0.75,T[:,0])); cc=mixc(cc,C(0.96,0.90,0.78),ss(0.88,1.0,T[:,0])); return np.c_[cc,np.ones(len(P))]
+        put_chain(chain_tube(knots,[0.09,0.10,0.075,0.004],['cl%sd'%s_]*3,sides=16,flat=0.65,colf=fcol,n_per=10), M, 'cr_')
 # ================================================================ LOBSTER (front half; the tail is kept from v1174)
 def build_lobster():
     r=Rig('lob'); W,M=measure(r); old=r.posed('idle',0)
@@ -224,51 +222,45 @@ def build_lobster():
     for sz in (1,-1):
         tube(mb,[np.array([0.86,0.66,0.06*sz]),np.array([1.0,0.70,0.10*sz])],np.array([0.04,0.004]),sides=8,colf=lambda P,T: np.c_[np.tile(C(0.95,0.70,0.85),(len(P),1)),np.ones(len(P))],cap0=False)
     emit('lb_','body',mb,M['body']['W'])
-    # antenna bases (on the body bone): thick spiny peduncles out to the first antenna joint
-    mb=MB(); pA=painter(old['antl'][0], old['antl'][2])
+    # antennae: one surface from the base in the head out through all six segments, ringed
     for s_,sz in (('L',1),('R',-1)):
-        J1=M['ant%s0'%s_]['J']; J0=np.array([0.70,0.58,0.09*sz])
-        tube(mb,bez(J0,(J0+J1)/2+np.array([0,0.02,0]),J1,8),np.linspace(0.065,0.045,8),sides=14,colf=lambda P,T: np.c_[detail(P,pA(P),23,0.15,15),np.full(len(P),0.9)])
-        sphere(mb,J1,0.05,lambda P: np.c_[pA(P),np.ones(len(P))])
-    emit('lb_','antl',mb,M['body']['W'])
-    # antennae: segment by segment, each a tapered tube with fine rings and a knuckle
-    for s_ in 'LR':
-        ch=['ant%s%d'%(s_,i) for i in range(6)]
-        for i,nm in enumerate(ch):
-            m=M[nm]; J0=m['J']; J1=M[ch[i+1]]['J'] if i<5 else J0+m['ax']*m['L']
-            r0=0.040*(1-i/6.5); r1=0.040*(1-(i+1)/6.5)+0.004; mb=MB(); pa=painter(old[nm][0],old[nm][2])
-            def acol(P,T,pa=pa): c=pa(P); ring=0.5+0.5*np.cos(T[:,0]*TAU*7); return np.c_[c*(0.85+0.15*ring)[:,None],np.ones(len(P))]
-            limb_seg(mb,J0,J1,r0,r1,acol,flat=1.0,n=10,sides=10,knuckle=(r1*1.15,lambda P,pa=pa: np.c_[pa(P),np.ones(len(P))]) if i<5 else None)
-            emit('lb_',nm,mb,m['W'])
+        ch=['ant%s%d'%(s_,i) for i in range(6)]; Js=[M[n]['J'] for n in ch]; tip=Js[-1]+M[ch[-1]]['ax']*M[ch[-1]]['L']
+        pa=painter(np.vstack([old[n][0] for n in ch+['antl']]),np.vstack([old[n][2] for n in ch+['antl']]))
+        base=np.array([0.66,0.57,0.08*sz])
+        knots=[base]+Js+[tip]; radii=[0.07,0.05,0.035,0.026,0.019,0.013,0.008,0.003]
+        own=['antl']+ch
+        def acol(P,T,pa=pa): c=pa(P); ring=0.5+0.5*np.cos(T[:,0]*TAU*28); return np.c_[c*(0.85+0.15*ring)[:,None],np.ones(len(P))]
+        put_chain(chain_tube(knots,radii,own,sides=10,colf=acol,n_per=8), M, 'lb_')
     # eyes
     for s_ in 'LR':
-        m=M['eye'+s_]; mb=MB(); J=m['J']; E=J+m['ax']*m['L']*0.8
-        tube(mb,bez(J,(J+E)/2,E,6),np.linspace(0.045,0.04,6),sides=12,colf=lambda P,T: np.c_[np.tile(C(0.75,0.40,0.70),(len(P),1)),np.ones(len(P))])
-        sphere(mb,E+m['ax']*0.02,0.055,np.r_[C(0.05,0.04,0.05),1.0]); emit('lb_','eye'+s_,mb,m['W'])
-    # walking legs
+        m=M['eye'+s_]; J=m['J']; E=J+m['ax']*m['L']*0.8
+        res=chain_tube([J-m['ax']*0.12, J, E], [0.05,0.045,0.04], ['eye'+s_]*2, sides=12, colf=lambda P,T: np.c_[np.tile(C(0.75,0.40,0.70),(len(P),1)),np.ones(len(P))])
+        put_chain(res, M, 'lb_', {'eye'+s_:[lambda mb,E=E,ax=m['ax']: sphere(mb, E+ax*0.02, 0.055, np.r_[C(0.05,0.04,0.05),1.0])]})
+    # walking legs: hip inside the body, a bent knee, a slender tip
     for s_ in 'LR':
         for k in range(4):
-            a=M['leg%s%da'%(s_,k)]; b=M['leg%s%db'%(s_,k)]; pl=painter(np.vstack([old['leg%s%da'%(s_,k)][0],old['leg%s%db'%(s_,k)][0]]),np.vstack([old['leg%s%da'%(s_,k)][2],old['leg%s%db'%(s_,k)][2]]))
-            lc=lambda P,T,pl=pl: np.c_[detail(P,pl(P),31,0.12,16)*(1+0.18*(ss(0.85,1.0,T[:,0])))[:,None],np.ones(len(P))]
-            mb=MB(); limb_seg(mb,a["J"],b["J"],0.030,0.025,lc,flat=0.85,n=10,sides=10,knuckle=(0.025,lambda P,pl=pl: np.c_[pl(P),np.ones(len(P))])); emit('lb_','leg%s%da'%(s_,k),mb,a['W'])
+            a=M['leg%s%da'%(s_,k)]; b=M['leg%s%db'%(s_,k)]
+            pl=painter(np.vstack([old['leg%s%da'%(s_,k)][0],old['leg%s%db'%(s_,k)][0]]),np.vstack([old['leg%s%da'%(s_,k)][2],old['leg%s%db'%(s_,k)][2]]))
             out_=a['ax']-b['ax']*(a['ax']@b['ax']); out_/=np.linalg.norm(out_)+1e-9
-            mb=MB(); limb_seg(mb,b["J"],b["J"]+b["ax"]*b["L"],0.022,0.0,lc,flat=0.85,n=14,sides=10,tip="late",curve=out_*0.16); emit('lb_','leg%s%db'%(s_,k),mb,b['W'])
+            tip=b['J']+b['ax']*b['L']; knee=b['J']+b['ax']*b['L']*0.55+out_*0.07
+            knots=[a['J']-a['ax']*0.14, a['J'], (a['J']+b['J'])/2, b['J'], knee, tip]
+            radii=[0.04,0.034,0.03,0.026,0.020,0.003]
+            own=['leg%s%da'%(s_,k)]*3+['leg%s%db'%(s_,k)]*2
+            lc=lambda P,T,pl=pl: np.c_[detail(P,pl(P),31,0.12,16),np.ones(len(P))]
+            put_chain(chain_tube(knots,radii,own,sides=10,flat=0.85,colf=lc,n_per=8), M, 'lb_')
     # claws
     for s_ in 'LR':
         a,b,c=[M['cl%s%s'%(s_,x)] for x in 'abc']
         pc_=painter(np.vstack([old['cl%s%s'%(s_,x)][0] for x in 'abc']),np.vstack([old['cl%s%s'%(s_,x)][2] for x in 'abc']))
-        cc=lambda P,T: np.c_[detail(P,pc_(P),41,0.16,12),0.8+0.2*np.cos(T[:,1])**2]
-        mb=MB(); limb_seg(mb,a['J'],b['J'],0.11,0.13,cc,flat=0.8,knuckle=(0.15,lambda P: np.c_[pc_(P),np.ones(len(P))])); emit('lb_','cl%sa'%s_,mb,a['W'])
-        mb=MB(); J=b['J']; ax=b['ax']; L=b['L']; off=c['J']-J; off=off-ax*(off@ax)
-        pe=J+ax*L*0.55; t=np.linspace(0,1,14)
-        tube(mb,bez(J,J+ax*L*0.3,pe,14),0.15+0.06*np.sin(t*math.pi*0.9),sides=20,flat=0.7,colf=cc,upref=off/(np.linalg.norm(off)+1e-9))
-        ft=J+ax*L*1.0+off*0.5
-        fc=lambda P,T: np.c_[mixc(pc_(P),C(0.95,0.75,0.40),ss(0.7,1.0,T[:,0])),np.ones(len(P))]
-        tube(mb,bez(pe-ax*0.04,pe+ax*L*0.25+off*0.05,ft,12),0.10*(1-np.linspace(0,1,12))**0.8+0.006,sides=14,flat=0.7,colf=fc)
-        emit('lb_','cl%sb'%s_,mb,b['W'])
-        mb=MB(); Jc=c['J']; tipc=Jc+c['ax']*c['L']*1.25-off*0.3
-        tube(mb,bez(Jc,Jc+c['ax']*c['L']*0.7+off*0.05,tipc,12),0.075*(1-np.linspace(0,1,12))**0.8+0.006,sides=14,flat=0.7,colf=fc)
-        sphere(mb,Jc,0.07,lambda P: np.c_[pc_(P),np.ones(len(P))]); emit('lb_','cl%sc'%s_,mb,c['W'])
+        def cc(P,T,pc_=pc_): return np.c_[mixc(detail(P,pc_(P),41,0.16,12),C(0.95,0.75,0.40),ss(0.88,1.0,T[:,0])),0.8+0.2*np.cos(T[:,1])**2]
+        J=b['J']; ax=b['ax']; L=b['L']; off=c['J']-J; off=off-ax*(off@ax)
+        P1=J+ax*L*0.3; P2=J+ax*L*0.55; tip=J+ax*L*1.0+off*0.5; F1=P2+(tip-P2)*0.45
+        knots=[a['J']-a['ax']*0.18, a['J'], (a['J']+J)/2, J, P1, P2, F1, tip]
+        radii=[0.10,0.11,0.12,0.14,0.20,0.19,0.09,0.004]
+        own=['cl%sa'%s_]*3+['cl%sb'%s_]*4
+        put_chain(chain_tube(knots,radii,own,sides=20,flat=0.7,colf=cc,n_per=8), M, 'lb_')
+        Jc=c['J']; tipc=Jc+c['ax']*c['L']*1.25-off*0.3
+        put_chain(chain_tube([Jc-c['ax']*0.12, Jc, Jc+c['ax']*c['L']*0.7+off*0.05, tipc],[0.07,0.075,0.055,0.003],['cl%sc'%s_]*3,sides=14,flat=0.7,colf=cc,n_per=10), M, 'lb_')
 build_crab(); build_lobster()
 # write: new parts replace old; the lobster tail parts (t0..t5, fan) and anything not rebuilt are kept
 allparts=[]

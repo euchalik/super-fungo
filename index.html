@@ -16033,7 +16033,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1178 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1179 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -36273,22 +36273,39 @@ const WEAVE_PARAMS = {"W": 26, "H": 150, "GR": 144, "top": 17, "trunks": [[[147,
       R._mesh={P, N, C, A, B, I, nv};
       /* (v1174, Eric: "breaks in the tails ... lobsters") the lobster's tail is ONE shell now, skinned: each vertex near a
          joint is shared half and half with the next segment's bone, so the tail bends without opening a gap */
-      if(kind==="lob"){ const nb=R.bones.length, f=R._f.idle, prt=R.bones.map(([nm,p])=>p ? R.bones.findIndex(q=>q[0]===p) : -1), W0=[], IW=[];
+      /* (v1179, Eric: "If limbs are detached or have strange breaks in body shape contours... remake") every limb is ONE
+         surface now (tools/crust/limbs.py); here each vertex near a joint is shared between the two bones, so legs, claws,
+         antennae, eye stalks and the lobster's tail bend without a gap or a step */
+      { const nb=R.bones.length, f=R._f.idle, prt=R.bones.map(([nm,p])=>p ? R.bones.findIndex(q=>q[0]===p) : -1), W0=[], IW=[];
         for(let b=0;b<nb;b++){ const Q=Array.from(f.slice(b*12,b*12+12)); for(let c=0;c<3;c++){ const l=Math.hypot(Q[c*3],Q[c*3+1],Q[c*3+2])||1; Q[c*3]/=l; Q[c*3+1]/=l; Q[c*3+2]/=l; }
           const M=new T3.Matrix4().set(Q[0],Q[3],Q[6],Q[9], Q[1],Q[4],Q[7],Q[10], Q[2],Q[5],Q[8],Q[11], 0,0,0,1);
           W0[b] = prt[b]<0 ? M : W0[prt[b]].clone().multiply(M); IW[b]=W0[b].clone().invert(); }
-        const CH=["t0","t1","t2","t3","t4","t5","fan"].map(n=>bi[n]), jx=CH.map(b=>W0[b].elements[12]), body=bi.body, eps=0.45;
-        const wfor=(x)=>{ if(x>jx[0]) return [body, CH[0], Math.max(0, 0.5-(x-jx[0])/(2*eps*(jx[0]-jx[1])))];
-          if(x<=jx[6]) return [CH[6], CH[5], Math.max(0, 0.5-(jx[6]-x)/0.2/(2*eps))];
-          for(let k=0;k<6;k++) if(jx[k]>=x && x>jx[k+1]){ const s=(jx[k]-x)/(jx[k]-jx[k+1]);
-            return s<0.5 ? [CH[k], k>0 ? CH[k-1] : body, Math.max(0, 0.5-s/(2*eps))] : [CH[k], CH[k+1], Math.max(0, 0.5-(1-s)/(2*eps))]; }
-          return [CH[0], CH[0], 0]; };
         const SO=new Int16Array(nv).fill(-1), SW=new Float32Array(nv), SQ=new Float32Array(nv*3), SN=new Float32Array(nv*3), v=new T3.Vector3(), n=new T3.Vector3(), q=new T3.Vector3();
-        for(let i=0;i<nv;i++){ if(!CH.includes(B[i])) continue;
-          v.set(P[i*3],P[i*3+1],P[i*3+2]).applyMatrix4(W0[B[i]]); n.set(N[i*3],N[i*3+1],N[i*3+2]).transformDirection(W0[B[i]]);
-          const [a,o,w]=wfor(v.x);
-          q.copy(v).applyMatrix4(IW[a]); P[i*3]=q.x; P[i*3+1]=q.y; P[i*3+2]=q.z; q.copy(n).transformDirection(IW[a]); N[i*3]=q.x; N[i*3+1]=q.y; N[i*3+2]=q.z; B[i]=a;
-          if(w>0 && o!==a){ SO[i]=o; SW[i]=w; q.copy(v).applyMatrix4(IW[o]); SQ[i*3]=q.x; SQ[i*3+1]=q.y; SQ[i*3+2]=q.z; q.copy(n).transformDirection(IW[o]); SN[i*3]=q.x; SN[i*3+1]=q.y; SN[i*3+2]=q.z; } }
+        const setW=(i,a,o,w)=>{ q.copy(v).applyMatrix4(IW[a]); P[i*3]=q.x; P[i*3+1]=q.y; P[i*3+2]=q.z; q.copy(n).transformDirection(IW[a]); N[i*3]=q.x; N[i*3+1]=q.y; N[i*3+2]=q.z; B[i]=a;
+          if(w>0 && o!==a){ SO[i]=o; SW[i]=w; q.copy(v).applyMatrix4(IW[o]); SQ[i*3]=q.x; SQ[i*3+1]=q.y; SQ[i*3+2]=q.z; q.copy(n).transformDirection(IW[o]); SN[i*3]=q.x; SN[i*3+1]=q.y; SN[i*3+2]=q.z; } };
+        const J=(b)=>new T3.Vector3(W0[b].elements[12],W0[b].elements[13],W0[b].elements[14]);
+        const chains=[]; const L2=["L","R"];
+        if(kind==="crab"){ for(const s of L2){ for(let k=0;k<4;k++) chains.push(["body","leg"+s+k+"a","leg"+s+k+"b","leg"+s+k+"c"]); chains.push(["body","cl"+s+"a","cl"+s+"b","cl"+s+"c"]); chains.push(["cl"+s+"c","cl"+s+"d"]); chains.push(["body","eye"+s]); } }
+        else { for(const s of L2){ for(let k=0;k<4;k++) chains.push(["body","leg"+s+k+"a","leg"+s+k+"b"]); chains.push(["body","cl"+s+"a","cl"+s+"b"]); chains.push(["cl"+s+"b","cl"+s+"c"]); chains.push(["body"].concat([0,1,2,3,4,5].map(i=>"ant"+s+i))); chains.push(["body","eye"+s]); } }
+        const role=new Map();     /* bone -> [parent in chain, child in chain] */
+        for(const ch of chains){ const ix=ch.map(nm=>bi[nm]); if(ix.some(x=>x===undefined)) continue; for(let k=1;k<ix.length;k++) role.set(ix[k], [ix[k-1], k+1<ix.length ? ix[k+1] : -1]); }
+        const TAILB = kind==="lob" ? ["t0","t1","t2","t3","t4","t5","fan"].map(nm=>bi[nm]) : [];
+        const jx=TAILB.map(b=>W0[b].elements[12]), body=bi.body, eps=0.45;
+        const wtail=(x)=>{ if(x>jx[0]) return [body, TAILB[0], Math.max(0, 0.5-(x-jx[0])/(2*eps*(jx[0]-jx[1])))];
+          if(x<=jx[6]) return [TAILB[6], TAILB[5], Math.max(0, 0.5-(jx[6]-x)/0.2/(2*eps))];
+          for(let k=0;k<6;k++) if(jx[k]>=x && x>jx[k+1]){ const s=(jx[k]-x)/(jx[k]-jx[k+1]);
+            return s<0.5 ? [TAILB[k], k>0 ? TAILB[k-1] : body, Math.max(0, 0.5-s/(2*eps))] : [TAILB[k], TAILB[k+1], Math.max(0, 0.5-(1-s)/(2*eps))]; }
+          return [TAILB[0], TAILB[0], 0]; };
+        for(let i=0;i<nv;i++){ const b=B[i];
+          v.set(P[i*3],P[i*3+1],P[i*3+2]).applyMatrix4(W0[b]); n.set(N[i*3],N[i*3+1],N[i*3+2]).transformDirection(W0[b]);
+          if(TAILB.includes(b)){ const [a,o,w]=wtail(v.x); setW(i,a,o,w); continue; }
+          const r=role.get(b); if(!r) continue; const [pb,cb]=r, Jb=J(b), Jp=J(pb);
+          const dirC = cb>=0 ? J(cb).sub(Jb) : Jb.clone().sub(Jp), segC=dirC.length(); dirC.normalize();
+          const segP=Jb.distanceTo(Jp)||segC, s=v.clone().sub(Jb).dot(dirC);
+          const hp=Math.max(0.06, 0.35*segP), wp=Math.min(1, Math.max(0, 0.5 - s/(2*hp)));
+          let wc=0; if(cb>=0){ const hc=Math.max(0.06, 0.35*segC); wc=Math.min(1, Math.max(0, 0.5 - (segC - s)/(2*hc))); }
+          if(wp>=wc) setW(i, wp>0.5 ? pb : b, wp>0.5 ? b : pb, wp>0.5 ? 1-wp : wp);
+          else setW(i, wc>0.5 ? cb : b, wc>0.5 ? b : cb, wc>0.5 ? 1-wc : wc); }
         Object.assign(R._mesh, {SO, SW, SQ, SN}); } }
     const Ms=R._mesh, geo=new T3.BufferGeometry(), pos=new Float32Array(Ms.P), nrm=new Float32Array(Ms.N);
     const pA=new T3.BufferAttribute(pos,3), nA=new T3.BufferAttribute(nrm,3); if(pA.setUsage && T3.DynamicDrawUsage!==undefined){ pA.setUsage(T3.DynamicDrawUsage); nA.setUsage(T3.DynamicDrawUsage); }
