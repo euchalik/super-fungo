@@ -1,4 +1,4 @@
-W,H=150,42
+W,H=214,42
 G=[['.']*W for _ in range(H)]
 for r in range(36,42):
     for c in range(W): G[r][c]='#'
@@ -37,11 +37,32 @@ fill(34,35,96,99)          # a floor mound
 put(35,107,'V'); put(35,85,'U'); put(35,93,'U'); put(33,90,'oo'); put(33,101,'ooo'); put(35,111,'E'); put(35,104,'J'[:0])
 put(25,95,'oooooo'); put(24,92,'4'); put(25,104,'oo'); put(25,100,'U'[:0])
 put(35,114,'U')
-# ---- OUTSIDE C (119-149): the finale ----
-put(35,122,'^'); put(31,121,'oo'); put(35,127,'U.U'); put(29,125,'======'); put(28,126,'oooo')
-put(35,133,'K'); put(30,133,'o'); put(26,134,'=====');  put(25,135,'ooo'); put(24,136,'5')
-put(35,141,'U'); put(35,146,'F')
+# ---- OUTSIDE C (119-144): up the kelp and the table coral to the top of the third cave ----
+put(35,122,'^'); put(31,121,'oo'); put(35,126,'U'); put(29,124,'=====')
+for r in range(20,36): G[r][132]='|'
+put(28,128,'ooo'); put(22,130,'o'); put(19,131,'o')
+put(21,135,'======'); put(20,136,'oooo'); put(35,138,'U.U'); put(35,142,'^')
+# ---- CAVE 3 (145-188): the dark cave. Glowing coral, jellies, eels that strike in the low tunnel, the wreck's chest ----
+fill(18,31,145,188)        # the mass; its top (row 17) is the lookout where the big shark comes
+fill(32,32,145,147); fill(32,32,186,188)   # mouth lips
+fill(26,31,158,175,'.')    # the chamber in the middle, high and dark
+fill(32,35,145,188,'.')    # the low tunnel through
+put(35,166,'T')            # the sunken chest: the letter sits in it
+put(33,166,'5')
+put(29,161,'J'[:0]); put(30,170,'J')
+put(34,150,'o.o'); put(34,182,'o.o'); put(31,163,'ooo'); put(33,172,'oo')
+put(17,151,'o.o.o'); put(17,163,'H'); put(16,157,'oo'); put(16,170,'oo'); put(17,180,'o.o')
+# ---- OUTSIDE D (189-213): down and out ----
+put(35,192,'U'); put(35,196,'^'); put(31,195,'oo'); put(29,199,'====='); put(28,200,'ooo')
+put(35,203,'K'); put(35,207,'U'); put(35,210,'F')
+# the eels: x, u (the hole's mouth), which way it comes out, kind (peek: looks and hides; strike: lunges on a beat)
+EELS=[
+ (31.0,-25.0,'right','peek'),(37.0,-30.0,'down','peek'),(45.0,-28.0,'down','peek'),
+ (84.0,-30.0,'down','peek'),(103.0,-30.0,'down','peek'),(98.0,-21.0,'down','peek'),(113.0,-23.0,'left','peek'),(86.0,-23.5,'right','peek'),
+ (152.0,-32.0,'down','strike'),(156.0,-32.0,'down','strike'),(179.0,-32.0,'down','strike'),(184.0,-32.0,'down','strike'),
+ (158.0,-29.0,'right','peek'),(176.0,-28.5,'left','peek'),(164.0,-26.0,'down','peek'),(171.0,-26.0,'down','peek'),
+]
 rows=[''.join(r) for r in G]
 for i,r in enumerate(rows): print('%2d %s'%(i,r))
-import json; json.dump(rows,open('grid.json','w'))
+import json; json.dump(rows,open('grid.json','w')); json.dump(EELS,open('eels.json','w'))
 print(sum(r.count('o') for r in rows),'orbs')

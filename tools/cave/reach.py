@@ -42,3 +42,4 @@ orbs=[(r,c) for r in range(H) for c in range(W) if G[r][c]=='o']
 def near(o): return any(abs(o[0]-s[0])<=4 and abs(o[1]-s[1])<=2 for s in seen)
 miss=[o for o in orbs if not near(o)]; print('orbs',len(orbs),'unreachable-ish',miss)
 lets=[(r,c,G[r][c]) for r in range(H) for c in range(W) if G[r][c] in '12345']; print('letters',[(l, any(abs(l[0]-s[0])<=4 and abs(l[1]-s[1])<=2 for s in seen)) for l in lets])
+print('roof spot reachable', (17,163) in seen, 'chest', (35,166) in seen, 'platform', (20,137) in seen)

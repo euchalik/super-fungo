@@ -7,6 +7,7 @@ sys.path.insert(0,'/home/claude/reef3')
 from reeflib import noise3
 from glw import write
 G=json.load(open('/home/claude/cave/grid.json')); H=len(G); W=len(G[0]); GR=36
+EELS=json.load(open('/home/claude/cave/eels.json'))
 # mass tiles: solid tiles above the ground (not joined to it from below)
 top=[]
 for c in range(W):
@@ -61,30 +62,24 @@ for ci,cv in enumerate(caves):
     sA=np.maximum(s_mass[...,None]*np.ones_like(D), np.maximum(dF-D, D-dB))
     sB=np.maximum(s_in[...,None]*np.ones_like(D)-0.0, dW-D)      # the back wall: solid behind dW, inside the cave's box
     k=0.8; h=np.clip(0.5+0.5*(sB-sA)/k,0,1); sd=sB*(1-h)+sA*h-k*h*(1-h)   # smooth union
-    # eel holes in the back wall: along the tunnels, a hole every ~7 tiles at a height he can see
-    rng=np.random.default_rng(5+ci); holes=[]
-    for c in range(cv['c0']+3, cv['c1']-2, 6):
-        col=[r for r in range(cv['r0'],GR) if not mass[r,c] and r<top[c]]
-        if len(col)<4: continue
-        runs=[]; cur=[col[0]]
-        for r in col[1:]:
-            if r==cur[-1]+1: cur.append(r)
-            else: runs.append(cur); cur=[r]
-        runs.append(cur)
-        for run in runs:
-            if len(run)<4: continue
-            hu=-(run[-1]+1)+rng.uniform(1.4, min(len(run)-1.2, 3.2)); hx=c+rng.uniform(-1.5,1.5)
-            holes.append((hx,hu,0.75))
-    for hx,hu,hr in holes:
-        dw=5.0
-        q=np.sqrt(((X-hx)/1.0)**2+((Uu-hu)/0.9)**2+np.maximum(0,D-7.4)**2)   # a tunnel straight back into the wall, closed at the end
-        hole=np.where(D>dw-1.0, hr-q, -9)
-        sd=np.maximum(sd, hole)
     # the surface: lumpy coral rock away from his lane; in the lane it keeps to the tiles (it may only draw back a hair)
     disp=0.42*lump+0.10*fine+0.3*np.maximum(0,nz(0.7,51+ci,2))
     inlane=ss(LANE+0.6,LANE,np.abs(D))
     disp=disp*(1-inlane)+np.clip(disp,0.10,0.16)*inlane
     sd=sd+disp
+    # (v1180, Eric: "eels ... that go in and out of holes in coral") each eel's burrow: a tube from the hole's mouth straight
+    # into the rock, the way it comes out, so the eel slides out in profile (down from a ceiling, sideways out of a wall)
+    holes=[]
+    for ex,eu,dr,kind in EELS:
+        if not (cv['c0']-1<=ex<=cv['c1']+2): continue
+        hd=0.0 if kind=='strike' else 1.95
+        dv={'down':(0,-1),'up':(0,1),'left':(-1,0),'right':(1,0)}[dr]
+        A=np.array([ex-dv[0]*(-0.6), eu-dv[1]*(-0.6), hd]); B=np.array([ex-dv[0]*3.9, eu-dv[1]*3.9, hd])
+        AB=B-A; t=np.clip(((X-A[0])*AB[0]+(Uu-A[1])*AB[1]+(D-A[2])*AB[2])/(AB@AB),0,1)
+        q=np.sqrt((X-A[0]-t*AB[0])**2+(Uu-A[1]-t*AB[1])**2+(D-A[2]-t*AB[2])**2)
+        r=0.56+0.10*ss(0.0,0.12,0.12-t)      # a little wider at the mouth
+        sd=np.maximum(sd, r-q)
+        holes.append((ex,eu,hd,dv,kind))
     sd[:, :, 0]=1; sd[:, :, -1]=1; sd[0]=1; sd[-1]=1; sd[:, -1]=1
     v,f,nn,_=measure.marching_cubes(sd,0.0,spacing=(RES,RES,RES))
     v+=np.array([x0,u0,d0]); f=f[:, ::-1]
@@ -113,6 +108,11 @@ for ci,cv in enumerate(caves):
     occ=ndimage.uniform_filter((sd<0).astype(np.float32),5)
     iv=np.clip((v-np.array([x0,u0,d0]))/RES,0,np.array(sd.shape)-1).astype(int)
     ao=1-0.55*np.clip(occ[iv[:,0],iv[:,1],iv[:,2]]-0.35,0,1)/0.65
+    for ex,eu,hd,dv,kind in holes:
+        ax=np.array([-dv[0],-dv[1],0.0]); rel=np.c_[v[:,0]-ex, v[:,1]-eu, v[:,2]-hd]
+        along=rel@ax; radial=np.linalg.norm(rel-np.outer(along,ax),axis=1)
+        inside=ss(-0.25,0.35,along)*ss(1.05,0.72,radial)
+        col*= (1-0.92*inside)[:,None]
     col=col*0.42+np.array([0.05,0.04,0.07])
     c4=np.c_[np.clip(col,0,1),ao]
     pos=np.c_[v[:,0],v[:,1],-v[:,2]]
@@ -125,14 +125,17 @@ for ci,cv in enumerate(caves):
     dd=-pos[:,2]
     def ok(i): return dd[i]<8.3 and nrm[i,2]>-0.35
     def lane(p): return abs(-p[2])<1.8
-    hl=[(hx,hu) for hx,hu,hr in holes]
-    def avoid(p): return (-p[2])>3.2 and any(abs(p[0]-hx)<1.35 and abs(p[1]-hu)<1.25 for hx,hu in hl)
+    def avoid(p): return any(abs(p[0]-ex)<1.5 and abs(p[1]-eu)<1.5 and abs(-p[2]-hd)<1.6 for ex,eu,hd,dv,kind in holes)
     HP,HF,HC,placed=heads.cover(pos,nrm,ok,np.random.default_rng(100+ci),lane,avoid)
     # no head may reach into the space he moves in: any vertex in his lane (|d|<1.6) inside an open tile drops that head
     keepF=np.ones(len(HF),bool)
     hx=HP[:,0]; hu=HP[:,1]; hd=-HP[:,2]
     ri=np.clip((-hu/0.05).astype(int),0,SDF.shape[0]-1); cj=np.clip((hx/0.05).astype(int),0,SDF.shape[1]-1)
     badv=(np.abs(hd)<1.6)&(SDF[ri,cj]>0.09)
+    # (v1180) nothing in front of his lane may rise over the top of the rock he stands on (it hid him on the lookout)
+    mtop=np.array([(-np.where(mass[:,c])[0].min()) if mass[:,c].any() else -99 for c in range(W)])
+    cc=np.clip(np.floor(hx).astype(int),0,W-1)
+    badv|=(hd<-0.6)&(hu>mtop[cc]-0.35)&(mtop[cc]>-99)
     # heads are contiguous runs of vertices: find each head's vertex range from the faces
     starts=[0]; 
     fv=HF.min(1)
@@ -149,7 +152,7 @@ for ci,cv in enumerate(caves):
     print('  coral heads',len(placed)-len(badh),'dropped',len(badh),'tris',len(HF))
     HEADS.extend([[pl[3]]+[round(float(v),3) for v in pl[4]] for k,pl in enumerate(placed) if k not in badh])
     parts.pop()     # the heads go to the game as instances of the prototypes, not as one big mesh
-    holes_all+= [dict(cave=ci,x=float(hx),u=float(hu),d=5.0) for hx,hu,hr in holes]
+    holes_all+= [dict(cave=ci,x=float(ex),u=float(eu),d=float(hd),dx=dv[0],du=dv[1],kind=kind) for ex,eu,hd,dv,kind in holes]
     print('cave',ci,'verts',len(v),'tris',len(f),'holes',len(holes))
 json.dump(dict(caves=[{k:int(vv) for k,vv in c.items()} for c in caves], holes=holes_all), open('/home/claude/cave/cave_meta.json','w'))
 import heads as HD
