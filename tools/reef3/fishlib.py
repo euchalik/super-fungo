@@ -24,7 +24,7 @@ def mix(a,b,t): a=np.asarray(a,float); b=np.asarray(b,float); t=np.asarray(t,flo
 class Fish:
     def __init__(s, sp): s.sp=sp; s.parts=[]
     # --- body ---
-    def body(s, NI=80, NJ=36, n=2.4):
+    def body(s, NI=80, NJ=36, n=2.0):
         sp=s.sp; xs=np.linspace(sp['xp']-0.015, sp['xn'], NI)
         # ease the nose: more rings toward the ends
         u=np.linspace(0,1,NI); u=0.5-0.5*np.cos(u*math.pi); xs=sp['xp']-0.015+(sp['xn']-sp['xp']+0.015)*u
@@ -32,16 +32,18 @@ class Fish:
         P=[]; meta=[]
         for i,x in enumerate(xs):
             top,bot,w,zc=prof[i]; last=(i==NI-1)
-            if last: top=bot=w=0.002
+            if last: top*=0.35; bot*=0.35; w*=0.35
             for j in range(NJ):
                 a=TAU*j/NJ; ca=math.cos(a); sa=math.sin(a)
-                y=w*np.sign(sa)*abs(sa)**(2/n); z=zc+(top if ca>0 else bot)*np.sign(ca)*abs(ca)**(2/n)
+                wm=sp.get('wmul',1.0); y=w*wm*np.sign(sa)*abs(sa)**(2/n)*(1-0.18*ca*ca); z=zc+(top if ca>0 else bot)*np.sign(ca)*abs(ca)**(2/n)
                 P.append((x,y,z)); meta.append((x, (z-zc)/((top if ca>=0 else bot)+1e-9), y, ca))
         P=np.array(P); I=grid_idx(NI,NJ,True)
         # caps: the peduncle end
         c0=len(P); P=np.vstack([P,[[xs[0]-0.004, 0, prof[0][3]]]]); meta.append((xs[0],0,0,0))
         I=np.vstack([I, [(c0,(j+1)%NJ,j) for j in range(NJ)]])
-        s.prof=lambda x: cr(sp['prof'],[x])[0]
+        c1=len(P); tn=prof[-1]; P=np.vstack([P,[[xs[-1]+0.006, 0, tn[3]]]]); meta.append((xs[-1],0,0,1))
+        I=np.vstack([I, [(c1,(NI-1)*NJ+j,(NI-1)*NJ+(j+1)%NJ) for j in range(NJ)]])
+        s.prof=lambda x: cr(sp['prof'],[x])[0]; s.n=n
         M=np.array(meta); C=sp['color'](s, 'body', M[:,0], M[:,1], M[:,2], M[:,3])
         if sp.get('gill'):   # the gill cover's edge: a fine dark curve, and a soft darker back (countershading)
             g=sp['gill']+0.035*M[:,1]; d=np.abs(M[:,0]-g); C=C*(1-0.35*np.clip(1-d/0.008,0,1)*(np.abs(M[:,1])<0.8))[:,None]
@@ -109,37 +111,37 @@ class Fish:
             s.fin('pelv', np.array(base), np.array(D), np.array(Ls), NS=8, NT=6, color_part='pelv')
         return s
     def eye(s, x, zrel, r, iris, pupil=(0.02,0.02,0.03), ring=None):
-        top,bot,w,zc=s.prof(x); z=zc+zrel*(top if zrel>0 else bot)
-        # half-width at that height on the superellipse
-        q=abs(zrel); yb=w*max(0.05,(1-q**2.4))**(1/2.4)
+        n=getattr(s,'n',2.0); wm=s.sp.get('wmul',1.0)
+        def S(xx, a):     # the body surface at (x, angle a) -- same formula as body()
+            top,bot,w,zc=s.prof(xx); ca,sa=math.cos(a),math.sin(a)
+            return np.array([xx, w*wm*np.sign(sa)*abs(sa)**(2/n)*(1-0.18*ca*ca), zc+(top if ca>0 else bot)*np.sign(ca)*abs(ca)**(2/n)])
+        q=min(0.95,abs(zrel)); ca0=math.copysign(q**(n/2),zrel)
         for side in (1,-1):
-            c=np.array([x, side*(yb-r*0.42), z]); P=[]; C=[]; NU,NV=18,12; idx=[]
+            a=math.atan2(side*math.sqrt(max(1e-6,1-ca0*ca0)), ca0)
+            p=S(x,a); dx=(S(x+0.004,a)-S(x-0.004,a)); da=(S(x,a+0.02)-S(x,a-0.02))
+            nrm=np.cross(dx,da) if side>0 else np.cross(da,dx); nrm/=np.linalg.norm(nrm)
+            if nrm[1]*side<0: nrm=-nrm
+            t1=dx/np.linalg.norm(dx); t2=np.cross(nrm,t1)
+            c=p-nrm*r*0.22; P=[]; C=[]; NU,NV=22,12; idx=[]   # a low wide dome: iris and pupil above the skin, the rim sunk in it
             for i in range(NV+1):
-                th=math.pi*i/NV
+                th=(math.pi*0.42)*i/NV
                 for j in range(NU):
-                    ph=TAU*j/NU; d=np.array([math.sin(th)*math.cos(ph), math.cos(th), math.sin(th)*math.sin(ph)])  # y axis = outward
-                    d=np.array([d[0], d[1]*side, d[2]]); P.append(c+d*r)
-                    ang=math.degrees(math.acos(max(-1,min(1,d[1]*side))))
-                    if ang<26: col=pupil
-                    elif ang<50: col=iris if (ring is None or ang<44) else ring
+                    ph=TAU*j/NU; d=nrm*math.cos(th)*0.42 + (t1*math.cos(ph)+t2*math.sin(ph))*math.sin(th)
+                    P.append(c+d*r); ang=math.degrees(th)
+                    if ang<22: col=pupil
+                    elif ang<60: col=iris if (ring is None or ang<52) else ring
                     else: col=(0.10,0.09,0.08)
                     C.append(col)
             for i in range(NV):
                 for j in range(NU):
-                    a=i*NU+j; b=i*NU+(j+1)%NU; idx+=[(a,a+NU,b),(b,a+NU,b+NU)]
-            P=np.array(P); I=np.array(idx); 
-            if side<0: I=I[:,::-1]
-            # highlight
-            h0=len(P); hc=c+np.array([0.25*r, side*0.92*r, 0.35*r]); hr=r*0.18; HP=[]; HI=[]
-            for i in range(5):
-                th=math.pi*i/4
-                for j in range(8):
-                    ph=TAU*j/8; HP.append(hc+hr*np.array([math.sin(th)*math.cos(ph), math.cos(th)*side, math.sin(th)*math.sin(ph)]))
-            for i in range(4):
-                for j in range(8):
-                    a=h0+i*8+j; b=h0+i*8+(j+1)%8; HI+=[(a,a+8,b),(b,a+8,b+8)] if side>0 else [(a,b,a+8),(b,b+8,a+8)]
-            P=np.vstack([P,HP]); I=np.vstack([I,HI]); C=np.array(C+[(1,1,1)]*len(HP))
-            s.parts.append(dict(name='eye', pos=P, idx=I, col=C))
+                    a_=i*NU+j; b=i*NU+(j+1)%NU; idx+=[(a_,b,a_+NU),(b,b+NU,a_+NU)]
+            ct=len(P); P.append(c+nrm*r*0.42); C.append(pupil)
+            for j in range(NU): idx.append((ct, (j+1)%NU, j))
+            P=np.array(P); I=np.array(idx)
+            # winding so the cap faces out
+            f0=I[len(I)//2]; fn=np.cross(P[f0[1]]-P[f0[0]],P[f0[2]]-P[f0[0]])
+            if fn@nrm<0: I=I[:,::-1]
+            s.parts.append(dict(name='eye', pos=P, idx=I, col=np.array(C)))
         return s
     def finish(s, prefix, res_note=''):
         out=[]; groups={}
