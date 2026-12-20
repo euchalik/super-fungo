@@ -196,6 +196,7 @@ def pinnC(seed=21, H=10.0):
     base=np.tile(C(0.74,0.66,0.58),(len(P),1)); pink=np.tile(C(0.90,0.52,0.60),(len(P),1)); green=np.tile(C(0.48,0.60,0.38),(len(P),1)); purp=np.tile(C(0.58,0.46,0.70),(len(P),1)); cream=np.tile(C(0.92,0.86,0.72),(len(P),1))
     col=lerp(base,pink,ss(0.25,0.55,pat)[:,None]); col=lerp(col,green,ss(0.35,0.6,-pat)[:,None]); col=lerp(col,purp,0.55*ss(0.55,0.8,pat2)[:,None]); col=lerp(col,cream,0.45*ss(0.5,0.8,-pat2)[:,None])
     col*=(0.80+0.20*noise3(P,2.5,seed+17)[:,None]); col*=(0.62+0.38*ss(0.0,1.6,P[:,2]))[:,None]
+    col=col*0.42+0.04     # dark: it is the shadow between the coral heads now
     M.add(P,I,col); return M
 
 def plateC(seed=22, rx=3.0, ry=1.3, NR=18, NA=120):

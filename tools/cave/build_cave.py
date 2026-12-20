@@ -26,10 +26,17 @@ for q in comps:   # pieces that share columns are one cave (a skylight or a band
         c=caves[-1]; c['r0']=min(c['r0'],q[0]); c['r1']=max(c['r1'],q[1]); c['c1']=max(c['c1'],q[3])
     else: caves.append(dict(r0=q[0],r1=q[1],c0=q[2],c1=q[3]))
 print('caves',caves)
-RES=0.22; LANE=1.55
+RES=0.22;
+SOL=np.array([[ch=='#' for ch in r] for r in G]); FINE=np.kron(SOL,np.ones((20,20),bool))
+SDF=(ndimage.distance_transform_edt(~FINE)-ndimage.distance_transform_edt(FINE))*0.05   # + outside solid tiles
+def heads_normals(P,F):
+    n=np.zeros_like(P); fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]])
+    for k in range(3): np.add.at(n,F[:,k],fn)
+    return n/(np.linalg.norm(n,axis=1,keepdims=True)+1e-9)
+LANE=1.55
 def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 def C(r,g,b): return np.array([r,g,b],float)
-parts=[]; holes_all=[]
+parts=[]; holes_all=[]; HEADS=[]
 for ci,cv in enumerate(caves):
     x0,x1=cv['c0']-3,cv['c1']+4; u0,u1=-(GR+1.5),-(cv['r0'])+2.5; d0,d1=-4.0,10.5
     xs=np.arange(x0,x1,RES); us=np.arange(u0,u1,RES); ds=np.arange(d0,d1,RES)
@@ -106,13 +113,49 @@ for ci,cv in enumerate(caves):
     occ=ndimage.uniform_filter((sd<0).astype(np.float32),5)
     iv=np.clip((v-np.array([x0,u0,d0]))/RES,0,np.array(sd.shape)-1).astype(int)
     ao=1-0.55*np.clip(occ[iv[:,0],iv[:,1],iv[:,2]]-0.35,0,1)/0.65
+    col=col*0.42+np.array([0.05,0.04,0.07])
     c4=np.c_[np.clip(col,0,1),ao]
     pos=np.c_[v[:,0],v[:,1],-v[:,2]]
     # normals from the field's gradient
     g=np.gradient(sd,RES); gn=np.stack([gi[iv[:,0],iv[:,1],iv[:,2]] for gi in g],-1); gn/=np.linalg.norm(gn,axis=1,keepdims=True)+1e-9
     nrm=np.c_[gn[:,0],gn[:,1],-gn[:,2]]
-    parts.append(dict(name='r3_cave%d'%ci,mat='r3_cave%d'%ci,pos=pos,nrm=nrm,col=c4,idx=f,double=False,uv=np.zeros((len(pos),2))))
+    parts.append(dict(name='r3_cave%d'%ci,mat='r3_cave%d'%ci,pos=pos,nrm=nrm,col=c4,idx=f,double=False,uv=None))
+    # ---- the coral: heads packed over every face you can see ----
+    import heads
+    dd=-pos[:,2]
+    def ok(i): return dd[i]<8.3 and nrm[i,2]>-0.35
+    def lane(p): return abs(-p[2])<1.8
+    hl=[(hx,hu) for hx,hu,hr in holes]
+    def avoid(p): return (-p[2])>3.2 and any(abs(p[0]-hx)<1.35 and abs(p[1]-hu)<1.25 for hx,hu in hl)
+    HP,HF,HC,placed=heads.cover(pos,nrm,ok,np.random.default_rng(100+ci),lane,avoid)
+    # no head may reach into the space he moves in: any vertex in his lane (|d|<1.6) inside an open tile drops that head
+    keepF=np.ones(len(HF),bool)
+    hx=HP[:,0]; hu=HP[:,1]; hd=-HP[:,2]
+    ri=np.clip((-hu/0.05).astype(int),0,SDF.shape[0]-1); cj=np.clip((hx/0.05).astype(int),0,SDF.shape[1]-1)
+    badv=(np.abs(hd)<1.6)&(SDF[ri,cj]>0.09)
+    # heads are contiguous runs of vertices: find each head's vertex range from the faces
+    starts=[0]; 
+    fv=HF.min(1)
+    import itertools
+    hid=np.zeros(len(HP),int); 
+    off=0; bounds=[]
+    for P_ in heads._last_sizes: bounds.append((off,off+P_)); off+=P_
+    badh=set(k for k,(a,b) in enumerate(bounds) if badv[a:b].any())
+    vk=np.ones(len(HP),bool)
+    for k in badh: a,b=bounds[k]; vk[a:b]=False
+    keepF=vk[HF].all(1); HF=HF[keepF]
+    gn=heads_normals(HP,HF)
+    parts.append(dict(name='r3_cavec%d'%ci,mat='r3_cavec%d'%ci,pos=HP,nrm=gn,col=HC,idx=HF,double=True,uv=None))
+    print('  coral heads',len(placed)-len(badh),'dropped',len(badh),'tris',len(HF))
+    HEADS.extend([[pl[3]]+[round(float(v),3) for v in pl[4]] for k,pl in enumerate(placed) if k not in badh])
+    parts.pop()     # the heads go to the game as instances of the prototypes, not as one big mesh
     holes_all+= [dict(cave=ci,x=float(hx),u=float(hu),d=5.0) for hx,hu,hr in holes]
     print('cave',ci,'verts',len(v),'tris',len(f),'holes',len(holes))
 json.dump(dict(caves=[{k:int(vv) for k,vv in c.items()} for c in caves], holes=holes_all), open('/home/claude/cave/cave_meta.json','w'))
+import heads as HD
+for (kind,sm),(P,F,Cc) in sorted(HD.PROTOS.items()):
+    z=P[:,2]/max(P[:,2].max(),1e-6); ao=0.45+0.55*ss(0.0,0.6,z)
+    parts.append(dict(name='r3_hp_%s%d'%(kind,sm),mat='r3_hp_%s%d'%(kind,sm),pos=P,nrm=heads_normals(P,F),col=np.c_[np.clip(Cc,0,1),ao],idx=F,double=True,uv=None))
+json.dump(HEADS,open('/home/claude/cave/heads.json','w'),separators=(',',':'))
+print('heads',len(HEADS),'protos',len(HD.PROTOS))
 import pickle; pickle.dump(parts,open('/home/claude/cave/cave_parts.pkl','wb'))
