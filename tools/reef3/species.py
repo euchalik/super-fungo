@@ -258,3 +258,27 @@ def build_whale():
     f.eye(0.455,0.05,0.008,C(0.15,0.15,0.15))
     return f
 SPECIES['whale']=build_whale
+
+# ---- moray eels: long, laterally flattened, one fin from behind the head round the tail, no pectorals; a big head and jaw ----
+def moray_col(f, part, X, Z, A, B):
+    n=len(X); kind=f.sp.get('kind','spot')
+    if kind=='green':
+        c=fill(n,C(0.36,0.52,0.18)); c=mix(c,fill(n,C(0.55,0.66,0.26)),ss(0.0,-0.03,Z))
+        if part=='body': c=mix(c,fill(n,C(0.08,0.10,0.04)),ss(0.37,0.41,X)*(np.abs(Z+0.004)<0.006))
+        return c
+    # the brown one: chocolate back, paler underneath, pale lips
+    c=fill(n,C(0.30,0.20,0.12)); c=mix(c,fill(n,C(0.62,0.50,0.34)),ss(0.0,-0.035,Z))
+    if part=='body': c=mix(c,fill(n,C(0.08,0.05,0.03)),ss(0.37,0.41,X)*(np.abs(Z+0.004)<0.006))
+    return c
+def build_moray(kind):
+    sp=dict(kind=kind, xp=-0.5, xn=0.5, gill=None,
+        prof=[(-0.5,0.012,0.012,0.010,0.0),(-0.4,0.030,0.028,0.022,0.0),(-0.2,0.045,0.040,0.030,0.0),(0.0,0.050,0.045,0.032,0.0),
+              (0.2,0.052,0.046,0.034,0.0),(0.34,0.060,0.050,0.036,0.0),(0.42,0.062,0.050,0.034,-0.004),(0.47,0.050,0.042,0.028,-0.006),(0.5,0.026,0.022,0.016,-0.008)],
+        color=moray_col)
+    f=Fish(sp).body(150,40)
+    f.dorsal(-0.49,0.33,[(0,0.010),(0.2,0.028),(0.7,0.030),(1,0.012)],lean=0.25,NS=70)
+    f.dorsal(-0.49,0.05,[(0,0.010),(0.3,0.020),(1,0.008)],lean=0.25,name='anal',below=True,NS=40)
+    f.eye(0.455,0.45,0.011,C(0.85,0.70,0.20) if kind=='spot' else C(0.55,0.60,0.20))
+    return f
+SPECIES['moray']=lambda: build_moray('spot')
+SPECIES['gmoray']=lambda: build_moray('green')

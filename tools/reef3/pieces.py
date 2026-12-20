@@ -100,12 +100,12 @@ def softT(seed=6):
             nd=d+np.array([r.normal(0,0.6),r.normal(0,0.6),0.25]); nd/=np.linalg.norm(nd); grow(e,nd,L*0.7,rad*0.68,depth-1)
     grow(np.array([0,0,-0.05]),np.array([0,0,1.0]),0.35,0.07,3)
     return M
-def anemC(seed=7):
+def anemC(seed=7, NT=100):
     r=np.random.default_rng(seed); M=Mesh(); UV=[]
     lathe(M,[(0.30,-0.05),(0.28,0.12),(0.32,0.20),(0.36,0.23)],24,col=C(0.95,0.55,0.62))
     UV+= [(0,0)]*M.n
     disc=Mesh(); lathe(disc,[(0.36,0.23),(0.2,0.26),(0.05,0.27),(0.001,0.27)],24,col=C(0.98,0.80,0.70)); P,I,Cc=disc.arrays(); M.add(P,I,Cc); UV+=[(0,0)]*len(P)
-    for k in range(100):
+    for k in range(NT):
         t=math.sqrt(r.uniform(0.15,1)); a=r.uniform(0,TAU); x,y=t*0.33*math.cos(a),t*0.33*math.sin(a); L=r.uniform(0.45,0.75); out=r.uniform(0.35,1.0); wv=r.uniform(0,TAU)
         pts=[]; 
         for i in range(7):
@@ -122,8 +122,8 @@ def rockR(seed=8, sub=4):
     col=lerp(base,pink,ss(0.25,0.55,pat)[:,None]); col=lerp(col,green,ss(0.35,0.6,-pat)[:,None]*ss(0.1,0.6,V[:,2])[:,None]); col=lerp(col,purp,0.6*ss(0.55,0.8,pat2)[:,None]); col=lerp(col,cream,0.5*ss(0.5,0.8,-pat2)[:,None])
     col*=(0.82+0.18*noise3(V,7,seed+17)[:,None])
     M=Mesh(); M.add(V,F,col); return M
-def fanC(seed=9):
-    r=np.random.default_rng(seed); M=Mesh(); NA,NR=72,30; P=[];Cc=[]
+def fanC(seed=9, NA=72, NR=30):
+    r=np.random.default_rng(seed); M=Mesh(); P=[];Cc=[]
     col=[C(0.80,0.22,0.50),C(0.95,0.45,0.28),C(0.62,0.30,0.88)][seed%3]
     for i in range(NR+1):
         t=i/NR
@@ -198,9 +198,9 @@ def pinnC(seed=21, H=10.0):
     col*=(0.80+0.20*noise3(P,2.5,seed+17)[:,None]); col*=(0.62+0.38*ss(0.0,1.6,P[:,2]))[:,None]
     M.add(P,I,col); return M
 
-def plateC(seed=22, rx=3.0, ry=1.3):
+def plateC(seed=22, rx=3.0, ry=1.3, NR=18, NA=120):
     """plating coral: one thin wavy plate with an upturned rim, growth rings, no stalk (it grows off the bommie behind)"""
-    r=np.random.default_rng(seed); NR,NA=18,120; P=[];Cc=[]
+    r=np.random.default_rng(seed); P=[];Cc=[]
     for i in range(NR+1):
         t=i/NR
         for j in range(NA):
