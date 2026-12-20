@@ -75,15 +75,15 @@ def stagC(seed=4, depth=4):
 def tubeS(seed=5):
     r=np.random.default_rng(seed); M=Mesh()
     for k in range(5):
-        a=r.uniform(0,TAU); d=0 if k==0 else r.uniform(0.08,0.18); h=r.uniform(0.45,1.0); rad=r.uniform(0.07,0.11)
+        a=r.uniform(0,TAU); d=0 if k==0 else r.uniform(0.16,0.28); h=r.uniform(0.30,0.62); rad=r.uniform(0.11,0.16)
         cx,cy=math.cos(a)*d,math.sin(a)*d
-        out=[(rad*0.9,-0.05)]+[(rad*(1+0.25*(i/8)**2),h*i/8) for i in range(1,9)]+[(rad*1.28,h+0.01)]
-        inn=[(rad*1.18,h+0.005),(rad*1.05,h-0.03),(rad*0.95,h-0.15),(rad*0.9,h*0.5)]
-        lathe(M,out,18,colf=lambda t,b,p: lerp(C(0.45,0.25,0.62),C(0.75,0.50,0.95),t)*(0.9+0.1*math.sin(b*9+p[2]*30)),ctr=(cx,cy,0))
+        out=[(rad*0.8,-0.05)]+[(rad*(0.85+0.55*(i/8)**1.6),h*i/8) for i in range(1,9)]+[(rad*1.45,h+0.015)]
+        inn=[(rad*1.32,h+0.008),(rad*1.15,h-0.03),(rad*1.0,h-0.15),(rad*0.85,h*0.5)]
+        lathe(M,out,18,colf=lambda t,b,p: lerp(C(0.95,0.72,0.30),C(1.0,0.93,0.55),t)*(0.9+0.1*math.sin(b*9+p[2]*30)),ctr=(cx,cy,0))
         P=[];Cc=[]
         for i,(rr,z) in enumerate(inn):
             for j in range(18):
-                b=TAU*j/18; P.append((cx+rr*math.cos(b),cy+rr*math.sin(b),z)); Cc.append(C(0.20,0.10,0.28))
+                b=TAU*j/18; P.append((cx+rr*math.cos(b),cy+rr*math.sin(b),z)); Cc.append(C(0.35,0.16,0.08))
         M.add(P,grid_idx(len(inn),18,True),np.array(Cc))
     return M
 def softT(seed=6):
@@ -169,3 +169,52 @@ def wallC(seed=10):
         M.add(np.vstack([Pp,Pb]),np.vstack([I[:, ::-1],I+n0]),np.vstack([Cp,np.array(Cp)*0.5]))
     return M
 PIECES={}
+
+def pinnC(seed=21, H=10.0):
+    """a reef bommie: coral heads grown one on another into a column from the sand up, lumpy, crusted with coralline"""
+    r=np.random.default_rng(seed); M=Mesh()
+    # the core column
+    NZ,NA=48,32; P=[]
+    zs=np.linspace(0,H,NZ)
+    def rad(z):
+        t=z/H; return 1.05+1.0*ss(0.14,0.0,t) - 0.20*ss(0.15,0.55,t) + 0.30*ss(0.75,1.0,t)
+    for z in zs:
+        for j in range(NA):
+            a=TAU*j/NA; P.append((rad(z)*math.cos(a), rad(z)*math.sin(a), z))
+    P=np.array(P); I=grid_idx(NZ,NA,True)[:, ::-1]
+    ctr=len(P); P=np.vstack([P,[[0,0,H+0.25]]]); I=np.vstack([I,np.array([((NZ-1)*NA+(j+1)%NA,(NZ-1)*NA+j,ctr) for j in range(NA)])])
+    d=P.copy(); d[:,2]=0; ln=np.linalg.norm(d,axis=1)+1e-6; nrm=d/ln[:,None]
+    q=P*np.array([1,1,0.55])
+    # big lumps: each a coral head bulging out of the column
+    lump=np.zeros(len(P))
+    for k in range(int(H*1.6)):
+        z=r.uniform(0.3,H); a=r.uniform(0,TAU); c=np.array([math.cos(a)*rad(z),math.sin(a)*rad(z),z]); rr=r.uniform(0.7,1.3)
+        lump+=0.55*np.exp(-((P-c)**2).sum(1)/(rr*rr))
+    n=noise3(q,0.35,seed,4)*0.35+noise3(P,1.2,seed+3,3)*0.10+lump
+    P[:ctr]+=nrm[:ctr]*n[:ctr,None]; P[:,2]=np.maximum(P[:,2],-0.15)
+    pat=noise3(P,0.55,seed+11); pat2=noise3(P,1.1,seed+13)
+    base=np.tile(C(0.74,0.66,0.58),(len(P),1)); pink=np.tile(C(0.90,0.52,0.60),(len(P),1)); green=np.tile(C(0.48,0.60,0.38),(len(P),1)); purp=np.tile(C(0.58,0.46,0.70),(len(P),1)); cream=np.tile(C(0.92,0.86,0.72),(len(P),1))
+    col=lerp(base,pink,ss(0.25,0.55,pat)[:,None]); col=lerp(col,green,ss(0.35,0.6,-pat)[:,None]); col=lerp(col,purp,0.55*ss(0.55,0.8,pat2)[:,None]); col=lerp(col,cream,0.45*ss(0.5,0.8,-pat2)[:,None])
+    col*=(0.80+0.20*noise3(P,2.5,seed+17)[:,None]); col*=(0.62+0.38*ss(0.0,1.6,P[:,2]))[:,None]
+    M.add(P,I,col); return M
+
+def plateC(seed=22, rx=3.0, ry=1.3):
+    """plating coral: one thin wavy plate with an upturned rim, growth rings, no stalk (it grows off the bommie behind)"""
+    r=np.random.default_rng(seed); NR,NA=18,120; P=[];Cc=[]
+    for i in range(NR+1):
+        t=i/NR
+        for j in range(NA):
+            a=TAU*j/NA; wob=1+0.07*math.sin(a*5+seed)+0.05*math.sin(a*13+seed*2)+0.03*math.sin(a*29)
+            x=rx*t*wob*math.cos(a); y=ry*t*wob*math.sin(a)
+            z=0.10*ss(0.75,1.0,t)+0.012*math.sin(t*38+a*3)+0.02*math.sin(x*1.7+seed)
+            P.append((x,y,z))
+            ring=0.5+0.5*math.sin(t*46+math.sin(a*7)*1.5)
+            Cc.append(lerp(lerp(C(0.46,0.54,0.40),C(0.76,0.84,0.64),0.35*ring+0.3*t),C(0.96,0.98,0.86),ss(0.88,1.0,t)))
+    P=np.array(P); n0=len(P); top=grid_idx(NR+1,NA,True)
+    tt=np.repeat(np.linspace(0,1,NR+1),NA)
+    Pb=P.copy(); Pb[:,2]-=0.05+0.10*ss(0.55,1.0,tt)*(1-ss(0.97,1.0,tt)); Cb=np.array(Cc)*0.55
+    M=Mesh(); M.add(np.vstack([P,Pb]), np.vstack([top, top[:, ::-1]+n0]), np.vstack([Cc,Cb]))
+    a0=NR*NA; rim=[]
+    for j in range(NA):
+        a=a0+j; b=a0+(j+1)%NA; rim+=[(a,b,n0+a),(b,n0+b,n0+a)]
+    M.I.append(np.array(rim)); return M

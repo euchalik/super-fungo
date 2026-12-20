@@ -23,3 +23,7 @@ add('brainLo', brainC(3)); add('brain2', brainC(5)); RL.icosphere=_ico; PZ.icosp
 add('pillarLo', pillarC(12, n=7)); add('stagLo', stagC(14, depth=3))
 n=write('/home/claude/reef3/rf3_reef.json', parts)
 pickle.dump(parts, open('/home/claude/reef3/reef_parts.pkl','wb')); print('bytes',n, 'tris', sum(len(p['idx']) for p in parts))
+parts.append(export_part('r3_pinn', pinnC(21))); parts.append(export_part('r3_pinn2', pinnC(31)))
+parts.append(export_part('r3_plate', plateC(22))); parts.append(export_part('r3_plate2', plateC(32,1.3,1.0)))
+for p in parts[-4:]: print(p['name'], len(p['idx']))
+n=write('/home/claude/reef3/rf3_reef.json', parts); print('bytes',n,'tris', sum(len(p['idx']) for p in parts))

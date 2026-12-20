@@ -16031,7 +16031,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1173 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1174 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -27977,7 +27977,8 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
       /* nothing stands where he goes: the lane, the mechanics, the ledges' undersides near the front */
       const things=REEF2.u.concat(REEF2.k).map(q=>q.x/TL).concat(shrooms.map(s=>(s.x+TL/2)/TL)).concat((vents||[]).map(v=>v.x/TL));
       const nearThing2=(x,pad)=>things.some(t=>Math.abs(t-x)<pad);
-      const put3=(piece, col, x, d, s, yaw, sx, sy, sz, opt)=>{ const D=DIM["r3_"+piece]; if(!D) return null; const rr=D.r*s*Math.max(sx||1,sz||1);
+      const put3=(piece, col, x, d, s, yaw, sx, sy, sz, opt)=>{ if(piece==="tube") piece="soft2";   /* (v1174) the tube sponges read as crates from the path: soft corals in their place */
+        const D=DIM["r3_"+piece]; if(!D) return null; const rr=D.r*s*Math.max(sx||1,sz||1);
         if(d>0 && !(opt&&opt.lane)) d=Math.max(d, 1.4+rr*0.8);   /* nothing grows into the lane he walks */
         const u=(opt&&opt.u!=null) ? opt.u : gmin(x,d,rr*0.8)-0.08*s - D.y0*s*(sy||1);
         rput("r3_"+piece, col||"white", x, d, u, s, yaw==null ? rb()*6.2832 : yaw, sx, sy, sz, true);
@@ -27985,37 +27986,47 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
         if(/^pillar/.test(piece)) OBST.push({x, d, u0:u, u1:q.top, r:0.32*s*Math.max(sx||1,sz||1), col:true});
         return q; };
       const TINT=["white","white","white","pink","peach","lav","gold","teal","lime","orange","violet"], tc=()=>TINT[Math.floor(rb()*TINT.length)];
+      /* the front of a bommie at height h (tiles above its base) and sideways offset xo: from its own vertices */
+      const pinSurf=(k, sxs, sys, h, xo)=>{ const P=R3["r3_"+k].attributes.position.array; let best=-1;
+        for(let i=0;i<P.length;i+=3){ if(Math.abs(P[i+1]*sys-h)<0.45 && Math.abs(P[i]*sxs-xo)<0.4) best=Math.max(best, P[i+2]*sxs); } return best>0 ? best : 0.6*sxs; };
+      const dressPin=(k, cx, bd, base, tp, sxs, sys)=>{ const n=Math.max(1, Math.min(4, Math.floor((tp-base)/3)));
+        for(let j=0;j<n;j++){ const h=1.6+(tp-base-3.0)*(j+0.5)/n, xo=(j%2?0.45:-0.45)*sxs, f=pinSurf(k, sxs, sys, h, xo), pk2=rb();
+          put3(pk2<0.4?"soft":pk2<0.65?"fan":pk2<0.85?"tube":"soft2", pk2>=0.65&&pk2<0.85?"orange":"white", cx+xo, bd-f+0.25, U(rb,0.9,1.4), U(rb,-0.3,0.3), 1,1,1, {u:base+h-0.35, nopl:true, lane:true}); } };
       const CVS=[[12.5, 36.5, 17], [45.5, 73.0, 18]];
       const inCv=(x,pad)=>CVS.some(c=>x>c[0]-(pad||0) && x<c[1]+(pad||0));
 
       /* ---------- the ledges: table corals, their tops exactly where he stands, each held up by a pillar-coral column behind his lane ---------- */
       const runs3=[]; for(let r=0;r<rows;r++){ let c=0; while(c<cols){ if(g[r][c]==="="){ let c2=c; while(c2<cols && g[r][c2]==="=") c2++; runs3.push([r,c,c2-c]); c=c2; } else c++; } }
       const LEDGE=[];
-      for(const [r,c0,n] of runs3){ const up=-r, xc=c0+n/2, D=DIM.r3_table, sx=(n/2+0.45)/D.r, sz=1.35/D.r, S=1;
-        /* the plate's top (D.h) at the tile top; the model's stalk hangs under it */
-        rput("r3_table", ["white","teal","lav","gold","peach"][LEDGE.length%5], xc, 0.25, up-D.h*sx*0.55, 1, 0, sx, sx*0.55, sz, true);
-        const gnd=gmin(xc,1.4,0.8), bot=up-D.h*sx*0.55+0.2;
-        if(bot-gnd>0.4) put3("pillar", "white", xc+U(rb,-0.4,0.4), 1.55, 1, null, 0.55, (bot-gnd+0.3)/DIM.r3_pillar.h, 0.55, {u:gnd-0.2, nopl:true});
+      /* (v1174, Eric: "what's this stupid shit floating") each ledge is a plate coral growing off a reef bommie that rises from the
+         sand behind his lane: nothing hangs in the water on a stalk */
+      for(const [r,c0,n] of runs3){ const up=-r, xc=c0+n/2, col=["white","teal","lav","gold","peach"][LEDGE.length%5];
+        const PD=DIM.r3_plate, sx=(n/2+0.45)/3.0, sz=1.75/1.3;
+        rput("r3_plate", col, xc, 0.85, up-0.045, 1, 0, sx, 1, sz, true);
+        const px=xc+U(rb,-0.25,0.25)*n/2, pd=3.4, gnd=gmin(px,pd,1.2), base=gnd-0.3, top=up-0.1, H=DIM.r3_pinn.h;
+        if(top-base>0.6){ const pk=LEDGE.length%2 ? "pinn2" : "pinn";
+          const qb=put3(pk, "white", px, pd, 1, 0, 0.82, (top-base)/H, 0.82, {u:base, nopl:true}); const bd=qb ? qb.d : pd;
+          OBST.push({x:px, d:bd, u0:base, u1:top, r:1.5, col:true});
+          }
         LEDGE.push({x0:c0-0.3, x1:c0+n+0.3, up});
-        OBST.push({x:xc, d:0.25, u:up-0.08, r:Math.max(0.6, n/2*0.6)}); }
+        OBST.push({x:xc, d:0.85, u:up-0.08, r:Math.max(0.6, n/2*0.6)}); }
       const underLedge=(x,d,h)=>LEDGE.some(L=>x>L.x0-0.6 && x<L.x1+0.6 && d<1.9);
 
       /* ---------- the caverns: giant table corals as the roof, layered, on great columns of pillar coral ---------- */
       for(const [x0,x1,ch] of CVS){ const W_=x1-x0, top=GY+ch;
-        /* the columns: at the mouths and along the back, behind his lane */
+        /* (v1174) the columns are reef bommies from the sand to the roof; the roof is plate coral resting on their tops,
+           all behind his lane (nothing he can swim up through), nothing on a stalk */
         const colX=[x0, x0+W_*0.36, x0+W_*0.7, x1];
-        /* the columns: reef rock piled up to the roof, coral growing out of it */
-        for(const cx of colX){ const d=U(rb,4.8,6.0); let u=gmin(cx,d,1.6)-0.4, k=0;
-          while(u<top-0.5 && k<6){ const s=U(rb,1.5,2.0), rk=rb()<0.5?"rock":"rock2"; const q=put3(rk, k%2?"lav":"white", cx+U(rb,-0.4,0.4), d+U(rb,-0.3,0.3), s, null, 1, U(rb,1.2,1.6), 1, {u, nopl:k>0});
-            OBST.push({x:cx, d, u0:u, u1:q.top, r:s*1.1, col:true});
-            if(rb()<0.6) put3(rb()<0.5?"soft":"soft2", "white", cx+U(rb,-1,1), d-1.2, U(rb,1.2,2.0), null, 1,1,1, {u:u+U(rb,0.4,1.2), nopl:true});
-            else put3(rb()<0.5?"fan":"fan2", "white", cx+U(rb,-1,1), d-1.1, U(rb,1.2,1.8), U(rb,-0.4,0.4), 1,1,1, {u:u+0.4, nopl:true});
-            u=q.top-0.7; k++; } }
-        /* the roof: plates 8 to 12 wide, staggered in height, reaching out over the path */
-        for(let x=x0-1; x<x1+1; x+=U(rb,5.5,7.5)){ const R_=U(rb,4.5,6.5), d=U(rb,0.5,3.0), uu=top+U(rb,-1.2,1.0);
-          rput("r3_table", ["white","teal","lav","gold"][Math.floor(rb()*4)], x, d, uu-DIM.r3_table.h*R_*0.55, 1, rb()*6.28, R_, R_*0.55, R_*0.9, true);
-          OBST.push({x, d, u:uu, r:R_*0.7});
-          LIGHTS.push([x+R_*0.9, d+0.5, uu-0.5, U(rb,0.8,1.3)]); }
+        /* each roof plate spans two bommies; neighbours alternate a plate's thickness higher, so one end lies on the other */
+        const hp=[0,1,2].map(i=>top+(i%2 ? 0.14 : 0)), bds=[];
+        colX.forEach((cx,i)=>{ const d=5.0, gnd=gmin(cx,d,1.6), base=gnd-0.3, adj=[hp[i-1], hp[i]].filter(v=>v!==undefined), tp=Math.min(...adj)-0.06, H=DIM.r3_pinn.h;
+          const pk=i%2?"pinn2":"pinn", q=put3(pk, "white", cx, d, 1, 0, 0.9, (tp-base)/H, 0.9, {u:base, nopl:true}); const bd=q?q.d:d; bds.push(bd);
+          OBST.push({x:cx, d:bd, u0:base, u1:tp, r:1.7, col:true});
+          });
+        for(let i=0;i<3;i++){ const xa=colX[i], xb=colX[i+1], x=(xa+xb)/2, hl=(xb-xa)/2+1.3, bd=(bds[i]+bds[i+1])/2, hd=Math.min(2.4,(bd+1.0-1.4)/2), dc=1.4+hd;
+          rput("r3_plate", ["white","teal","lav","gold"][Math.floor(rb()*4)], x, dc, hp[i]+0.05, 1, 0, hl/3.0, 1, hd/1.3, true);
+          OBST.push({x, d:dc, u:hp[i]+0.05, r:Math.min(hl,2.5)});
+          LIGHTS.push([x+hl*0.5, dc, hp[i]-0.5, U(rb,0.8,1.3)]); }
         /* the back wall: reef rock piled two high, crowded with coral */
         for(let x=x0-1; x<x1+1; x+=U(rb,2.6,3.6)){ const d=U(rb,7.0,9.0), s=U(rb,2.2,3.2);
           const q=put3(rb()<0.5?"rock":"rock2", rb()<0.6?"white":"lav", x, d, s, null, 1, U(rb,0.9,1.4), U(rb,0.8,1.1));
@@ -28042,9 +28053,9 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
       /* ---------- further back (d 5 to 11): big brain domes, pillar clusters, rock bommies topped with tables ---------- */
       for(let x=-8; x<cols+8; x+=U(rb,3.0,4.6)){ const d=U(rb,5.0,10.5), pk=rb(); if(inCv(x,0) && d>6.4) continue;
         if(pk<0.3){ const s=U(rb,2.0,3.6); if(freeAt(x,d,s)){ const q=put3("brainLo", ["white","lime","gold","peach","green"][Math.floor(rb()*5)], x, d, s, null, 1, U(rb,0.7,0.95), 1); if(q && d<7) GRAZE.push([x, q.d-q.r*0.7, q.top-0.6]); } }
-        else if(pk<0.55){ const s=U(rb,1.8,3.0); if(freeAt(x,d,0.4*s)) put3("pillarLo", ["white","peach","lav"][Math.floor(rb()*3)], x, d, s); }
+        else if(pk<0.55){ const s=U(rb,1.4,2.2); if(freeAt(x,d,0.6*s)) put3("brainLo", ["white","peach","lav"][Math.floor(rb()*3)], x, d, s, null, 1, U(rb,0.7,0.9), 1); }
         else if(pk<0.8){ const s=U(rb,1.6,2.6); if(freeAt(x,d,s*1.1)){ const q=put3("rock", "white", x, d, s, null, 1, U(rb,0.9,1.3), 1);
-            if(q && rb()<0.6){ const R_=U(rb,1.6,2.6); rput("r3_table", ["white","teal","gold"][Math.floor(rb()*3)], x+U(rb,-0.6,0.6), d, q.top-0.3-DIM.r3_table.y0*R_, 1, rb()*6.28, R_, R_*0.6, R_, true); } } }
+            if(q && rb()<0.6){ const R_=U(rb,1.6,2.6); rput("r3_plate2", ["white","teal","gold"][Math.floor(rb()*3)], x+U(rb,-0.4,0.4), d, q.top-0.15, 1, rb()*6.28, R_/1.3*0.8, 1, R_/1.3*0.8, true); } } }
         else { const s=U(rb,2.4,3.6); if(freeAt(x,d,0.5*s)) put3("stagLo", tc(), x, d, s); } }
 
       /* ---------- far (d 12 to 34): the reef's edge in the blue, low versions ---------- */
@@ -28069,10 +28080,11 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
       /* ---------- the secret spots in the back lane ---------- */
       if(SP.length) for(const sp of SP){ const {x0,x1,top}=sp, xc=(x0+x1)/2, hw=(x1-x0)/2, up=-top, ground=Hr(xc,DB);
         const isLedge = grids[1][top][x0]==="=";
-        if(isLedge){ for(const px of [x0-0.7, x1+0.7]) put3("pillar", "white", px, DB+0.5, 1, null, 0.7, (up-ground+0.5)/DIM.r3_pillar.h, 0.7, {u:ground-0.3, nopl:true});
-          rput("r3_table", "teal", xc, DB+0.1, up-DIM.r3_table.h*(hw+0.9)/DIM.r3_table.r*0.5, 1, 0, (hw+0.9)/DIM.r3_table.r, (hw+0.9)/DIM.r3_table.r*0.5, 1.5/DIM.r3_table.r, true); }
+        if(isLedge){ const gb=Hr(xc,DB+2.8)-0.3, H=DIM.r3_pinn.h;
+          rput("r3_plate", "teal", xc, DB+0.7, up-0.045, 1, 0, (hw+0.7)/3.0, 1, 1.8/1.3, true);
+          if(up-0.1-gb>0.6) put3("pinn2", "white", xc, DB+3.0, 1, 0, 0.8, (up-0.1-gb)/H, 0.8, {u:gb, nopl:true, lane:true}); }
         else { const s=(hw+1.2)/DIM.r3_rock.r; rput("r3_rock", "white", xc, DB+0.3, ground-0.3, s, 0, 1, Math.max(0.5,(up-ground+0.3)/(DIM.r3_rock.h*s)), 1, true);
-          rput("r3_table", "lav", xc, DB+0.1, up-DIM.r3_table.h*(hw+0.8)/DIM.r3_table.r*0.4, 1, 0, (hw+0.8)/DIM.r3_table.r, (hw+0.8)/DIM.r3_table.r*0.4, 1.3/DIM.r3_table.r, true); }
+          rput("r3_plate", "lav", xc, DB+0.3, up-0.045, 1, 0, (hw+0.8)/3.0, 1, 1.3/1.3, true); }
         put3("stagLo", tc(), x0-1.4, DB+0.8, 1.6, null, 1,1,1, {nopl:true}); put3("fan", "white", x1+1.4, DB+0.9, 1.8, 0, 1,1,1, {nopl:true});
         backGlint(xc, up+2.4, DB); }
       R3G.graze=GRAZE; R3G.pl=PL; window.__r3pl=PL;
@@ -28181,7 +28193,7 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
     const F3=(()=>{ const g=xmModel("rf3_fish", {default:M.sand}); if(!g) return null; const o={}; for(const m of g.children) o[m.userData.mat]=m.geometry; return o; })();
     if(F3){
       const PIV={"pecL":[0.2,-0.03,-0.07],"pecR":[0.2,-0.03,0.07]};
-      const SPEC={ clown:{len:1.3, sp:1.6, amp:0.06, fr:9}, tang:{len:1.6, sp:1.9, amp:0.05, fr:7}, ytang:{len:1.45, sp:1.8, amp:0.05, fr:7}, idol:{len:1.6, sp:1.6, amp:0.045, fr:6},
+      const SPEC={ whale:{len:30, sp:0.5, amp:0.03, fr:1.3}, clown:{len:1.3, sp:1.6, amp:0.06, fr:9}, tang:{len:1.6, sp:1.9, amp:0.05, fr:7}, ytang:{len:1.45, sp:1.8, amp:0.05, fr:7}, idol:{len:1.6, sp:1.6, amp:0.045, fr:6},
         cbutter:{len:1.3, sp:1.5, amp:0.05, fr:7}, emperor:{len:2.1, sp:1.6, amp:0.045, fr:6}, anth:{len:0.6, sp:2.6, amp:0.08, fr:12}, parrot:{len:3.0, sp:1.6, amp:0.05, fr:5}, hump:{len:5.2, sp:1.8, amp:0.035, fr:3.2} };
       const mkF=(sp)=>{ const S=SPEC[sp], root=new T3.Group(), body=new T3.Group(); root.add(body);
         const bm=lit({clay:1, vcol:true, tint:[1,1,1], bump:0.5, glow:0.10, gloss:1.6, fish:[S.amp,S.fr,4.5,0.5]}), fm=lit({clay:1, vcol:true, tint:[1,1,1], bump:0.2, glow:0.14, gloss:0.6, trans:0.8, double:true, fish:[S.amp,S.fr,4.5,0.5]}),
@@ -28191,6 +28203,8 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
           const px=bb.max.x, py=(bb.min.y+bb.max.y)/2, pz=k==="pecL" ? bb.max.z : bb.min.z; pv.position.set(px,py,pz); const o=new T3.Mesh(geo, fm); o.position.set(-px,-py,-pz); o.frustumCulled=false; o.userData.noGround=true; pv.add(o); body.add(pv); pecs.push({pv, s:k==="pecL"?-1:1}); }
         root.scale.setScalar(TL*S.len); scene.add(root);
         return { sp, S, root, body, bm, fm, pecs, len:S.len, p:[0,0,0], v:[0,0,0], yaw:rb()*6.28, pitch:0, roll:0, st:"wander", t:0, dur:U(rb,1,3), tgt:null, ph:rb()*6.28, flap:rb()*6.28 }; };
+      /* the whale shark far off: the Blender one, its tail one piece with its body */
+      if(F3 && F3.f3whale_body){ const w=mkF("whale"); R.whale={g:w.root}; }
       const near=(x,d)=>R3G.graze ? R3G.graze.filter(q=>Math.abs(q[0]-x)<14) : [];
       /* anthias: three schools, each round a coral head */
       const homes=(R3G.graze||[]).filter(q=>q[1]>2.2).sort(()=>rb()-0.5);
@@ -28230,7 +28244,7 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
       if(FG.mBody){ const mm=fmat({double:true}), geo=FG.mBody.clone(), mg=new T3.Mesh(geo, mm); mg.frustumCulled=false; mg.userData.noGround=true;
         const grp=new T3.Group(); grp.add(mg); if(FG.mBodyEye) grp.add(new T3.Mesh(FG.mBodyEye, mm)); grp.scale.setScalar(TL*9); scene.add(grp);
         R.manta={g:grp, geo, base:Float32Array.from(geo.attributes.position.array)}; }
-      if(FG.wShark){ const gF=fishMesh("wShark", 30, [0.025,1.4,3,0.5]); if(gF) R.whale={g:gF}; }
+      if(FG.wShark && !R.whale){ const gF=fishMesh("wShark", 30, [0.025,1.4,3,0.5]); if(gF) R.whale={g:gF}; }
     }
   }
   /* bubbles where he touched the trench's current */
@@ -28403,9 +28417,11 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
           for(let i=0;i<3;i++) f.v[i]+=(des[i]-f.v[i])*Math.min(1,acc*dtc); }
         else for(let i=0;i<3;i++) f.v[i]*=Math.max(0,1-3*dtc);
         const ox=p[0], od=p[2]; p[0]+=f.v[0]*dtc; p[1]+=f.v[1]*dtc; p[2]+=f.v[2]*dtc;
+        /* (v1174) the big ones stay behind his lane: no fish face looming into the camera */
+        { const dmin = f.sp==="hump" ? 3.2 : f.len>=1.9 ? 1.8 : -0.6; if(p[2]<dmin){ p[2]+=(dmin-p[2])*Math.min(1, dt*4); if(f.v) f.v[2]=Math.max(f.v[2],0); } }
         /* nor inside another fish: push apart by their body lengths */
         for(const o of R.fish){ if(o===f || !o.root.visible) continue; const k=(f.len+o.len)*(f.sp===o.sp && f.st==="school" ? 0.32 : 0.45), ex=p[0]-o.p[0], eu=p[1]-o.p[1], ed=p[2]-o.p[2], eL=Math.hypot(ex,eu,ed);
-          if(eL<k){ const m=(k-eL)*0.5/(eL||1e-3); p[0]+=ex*m; p[1]+=eu*m; p[2]+=ed*m; } }
+          if(eL<k){ const m=(k-eL)/(eL||1e-3); p[0]+=ex*m*0.6; p[1]+=eu*m*0.6; p[2]+=ed*m*0.6; o.p[0]-=ex*m*0.4; o.p[1]-=eu*m*0.4; o.p[2]-=ed*m*0.4; } }
         /* the hard rule: never inside a piece of the reef or the sand */
         if(R.clear){ const q=R.clear(p[0], p[1], p[2], f.len*0.32); p[0]=q[0]; p[1]=q[1]; p[2]=q[2]; }
         /* turn to where it's going (or to what it's looking at), lean into turns, nose up or down with its climb */
@@ -36151,7 +36167,26 @@ const WEAVE_PARAMS = {"W": 26, "H": 150, "GR": 144, "top": 17, "trunks": [[[147,
         P.set(g.attributes.position.array, ov*3); N.set(g.attributes.normal.array, ov*3); C.set(g.attributes.acol.array, ov*3); A.set(g.attributes.aao.array, ov); B.fill(b, ov, ov+n);
         if(g.index){ const ix=g.index.array; for(let k=0;k<ix.length;k++) I[oi+k]=ix[k]+ov; oi+=ix.length; } else { for(let k=0;k<n;k++) I[oi+k]=ov+k; oi+=n; }
         ov+=n; }
-      R._mesh={P, N, C, A, B, I, nv}; }
+      R._mesh={P, N, C, A, B, I, nv};
+      /* (v1174, Eric: "breaks in the tails ... lobsters") the lobster's tail is ONE shell now, skinned: each vertex near a
+         joint is shared half and half with the next segment's bone, so the tail bends without opening a gap */
+      if(kind==="lob"){ const nb=R.bones.length, f=R._f.idle, prt=R.bones.map(([nm,p])=>p ? R.bones.findIndex(q=>q[0]===p) : -1), W0=[], IW=[];
+        for(let b=0;b<nb;b++){ const Q=Array.from(f.slice(b*12,b*12+12)); for(let c=0;c<3;c++){ const l=Math.hypot(Q[c*3],Q[c*3+1],Q[c*3+2])||1; Q[c*3]/=l; Q[c*3+1]/=l; Q[c*3+2]/=l; }
+          const M=new T3.Matrix4().set(Q[0],Q[3],Q[6],Q[9], Q[1],Q[4],Q[7],Q[10], Q[2],Q[5],Q[8],Q[11], 0,0,0,1);
+          W0[b] = prt[b]<0 ? M : W0[prt[b]].clone().multiply(M); IW[b]=W0[b].clone().invert(); }
+        const CH=["t0","t1","t2","t3","t4","t5","fan"].map(n=>bi[n]), jx=CH.map(b=>W0[b].elements[12]), body=bi.body, eps=0.45;
+        const wfor=(x)=>{ if(x>jx[0]) return [body, CH[0], Math.max(0, 0.5-(x-jx[0])/(2*eps*(jx[0]-jx[1])))];
+          if(x<=jx[6]) return [CH[6], CH[5], Math.max(0, 0.5-(jx[6]-x)/0.2/(2*eps))];
+          for(let k=0;k<6;k++) if(jx[k]>=x && x>jx[k+1]){ const s=(jx[k]-x)/(jx[k]-jx[k+1]);
+            return s<0.5 ? [CH[k], k>0 ? CH[k-1] : body, Math.max(0, 0.5-s/(2*eps))] : [CH[k], CH[k+1], Math.max(0, 0.5-(1-s)/(2*eps))]; }
+          return [CH[0], CH[0], 0]; };
+        const SO=new Int16Array(nv).fill(-1), SW=new Float32Array(nv), SQ=new Float32Array(nv*3), SN=new Float32Array(nv*3), v=new T3.Vector3(), n=new T3.Vector3(), q=new T3.Vector3();
+        for(let i=0;i<nv;i++){ if(!CH.includes(B[i])) continue;
+          v.set(P[i*3],P[i*3+1],P[i*3+2]).applyMatrix4(W0[B[i]]); n.set(N[i*3],N[i*3+1],N[i*3+2]).transformDirection(W0[B[i]]);
+          const [a,o,w]=wfor(v.x);
+          q.copy(v).applyMatrix4(IW[a]); P[i*3]=q.x; P[i*3+1]=q.y; P[i*3+2]=q.z; q.copy(n).transformDirection(IW[a]); N[i*3]=q.x; N[i*3+1]=q.y; N[i*3+2]=q.z; B[i]=a;
+          if(w>0 && o!==a){ SO[i]=o; SW[i]=w; q.copy(v).applyMatrix4(IW[o]); SQ[i*3]=q.x; SQ[i*3+1]=q.y; SQ[i*3+2]=q.z; q.copy(n).transformDirection(IW[o]); SN[i*3]=q.x; SN[i*3+1]=q.y; SN[i*3+2]=q.z; } }
+        Object.assign(R._mesh, {SO, SW, SQ, SN}); } }
     const Ms=R._mesh, geo=new T3.BufferGeometry(), pos=new Float32Array(Ms.P), nrm=new Float32Array(Ms.N);
     const pA=new T3.BufferAttribute(pos,3), nA=new T3.BufferAttribute(nrm,3); if(pA.setUsage && T3.DynamicDrawUsage!==undefined){ pA.setUsage(T3.DynamicDrawUsage); nA.setUsage(T3.DynamicDrawUsage); }
     geo.setAttribute("position", pA); geo.setAttribute("normal", nA); geo.setAttribute("acol", new T3.BufferAttribute(Ms.C,3)); geo.setAttribute("aao", new T3.BufferAttribute(Ms.A,1));
@@ -36190,7 +36225,12 @@ const WEAVE_PARAMS = {"W": 26, "H": 150, "GR": 144, "top": 17, "trunks": [[[147,
       pos[i3]  =Wm[m]*x+Wm[m+3]*y+Wm[m+6]*z+Wm[m+9];
       pos[i3+1]=Wm[m+1]*x+Wm[m+4]*y+Wm[m+7]*z+Wm[m+10];
       pos[i3+2]=Wm[m+2]*x+Wm[m+5]*y+Wm[m+8]*z+Wm[m+11];
-      nrm[i3]  =Wm[m]*nx+Wm[m+3]*ny+Wm[m+6]*nz; nrm[i3+1]=Wm[m+1]*nx+Wm[m+4]*ny+Wm[m+7]*nz; nrm[i3+2]=Wm[m+2]*nx+Wm[m+5]*ny+Wm[m+8]*nz; }
+      nrm[i3]  =Wm[m]*nx+Wm[m+3]*ny+Wm[m+6]*nz; nrm[i3+1]=Wm[m+1]*nx+Wm[m+4]*ny+Wm[m+7]*nz; nrm[i3+2]=Wm[m+2]*nx+Wm[m+5]*ny+Wm[m+8]*nz;
+      if(Ms.SO && Ms.SO[i]>=0){ const w=Ms.SW[i], u=1-w, k=Ms.SO[i]*12, qx=Ms.SQ[i3], qy=Ms.SQ[i3+1], qz=Ms.SQ[i3+2], mx=Ms.SN[i3], my=Ms.SN[i3+1], mz=Ms.SN[i3+2];
+        pos[i3]  =u*pos[i3]  +w*(Wm[k]*qx+Wm[k+3]*qy+Wm[k+6]*qz+Wm[k+9]);
+        pos[i3+1]=u*pos[i3+1]+w*(Wm[k+1]*qx+Wm[k+4]*qy+Wm[k+7]*qz+Wm[k+10]);
+        pos[i3+2]=u*pos[i3+2]+w*(Wm[k+2]*qx+Wm[k+5]*qy+Wm[k+8]*qz+Wm[k+11]);
+        nrm[i3]  =u*nrm[i3]  +w*(Wm[k]*mx+Wm[k+3]*my+Wm[k+6]*mz); nrm[i3+1]=u*nrm[i3+1]+w*(Wm[k+1]*mx+Wm[k+4]*my+Wm[k+7]*mz); nrm[i3+2]=u*nrm[i3+2]+w*(Wm[k+2]*mx+Wm[k+5]*my+Wm[k+8]*mz); } }
     o.pA.needsUpdate=true; o.nA.needsUpdate=true;
   }
   const crustAdv=(o, k, rate, dt)=>{ o.ph[k]=(o.ph[k]||0)+rate*dt; };

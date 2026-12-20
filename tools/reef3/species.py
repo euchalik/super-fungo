@@ -216,3 +216,45 @@ def build_hump():
     return f
 
 SPECIES={'clown':build_clown,'tang':build_tang,'ytang':build_ytang,'idol':build_idol,'cbutter':build_cb,'emperor':build_emp,'anth':build_anth,'parrot':build_parr,'hump':build_hump}
+
+# ---- whale shark (Rhincodon): broad flat head, wide mouth at the front, ridges down the back,
+#      dark blue-grey with white spots and pale bars, white belly; a tall crescent tail, the top lobe longer ----
+def whale_col(f, part, X, Z, A, B):
+    n=len(X); D=C(0.20,0.28,0.36); Wh=C(0.88,0.90,0.88)
+    if part=='body':
+        c=mix(fill(n,D),fill(n,C(0.80,0.83,0.82)),ss(0.01,-0.04,Z))          # countershaded belly
+        sp=(np.sin(X*150)*np.sin(Z*150+X*35))>0.82                              # the white spots
+        bars=(np.abs(np.sin(X*52))<0.10)&(X<0.30)                               # pale bars across the back
+        up=Z>0.0; c[sp&up]=Wh; c[bars&up&~sp]=mix(c[bars&up&~sp],fill((bars&up&~sp).sum(),Wh),0.55)
+        ridge=(np.abs(np.abs(Z)-0.105)<0.006)&(X<0.25)&(X>-0.35); c[ridge]*=1.25
+        gill=(np.abs(np.sin((X-0.30)*260))<0.25)&(X>0.27)&(X<0.38)&(np.abs(Z)<0.08); c[gill]*=0.55
+        c=mix(c,fill(n,C(0.10,0.12,0.15)),ss(0.485,0.5,X)*ss(0.0,-0.02,Z))      # the wide mouth line
+        return c
+    base=fill(n,D)
+    if part=='caudal' or part=='dorsal':
+        sp=(np.sin(X*170)*np.sin(Z*170))>0.85; base[sp]=Wh
+    return base
+WHALE=dict(gill=0.32, xp=-0.42, xn=0.5,
+    prof=[(-0.44,0.026,0.026,0.016,0.0),(-0.39,0.034,0.032,0.030,0.0),(-0.32,0.056,0.052,0.056,0.0),(-0.16,0.100,0.085,0.090,0.0),(0.0,0.128,0.105,0.112,0.0),
+          (0.15,0.135,0.108,0.122,-0.003),(0.30,0.115,0.090,0.130,-0.006),(0.42,0.078,0.062,0.128,-0.012),(0.48,0.048,0.040,0.110,-0.016),(0.5,0.030,0.030,0.085,-0.018)],
+    color=whale_col)
+def build_whale():
+    f=Fish(WHALE).body(110,44)
+    f.dorsal(-0.06,0.12,[(0,0.03),(0.25,0.10),(0.6,0.15),(0.85,0.11),(1,0.02)],lean=0.55)
+    f.dorsal(-0.33,-0.25,[(0,0.02),(0.5,0.05),(1,0.01)],lean=0.6,name='dorsal2')
+    f.dorsal(-0.34,-0.27,[(0,0.02),(0.5,0.04),(1,0.01)],lean=0.6,name='anal',below=True)
+    f.caudal('lunate',0.26,0.030,0.24)
+    cd=f.parts[-1]; P=cd['pos']; xp=WHALE['xp']+0.012; zc=0.0
+    up=P[:,2]>zc; k=np.where(up,1.30,0.78)                                       # the top lobe longer, the lower shorter
+    P[:,0]=xp-(xp-P[:,0])*k; P[:,2]=np.where(up,P[:,2]*1.05,P[:,2]*0.80); cd['pos']=P
+    for side in (1,-1):   # shark pectorals: flat wings, swept back, the leading edge longest
+        NS=16; base=[]; D=[]; L=[]
+        for i in range(NS):
+            t=i/(NS-1); x=0.28-0.16*t; top,bot,w,zc=f.prof(x)
+            base.append((x, w*0.80*side, zc-bot*0.55)); d=np.array([-0.55-0.25*t, side*1.0, -0.40]); D.append(d/np.linalg.norm(d)); L.append(0.27*(1-0.82*t)**0.7)
+        nm='pecL' if side>0 else 'pecR'
+        f.fin(nm, np.array(base), np.array(D), np.array(L), NS=NS, NT=9, color_part='pec', side=side); f.parts[-1]['pivot']=list(base[0])
+    f.pelvic(-0.14,0.06)
+    f.eye(0.455,0.05,0.008,C(0.15,0.15,0.15))
+    return f
+SPECIES['whale']=build_whale
