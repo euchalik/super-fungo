@@ -16,23 +16,23 @@ def brain(seed):
     w=V+0.25*np.c_[noise3(V,0.9,seed),noise3(V,0.9,seed+1),noise3(V,0.9,seed+2)]
     m=np.sin(noise3(w,1.3,seed+3,3)*18); dep=ss(0,0.6,1-np.abs(m))
     V=V*(1-0.07*dep)[:,None]
-    pal=[(C(0.92,0.86,0.55),C(0.35,0.42,0.18)),(C(0.70,0.85,0.55),C(0.25,0.38,0.22)),(C(0.95,0.75,0.55),C(0.45,0.25,0.18)),(C(0.60,0.80,0.75),C(0.20,0.35,0.35))][seed%4]
+    pal=[(C(0.90,0.84,0.58),C(0.38,0.40,0.20)),(C(0.74,0.80,0.52),C(0.30,0.36,0.18)),(C(0.86,0.72,0.50),C(0.42,0.30,0.18)),(C(0.80,0.84,0.62),C(0.34,0.42,0.28)),(C(0.90,0.80,0.52),C(0.45,0.36,0.16)),(C(0.66,0.78,0.70),C(0.26,0.36,0.32))][seed%6]
     col=lerp(np.tile(pal[0],(len(V),1)),np.tile(pal[1],(len(V),1)),dep[:,None]); return V,F,col
 def boulder(seed):
     V,F=dome(3,seed,0.85)
     knob=np.abs(np.sin(V[:,0]*22+noise3(V,1,seed)*2)*np.sin(V[:,1]*22)*np.sin(V[:,2]*22+1))**0.5   # polyp bumps
     lob=noise3(V,0.7,seed+1,2)
-    V=V*(1+0.16*lob+0.05*knob)[:,None]
-    pal=[C(0.62,0.42,0.75),C(0.95,0.80,0.35),C(0.45,0.60,0.85),C(0.90,0.55,0.60),C(0.85,0.85,0.70),C(0.55,0.75,0.45)][seed%6]
+    V=V*(1+0.07*lob+0.035*knob)[:,None]
+    pal=[C(0.78,0.66,0.40),C(0.86,0.76,0.42),C(0.62,0.66,0.38),C(0.72,0.56,0.38),C(0.60,0.48,0.70),C(0.50,0.62,0.78)][seed%6]
     col=np.tile(pal,(len(V),1))*(0.62+0.45*knob)[:,None]*(0.9+0.15*lob)[:,None]; return V,F,col
 def knob(seed):
-    V,F=dome(2,seed,0.5)
-    V=V*(1+0.18*noise3(V,1.2,seed,2))[:,None]
-    pal=[C(0.95,0.45,0.25),C(0.85,0.25,0.35),C(0.95,0.75,0.25),C(0.55,0.35,0.70),C(0.35,0.65,0.70),C(0.95,0.60,0.75)][seed%6]
+    V,F=dome(3,seed,0.5)
+    V=V*(1+0.08*noise3(V,1.2,seed,2))[:,None]
+    pal=[C(0.80,0.58,0.34),C(0.70,0.62,0.40),C(0.88,0.62,0.30),C(0.62,0.52,0.36),C(0.90,0.50,0.40),C(0.66,0.48,0.62)][seed%6]
     col=np.tile(pal,(len(V),1))*(0.85+0.2*noise3(V,3,seed+5,2))[:,None]; return V,F,col
 def fingers(seed):
     r=np.random.default_rng(seed); P=[];F=[];Cc=[]; n=0; sides=8
-    pal=[C(0.70,0.45,0.80),C(0.95,0.60,0.70),C(0.85,0.80,0.55),C(0.50,0.75,0.80)][seed%4]
+    pal=[C(0.66,0.50,0.74),C(0.82,0.62,0.66),C(0.84,0.78,0.56),C(0.72,0.70,0.48)][seed%4]
     for k in range(7):
         a=r.uniform(0,TAU); d=0 if k==0 else r.uniform(0.25,0.75); h=r.uniform(0.6,1.3); rad=r.uniform(0.11,0.16)
         cx,cy=math.cos(a)*d,math.sin(a)*d; lean=r.normal(0,0.12,2)
@@ -78,7 +78,7 @@ def cover(V, N, ok, rng, lane=None, avoid=None, up=np.array([0,1.0,0])):
             for dy in (-1,0,1):
                 for dz in (-1,0,1):
                     for q,rq in cell.get((k[0]+dx,k[1]+dy,k[2]+dz),[]):
-                        if np.linalg.norm(p-q) < (r+rq)*0.62: return True
+                        if np.linalg.norm(p-q) < (r+rq)*0.70: return True
         return False
     Pall=[];Fall=[];Call=[]; n=0; global _last_sizes; _last_sizes=[]
     for i in order:
@@ -88,14 +88,14 @@ def cover(V, N, ok, rng, lane=None, avoid=None, up=np.array([0,1.0,0])):
         flat=lane(p) if lane else False
         if flat: kind='knob'; s=rng.uniform(0.6,1.0)
         else:
-            u=rng.random()
+            u=float(np.clip(noise3(p[None,:],0.16,91,2)[0]*0.5+0.5+rng.normal(0,0.12),0,0.999))
             if nv@up>0.5: kind=['brain','boulder','fingers','brain','plate'][int(u*5)]
             elif nv@up<-0.5: kind=['knob','boulder'][int(u*2)]
             else: kind=['boulder','plate','brain','fingers','plate','brain'][int(u*6)]
             if kind=='plate' and nv[2]<0.7: kind='brain'    # a shelf seen edge-on reads as a stick: only on faces that look at the camera
-            s=rng.uniform(0.9,1.8)*(0.8 if kind=='knob' else 1)
+            s=rng.uniform(1.0,1.55)*(0.85 if kind=='knob' else 1)
         if near(p,s): continue
-        sd_=int(rng.integers(0,1000)); Pp,Fp,Cp=proto(kind,sd_)
+        pv=float(noise3(p[None,:],0.11,77,2)[0]); sd_=int((pv*0.5+0.5)*5.99)%6 if rng.random()<0.8 else int(rng.integers(0,6)); Pp,Fp,Cp=proto(kind,sd_)
         t,b,nn=basis(nv); ang=rng.uniform(0,TAU); ca,sa=math.cos(ang),math.sin(ang); t,b=t*ca+b*sa, -t*sa+b*ca
         if kind=='plate':   # a shelf: lies near flat, sticking out of the wall
             h=nv-up*(nv@up); h=h/(np.linalg.norm(h)+1e-9) if np.linalg.norm(h)>1e-3 else t
