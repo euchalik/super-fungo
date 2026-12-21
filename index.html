@@ -16060,7 +16060,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1183 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1184 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -48164,7 +48164,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     hoodL:0,   /* (v655, Eric: walk left must mirror walk right exactly: no extra turn facing left) */ bounce:0.9, hop:4.9, squash:2.7, lean:-2, rock:7.25, shoe:0.93, baked:1, lasso3d:1, faceHold:-1, faceAmt:1, facePlay:0, faceClipN:0, fcTime:1, blinkKind:0, fcEyes:1, fcEyesT:1, fcLids:1, fcLidsT:1, fcBrow:1, fcBrowT:1, fcHead:1, fcHeadT:1, fcFronds:1, fcFrondsT:1, lBody:1, lPump:1, lThrowT:0.26, lGlow:1, lSparks:1, slopeFeet:1, slopeTilt:1, slopeBody:1, turnStep:1, turnTime:0.42, turnMin:25, shoes:0, leapFlip:1, chargePose:3, ankR:0, ankD:0.015, diveTip:1, divePivot:0.45, diveIn:40, airPoint:30, diveJump:0.12, fallAt:-60, fallIn:14, fallPick:0, jumpFallVar:1, idleToe:40,
     nod:4.5, nodLag:0.32, arms:0, elbow:0, frond:3.3, frondSpring:3.45,
     jTake:1.0, jAir:1.0, jLand:1.0, jWobble:1.0, jSettle:1.0, jTilt:8,
-    cAway:0.25, cGap:0.285, cBack:1, cBackRest:0.25, cGapB:0.20, cSide:96, cLook:10, cTurn:-32,   /* Eric's climb, 2026-10-29 */ cPace:1.0, toeOut:0, toeSwing:0, heel:15, r_heel:35, hornMax:45, bqDip:1, bqTip:1, bqSpring:140, bqDamp:7, bqPollen:1,
+    cAway:0.25, cGap:0.285, cBack:1, cBackRest:0.25, cGapB:0.20, cInS:0, cInB:0, cInBx:0, cSide:96, cLook:10, cTurn:-32,   /* Eric's climb, 2026-10-29 */ cPace:1.0, toeOut:0, toeSwing:0, heel:15, r_heel:35, hornMax:45, bqDip:1, bqTip:1, bqSpring:140, bqDamp:7, bqPollen:1,
     rollSize:1, walkSpd:0.14, runSpd:1, stance:0, bellyK:1, bellyHeel:0.055, r_stride:1.05, r_lift:0.8, r_bounce:2.4, r_hop:0.9, r_squash:1.05, r_lean:5, r_rock:9.5, r_nod:3.5, r_nodLag:0.22, r_arms:0, r_elbow:0,   /* Eric's run tune, 2026-10-29 */
     s_stride:1, s_lift:1, s_bounce:1, s_hop:0, s_squash:1, s_lean:0, s_rock:0, s_nod:2, s_nodLag:0.21, s_arms:0, s_elbow:0, size:1, armK:1, elbK:1, r_armK:1, r_elbK:1, s_armK:1, s_elbK:1, gReach:0.15, gSwingMin:0.16, gSwingMax:0.3, gLift:0.045, gStrike:16, gRoll:0.09, gPeel:24, gTrail:22, gBob:0.022, gSink:0.08, gSettleDelay:0.18, kneeHinge:1, legLen:0.93, hatS:1, hatTilt:0, hatRoll:0, hatUp:0, hatWob:1, hatAlways:0, sleepAfter:22 };
   /* ==================================================================
@@ -48312,7 +48312,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     PW.Wave=ww.wave||0;   /* (Eric) the wave can be adjusted in Pose 3D */
     PW.Climb=ww.vine||0; PW.ClimbBack=(window.__climbBack && window.__climbBack()) ? (ww.vine||0)*(1-(window.__cbRestK||0)) : 0;   /* (v953, Eric: "climb 3D doesn't work in tune to change it") the vine climb, back to us, has its own pose sliders (Climb only shows when he hangs still) */ PW.Roll=ww.curl||0; PW.Turn=Z.wTurn||0; PW.Throw=ww.lthrow||0; PW.Miss=ww.lmiss||0; PW.Hang=(ww.lhang||0)*(1-Math.min(1,Math.abs(Z.lSw||0))); PW.Swing=(ww.lhang||0)*Math.min(1,Math.abs(Z.lSw||0));   /* Roll = the flip on a charged leap */
     PW.Idle=Math.max(0, 1-wkP-air-(ww.dive||0)-(ww.fallv||0)-(ww.land||0)-(ww.crouch||0)-PW.Climb-PW.Roll-PW.Throw-PW.Miss-PW.Hang-PW.Swing);
-    const O={body:{lean:0,twist:0,height:0,squash:0,nod:0,tilt:0,turn:0}, armN:{swing:0,out:0,elbow:0,stretch:0,grow:0}, armF:{swing:0,out:0,elbow:0,stretch:0,grow:0},
+    const O={body:{lean:0,twist:0,height:0,squash:0,nod:0,tilt:0,turn:0}, armN:{swing:0,out:0,elbow:0,stretch:0,grow:0,turn:0,hand:0}, armF:{swing:0,out:0,elbow:0,stretch:0,grow:0,turn:0,hand:0},
       legN:{fwd:0,up:0,point:0,curve:0,turn:0,roll:0,kb:0}, legF:{fwd:0,up:0,point:0,curve:0,turn:0,roll:0,kb:0}, horn:{back:0,spread:0,tip:0,twist:0}};
     for(const ph in PW){ const k=PW[ph], src=window.ZP3D[ph]; if(!src || k<0.001) continue; const kk = (ph==="Climb" && window.__climbBack()) ? k*(window.__cbRestK||0) : k; if(kk<0.001) continue;
       for(const part in O) for(const f in O[part]) O[part][f]+=kk*((src[part]&&src[part][f])||0); }
@@ -48447,6 +48447,10 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
       const ao=side(s,"arm");
       if(ao.swing||ao.out){ const Gp=about(mHead(W[A.up[0]]), mul4(mR([0,1,0], -sg*ao.out), mR([1,0,0], -ao.swing))); for(const i of A.up) W[i]=mul4(Gp,W[i]); }
       if(ao.elbow && A.fore.length){ const Gp=about(mHead(W[A.fore[0]]), mR([1,0,0], -ao.elbow)); for(const i of A.fore) W[i]=mul4(Gp,W[i]); }
+      /* (v1184, Eric: "the arms are rotated out wrong ... hand orientation") TURN: the whole arm twists about its own length (which way
+         the elbow and palm face); HAND: the hand rolls about the forearm at the wrist */
+      if(ao.turn && A.fore.length){ const sh=mHead(W[A.up[0]]), ax=v3nrm(v3sub(mHead(W[A.fore[0]]),sh)); const Gt=about(sh, mR(ax, sg*ao.turn)); for(const i of A.up) W[i]=mul4(Gt,W[i]); }
+      if(ao.hand && A.fore.length>1){ const wr=mHead(W[A.fore[1]]), ax=v3nrm(v3sub(wr, mHead(W[A.fore[0]]))); const Gh=about(wr, mR(ax, sg*ao.hand)); for(const i of A.fore.slice(1)) W[i]=mul4(Gh,W[i]); }
       /* (Eric, Gait Lab) STRETCH: the arm longer along itself; GROW: the whole arm bigger, both from the shoulder */
       if(ao.stretch || ao.grow){ const sh=mHead(W[A.up[0]]), hb=Z3.arm[s] && A.fore.length ? mHead(W[A.fore[A.fore.length-1]]) : mHead(W[A.up[A.up.length-1]]);
         const d=v3nrm(v3sub(hb,sh)), st=Math.max(0.2,1+(ao.stretch||0)), g=Math.max(0.2,1+(ao.grow||0)), e=st-1;
@@ -49635,6 +49639,10 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
       else { Z.turnT=1; Z.yaw+=dyaw*Math.min(1, dt*12); } }
     if((w.dance||0)>0.001){ Z.dXs=(Z.dXs||0)+((Z.dX||0)*w.dance-(Z.dXs||0))*Math.min(1,dt*8); fx+=Z.dXs*TL; } else Z.dXs=0;   /* (v458) stepping across the floor */
     Z.grp.position.set(fx, -fy - (isGal() ? 0 : GND.dy+(GND.sd||0)), zNow() + (isGal() ? 0 : vineDepth()));
+    /* (v1184, Eric: "move the side and idle climb over toward the vine. Also on climb up from behind") */
+    { const vw=Math.max(Z.w.vine||0, window.__zfHold==="Climb"?1:0); if(vw>0.001){ const bk=window.__climbBack(), rK=window.__cbRestK||0, sideK = bk ? rK : 1, backK = bk ? 1-rK : 0, sg=(player.dir>=0?1:-1);
+      Z.grp.position.x += sg*(window.ZF3D.cInS||0)*TILE*vw*sideK + (window.ZF3D.cInBx||0)*TILE*vw*backK;
+      Z.grp.position.z -= (window.ZF3D.cInB||0)*TILE*vw*backK; } }
     /* SF6: the sparkle teleport (window.__tp, set by the loop), on the model itself: where he fell he breaks up into
        glittering sparkles and is gone; then he glitters back together on the safe spot. */
     { const TP=window.__tp; let v=0;
@@ -54181,8 +54189,8 @@ let ROLL_PREVIEW = false; const RP={wait:0.1};
       { name:"Body & head", rows:[ ["Lean fwd/back °", "ZP3D.%.body.lean", -120, 120, 1], ["Twist °", "ZP3D.%.body.twist", -120, 120, 1],
         ["Height", "ZP3D.%.body.height", -0.3, 0.3, 0.005], ["Squash − / stretch +", "ZP3D.%.body.squash", -3, 3, 0.01],
         ["Head nod °", "ZP3D.%.body.nod", -100, 100, 1], ["Head tilt °", "ZP3D.%.body.tilt", -100, 100, 1], ["Head turn °", "ZP3D.%.body.turn", -160, 160, 1] ] },
-      { name:"Near arm", rows:[ ["Swing fwd + / back −", "ZP3D.%.armN.swing", -360, 360, 1], ["Raise out", "ZP3D.%.armN.out", -300, 300, 1], ["Elbow fold", "ZP3D.%.armN.elbow", -320, 320, 1] ] },
-      { name:"Far arm",  rows:[ ["Swing fwd + / back −", "ZP3D.%.armF.swing", -360, 360, 1], ["Raise out", "ZP3D.%.armF.out", -300, 300, 1], ["Elbow fold", "ZP3D.%.armF.elbow", -320, 320, 1] ] },
+      { name:"Near arm", rows:[ ["Swing fwd + / back −", "ZP3D.%.armN.swing", -360, 360, 1], ["Raise out", "ZP3D.%.armN.out", -300, 300, 1], ["Elbow fold", "ZP3D.%.armN.elbow", -320, 320, 1], ["Arm turn (elbow & palm) °", "ZP3D.%.armN.turn", -180, 180, 1], ["Hand roll at wrist °", "ZP3D.%.armN.hand", -180, 180, 1] ] },
+      { name:"Far arm",  rows:[ ["Swing fwd + / back −", "ZP3D.%.armF.swing", -360, 360, 1], ["Raise out", "ZP3D.%.armF.out", -300, 300, 1], ["Elbow fold", "ZP3D.%.armF.elbow", -320, 320, 1], ["Arm turn (elbow & palm) °", "ZP3D.%.armF.turn", -180, 180, 1], ["Hand roll at wrist °", "ZP3D.%.armF.hand", -180, 180, 1] ] },
       { name:"Near leg", rows:[ ["Foot fwd + / back −", "ZP3D.%.legN.fwd", -1, 1, 0.005], ["Foot up", "ZP3D.%.legN.up", -1.2, 1.2, 0.005],
         ["Toe point down + / up −", "ZP3D.%.legN.point", -360, 360, 1], ["Toe turn out + / in −", "ZP3D.%.legN.turn", -180, 180, 1], ["Leg curve", "ZP3D.%.legN.curve", -4, 4, 0.05] ] },
       { name:"Far leg",  rows:[ ["Foot fwd + / back −", "ZP3D.%.legF.fwd", -1, 1, 0.005], ["Foot up", "ZP3D.%.legF.up", -1.2, 1.2, 0.005],
@@ -54221,14 +54229,15 @@ let ROLL_PREVIEW = false; const RP={wait:0.1};
         ["Look up/down while climbing °", "ZF3D.cLook", 0, 150, 1], ["Head turn to you at rest °", "ZF3D.cTurn", -180, 180, 1],
         ["Climb pace ×", "ZF3D.cPace", 0, 7.5, 0.05] ] },
       /* the climb's own body and arm offsets (same values as Pose 3D > Climb) */
+      { name:"Climb 3D · over toward the vine", rows:[ ["Side climb & hanging still: toward vine + / away −", "ZF3D.cInS", -1.5, 1.5, 0.01], ["From behind: into vine + / out −", "ZF3D.cInB", -1.5, 1.5, 0.01], ["From behind: left − / right +", "ZF3D.cInBx", -1.5, 1.5, 0.01] ] },
       { name:"Climb 3D · VINES (back to you) · body", rows:[ ["Lean in + / back − °", "ZP3D.ClimbBack.body.lean", -120, 120, 1], ["Twist °", "ZP3D.ClimbBack.body.twist", -180, 180, 1], ["Height", "ZP3D.ClimbBack.body.height", -0.5, 0.5, 0.005], ["Head nod °", "ZP3D.ClimbBack.body.nod", -90, 90, 1], ["Head tilt °", "ZP3D.ClimbBack.body.tilt", -90, 90, 1] ] },
-      { name:"Climb 3D · VINES (back to you) · near arm", rows:[ ["Reach fwd + / back −", "ZP3D.ClimbBack.armN.swing", -360, 360, 1], ["Raise out", "ZP3D.ClimbBack.armN.out", -180, 180, 1], ["Elbow bend", "ZP3D.ClimbBack.armN.elbow", -180, 180, 1] ] },
-      { name:"Climb 3D · VINES (back to you) · far arm", rows:[ ["Reach fwd + / back −", "ZP3D.ClimbBack.armF.swing", -360, 360, 1], ["Raise out", "ZP3D.ClimbBack.armF.out", -180, 180, 1], ["Elbow bend", "ZP3D.ClimbBack.armF.elbow", -180, 180, 1] ] },
+      { name:"Climb 3D · VINES (back to you) · near arm", rows:[ ["Reach fwd + / back −", "ZP3D.ClimbBack.armN.swing", -360, 360, 1], ["Raise out", "ZP3D.ClimbBack.armN.out", -180, 180, 1], ["Elbow bend", "ZP3D.ClimbBack.armN.elbow", -180, 180, 1], ["Arm turn (elbow & palm) °", "ZP3D.ClimbBack.armN.turn", -180, 180, 1], ["Hand roll at wrist °", "ZP3D.ClimbBack.armN.hand", -180, 180, 1] ] },
+      { name:"Climb 3D · VINES (back to you) · far arm", rows:[ ["Reach fwd + / back −", "ZP3D.ClimbBack.armF.swing", -360, 360, 1], ["Raise out", "ZP3D.ClimbBack.armF.out", -180, 180, 1], ["Elbow bend", "ZP3D.ClimbBack.armF.elbow", -180, 180, 1], ["Arm turn (elbow & palm) °", "ZP3D.ClimbBack.armF.turn", -180, 180, 1], ["Hand roll at wrist °", "ZP3D.ClimbBack.armF.hand", -180, 180, 1] ] },
       { name:"Climb 3D · VINES (back to you) · legs", rows:[ ["Near foot fwd + / back −", "ZP3D.ClimbBack.legN.fwd", -1, 1, 0.005], ["Near foot up", "ZP3D.ClimbBack.legN.up", -1, 1, 0.005], ["Far foot fwd + / back −", "ZP3D.ClimbBack.legF.fwd", -1, 1, 0.005], ["Far foot up", "ZP3D.ClimbBack.legF.up", -1, 1, 0.005] ] },
       { name:"Climb 3D · side climbs & hanging still · lean & head", rows:[ ["Lean in + / back − °", "ZP3D.Climb.body.lean", -120, 120, 1], ["Twist °", "ZP3D.Climb.body.twist", -120, 120, 1],
         ["Body to vine", "ZP3D.Climb.body.height", -0.3, 0.3, 0.005], ["Head nod °", "ZP3D.Climb.body.nod", -100, 100, 1], ["Head tilt °", "ZP3D.Climb.body.tilt", -100, 100, 1] ] },
-      { name:"Climb 3D · side & hanging · near arm", rows:[ ["Reach fwd + / back −", "ZP3D.Climb.armN.swing", -360, 360, 1], ["Raise out", "ZP3D.Climb.armN.out", -300, 300, 1], ["Elbow fold", "ZP3D.Climb.armN.elbow", -320, 320, 1] ] },
-      { name:"Climb 3D · side & hanging · far arm", rows:[ ["Reach fwd + / back −", "ZP3D.Climb.armF.swing", -360, 360, 1], ["Raise out", "ZP3D.Climb.armF.out", -300, 300, 1], ["Elbow fold", "ZP3D.Climb.armF.elbow", -320, 320, 1] ] },
+      { name:"Climb 3D · side & hanging · near arm", rows:[ ["Reach fwd + / back −", "ZP3D.Climb.armN.swing", -360, 360, 1], ["Raise out", "ZP3D.Climb.armN.out", -300, 300, 1], ["Elbow fold", "ZP3D.Climb.armN.elbow", -320, 320, 1], ["Arm turn (elbow & palm) °", "ZP3D.Climb.armN.turn", -180, 180, 1], ["Hand roll at wrist °", "ZP3D.Climb.armN.hand", -180, 180, 1] ] },
+      { name:"Climb 3D · side & hanging · far arm", rows:[ ["Reach fwd + / back −", "ZP3D.Climb.armF.swing", -360, 360, 1], ["Raise out", "ZP3D.Climb.armF.out", -300, 300, 1], ["Elbow fold", "ZP3D.Climb.armF.elbow", -320, 320, 1], ["Arm turn (elbow & palm) °", "ZP3D.Climb.armF.turn", -180, 180, 1], ["Hand roll at wrist °", "ZP3D.Climb.armF.hand", -180, 180, 1] ] },
       { name:"Climb 3D · side & hanging still · legs", rows:[ ["Near foot fwd + / back −", "ZP3D.Climb.legN.fwd", -1, 1, 0.005], ["Near foot up", "ZP3D.Climb.legN.up", -1, 1, 0.005], ["Near foot point °", "ZP3D.Climb.legN.point", -90, 90, 1], ["Near foot turn °", "ZP3D.Climb.legN.turn", -90, 90, 1], ["Far foot fwd + / back −", "ZP3D.Climb.legF.fwd", -1, 1, 0.005], ["Far foot up", "ZP3D.Climb.legF.up", -1, 1, 0.005], ["Far foot point °", "ZP3D.Climb.legF.point", -90, 90, 1], ["Far foot turn °", "ZP3D.Climb.legF.turn", -90, 90, 1] ] },   /* (v961, Eric: "on climb rest, where is leg positioning for colorful?") */
     ],
     "Face 3D": [
