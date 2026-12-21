@@ -16060,7 +16060,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1182 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1183 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -48237,7 +48237,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     /* takeoff (every jump and the charged-jump release): both arms thrown up */
     Object.assign(o.Takeoff.armN,{swing:140,out:12,elbow:10}); Object.assign(o.Takeoff.armF,{swing:10,out:10,elbow:0});   /* the far arm is already up in the takeoff clip */
     /* Eric's crouch, fall and climb, 2026-10-28 */
-    for(const [k,v] of Object.entries({"Crouch.body.lean": 11, "Fall.body.lean": 21, "Crouch.body.twist": -26, "Climb.body.twist": -26, "Crouch.body.height": -0.055, "Crouch.body.squash": 0.22, "Crouch.body.nod": 26, "Crouch.body.tilt": 8, "Fall.armN.swing": 8, "Fall.armF.swing": 99, "Fall.armF.out": 44, "Fall.armF.elbow": 18, "Crouch.legN.fwd": 0.01, "Fall.legN.fwd": 0.045, "Fall.legN.up": 0.045, "Fall.legN.point": 17, "Fall.legF.fwd": 0.145, "Crouch.legF.up": 0.005, "Fall.legF.up": 0.1, "Fall.legF.point": -27, "Crouch.legF.curve": 0.05, "Fall.legF.curve": 0.2})){ const [ph,pt,f]=k.split('.'); o[ph][pt][f]=v; }
+    for(const [k,v] of Object.entries({"Crouch.body.lean": 11, "Fall.body.lean": 21, "Crouch.body.twist": -26, "Climb.body.twist": -1, "Climb.body.lean": -12,   /* (v1183) Eric's tune */  "Crouch.body.height": -0.055, "Crouch.body.squash": 0.22, "Crouch.body.nod": 26, "Crouch.body.tilt": 8, "Fall.armN.swing": 8, "Fall.armF.swing": 99, "Fall.armF.out": 44, "Fall.armF.elbow": 18, "Crouch.legN.fwd": 0.01, "Fall.legN.fwd": 0.045, "Fall.legN.up": 0.045, "Fall.legN.point": 17, "Fall.legF.fwd": 0.145, "Crouch.legF.up": 0.005, "Fall.legF.up": 0.1, "Fall.legF.point": -27, "Crouch.legF.curve": 0.05, "Fall.legF.curve": 0.2})){ const [ph,pt,f]=k.split('.'); o[ph][pt][f]=v; }
     /* Eric's hang, swing and landing, 2026-10-30 (his crouch values that day were left out, at his ask) */
     for(const [k,v] of Object.entries({"Hang.body.lean": 36, "Land.body.lean": 31, "Hang.body.twist": -24, "Swing.body.twist": 13, "Land.body.twist": -7, "Hang.body.height": 0.04, "Swing.body.height": 0.11, "Land.body.squash": -0.31, "Hang.body.nod": 13, "Hang.armN.swing": -8, "Hang.armN.out": -60, "Swing.legN.fwd": -0.17, "Land.legN.fwd": 0.1, "Hang.legF.fwd": -0.225, "Land.legF.fwd": -0.15})){ const [a,b,c]=k.split('.'); o[a][b][c]=v; }
     return o; })();
