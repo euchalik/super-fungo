@@ -16060,7 +16060,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1181 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1182 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -30359,8 +30359,20 @@ const CACT_PARAMS = {
     window.__cactStats={}; for(const k in B) window.__cactStats[k]=[B[k].P.length/3|0, B[k].I.length/3|0];
     for(const k in B) if(B[k].I.length) B[k].mesh(M[k]);
     climbSky(cols, CANOPY);
-    /* the painted far view, in two layers for a little parallax */
-    for(const [layer,dist,wd,ht] of [["far",440,1200,80],["near",170,520,46],["mid",78,360,18]]){
+    /* (v1182, Eric: "This background needs to be more photo realistic") the far view is a Blender render (Cycles: physical
+       sky with the sun just setting, ridged ranges going violet in dusty air, saguaro stands and scrub on the floor; built
+       from Saguaro National Park sunset photos). One wide plane; its horizon (82% down the image) sits on the ground line.
+       Its top fades into the sky above it. */
+    { const DIST=168, WD=400, HT=WD/3.2, HZ=0.82, yH=GY-0.6-Math.max(0,DIST-62)*0.004, im=new Image();
+      im.onload=()=>{ if(THEME()!=="cactus") return; const c=document.createElement("canvas"); c.width=4096; c.height=1024; const x=c.getContext("2d"); x.drawImage(im,0,0,c.width,c.height);   /* power-of-two, or the texture is incomplete */
+        /* fade the top to clear so the plane's edge never shows against the sky */
+        const g=x.createLinearGradient(0,0,0,c.height*0.14); g.addColorStop(0,"rgba(0,0,0,1)"); g.addColorStop(1,"rgba(0,0,0,0)"); x.globalCompositeOperation="destination-out"; x.fillStyle=g; x.fillRect(0,0,c.width,c.height*0.14);
+        /* and the floor at its foot fades out into the game's own sand, so there is no seam along the bottom */
+        const g2=x.createLinearGradient(0,c.height*(HZ+0.015),0,c.height*(HZ+0.09)); g2.addColorStop(0,"rgba(0,0,0,0)"); g2.addColorStop(1,"rgba(0,0,0,1)"); x.fillStyle=g2; x.fillRect(0,c.height*(HZ+0.015),c.width,c.height);
+        const m=new T3.Mesh(new T3.PlaneGeometry(WD*TL, HT*TL), new T3.MeshBasicMaterial({map:cvTex(c), transparent:true, depthWrite:false, fog:false}));
+        m.position.set(cols*TL/2, (yH+HT*(HZ-0.5))*TL, -DIST*TL); m.renderOrder=2; scene.add(m); window.__cactBack=m; };
+      im.src="models/cactus_backdrop.webp?v=1182"; }
+    for(const [layer,dist,wd,ht] of []){
       const tex=cvTex(cactBackdrop(layer)); tex.wrapS=T3.RepeatWrapping; tex.repeat.set(wd/(ht*4),1);
       const y0=GY-0.6-Math.max(0,dist-62)*0.004+ht/2;
       const m=new T3.Mesh(new T3.PlaneGeometry(wd*TL, ht*TL), new T3.MeshBasicMaterial({map:tex, transparent:true, depthWrite:false, fog:false}));
