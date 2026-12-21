@@ -74,10 +74,10 @@ for ci,cv in enumerate(caves):
         if not (cv['c0']-1<=ex<=cv['c1']+2): continue
         hd=0.0 if kind=='strike' else 1.95
         dv={'down':(0,-1),'up':(0,1),'left':(-1,0),'right':(1,0)}[dr]
-        A=np.array([ex-dv[0]*(-0.6), eu-dv[1]*(-0.6), hd]); B=np.array([ex-dv[0]*3.9, eu-dv[1]*3.9, hd])
+        A=np.array([ex-dv[0]*(-0.6), eu-dv[1]*(-0.6), hd]); B=np.array([ex-dv[0]*6.0, eu-dv[1]*6.0, hd])
         AB=B-A; t=np.clip(((X-A[0])*AB[0]+(Uu-A[1])*AB[1]+(D-A[2])*AB[2])/(AB@AB),0,1)
         q=np.sqrt((X-A[0]-t*AB[0])**2+(Uu-A[1]-t*AB[1])**2+(D-A[2]-t*AB[2])**2)
-        r=0.56+0.10*ss(0.0,0.12,0.12-t)      # a little wider at the mouth
+        r=0.88+0.14*ss(0.0,0.10,0.10-t)      # a little wider at the mouth
         sd=np.maximum(sd, r-q)
         holes.append((ex,eu,hd,dv,kind))
     sd[:, :, 0]=1; sd[:, :, -1]=1; sd[0]=1; sd[-1]=1; sd[:, -1]=1
@@ -111,7 +111,7 @@ for ci,cv in enumerate(caves):
     for ex,eu,hd,dv,kind in holes:
         ax=np.array([-dv[0],-dv[1],0.0]); rel=np.c_[v[:,0]-ex, v[:,1]-eu, v[:,2]-hd]
         along=rel@ax; radial=np.linalg.norm(rel-np.outer(along,ax),axis=1)
-        inside=ss(-0.25,0.35,along)*ss(1.05,0.72,radial)
+        inside=ss(-0.25,0.45,along)*ss(1.4,1.02,radial)
         col*= (1-0.92*inside)[:,None]
     col=col*0.42+np.array([0.05,0.04,0.07])
     c4=np.c_[np.clip(col,0,1),ao]
@@ -125,7 +125,7 @@ for ci,cv in enumerate(caves):
     dd=-pos[:,2]
     def ok(i): return dd[i]<8.3 and nrm[i,2]>-0.35
     def lane(p): return abs(-p[2])<1.8
-    def avoid(p): return any(abs(p[0]-ex)<1.5 and abs(p[1]-eu)<1.5 and abs(-p[2]-hd)<1.6 for ex,eu,hd,dv,kind in holes)
+    def avoid(p): return any(abs(p[0]-ex)<1.9 and abs(p[1]-eu)<1.9 and abs(-p[2]-hd)<2.0 for ex,eu,hd,dv,kind in holes)
     HP,HF,HC,placed=heads.cover(pos,nrm,ok,np.random.default_rng(100+ci),lane,avoid)
     # no head may reach into the space he moves in: any vertex in his lane (|d|<1.6) inside an open tile drops that head
     keepF=np.ones(len(HF),bool)

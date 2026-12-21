@@ -37,30 +37,38 @@ fill(34,35,96,99)          # a floor mound
 put(35,107,'V'); put(35,85,'U'); put(35,93,'U'); put(33,90,'oo'); put(33,101,'ooo'); put(35,111,'E'); put(35,104,'J'[:0])
 put(25,95,'oooooo'); put(24,92,'4'); put(25,104,'oo'); put(25,100,'U'[:0])
 put(35,114,'U')
-# ---- OUTSIDE C (119-144): up the kelp and the table coral to the top of the third cave ----
-put(35,122,'^'); put(31,121,'oo'); put(35,126,'U'); put(29,124,'=====')
-for r in range(20,36): G[r][132]='|'
-put(28,128,'ooo'); put(22,130,'o'); put(19,131,'o')
-put(21,135,'======'); put(20,136,'oooo'); put(35,138,'U.U'); put(35,142,'^')
-# ---- CAVE 3 (145-188): the dark cave. Glowing coral, jellies, eels that strike in the low tunnel, the wreck's chest ----
-fill(18,31,145,188)        # the mass; its top (row 17) is the lookout where the big shark comes
-fill(32,32,145,147); fill(32,32,186,188)   # mouth lips
-fill(26,31,158,175,'.')    # the chamber in the middle, high and dark
-fill(32,35,145,188,'.')    # the low tunnel through
-put(35,166,'T')            # the sunken chest: the letter sits in it
-put(33,166,'5')
-put(29,161,'J'[:0]); put(30,170,'J')
-put(34,150,'o.o'); put(34,182,'o.o'); put(31,163,'ooo'); put(33,172,'oo')
-put(17,151,'o.o.o'); put(17,163,'H'); put(16,157,'oo'); put(16,170,'oo'); put(17,180,'o.o')
-# ---- OUTSIDE D (189-213): down and out ----
-put(35,192,'U'); put(35,196,'^'); put(31,195,'oo'); put(29,199,'====='); put(28,200,'ooo')
+# ---- (v1181, Eric: "No dark tunnels" / "Eel garden + coral") THE EEL GARDEN (119-188): open sand between four coral arches,
+# each riddled with moray holes: eels rise out of the tops, hang from the undersides, lean out of the sides ----
+put(35,122,'^'); put(31,121,'oo'); put(35,126,'U')
+fill(24,31,129,137)                         # arch A
+put(33,130,'o.o.o.o'); put(35,139,'U')
+for r in range(22,36): G[r][138]='|'        # kelp up to the tall arch
+put(21,139,'====')                          # table coral off the kelp's top, against arch B
+fill(20,30,143,152)                         # arch B, the tall one: the lookout on its top
+put(19,147,'H'); put(18,145,'oo'); put(18,150,'oo'); put(28,139,'o')
+put(35,156,'T'); put(33,156,'5')            # the chest, out in the open sand, the last letter in it
+put(31,155,'ooo')
+fill(23,31,159,167)                         # arch C
+put(33,160,'o.o.o.o'); put(35,169,'^'); put(31,169,'oo')
+fill(22,30,173,182)                         # arch D
+put(33,174,'o.o.o.o.o'); put(35,178,'U')
+# ---- OUTSIDE D (183-213): out of the garden ----
+put(35,186,'U'); put(35,192,'U'); put(35,196,'^'); put(31,195,'oo'); put(29,199,'====='); put(28,200,'ooo')
 put(35,203,'K'); put(35,207,'U'); put(35,210,'F')
-# the eels: x, u (the hole's mouth), which way it comes out, kind (peek: looks and hides; strike: lunges on a beat)
+# the eels: x, u (the hole's mouth on the rock face), which way it comes out, kind. All peek now (no strikers).
 EELS=[
- (31.0,-25.0,'right','peek'),(37.0,-30.0,'down','peek'),(45.0,-28.0,'down','peek'),
- (84.0,-30.0,'down','peek'),(103.0,-30.0,'down','peek'),(98.0,-21.0,'down','peek'),(113.0,-23.0,'left','peek'),(86.0,-23.5,'right','peek'),
- (152.0,-32.0,'down','strike'),(156.0,-32.0,'down','strike'),(179.0,-32.0,'down','strike'),(184.0,-32.0,'down','strike'),
- (158.0,-29.0,'right','peek'),(176.0,-28.5,'left','peek'),(164.0,-26.0,'down','peek'),(171.0,-26.0,'down','peek'),
+ # cave 1: ceiling and skylight
+ (27.5,-28.0,'down','peek'),(31.0,-25.0,'right','peek'),(37.0,-30.0,'down','peek'),(45.0,-28.0,'down','peek'),(50.5,-28.0,'down','peek'),
+ # cave 2: lower ceiling, upper tunnel sides
+ (84.0,-30.0,'down','peek'),(115.0,-30.0,'down','peek'),(86.0,-23.5,'right','peek'),
+ # arch A
+ (131.0,-24.0,'up','peek'),(135.5,-24.0,'up','peek'),(133.0,-32.0,'down','peek'),(129.0,-28.0,'left','peek'),(138.0,-27.5,'right','peek'),
+ # arch B
+ (144.5,-20.0,'up','peek'),(151.0,-20.0,'up','peek'),(145.5,-31.0,'down','peek'),(149.5,-31.0,'down','peek'),(143.0,-26.0,'left','peek'),(153.0,-25.0,'right','peek'),
+ # arch C
+ (161.0,-23.0,'up','peek'),(165.5,-23.0,'up','peek'),(163.0,-32.0,'down','peek'),(159.0,-27.0,'left','peek'),(168.0,-27.5,'right','peek'),
+ # arch D
+ (175.5,-22.0,'up','peek'),(180.0,-22.0,'up','peek'),(177.5,-31.0,'down','peek'),(173.0,-26.0,'left','peek'),(183.0,-26.5,'right','peek'),
 ]
 rows=[''.join(r) for r in G]
 for i,r in enumerate(rows): print('%2d %s'%(i,r))
