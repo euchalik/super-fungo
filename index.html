@@ -16139,7 +16139,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1191 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1192 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -45429,8 +45429,8 @@ window.OAK_PARAMS = OAK_PARAMS;
         for(const k of names){ const m=T.parts[k]; if(!m) continue; g.remove(m); m.position.set(-px, -pu, -(pz||0)); pg.add(m); } return pg; };
       /* the woodpecker's holds: each its own piece; the next one appears when the bird has drilled it */
       T.holds={}; for(const n in (MT.holds||{})){ const h=MT.holds[n], L_=ledges.find(l=>l.n===n); const pg=pivot(["hold_"+n], h.x, h.u, -h.d);
-        T.holds[n]={pg, L:L_, st: n==="K1" ? "up" : "gone", t:0}; pg.visible = n==="K1";
-        if(n!=="K1") for(let c=L_.x0;c<=L_.x1;c++) grids[1][L_.row][c]="."; }
+        T.holds[n]={pg, L:L_, st:"up", t:0}; pg.visible=true;   /* (v1192) no puzzle: every hold is there from the start and stays */
+        }
       /* the lightning limb, on a pivot at its root end */
       { const lb=limbs.find(l=>l.n===P.struck); if(lb){ const pg=pivot(["limb_"+lb.n,"leaf_"+lb.n], lb._xr, -lb.row+0.3, 0); T.struck={pg, lb, st:"ok", t:0, on:0}; } }
       /* the birds and the thrown acorns, from Blender (rf3_oakbirds: oakbirds.py) */
@@ -45698,22 +45698,22 @@ window.OAK_PARAMS = OAK_PARAMS;
       for(const n of ord){ const h=HD[n], L_=h.L; h.t+=dt;
         const on=player.plane===1 && player.grounded && Math.abs(ff-L_.row)<0.4 && fx>L_.x0-0.3 && fx<L_.x1+1.3;
         if(h.st==="up" && on){ h.st="stood"; h.t=0; const i=ord.indexOf(n); if(i<ord.length-1 && HD[ord[i+1]].st==="gone" && T.wp && T.wp.at===n){ T.wp.next=ord[i+1]; T.wp.st="hop"; T.wp.t=0; } }
-        if(h.st==="stood" && h.t>1.7){ const k=(h.t-1.7)/0.9; h.pg.position.x=MT.holds[n].x+Math.sin(h.t*60)*0.05*k; h.pg.rotation.z=Math.sin(h.t*47)*0.03*k; }
-        if(h.st==="stood" && h.t>2.6){ h.st="crumble"; h.t=0; for(let c=L_.x0;c<=L_.x1;c++) grids[1][L_.row][c]="."; if(typeof sfx==="function") sfx("crunch"); }
+        if(false && h.st==="stood" && h.t>1.7){ const k=(h.t-1.7)/0.9; h.pg.position.x=MT.holds[n].x+Math.sin(h.t*60)*0.05*k; h.pg.rotation.z=Math.sin(h.t*47)*0.03*k; }
+        if(false /* (v1192) holds stay put: no crumbling */ && h.st==="stood" && h.t>2.6){ h.st="crumble"; h.t=0; for(let c=L_.x0;c<=L_.x1;c++) grids[1][L_.row][c]="."; if(typeof sfx==="function") sfx("crunch"); }
         if(h.st==="crumble"){ const k=h.t; h.pg.position.x=MT.holds[n].x; h.pg.position.y=MT.holds[n].u-0.5*9*k*k; h.pg.rotation.z=k*1.5; h.pg.rotation.x=k*0.8; if(k>1.2){ h.pg.visible=false; h.st="gone"; h.t=0; } }
         if(h.st==="gone" && h.regrow && h.t>4 && !on && Math.abs(ff-L_.row)>2.5){ h.regrow=0; h.st="up"; h.pg.visible=true; h.pg.position.y=MT.holds[n].u; h.pg.rotation.set(0,0,0); for(let c=L_.x0;c<=L_.x1;c++) grids[1][L_.row][c]="="; }
         if(h.st==="gone" && n!==ord[0] && T.wp && T.wp.done && T.wp.done[n]) h.regrow=1;
         if(n===ord[0] && h.st==="gone") h.regrow=1; }
       if(T.wp){ const W_=T.wp, at=MT.holds[W_.st==="hop"||W_.st==="drill" ? W_.next : W_.at]; W_.t+=dt; W_.done=W_.done||{};
-        const spot=(h)=>[h.x+2.4, h.u+0.4, h.d-1.15];
+        const spot=(h)=>[h.x+1.7, h.u+1.6, h.d-0.35];   /* (v1192) clinging to the bark right at the hold's end, beak on it */
         let p=spot(MT.holds[W_.at]);
         if(W_.st==="hop"){ const a=spot(MT.holds[W_.at]), b=spot(MT.holds[W_.next]), k=Math.min(1,W_.t/0.7), e=k*k*(3-2*k);
           p=[a[0]+(b[0]-a[0])*e, a[1]+(b[1]-a[1])*e+Math.sin(k*Math.PI)*1.2, a[2]+(b[2]-a[2])*e];
           for(const s of [-1,1]){ const wg=W_.parts["wp_wing"+(s<0?"L":"R")]; if(wg) wg.rotation.z=s*(0.3+0.9*Math.abs(Math.sin(W_.t*22))); }
-          if(k>=1){ W_.st="drill"; W_.t=0; W_.at=W_.next; } }
+          if(k>=1){ W_.st="drill"; W_.t=0; W_.at=W_.next; const hh=HD[W_.at]; hh.pg.visible=true; hh.pg.scale.set(0.05,0.05,0.05); hh.pg.position.y=MT.holds[W_.at].u; hh.pg.rotation.set(0,0,0); } }
         else { for(const s of ["L","R"]){ const wg=W_.parts["wp_wing"+s]; if(wg) wg.rotation.z*=0.8; } }
-        if(W_.st==="drill"){ const hg=W_.parts.wp_head; if(hg) hg.rotation.x=-0.55*Math.max(0,Math.sin(W_.t*34));
-          if(W_.t>0.9){ const h=HD[W_.at], L_=h.L; h.st="up"; h.t=0; h.pg.visible=true; h.pg.position.y=MT.holds[W_.at].u; h.pg.rotation.set(0,0,0); for(let c=L_.x0;c<=L_.x1;c++) grids[1][L_.row][c]="="; W_.done[W_.at]=1; W_.st="cling"; W_.t=0; } }
+        if(W_.st==="drill"){ const hg=W_.parts.wp_head; if(hg) hg.rotation.x=-0.55*Math.max(0,Math.sin(W_.t*34)); { const gk=Math.min(1,W_.t/1.6), ge=1-Math.pow(1-gk,3), hp=HD[W_.at].pg; hp.scale.set(ge,ge,ge); hp.position.x=MT.holds[W_.at].x+Math.sin(W_.t*40)*0.03*(1-gk); }   /* the hold grows out of the bark as it drills */
+          if(W_.t>1.6){ const h=HD[W_.at], L_=h.L; h.pg.scale.set(1,1,1); h.st="up"; h.t=0; h.pg.visible=true; h.pg.position.y=MT.holds[W_.at].u; h.pg.rotation.set(0,0,0); for(let c=L_.x0;c<=L_.x1;c++) grids[1][L_.row][c]="="; W_.done[W_.at]=1; W_.st="cling"; W_.t=0; } }
         if(W_.st==="cling"){ const hg=W_.parts.wp_head; if(hg) hg.rotation.x = (Math.sin(t*0.7)>0.85) ? -0.5*Math.max(0,Math.sin(t*30)) : hg.rotation.x*0.85; }
         W_.G.position.set(p[0]*TL, p[1]*TL, -p[2]*TL); W_.G.rotation.set(0, -0.65, 0); }
       /* ---- the lightning limb: stand on it and the storm finds it: a flash, it cracks, it shakes, it goes ---- */
