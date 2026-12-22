@@ -5357,13 +5357,13 @@ const LEVEL_OAK_BACK = [
   "......========....................................................",
   "..................................................................",
   "..........2.......................................................",
-  ".........==.......................................................",
+  "........===.......................................................",
   "..................................................................",
   "..................................................................",
-  ".............==...................................................",
+  "............===...................................................",
   "..................................................................",
   "..................................................................",
-  ".................==...............................................",
+  ".................===..............................................",
   "..................................................................",
   "..................................................................",
   "..................................................................",
@@ -16139,7 +16139,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1190 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1191 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -44873,20 +44873,20 @@ const OAK_PARAMS = {
    "n": "K1",
    "row": 110,
    "x0": 17,
-   "x1": 18,
+   "x1": 19,
    "kind": "hold"
   },
   {
    "n": "K2",
    "row": 107,
-   "x0": 13,
+   "x0": 12,
    "x1": 14,
    "kind": "hold"
   },
   {
    "n": "K3",
    "row": 104,
-   "x0": 9,
+   "x0": 8,
    "x1": 10,
    "kind": "hold"
   },
@@ -45099,7 +45099,7 @@ const OAK_PARAMS = {
  ],
  "struck": "LZ"
 };
-const OAKTREE_META = {"limbs": {"A": {"xr": 16, "xt": 23.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 134, "wind": false}, "B": {"xr": 9, "xt": 16.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 131, "wind": false}, "C": {"xr": 12.0, "xt": 4, "rR": 0.62, "rT": 0.26, "s": 1, "row": 118, "wind": false}, "D": {"xr": 10, "xt": 18.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 115, "wind": false}, "E": {"xr": 16, "xt": 23.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 112, "wind": false}, "F": {"xr": 17.0, "xt": 9, "rR": 0.62, "rT": 0.26, "s": 1, "row": 64, "wind": false}, "W1": {"xr": 17, "xt": 24.0, "rR": 0.4, "rT": 0.17, "s": -1, "row": 61, "wind": true}, "W2": {"xr": 9, "xt": 17.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 58, "wind": false}, "W3": {"xr": 9.0, "xt": 2, "rR": 0.4, "rT": 0.17, "s": 1, "row": 55, "wind": true}, "W4": {"xr": 15.0, "xt": 7, "rR": 0.62, "rT": 0.26, "s": 1, "row": 52, "wind": false}, "LZ": {"xr": 14, "xt": 23.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 49, "wind": false}, "M": {"xr": 16.0, "xt": 8, "rR": 0.62, "rT": 0.26, "s": 1, "row": 46, "wind": false}, "P": {"xr": 11.0, "xt": 3, "rR": 0.62, "rT": 0.26, "s": 1, "row": 33, "wind": false}, "Q": {"xr": 16.0, "xt": 9, "rR": 0.62, "rT": 0.26, "s": 1, "row": 30, "wind": false}, "R": {"xr": 14, "xt": 22.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 27, "wind": false}, "S": {"xr": 15.0, "xt": 7, "rR": 0.62, "rT": 0.26, "s": 1, "row": 24, "wind": false}, "T": {"xr": 12, "xt": 20.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 21, "wind": false}}, "fungus": ["G1", "G2", "G3", "G4"], "inside": {"cx": 52.0, "dc": -1.5, "rx": 13.5, "rd": 10.0, "uf": -101.0, "uc": -58.0}, "owl": {"x": 60.5, "d": 5.781562778854766, "u": -81.12}, "holds": {"K1": {"x": 18.0, "u": -110, "d": 9.644714263047138}, "K2": {"x": 14.0, "u": -107, "d": 8.675188443400701}, "K3": {"x": 10.0, "u": -104, "d": 8.809800542250962}}, "limbsInfo": {"A": {"xr": 16, "s": -1}, "B": {"xr": 9, "s": -1}, "C": {"xr": 12.0, "s": 1}, "D": {"xr": 10, "s": -1}, "E": {"xr": 16, "s": -1}, "F": {"xr": 17.0, "s": 1}, "W1": {"xr": 17, "s": -1}, "W2": {"xr": 9, "s": -1}, "W3": {"xr": 9.0, "s": 1}, "W4": {"xr": 15.0, "s": 1}, "LZ": {"xr": 14, "s": -1}, "M": {"xr": 16.0, "s": 1}, "P": {"xr": 11.0, "s": 1}, "Q": {"xr": 16.0, "s": 1}, "R": {"xr": 14, "s": -1}, "S": {"xr": 15.0, "s": 1}, "T": {"xr": 12, "s": -1}}};
+const OAKTREE_META = {"limbs": {"A": {"xr": 16, "xt": 23.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 134, "wind": false}, "B": {"xr": 9, "xt": 16.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 131, "wind": false}, "C": {"xr": 12.0, "xt": 4, "rR": 0.62, "rT": 0.26, "s": 1, "row": 118, "wind": false}, "D": {"xr": 10, "xt": 18.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 115, "wind": false}, "E": {"xr": 16, "xt": 23.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 112, "wind": false}, "F": {"xr": 17.0, "xt": 9, "rR": 0.62, "rT": 0.26, "s": 1, "row": 64, "wind": false}, "W1": {"xr": 17, "xt": 24.0, "rR": 0.4, "rT": 0.17, "s": -1, "row": 61, "wind": true}, "W2": {"xr": 9, "xt": 17.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 58, "wind": false}, "W3": {"xr": 9.0, "xt": 2, "rR": 0.4, "rT": 0.17, "s": 1, "row": 55, "wind": true}, "W4": {"xr": 15.0, "xt": 7, "rR": 0.62, "rT": 0.26, "s": 1, "row": 52, "wind": false}, "LZ": {"xr": 14, "xt": 23.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 49, "wind": false}, "M": {"xr": 16.0, "xt": 8, "rR": 0.62, "rT": 0.26, "s": 1, "row": 46, "wind": false}, "P": {"xr": 11.0, "xt": 3, "rR": 0.62, "rT": 0.26, "s": 1, "row": 33, "wind": false}, "Q": {"xr": 16.0, "xt": 9, "rR": 0.62, "rT": 0.26, "s": 1, "row": 30, "wind": false}, "R": {"xr": 14, "xt": 22.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 27, "wind": false}, "S": {"xr": 15.0, "xt": 7, "rR": 0.62, "rT": 0.26, "s": 1, "row": 24, "wind": false}, "T": {"xr": 12, "xt": 20.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 21, "wind": false}}, "fungus": ["G1", "G2", "G3", "G4"], "inside": {"cx": 52.0, "dc": -1.5, "rx": 13.5, "rd": 10.0, "uf": -101.0, "uc": -58.0}, "owl": {"x": 60.5, "d": 5.781562778854766, "u": -81.12}, "holds": {"K1": {"x": 18.5, "u": -110, "d": 9.852272915132481}, "K2": {"x": 13.5, "u": -107, "d": 8.633370452904236}, "K3": {"x": 9.5, "u": -104, "d": 8.903061543300932}}, "limbsInfo": {"A": {"xr": 16, "s": -1}, "B": {"xr": 9, "s": -1}, "C": {"xr": 12.0, "s": 1}, "D": {"xr": 10, "s": -1}, "E": {"xr": 16, "s": -1}, "F": {"xr": 17.0, "s": 1}, "W1": {"xr": 17, "s": -1}, "W2": {"xr": 9, "s": -1}, "W3": {"xr": 9.0, "s": 1}, "W4": {"xr": 15.0, "s": 1}, "LZ": {"xr": 14, "s": -1}, "M": {"xr": 16.0, "s": 1}, "P": {"xr": 11.0, "s": 1}, "Q": {"xr": 16.0, "s": 1}, "R": {"xr": 14, "s": -1}, "S": {"xr": 15.0, "s": 1}, "T": {"xr": 12, "s": -1}}};
 const OAKBIRDS_META = {"owl_head": [0, 5.6, 0], "owl_eyes": [0, 5.6, 0], "owl_wingL": [-1.7, 4.9, -0.1], "owl_wingR": [1.7, 4.9, -0.1], "wp_head": [0, 3.2, 0.35], "wp_wingL": [-0.85, 2.6, 0.0], "wp_wingR": [0.85, 2.6, 0.0]};
 window.OAK_PARAMS = OAK_PARAMS;
   /* ==================================================================
@@ -45406,7 +45406,7 @@ window.OAK_PARAMS = OAK_PARAMS;
         inside: lit({tex:"bark", rep:[1,1/150], tint:[1.30,1.18,1.08], bump:4, fogk:0.01, vcol:true}),   /* (v1189) the hollow's heartwood walls */
         beam: lit({tex:"bark", rep:[0.5,1/140], tint:[1.15,1.02,0.92], moss:0.25, bump:3, vcol:true}),
         hroot: lit({tex:"bark", rep:[0.5,1/90], tint:[1.25,1.1,0.95], bump:2, vcol:true}),
-        hold: lit({vcol:true, gloss:0.2, tint:[1.2,1.1,1.0]}) };
+        hold: lit({tex:"bark", rep:[0.6,1/60], tint:[1.45,1.32,1.18], moss:0.3, bump:4, vcol:true}) };   /* (v1191) the holds are the trunk's own bark */
       const mats=new Proxy({}, { get:(o,k)=> typeof k!=="string" ? undefined : k.startsWith("limb_") ? OM.limb : k.startsWith("leaf_") ? M.leaf : OM[k] || (k==="default" ? M.trunk : undefined) });
       const g=xmModel("rf3_oaktree", mats); g.scale.setScalar(TL); scene.add(g);
       TH.oak_tree={ wind:[], crackM:OM.crack, g };

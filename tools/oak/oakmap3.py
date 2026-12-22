@@ -33,7 +33,7 @@ L('A',134,16,22); L('B',131,9,15)
 Lb('G1',129,10,15,'fungus'); Lb('G2',126,15,20,'fungus'); Lb('G3',123,10,15,'fungus'); Lb('G4',120,5,10,'fungus'); NB[122][12]='1'
 L('C',118,4,11); L('D',115,10,17); L('E',112,16,22); NF[114][14]='E'
 # the woodpecker holds: two tiles each, drilled as he comes, crumbling after he lands
-for n,r,x0 in [('K1',110,17),('K2',107,13),('K3',104,9)]: Lb(n,r,x0,x0+1,'hold',orb=False)
+for n,r,x0 in [('K1',110,17),('K2',107,12),('K3',104,8)]: Lb(n,r,x0,x0+2,'hold',orb=False)   # three tiles wide: real shelves, not slivers
 NB[103][10]='2'
 Lb('KIN',101,6,13,'door')                      # the ledge under the knothole that takes him in (the hole at x 10, row 99-100)
 # ---------------- INSIDE (a separate space: walls, a floor and a ceiling round it)

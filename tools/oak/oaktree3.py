@@ -135,7 +135,7 @@ def trunk():
         if l['kind']=='scar':
             col=np.where((gx*top*(UU>up-0.2))[...,None]>0.3, col*np.array([0.55,0.5,0.47]), col)
     # KNOTHOLES: a raised callus ring round a dark hole going in
-    KH=[(IN['doorIn']['x'],-IN['doorIn']['row']+1.15,0.95,1.3),(8.3,-IN['doorOut']['to'][1]+1.15,0.95,1.3)]+[(q['x'],q['u'],1.0,1.25) for q in P['throwers']]+[(21.0,-125.0,0.6,0.8),(2.6,-84.0,0.45,0.6),(21.8,-92.0,0.5,0.66)]+[(l['x0']+1.0,-l['row']+0.75,0.32,0.5) for l in P['ledges'] if l['kind']=='hold']
+    KH=[(IN['doorIn']['x'],-IN['doorIn']['row']+1.15,0.95,1.3),(8.3,-IN['doorOut']['to'][1]+1.15,0.95,1.3)]+[(q['x'],q['u'],1.0,1.25) for q in P['throwers']]+[(21.0,-125.0,0.6,0.8),(2.6,-84.0,0.45,0.6),(21.8,-92.0,0.5,0.66)]+[((l['x0']+l['x1']+1)/2,-l['row']+0.9,0.45,0.7) for l in P['ledges'] if l['kind']=='hold']
     for (kx,ku,rx,ru) in KH:
         e=np.sqrt(((X0-kx)/rx)**2+((UU-ku)/ru)**2)
         dr+= 0.45*np.exp(-((e-1.05)/0.28)**2) - 1.6*sstep(0.95,0.6,e)
@@ -490,24 +490,28 @@ def perch():
 
 # ------------------------------------------------------------------ THE WOODPECKER'S HOLDS (each its own piece: it crumbles)
 def holds():
+    """a woodpecker hold: a shelf of the trunk's own bark and wood, levered out under the oblong hole the bird drilled; it
+    grows out of the bark (a mound fused into the trunk all round it), flat on top where he stands, thick and chunky"""
     r=np.random.default_rng(13); meta={}
     for l in [l for l in P['ledges'] if l['kind']=='hold']:
-        up=-l['row']; xc=l['x0']+1.0; dT=frontAt(xc,up)
-        # a slab of wood the woodpecker has levered out under its hole: flat top at the walk, splintered fibers along its front
-        # (as part of the slab, not stuck on), and a bark rim round the hole above it
+        up=-l['row']; x0=l['x0']-0.15; x1=l['x1']+1.15; xc=(x0+x1)/2; dT=frontAt(xc,up)
         ms=[]
-        for k in range(9):
-            x=xc-0.95+0.2375*k
-            fr_=DB-0.95-0.15*math.sin(k*2.1)-r.uniform(0,0.2)
-            pts=[(x,dT+0.8,up-0.32),(x,(dT+fr_)/2,up-0.3),(x,fr_,up-0.28-r.uniform(0,0.12))]
-            ms.append(tube_mesh(pts,[0.2,0.19,0.13],8))
-        ms.append(tube_mesh([(xc-1.0,dT+0.6,up-0.55),(xc,dT+0.3,up-0.85),(xc+1.0,dT+0.6,up-0.55)],[0.55,0.62,0.55],10))
-        ms.append(tube_mesh([(xc-1.25,dT+0.9,up-0.2),(xc-1.15,dT+0.6,up-1.4)],[0.35,0.2],8)); ms.append(tube_mesh([(xc+1.25,dT+0.9,up-0.2),(xc+1.15,dT+0.6,up-1.4)],[0.35,0.2],8))
-        V,N,F=union_remesh(ms,0.03,smooth=3,target=3500,name='hold')
-        top=(N[:,2]>0.5)&(V[:,2]>up-0.3); V[top,2]=np.minimum(V[top,2],up)
-        V[top,2]+= (up-np.max(V[top,2]))*0.9 if top.any() else 0
-        cc=np.where((N[:,2]>0.5)[:,None], np.array([0.78,0.62,0.44]), np.array([0.52,0.40,0.29]))
-        part('hold_'+l['n'],'hold',V,N,F,col=np.c_[cc,0.7+0.3*np.clip(N[:,2],0,1)])
+        n=10
+        for k in range(n):
+            x=x0+(x1-x0)*k/(n-1); dTx=frontAt(x,up)
+            fr_=DB-0.95-0.12*math.sin(k*1.9)
+            pts=[(x,dTx+1.2,up-0.5),(x,(dTx+fr_)/2,up-0.42),(x,fr_,up-0.42)]
+            ms.append(tube_mesh(pts,[0.55,0.42,0.38],10))
+        # the mound it grows from: bark swelling out of the trunk around and under it
+        ms.append(tube_mesh([(x0-0.6,dT+1.0,up-0.5),(xc,dT-0.1,up-1.3),(x1+0.6,dT+1.0,up-0.5)],[0.7,0.95,0.7],12))
+        V,N,F=union_remesh(ms,0.04,smooth=5,target=5000,name='hold')
+        top=(N[:,2]>0.55)&(V[:,2]>up-0.25); 
+        if top.any(): V[top,2]+= (up-np.max(V[top,2]))*0.9
+        V[top,2]=np.minimum(V[top,2],up)
+        UV=np.c_[V[:,0]*0.35+V[:,1]*0.2, V[:,2]*TL+V[:,1]*TL*0.5]
+        ao=0.55+0.45*np.clip(N[:,2]*0.5+0.5,0,1)
+        cc=np.where((N[:,2]>0.55)[:,None], np.array([0.70,0.56,0.42]), np.array([0.62,0.62,0.62]))   # the top torn open (pale wood), the rest bark
+        part('hold_'+l['n'],'hold',V,N,F,col=np.c_[cc,ao],uv=UV)
         meta[l['n']]=dict(x=xc,u=up,d=dT)
     META['holds']=meta
 
