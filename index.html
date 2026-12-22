@@ -16139,7 +16139,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1187 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1188 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -45382,6 +45382,8 @@ window.OAK_PARAMS = OAK_PARAMS;
       const g=xmModel("rf3_oaktree", mats); g.scale.setScalar(TL); scene.add(g);
       TH.oak_tree={ wind:[], crackM:OM.crack };
       for(const m of g.children){ m.frustumCulled=false; const k=m.userData.mat;
+        /* (v1187) the tree is ground: the walk follows its surfaces (the root ramp, the limbs, the shelves), as the coded tree's were; not the swaying wind limbs (their tiles bend instead), leaves, cracks, foxfire or the ladder */
+        m.userData.noGround = /^(leaf|crack|foxfire|wood|crownleaf|leafC|limb_W)/.test(k);
         if(k.startsWith("limb_W") || k.startsWith("leaf_W")){ const n=k.slice(5), mi=OAKTREE_META.limbs[n]; if(!mi) continue;
           const pos=m.geometry.attributes.position; TH.oak_tree.wind.push({m, n, mi, base:Float32Array.from(pos.array), pos, ph:rb()*6.28}); } }
       TH.oak_tree.windLimbs={}; for(const lb of limbs) if(lb._wind) TH.oak_tree.windLimbs[lb.row]=lb;
