@@ -10515,7 +10515,8 @@ function crossArc(){
   return Math.sin(Math.max(0,Math.min(1,k))*Math.PI);
 }
 
-function planeMix(){
+function planeMix(){ return __pm0()+(window.__plMixAdd||0); }   /* (v1193) a nudge in depth: walking into a doorway */
+function __pm0(){
   if(player.leap && player.leap.k<1) return player.leap.from + (player.leap.to-player.leap.from)*leapEase(player.leap.k);
   if(player.shiftT<=0) return player.plane;
   const k=1-player.shiftT/(player.shiftDur||SHIFT_TIME);
@@ -16139,7 +16140,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1192 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1193 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -45053,11 +45054,15 @@ const OAK_PARAMS = {
    "d": 8.0
   },
   "doorIn": {
-   "x": 13.7,
+   "x": 13.0,
    "row": 101,
    "to": [
-    52.0,
+    52.6,
     101
+   ],
+   "arch": [
+    1.3,
+    3.3
    ]
   },
   "doorOut": {
@@ -45446,7 +45451,7 @@ window.OAK_PARAMS = OAK_PARAMS;
         T.owl.pool.scale.set(7*TL, 6*TL, 1); scene.add(T.owl.pool); }
       T.wp=bird("wp_"); if(T.wp){ T.wp.G.scale.setScalar(TL*0.8); T.wp.at="K1"; T.wp.st="cling"; T.wp.t=0; }
       /* light through the ways in and out of the hollow, and the hollow's own dim glow */
-      for(const [x,u,d,c,sc] of [[IN.doorOut.x, -IN.doorOut.row+1.3, 7.6, 0xbfd6ff, 5],[IN.x0+1.2, -IN.r1+2.5, 1.5, 0xffb070, 5],[IN.doorIn.x, -IN.doorIn.row+1.2, frontAt(IN.doorIn.x,-IN.doorIn.row)-0.6, 0x7fe8c8, 3.2]]){   /* the knothole in glows with the hollow's foxfire */
+      for(const [x,u,d,c,sc] of [[IN.doorOut.x, -IN.doorOut.row+1.3, 7.6, 0xbfd6ff, 5],[IN.x0+1.2, -IN.r1+2.5, 1.5, 0xffb070, 5]]){   /* the knothole in glows with the hollow's foxfire */
         const s=new T3.Sprite(new T3.SpriteMaterial({map:glowTex(), blending:T3.AdditiveBlending, depthWrite:false, transparent:true, color:c, opacity:0.5})); s.scale.set(sc*TL, sc*TL, 1); s.position.set(x*TL, u*TL, -d*TL); scene.add(s); TH.oak.glow.push(s); }
       for(const l of ledges) if(l.kind==="gallery"){ const gs=new T3.Sprite(new T3.SpriteMaterial({map:glowTex(), blending:T3.AdditiveBlending, depthWrite:false, transparent:true, color:0x60ffd0, opacity:0.18}));
         gs.scale.set(5*TL, 3.5*TL, 1); gs.position.set((l.x0+l.x1+1)/2*TL, (-l.row-0.8)*TL, -(DB+0.5)*TL); scene.add(gs); TH.oak.glow.push(gs); }
@@ -45673,20 +45678,24 @@ window.OAK_PARAMS = OAK_PARAMS;
       const goDoor=(to, plane)=>{ T.door={t:0, to, plane}; window.__oakLock=1; };
       if(!T.door && state==="play"){
         const di=IN.doorIn, dout=IN.doorOut;
-        if(player.plane===1 && player.grounded && Math.abs(ff-di.row)<0.4 && fx>di.x-0.75 && fx<di.x+0.8 && (player.vx>5 || input.right)) goDoor(di.to, 0);
+        if(player.plane===1 && player.grounded && Math.abs(ff-di.row)<0.4 && fx>di.x-0.35 && fx<di.x+1.0 && (player.vx>5 || input.right)) { goDoor(di.to, 0); T.door.arch=1; T.door.x0=player.x; }
         else if(player.plane===1 && player.grounded && Math.abs(ff-dout.row)<0.4 && fx>dout.x-0.95 && fx<dout.x+0.8 && (player.vx>5 || input.right)) goDoor(dout.to, 1); }
       if(T.door){ const D_=T.door; D_.t+=dt;
-        if(D_.t<0.42){ T.fade=Math.min(1, D_.t/0.4); player.vx*=0.8; }
+        if(D_.arch===1 && !D_.done){ /* (v1193) he walks into the doorway: in to the dark, then the fade */
+          const di=IN.doorIn; player.x+=((di.x*TILE-player.w/2)-player.x)*Math.min(1,dt*10); player.vx=0; player.vy=0; window.__plMixAdd=Math.min(0.55, D_.t*0.6); window.__oakWalkIn=1;
+          T.fade=Math.max(0,Math.min(1,(D_.t-0.45)/0.4)); if(D_.t>0.9){ D_.t=0.42; D_.arch=2; } }
+        else if(D_.t<0.42){ T.fade=Math.min(1, D_.t/0.4); player.vx*=0.8; }
         else if(!D_.done){ D_.done=1; const [tx,trow]=D_.to;
           player.x=tx*TILE-player.w/2; player.y=trow*TILE-player.h-1; player.vx=0; player.vy=0; player.plane=D_.plane; grid=grids[D_.plane]; player.shiftT=0; player.leap=null;
           player.handX=player.x+player.w/2; player.handY=player.y+player.h*0.5;
           if(D_.plane===1){ player.backSafe={x:player.x, y:player.y}; player.backY=player.y+player.h; }
           checkpoint={x:player.x, y:player.y, plane:D_.plane};
+          if(D_.arch){ D_.out=1; window.__plMixAdd=1.2; }   /* inside he comes out of the matching doorway in the back wall, toward you */
           cam.x=player.x+player.w/2-cam.vw/2; cam.y=player.y+player.h/2-cam.vh*0.56; T.camI=null; }
-        else { T.fade=Math.max(0, 1-(D_.t-0.42)/0.5); if(D_.t>0.95){ T.door=null; window.__oakLock=0; } } }
+        else { T.fade=Math.max(0, 1-(D_.t-0.42)/0.5); if(D_.out){ const k=Math.min(1,(D_.t-0.42)/0.75); window.__plMixAdd=1.2*(1-k)*(1-k); window.__oakWalkIn=k<1?-1:0; } if(D_.t>(D_.out?1.2:0.95)){ T.door=null; window.__oakLock=0; window.__plMixAdd=0; window.__oakWalkIn=0; } } }
       if(T.fadeEl) T.fadeEl.style.opacity=T.fade.toFixed(3);
       /* ---- inside: a wide lens close in, the camera inside the hollow with him (its walls are all round it) ---- */
-      if(inside){ const cxw=Math.max(IN.cx-5.5, Math.min(IN.cx+5.5, fx)), cyw=Math.max(-IN.r1+5.5, Math.min(-IN.r0-6.0, -ff+1.6));
+      if(inside){ const cxw=Math.max(IN.x0+3.2, Math.min(IN.x1-2.2, fx)), cyw=Math.max(-IN.r1+3.2, Math.min(-IN.r0-6.0, -ff+1.6));   /* (v1193) keeps him in frame right down at the floor and by the walls */
         const want=[cxw, -8.6, cyw+0.6, cxw, 3.0, cyw-0.2];
         if(!T.camI) T.camI=want.slice(); for(let i=0;i<6;i++) T.camI[i]+=(want[i]-T.camI[i])*Math.min(1, dt*4);
         const c=T.camI; window.__camOv={p:[c[0],c[1],c[2]], l:[c[3],c[4],c[5]], fov:68}; T.camWasIn=1;

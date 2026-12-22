@@ -103,6 +103,7 @@ def trunk():
     for l in ledges:
         up=-l['row']
         for o in (0.14,0.08,0.05,0.025,0.0,-0.05,-0.12,-0.2,-0.3,-0.45,-0.65,-0.9,-1.2,-1.5,-1.85): us.add(round(up+o,3))
+    for o in np.arange(-0.2,IN['doorIn']['arch'][1]+0.4,0.12): us.add(round(-IN['doorIn']['row']+o,3))
     us=np.array(sorted(us)); th=np.linspace(TH0,TH1,K)
     TT,UU=np.meshgrid(th,us)                      # rows = heights, cols = angle
     R=RofU(UU); cz=CZ(UU); h=UU-GY
@@ -135,7 +136,18 @@ def trunk():
         if l['kind']=='scar':
             col=np.where((gx*top*(UU>up-0.2))[...,None]>0.3, col*np.array([0.55,0.5,0.47]), col)
     # KNOTHOLES: a raised callus ring round a dark hole going in
-    KH=[(IN['doorIn']['x'],-IN['doorIn']['row']+1.15,0.95,1.3),(8.3,-IN['doorOut']['to'][1]+1.15,0.95,1.3)]+[(q['x'],q['u'],1.0,1.25) for q in P['throwers']]+[(21.0,-125.0,0.6,0.8),(2.6,-84.0,0.45,0.6),(21.8,-92.0,0.5,0.66)]+[((l['x0']+l['x1']+1)/2,-l['row']+0.9,0.45,0.7) for l in P['ledges'] if l['kind']=='hold']
+    KH=[(8.3,-IN['doorOut']['to'][1]+1.15,0.95,1.3)]+[(q['x'],q['u'],1.0,1.25) for q in P['throwers']]+[(21.0,-125.0,0.6,0.8),(2.6,-84.0,0.45,0.6),(21.8,-92.0,0.5,0.66)]+[((l['x0']+l['x1']+1)/2,-l['row']+0.9,0.45,0.7) for l in P['ledges'] if l['kind']=='hold']
+    # THE WAY IN (v1193): a tall arched doorway at the end of the ledge, worn deep into the trunk, a rolled bark rim round it, black inside
+    di=IN['doorIn']; ax=di['x']; aw,ah=di['arch']; af=-di['row']
+    ex=np.abs(X0-ax)/aw; atop=af+(ah-aw)+aw*np.sqrt(np.clip(1-ex**2,0,1))
+    inA=sstep(1.0,0.86,ex)*sstep(af-0.02,af+0.10,UU)*sstep(atop+0.02,atop-0.22,UU)
+    dist=np.where(UU>af+(ah-aw), np.sqrt(((X0-ax)/aw)**2+((UU-(af+ah-aw))/aw)**2)*aw-aw, np.abs(X0-ax)-aw)
+    rim=np.exp(-((dist-0.32)/0.30)**2)*(UU>af-0.1)
+    dr+= -3.6*inA + 0.55*rim*(1-inA)
+    ridge_k=ridge_k*(1-0.95*np.clip(inA+rim,0,1))
+    ao=ao*(1-0.9*inA)
+    col=col*(1-0.93*inA)[...,None]
+    rr_=(0.6*rim*(1-inA))[...,None]; col=col*(1-rr_)+np.array([1.0,0.84,0.60])*rr_      # the worn pale lip makes the doorway read
     for (kx,ku,rx,ru) in KH:
         e=np.sqrt(((X0-kx)/rx)**2+((UU-ku)/ru)**2)
         dr+= 0.45*np.exp(-((e-1.05)/0.28)**2) - 1.6*sstep(0.95,0.6,e)
@@ -366,10 +378,13 @@ def interior():
     for l in gals:
         up=-l['row']
         for o in (0.14,0.08,0.05,0.025,0.0,-0.05,-0.12,-0.2,-0.3,-0.45,-0.65,-0.9,-1.2,-1.5,-1.85,0.4,0.8,1.2,1.6,1.9,2.2): us_.add(round(up+o,3))
+    for o in np.arange(1.0,IN['doorIn']['arch'][1]+0.4,0.12): us_.add(round(UF+o,3))   # (wall rows start above the floor's fillet)
     for u in sorted(us_): prof.append((1.0,u))
     for t in np.linspace(0,1,14)[1:]: a=t*math.pi/2; prof.append((math.cos(a), UC-4.0+4.0*math.sin(a)))  # the dome
     prof=np.array(prof); arc=np.r_[0,np.cumsum(np.hypot(np.diff(prof[:,0])*11,np.diff(prof[:,1])))]
-    K=220; phi=np.linspace(-math.pi,math.pi,K)
+    # (v1193) phi sampled so the back wall gets even steps in x (the superellipse bunches them at its middle otherwise)
+    xs_=np.arange(-0.97,0.97,0.11/RX); phb=np.arcsin(np.sign(xs_)*xs_**2)
+    phi=np.unique(np.round(np.r_[np.linspace(-math.pi,math.pi,200), phb],5)); K=len(phi)
     PH,IDX=np.meshgrid(phi,np.arange(len(prof))); RHO=prof[IDX,0]; UU=prof[IDX,1]; S=arc[IDX]
     wall=(RHO>0.99)&(UU>UF+0.5)&(UU<UC-0.2)
     X0=IC+RX*se(np.sin(PH)); back=np.cos(PH)                  # 1 at the back wall
@@ -400,8 +415,17 @@ def interior():
     dr+= 1.2*sstep(0.95,0.5,e) - 0.4*np.exp(-((e-1.1)/0.25)**2)
     col=np.where((e<0.62)[...,None], np.array([0.85,0.92,1.0]), col)
     # the way in: low on the left wall, a knothole with the evening coming through
-    e2=np.sqrt(((PH-(-1.25))/0.10)**2+((UU-(UF+1.5))/1.1)**2); dr+= 1.0*sstep(0.95,0.5,e2) - 0.35*np.exp(-((e2-1.1)/0.25)**2)
-    col=np.where((e2<0.6)[...,None], np.array([0.95,0.72,0.55]), col)
+    di=IN['doorIn']; ix=di['to'][0]; aw,ah=di['arch']; af=UF
+    ex=np.abs(X0-ix)/aw; atop=af+(ah-aw)+aw*np.sqrt(np.clip(1-ex**2,0,1)); bk=(back>0.4)
+    inA=sstep(1.0,0.86,ex)*sstep(af+0.15,af+0.3,UU)*sstep(atop+0.02,atop-0.22,UU)*bk
+    dist=np.where(UU>af+(ah-aw), np.sqrt(((X0-ix)/aw)**2+((UU-(af+ah-aw))/aw)**2)*aw-aw, np.abs(X0-ix)-aw)
+    rim=np.exp(-((dist-0.3)/0.28)**2)*(UU>af)*bk
+    dr+= 3.2*inA - 0.45*rim*(1-inA)
+    if 0: print('innerArch', int((inA>0.5).sum()), float(UU[inA>0.5].min()) if (inA>0.5).any() else None, float(UU[inA>0.5].max()) if (inA>0.5).any() else None, 'wallrows', int(((RHO>0.99)&(np.abs(X0-ix)<1)&bk).sum()))
+    ao=ao*(1-0.5*inA)
+    deep=np.array([0.95,0.62,0.38])      # the storm-dusk outside, warm at the far end of the passage
+    col=np.where((inA>0.5)[...,None], col*0.12+deep*0.10, col)
+    rr_=(0.55*rim*(1-inA))[...,None]; col=col*(1-rr_)+np.array([1.0,0.84,0.60])*rr_
     # cracks: thin splits in the back wall (the lightning shows through them)
     cl=[]
     for (cx_,u0,u1,ph) in ((47.5,-99,-86,0.3),(56.0,-84,-72,1.7),(50.0,-70,-64,2.9)):

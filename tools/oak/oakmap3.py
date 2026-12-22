@@ -66,7 +66,7 @@ leaps=[dict(x=12,row=131,to='G1'), dict(x=17,row=112,to='K1'), dict(x=11,row=46,
 P=dict(P0); P.update(H=H, W=W, GR=144, canopy=19, limbs=sorted(limbs,key=lambda l:-l['row']), ledges=sorted(ledges,key=lambda l:-l['row']),
   leaps=leaps, ivy=[], liana=None, hollow=None, treehouse=None, acornSpot=None, squirrels=[],
   inside=dict(x0=IX0, x1=IX1, r0=63, r1=102, cx=(IX0+IX1)/2, beams=beams, galleries=gals, root=dict(x=45, r0=77, r1=84),
-              owl=dict(x=60.5, row=81, d=8.0), doorIn=dict(x=13.7, row=101, to=[52.0, 101]), doorOut=dict(x=61.7, row=66, to=[9.3, 66])),
+              owl=dict(x=60.5, row=81, d=8.0), doorIn=dict(x=13.0, row=101, to=[52.6, 101], arch=[1.3, 3.3]), doorOut=dict(x=61.7, row=66, to=[9.3, 66])),
   woodpecker=dict(holds=['K1','K2','K3'], start=[19.5,-111.0]),
   throwers=[dict(x=3.2,u=-62.5,side=1),dict(x=21.6,u=-56.5,side=-1),dict(x=4.0,u=-50.5,side=1)],
   struck='LZ')
