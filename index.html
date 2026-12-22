@@ -10,7 +10,7 @@ try{ for(let i=localStorage.length-1;i>=0;i--){ const k=localStorage.key(i); if(
 </script>
 <script>/* (v1065) the big model files are stored gzipped (as .gz.wasm, a binary type the artifact serves) to keep the game small: a request for one of them fetches the
    packed file and unpacks it here, before the code that asked for it sees it */
-(function(){ const of=window.fetch.bind(window), GZ=new Set(["models/stk2","models/stk2_env","models/cr_spin","models/cr_static","models/cr_animals","fsword_add","fungo64_add","fungo_zb","hood_zb","jawa3_zb","jawa_zb","models/accord","models/art_brush","models/art_kit","models/art_props","models/art_ride","models/art_world","models/b2_castle","models/b2_drinkumb","models/b2_grove","models/b2_gull_fly","models/b2_gull_stand","models/b2_hammock","models/b2_interior","models/b2_life","models/b2_lounge","models/b2_palms","models/b2_party","models/b2_sanderling","models/b2_spots","models/b2_towelset","models/b2_toys","models/bd_frog","models/bd_fuzz","models/bd_hedge","models/bd_snail","models/bd_zatb","models/bd_zatg","models/bd_zato","models/bq_lib","models/bq_room","models/bq_stems","models/bth_plant","models/bth_towel","models/bth_tub","models/bx_chest","models/bx_dolphin","models/bx_fish","models/bx_hermitA","models/bx_hermitB","models/bx_whale","models/car_cabin","models/car_int","models/console_tv","models/cookie_table","models/couch","models/couch_toy","models/frog","models/lv_ambx","models/lv_bd","models/lv_crown","models/lv_drift","models/lv_fwk","models/lv_gate","models/lv_goldnut","models/lv_nest","models/lv_pile","models/lv_rake","models/lv_run","models/lv_shed","models/lv_sq","models/lv_yt","models/mk_bananas","models/mk_checkout","models/mk_freezer","models/mk_gum","models/mk_items","models/mk_produce","models/mk_scale","models/mk_store","models/mold_broom","models/mold_cane","models/mold_deer","models/mold_gingerbread","models/mold_santa","models/mold_snowman","models/mold_soldier","models/ob_deco","models/ob_fx","models/ob_isles","models/ob_parts","models/ob_turtle","models/pie","models/recliner","models/rf2_crust","models/rf2_fish","models/rf2_props","models/rf_coral","models/rf3_reef","models/rf3_fish","models/rf3_cave","models/rf3_treasure","models/rf3_oak","models/rocking_horse","models/roof_snow","models/rt2_tv","models/rt3_chair","models/rt3_n64","models/rt3_nes","models/rt3_snes","models/rt3_snescon","models/rt3_wires","models/rw_squirrel","models/sp_clouds","models/sp_land","models/sp_props","models/sp_rocks","models/tg_candle","models/tg_center","models/tg_cran","models/tg_gravy","models/tg_ladle","models/tg_mash","models/tg_plates","models/tg_rolls","models/tg_setting","models/tg_turkey","models/tree_gifts","models/tree_maple","models/tv_clip","models/wn_babies","models/wn_far","models/wn_fx","models/wn_needles_b","models/wn_needles_p","models/wn_pines","models/wn_props","models/wn_terrain","models/xm_bow","models/xm_clock","models/xm_pinecone","models/xm_stand"]);
+(function(){ const of=window.fetch.bind(window), GZ=new Set(["models/stk2","models/stk2_env","models/cr_spin","models/cr_static","models/cr_animals","fsword_add","fungo64_add","fungo_zb","hood_zb","jawa3_zb","jawa_zb","models/accord","models/art_brush","models/art_kit","models/art_props","models/art_ride","models/art_world","models/b2_castle","models/b2_drinkumb","models/b2_grove","models/b2_gull_fly","models/b2_gull_stand","models/b2_hammock","models/b2_interior","models/b2_life","models/b2_lounge","models/b2_palms","models/b2_party","models/b2_sanderling","models/b2_spots","models/b2_towelset","models/b2_toys","models/bd_frog","models/bd_fuzz","models/bd_hedge","models/bd_snail","models/bd_zatb","models/bd_zatg","models/bd_zato","models/bq_lib","models/bq_room","models/bq_stems","models/bth_plant","models/bth_towel","models/bth_tub","models/bx_chest","models/bx_dolphin","models/bx_fish","models/bx_hermitA","models/bx_hermitB","models/bx_whale","models/car_cabin","models/car_int","models/console_tv","models/cookie_table","models/couch","models/couch_toy","models/frog","models/lv_ambx","models/lv_bd","models/lv_crown","models/lv_drift","models/lv_fwk","models/lv_gate","models/lv_goldnut","models/lv_nest","models/lv_pile","models/lv_rake","models/lv_run","models/lv_shed","models/lv_sq","models/lv_yt","models/mk_bananas","models/mk_checkout","models/mk_freezer","models/mk_gum","models/mk_items","models/mk_produce","models/mk_scale","models/mk_store","models/mold_broom","models/mold_cane","models/mold_deer","models/mold_gingerbread","models/mold_santa","models/mold_snowman","models/mold_soldier","models/ob_deco","models/ob_fx","models/ob_isles","models/ob_parts","models/ob_turtle","models/pie","models/recliner","models/rf2_crust","models/rf2_fish","models/rf2_props","models/rf_coral","models/rf3_reef","models/rf3_fish","models/rf3_cave","models/rf3_treasure","models/rf3_oak","models/rf3_oaktree","models/rocking_horse","models/roof_snow","models/rt2_tv","models/rt3_chair","models/rt3_n64","models/rt3_nes","models/rt3_snes","models/rt3_snescon","models/rt3_wires","models/rw_squirrel","models/sp_clouds","models/sp_land","models/sp_props","models/sp_rocks","models/tg_candle","models/tg_center","models/tg_cran","models/tg_gravy","models/tg_ladle","models/tg_mash","models/tg_plates","models/tg_rolls","models/tg_setting","models/tg_turkey","models/tree_gifts","models/tree_maple","models/tv_clip","models/wn_babies","models/wn_far","models/wn_fx","models/wn_needles_b","models/wn_needles_p","models/wn_pines","models/wn_props","models/wn_terrain","models/xm_bow","models/xm_clock","models/xm_pinecone","models/xm_stand"]);
   window.fetch=function(u,o){ const s=typeof u==="string" ? u : (u && u.url) || ""; const m=s.match(/^([^?#]*)\.json([?#].*)?$/);
     if(!m || !GZ.has(m[1].replace(/^\.?\//,""))) return of(u,o);
     return of(m[1]+".gz.wasm"+(m[2]||""),o).then(async (r)=>{ if(!r.ok) return of(u,o);
@@ -5122,16 +5122,14 @@ const LEVEL_OAK = [
   "#....................|..#",
   "#....................|..#",
   "#....................|..#",
-  "#....................|..#",
-  "#...........o.o.o.o..|..#",
-  "#..........==========...#",
+  "#..............o.o.o.|..#",
+  "#.............========..#",
   "#.......................#",
-  "#....o.o.o..............#",
-  "#...========............#",
+  "#.........o.o.o.........#",
+  "#........========.......#",
   "#.......................#",
-  "#.......................#",
-  "#.......................#",
-  "#.......................#",
+  "#...o.o.o...............#",
+  "#..========.............#",
   "#.......................#",
   "#.......................#",
   "#.......................#",
@@ -5139,17 +5137,21 @@ const LEVEL_OAK = [
   "#.......................#",
   "#.......................#",
   "#.......................#",
-  "#........o.o.o..........#",
-  "#.......========........#",
   "#.......................#",
-  "#...............o.o.o...#",
-  "#..............=======..#",
   "#.......................#",
-  "#..........o.o.o........#",
-  "#.........=======.......#",
   "#.......................#",
-  "#....o.o.o..............#",
-  "#...========............#",
+  "#.......................#",
+  "#.......o.o.o...........#",
+  "#......========.........#",
+  "#.......................#",
+  "#..............o.o.o....#",
+  "#.............========..#",
+  "#.......................#",
+  "#.........o.o.o.........#",
+  "#........=======........#",
+  "#.......................#",
+  "#...o.o.o...............#",
+  "#..========.............#",
   "#.......................#",
   "#.......................#",
   "#.......................#",
@@ -5165,13 +5167,22 @@ const LEVEL_OAK = [
   "#.......========........#",
   "#.......................#",
   "#................o...o..#",
-  "#..............=========#",
+  "#..............========.#",
   "#.......................#",
-  "#...........o.o.o.......#",
-  "#..........=======......#",
+  "#.......o.o.o...........#",
+  "#......========.........#",
   "#.......................#",
-  "#.....o.o.o.............#",
-  "#....=======............#",
+  "#..o.o.o................#",
+  "#.=======...............#",
+  "#.......................#",
+  "#.........o.o.o.........#",
+  "#........========.......#",
+  "#.......................#",
+  "#.................o.o.o.#",
+  "#................=======#",
+  "#.......................#",
+  "#............o.o.o......#",
+  "#...........========....#",
   "#.......................#",
   "#.......................#",
   "#.......................#",
@@ -5183,14 +5194,30 @@ const LEVEL_OAK = [
   "#.......................#",
   "#.......................#",
   "#.......................#",
-  "#........o.o..o.........#",
-  "#.......========........#",
   "#.......................#",
-  "#...............o..E.o..#",
-  "#..............=======..#",
   "#.......................#",
-  "#..........o.o.o........#",
-  "#.........=======.......#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#................o.o.o..#",
+  "#...............=======.#",
+  "#.......................#",
+  "#..........o.oEo........#",
+  "#.........========......#",
+  "#.......................#",
   "#....o.o.o..............#",
   "#...========............#",
   "#.......................#",
@@ -5204,38 +5231,11 @@ const LEVEL_OAK = [
   "#.......................#",
   "#.......................#",
   "#.......................#",
+  "#.........o.o.o.........#",
+  "#........=======........#",
   "#.......................#",
-  "#.......................#",
-  "#.......................#",
-  "#.......................#",
-  "#.......................#",
-  "#.......................#",
-  "#...............o.o.....#",
-  "#..............=======..#",
-  "#....................|..#",
-  "#....................|..#",
-  "#...................o|..#",
-  "#..................2.|..#",
-  "#...................o|..#",
-  "#....................|..#",
-  "#.................o.o|o.#",
+  "#................o.o.o..#",
   "#...............=======.#",
-  "#.......................#",
-  "#...........o..Eo.......#",
-  "#..........=======......#",
-  "#.......................#",
-  "#.....o.o.o.............#",
-  "#....=======............#",
-  "#.......................#",
-  "#.......................#",
-  "#.......................#",
-  "#.......................#",
-  "#.......................#",
-  "#.......................#",
-  "#.......................#",
-  "#.......................#",
-  "#.......................#",
-  "#.......................#",
   "#.......................#",
   "#....................o..#",
   "#.................o.#####",
@@ -5280,115 +5280,115 @@ const LEVEL_OAK_BACK = [
   ".........................",
   ".........................",
   ".........................",
-  "......o.o................",
-  ".....======..............",
-  ".........................",
-  "...........o.o...........",
-  "..........======.........",
-  ".........................",
-  "................o.o......",
-  "...............======....",
-  ".........................",
-  "...........o.o...........",
-  "..........======.........",
   ".........................",
   ".........................",
+  ".....o.o.................",
+  "....======...............",
   ".........................",
+  "..........o5o............",
+  ".........======..........",
   ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  "......o.o................",
-  ".....======..............",
-  ".........................",
-  "...........5.o...........",
-  "..........======.........",
-  ".........................",
-  "................o.o......",
-  "...............======....",
-  ".........................",
-  "...........o.o...........",
-  "..........======.........",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".......o.o...............",
-  "......=====..............",
-  ".........................",
-  "............o..o.........",
-  "...........=====.........",
-  "..................4......",
-  ".................o..o....",
-  "................=====....",
-  ".........................",
-  "............o.o..........",
-  "...........=====.........",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".....=====...............",
-  ".......|.................",
-  ".......|.................",
-  ".......|o................",
-  ".......|.................",
-  ".......|.................",
-  ".......|o................",
-  ".......|3................",
-  "......o|.o...............",
-  ".....=====...............",
-  ".........................",
-  "...........o.o...........",
-  "..........====...........",
-  ".........................",
-  "................o.o......",
-  "...............=====.....",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  "..........^.oC...........",
-  "..........=====..........",
-  ".........................",
-  ".........................",
-  ".........................",
-  ".........................",
-  "..........1..............",
-  ".........o.o.............",
-  "........=====............",
-  ".........................",
-  "..............o.o........",
-  ".............=====.......",
+  "...............o.o.......",
+  "..............======.....",
   ".........................",
   "..........o.o............",
-  ".........=====...........",
+  ".........======..........",
   ".........................",
-  "................o.o.o....",
-  "...............=======...",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".....o.o.................",
+  "....======...............",
+  ".........................",
+  "..........o.o............",
+  ".........======..........",
+  ".........................",
+  "...............o4o.......",
+  "..............======.....",
+  ".........................",
+  "..........o.o............",
+  ".........======..........",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  "..............o.o........",
+  ".............======......",
+  ".........................",
+  "..........o.o............",
+  ".........======..........",
+  ".........................",
+  "................o3o......",
+  "...............======....",
+  ".........................",
+  "............o.o..........",
+  "...........======........",
+  ".........................",
+  ".......^.oC..............",
+  "......======.............",
+  ".........................",
+  ".............o.o.........",
+  "............======.......",
+  ".........................",
+  "........o.o..............",
+  ".......======............",
+  ".........................",
+  "..............o2o........",
+  ".............======......",
+  ".........................",
+  ".........o.o.............",
+  "........======...........",
+  ".........................",
+  "...............o.o.......",
+  "..............======.....",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  "......o.o................",
+  ".....======..............",
+  ".........................",
+  "...........o1o...........",
+  "..........======.........",
+  ".........................",
+  "................o.o......",
+  "...............======....",
+  ".........................",
+  "...........o.o...........",
+  "..........======.........",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
   ".........................",
   ".........................",
   ".........................",
@@ -11919,7 +11919,8 @@ function startMusic(){
 function branchTopAt(g, r, c, wx){
   g = g || grid;
   { const mt=moonTopAt(g, r, c, wx); if(mt!==null) return mt; }
-  if(typeof WEAVEY==="function" && WEAVEY() && g===grid) return r*TILE + weaveDip(r, c);   /* the Woven Tree's rosettes give underfoot */
+  if(typeof WEAVEY==="function" && WEAVEY() && g===grid) return r*TILE + weaveDip(r, c);
+  if(g===grid && window.__oakDipPx && OAKY()){ const od=window.__oakDipPx(r, wx); if(od) return r*TILE + od; }   /* (v1187) the Great Oak's wind limbs sway and give underfoot */   /* the Woven Tree's rosettes give underfoot */
   if(SAND){ const pt=palmTopAt(g, r, c, wx); if(pt!==null) return pt; }
   if(LEVELS[levelIdx] && ((g===grids[1] && LEVELS[levelIdx].back) || LEVELS[levelIdx].theme)) return r*TILE;     /* a secret spot's ledge, and a themed world's ledges, are flat */
   let back=0; while(g[r] && g[r][c-1-back]==="=") back++;
@@ -16130,7 +16131,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* glTF as JSON with its buffer inlined (base64): the page's host serves .json */
   /* (v192) a level built before its models arrived is built again once the last one lands (a big one can take a
      few seconds on a phone); window.__modelsMissed holds the names a build asked for while they were on their way */
-  const NMS=["bd_frog","bd_snail","bd_hedge","bd_fuzz","bd_zatb","bd_zatg","bd_zato","wn_terrain","wn_pines","wn_babies","wn_props","wn_far","ob_isles","ob_parts","ob_deco","ob_turtle","sp_rocks","sp_props","sp_land","sp_clouds","sp_fly","rf3_reef","rf3_fish","rf3_cave","rf3_treasure","rf3_oak","rf2_props","rf2_fish","rf2_crust","bq_lib","bq_room","bq_stems","b2_palms","b2_hammock","b2_party","pie","bth_plant","bth_tub","bth_faucet","bth_lever","bth_towel","mold_broom","art_brush","xm_stand","xm_bow","rocking_horse","recliner","console_tv","tree_gifts","mold_deer","mold_cane","mold_santa","couch","cookie_table","couch_toy","c9_big","roof_snow","mold_snowman","mold_gingerbread","mold_soldier","xm_pinecone","frog","tv_clip","accord","tree_pine","tree_maple","car_cabin","art_props","art_ride","art_kit","art_world","xm_clock","b2_towelset","b2_lounge","b2_grove","b2_spots","b2_life","b2_toys","b2_gull_stand","b2_gull_fly","b2_sanderling","b2_castle","acc_sun_wayfarer","b2_drinkumb","b2_interior","mk_store","mk_produce","mk_freezer","mk_checkout","mk_items","mk_scale","mk_bananas","mk_dinobox","mk_gum","tg_mash","tg_rolls","tg_gravy","tg_turkey","tg_cran","tg_candle","tg_plates","tg_center","tg_ladle","tg_setting","lv_pile","rw_squirrel","lv_bd","lv_yt","lv_yard","lv_run","lv_shed","lv_rake","lv_gate","lv_goldnut","lv_drift","lv_ambx","lv_tuft","lv_tuft","lv_snt"];
+  const NMS=["bd_frog","bd_snail","bd_hedge","bd_fuzz","bd_zatb","bd_zatg","bd_zato","wn_terrain","wn_pines","wn_babies","wn_props","wn_far","ob_isles","ob_parts","ob_deco","ob_turtle","sp_rocks","sp_props","sp_land","sp_clouds","sp_fly","rf3_reef","rf3_fish","rf3_cave","rf3_treasure","rf3_oak","rf3_oaktree","rf2_props","rf2_fish","rf2_crust","bq_lib","bq_room","bq_stems","b2_palms","b2_hammock","b2_party","pie","bth_plant","bth_tub","bth_faucet","bth_lever","bth_towel","mold_broom","art_brush","xm_stand","xm_bow","rocking_horse","recliner","console_tv","tree_gifts","mold_deer","mold_cane","mold_santa","couch","cookie_table","couch_toy","c9_big","roof_snow","mold_snowman","mold_gingerbread","mold_soldier","xm_pinecone","frog","tv_clip","accord","tree_pine","tree_maple","car_cabin","art_props","art_ride","art_kit","art_world","xm_clock","b2_towelset","b2_lounge","b2_grove","b2_spots","b2_life","b2_toys","b2_gull_stand","b2_gull_fly","b2_sanderling","b2_castle","acc_sun_wayfarer","b2_drinkumb","b2_interior","mk_store","mk_produce","mk_freezer","mk_checkout","mk_items","mk_scale","mk_bananas","mk_dinobox","mk_gum","tg_mash","tg_rolls","tg_gravy","tg_turkey","tg_cran","tg_candle","tg_plates","tg_center","tg_ladle","tg_setting","lv_pile","rw_squirrel","lv_bd","lv_yt","lv_yard","lv_run","lv_shed","lv_rake","lv_gate","lv_goldnut","lv_drift","lv_ambx","lv_tuft","lv_tuft","lv_snt"];
   /* (v1090, Eric: "Offload carousel as much as possible, I'm not going to work on it right now") the carousel's models (about 8 MB)
      are never fetched in the background: only when the Carousel level itself is started (its loading card waits for them) */
   const ONDEMAND={ carousel:["cr_static","cr_spin","cr_animals"], stork:["stk2","stk2_env"] };
@@ -16138,7 +16139,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1186 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1187 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -16150,7 +16151,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v322, Eric: the Art level crashed loading, once came up stale) the models came down ALL AT ONCE (about 60 MB of JSON
      parsed and decoded at the same moment: a phone ran out of memory). Now ONE AT A TIME, and the level being played first:
      startGame moves its models to the front of the queue (window.__modelsFirst) */
-  const GROUPS={ oak:["rf3_oak"], carousel:["cr_static","cr_spin","cr_animals"], stork:["stk2","stk2_env"], snow:["wn_terrain","wn_pines","wn_babies","wn_props","wn_far"], orbit:["ob_isles","ob_parts","ob_deco","ob_turtle"], leaves:["lv_pile","lv_bd","lv_yard","lv_run","lv_shed","lv_rake","lv_gate","lv_goldnut","lv_drift","lv_ambx","lv_snt"], reef:["rf3_reef","rf3_fish","rf3_cave","rf3_treasure","rf2_props","rf2_fish","rf2_crust"], vase:["bq_lib","bq_room","bq_stems","pie","tg_mash","tg_rolls","tg_gravy","tg_turkey","tg_cran","tg_candle","tg_plates","tg_center","tg_ladle","tg_setting"], market:["mk_store","mk_produce","mk_freezer","mk_checkout","mk_items","mk_scale","mk_bananas","mk_dinobox","mk_gum"], bath:["bth_plant","bth_tub","bth_faucet","bth_lever","bth_towel"], art:["art_world","art_props","art_ride","art_kit","art_brush"], car:["car_cabin","accord","tree_pine","tree_maple","tv_clip"], practice:["frog","sp_rocks","sp_props","sp_land","sp_clouds","sp_fly"],
+  const GROUPS={ oak:["rf3_oak","rf3_oaktree"], carousel:["cr_static","cr_spin","cr_animals"], stork:["stk2","stk2_env"], snow:["wn_terrain","wn_pines","wn_babies","wn_props","wn_far"], orbit:["ob_isles","ob_parts","ob_deco","ob_turtle"], leaves:["lv_pile","lv_bd","lv_yard","lv_run","lv_shed","lv_rake","lv_gate","lv_goldnut","lv_drift","lv_ambx","lv_snt"], reef:["rf3_reef","rf3_fish","rf3_cave","rf3_treasure","rf2_props","rf2_fish","rf2_crust"], vase:["bq_lib","bq_room","bq_stems","pie","tg_mash","tg_rolls","tg_gravy","tg_turkey","tg_cran","tg_candle","tg_plates","tg_center","tg_ladle","tg_setting"], market:["mk_store","mk_produce","mk_freezer","mk_checkout","mk_items","mk_scale","mk_bananas","mk_dinobox","mk_gum"], bath:["bth_plant","bth_tub","bth_faucet","bth_lever","bth_towel"], art:["art_world","art_props","art_ride","art_kit","art_brush"], car:["car_cabin","accord","tree_pine","tree_maple","tv_clip"], practice:["frog","sp_rocks","sp_props","sp_land","sp_clouds","sp_fly"],
     retro:[], xmas:["pie","mold_broom","xm_stand","xm_bow","xm_clock","couch","recliner","console_tv","tree_gifts","rocking_horse","cookie_table","couch_toy","c9_big","roof_snow","mold_deer","mold_cane","mold_santa","mold_snowman","mold_gingerbread","mold_soldier","xm_pinecone"], beach2:["b2_towelset","b2_lounge","b2_grove","b2_palms","b2_hammock","b2_party","b2_spots","b2_life","b2_toys","b2_gull_stand","b2_gull_fly","b2_sanderling","b2_castle","acc_sun_wayfarer","b2_drinkumb","b2_interior"] };
   window.__modelGroups=GROUPS; window.__modelsFailed=new Set();
   /* (v661, Eric: "loading time on models has been way too long on the load level screen") the level's own models come down
@@ -44733,112 +44734,124 @@ const OAK_PARAMS = {
  "roots": [],
  "limbs": [
   {
-   "n": "B",
-   "row": 124,
-   "x0": 5,
-   "x1": 12
-  },
-  {
-   "n": "C",
-   "row": 121,
-   "x0": 11,
-   "x1": 18
-  },
-  {
-   "n": "D",
-   "row": 118,
+   "n": "A",
+   "row": 134,
    "x0": 16,
-   "x1": 23
-  },
-  {
-   "n": "E",
-   "row": 110,
-   "x0": 15,
    "x1": 22
   },
   {
-   "n": "G",
-   "row": 91,
-   "x0": 4,
-   "x1": 12
-  },
-  {
-   "n": "H",
-   "row": 89,
-   "x0": 10,
-   "x1": 17
-  },
-  {
-   "n": "I",
-   "row": 86,
-   "x0": 15,
-   "x1": 22
-  },
-  {
-   "n": "J",
-   "row": 83,
-   "x0": 8,
-   "x1": 16
-  },
-  {
-   "n": "K",
-   "row": 70,
-   "x0": 5,
-   "x1": 11
-  },
-  {
-   "n": "L2",
-   "row": 67,
-   "x0": 11,
-   "x1": 17
-  },
-  {
-   "n": "M2",
-   "row": 64,
-   "x0": 15,
-   "x1": 23
-  },
-  {
-   "n": "N2",
-   "row": 61,
-   "x0": 8,
+   "n": "B",
+   "row": 131,
+   "x0": 9,
    "x1": 15
   },
   {
-   "n": "P",
-   "row": 48,
+   "n": "C",
+   "row": 118,
    "x0": 4,
    "x1": 11
   },
   {
-   "n": "Q",
-   "row": 45,
+   "n": "D",
+   "row": 115,
    "x0": 10,
-   "x1": 16
+   "x1": 17
+  },
+  {
+   "n": "E",
+   "row": 112,
+   "x0": 16,
+   "x1": 22
+  },
+  {
+   "n": "F",
+   "row": 81,
+   "x0": 12,
+   "x1": 19
+  },
+  {
+   "n": "W1",
+   "row": 78,
+   "x0": 17,
+   "x1": 23,
+   "wind": true
+  },
+  {
+   "n": "W2",
+   "row": 75,
+   "x0": 9,
+   "x1": 16,
+   "wind": true
+  },
+  {
+   "n": "W3",
+   "row": 72,
+   "x0": 2,
+   "x1": 8,
+   "wind": true
+  },
+  {
+   "n": "W4",
+   "row": 69,
+   "x0": 7,
+   "x1": 14,
+   "wind": true
+  },
+  {
+   "n": "W5",
+   "row": 66,
+   "x0": 15,
+   "x1": 22,
+   "wind": true
+  },
+  {
+   "n": "W6",
+   "row": 63,
+   "x0": 8,
+   "x1": 15,
+   "wind": true
+  },
+  {
+   "n": "P",
+   "row": 50,
+   "x0": 3,
+   "x1": 10
+  },
+  {
+   "n": "Q",
+   "row": 47,
+   "x0": 9,
+   "x1": 15
   },
   {
    "n": "R",
-   "row": 42,
-   "x0": 15,
+   "row": 44,
+   "x0": 14,
    "x1": 21
   },
   {
    "n": "S",
-   "row": 39,
-   "x0": 8,
-   "x1": 15
+   "row": 41,
+   "x0": 7,
+   "x1": 14
   },
   {
    "n": "U",
-   "row": 26,
-   "x0": 4,
-   "x1": 11
+   "row": 28,
+   "x0": 3,
+   "x1": 10
   },
   {
    "n": "V",
-   "row": 23,
-   "x0": 11,
-   "x1": 20
+   "row": 25,
+   "x0": 9,
+   "x1": 16
+  },
+  {
+   "n": "Z",
+   "row": 22,
+   "x0": 14,
+   "x1": 21
   },
   {
    "n": "DECK",
@@ -44848,191 +44861,183 @@ const OAK_PARAMS = {
    "deck": true
   }
  ],
- "ivy": [
-  {
-   "c": 21,
-   "top": 111,
-   "bottom": 117
-  }
- ],
+ "ivy": [],
  "ledges": [
   {
-   "n": "F1",
-   "row": 135,
-   "x0": 15,
-   "x1": 22,
-   "kind": "fungus"
-  },
-  {
-   "n": "F2",
-   "row": 132,
-   "x0": 9,
-   "x1": 14,
-   "kind": "fungus"
-  },
-  {
-   "n": "F3",
+   "n": "G1",
    "row": 129,
-   "x0": 13,
-   "x1": 18,
-   "kind": "fungus"
-  },
-  {
-   "n": "F4",
-   "row": 126,
-   "x0": 8,
-   "x1": 13,
-   "kind": "fungus"
-  },
-  {
-   "n": "K",
-   "row": 119,
    "x0": 10,
    "x1": 15,
-   "kind": "knot"
+   "kind": "fungus"
   },
   {
-   "n": "W1",
-   "row": 108,
+   "n": "G2",
+   "row": 126,
    "x0": 15,
    "x1": 20,
-   "kind": "burl"
+   "kind": "fungus"
   },
   {
-   "n": "W2",
-   "row": 105,
+   "n": "G3",
+   "row": 123,
    "x0": 10,
-   "x1": 14,
-   "kind": "peck"
+   "x1": 15,
+   "kind": "fungus"
   },
   {
-   "n": "W3",
-   "row": 102,
+   "n": "G4",
+   "row": 120,
    "x0": 5,
    "x1": 10,
-   "kind": "peck"
-  },
-  {
-   "n": "S1",
-   "row": 93,
-   "x0": 5,
-   "x1": 10,
-   "kind": "stub"
-  },
-  {
-   "n": "F5",
-   "row": 81,
-   "x0": 11,
-   "x1": 16,
    "kind": "fungus"
   },
   {
-   "n": "F6",
-   "row": 78,
-   "x0": 16,
-   "x1": 21,
-   "kind": "fungus"
+   "n": "H1",
+   "row": 110,
+   "x0": 14,
+   "x1": 19,
+   "kind": "hollow"
   },
   {
-   "n": "F7",
-   "row": 75,
-   "x0": 11,
-   "x1": 16,
-   "kind": "fungus"
+   "n": "H2",
+   "row": 107,
+   "x0": 8,
+   "x1": 13,
+   "kind": "hollow"
   },
   {
-   "n": "F8",
-   "row": 72,
+   "n": "H3",
+   "row": 104,
+   "x0": 13,
+   "x1": 18,
+   "kind": "hollow"
+  },
+  {
+   "n": "H4",
+   "row": 101,
+   "x0": 7,
+   "x1": 12,
+   "kind": "hollow"
+  },
+  {
+   "n": "H5",
+   "row": 98,
+   "x0": 12,
+   "x1": 17,
+   "kind": "hollow"
+  },
+  {
+   "n": "H6",
+   "row": 95,
    "x0": 6,
    "x1": 11,
-   "kind": "fungus"
+   "kind": "hollow"
+  },
+  {
+   "n": "H7",
+   "row": 92,
+   "x0": 11,
+   "x1": 16,
+   "kind": "hollow"
+  },
+  {
+   "n": "H8",
+   "row": 89,
+   "x0": 15,
+   "x1": 20,
+   "kind": "hollow"
+  },
+  {
+   "n": "H9",
+   "row": 86,
+   "x0": 9,
+   "x1": 14,
+   "kind": "hollow"
+  },
+  {
+   "n": "H10",
+   "row": 83,
+   "x0": 13,
+   "x1": 18,
+   "kind": "hollow"
   },
   {
    "n": "X1",
-   "row": 59,
-   "x0": 10,
-   "x1": 15,
+   "row": 61,
+   "x0": 9,
+   "x1": 14,
    "kind": "scar"
   },
   {
    "n": "X2",
-   "row": 56,
-   "x0": 15,
-   "x1": 20,
+   "row": 58,
+   "x0": 14,
+   "x1": 19,
    "kind": "scar"
   },
   {
    "n": "X3",
-   "row": 53,
-   "x0": 10,
-   "x1": 15,
+   "row": 55,
+   "x0": 9,
+   "x1": 14,
    "kind": "scar"
   },
   {
    "n": "X4",
-   "row": 50,
-   "x0": 5,
-   "x1": 10,
+   "row": 52,
+   "x0": 4,
+   "x1": 9,
    "kind": "scar"
   },
   {
    "n": "Y1",
-   "row": 37,
-   "x0": 10,
-   "x1": 15,
+   "row": 39,
+   "x0": 9,
+   "x1": 14,
    "kind": "drey"
   },
   {
    "n": "Y2",
-   "row": 34,
-   "x0": 15,
-   "x1": 20,
+   "row": 36,
+   "x0": 14,
+   "x1": 19,
    "kind": "drey"
   },
   {
    "n": "Y3",
-   "row": 31,
-   "x0": 10,
-   "x1": 15,
+   "row": 33,
+   "x0": 9,
+   "x1": 14,
    "kind": "drey"
   },
   {
    "n": "Y4",
-   "row": 28,
-   "x0": 5,
-   "x1": 10,
+   "row": 30,
+   "x0": 4,
+   "x1": 9,
    "kind": "drey"
   }
  ],
- "liana": {
-  "c": 7,
-  "top": 94,
-  "bottom": 101
- },
+ "liana": null,
  "leaps": [
   {
-   "x": 21.0,
-   "row": 137,
-   "to": "F1"
-  },
-  {
-   "x": 17.5,
-   "row": 110,
-   "to": "W1"
-  },
-  {
-   "x": 13.0,
-   "row": 83,
-   "to": "F5"
-  },
-  {
    "x": 12,
-   "row": 61,
+   "row": 131,
+   "to": "G1"
+  },
+  {
+   "x": 17,
+   "row": 112,
+   "to": "H1"
+  },
+  {
+   "x": 11,
+   "row": 63,
    "to": "X1"
   },
   {
    "x": 11,
-   "row": 39,
+   "row": 41,
    "to": "Y1"
   }
  ],
@@ -45042,27 +45047,35 @@ const OAK_PARAMS = {
   "x1": 20,
   "ladder": 21,
   "ladderTop": 17,
-  "ladderBot": 22
+  "ladderBot": 21
  },
  "acornSpot": {
-  "row": 64,
+  "row": 66,
   "x": 20.5
  },
  "squirrels": [
   {
-   "limb": "L2"
+   "limb": "C"
+  },
+  {
+   "limb": "P"
   },
   {
    "limb": "Q"
   },
   {
-   "limb": "U"
-  },
-  {
-   "limb": "C"
+   "limb": "V"
   }
- ]
+ ],
+ "hollow": {
+  "x0": 4.2,
+  "x1": 20.8,
+  "r0": 79.5,
+  "r1": 113.5,
+  "depth": 3.4
+ }
 };
+const OAKTREE_META = {"limbs": {"A": {"xr": 16, "xt": 23.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 134, "wind": false}, "B": {"xr": 9, "xt": 16.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 131, "wind": false}, "C": {"xr": 12.0, "xt": 4, "rR": 0.62, "rT": 0.26, "s": 1, "row": 118, "wind": false}, "D": {"xr": 10, "xt": 18.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 115, "wind": false}, "E": {"xr": 23.0, "xt": 16, "rR": 0.62, "rT": 0.26, "s": 1, "row": 112, "wind": false}, "F": {"xr": 12, "xt": 20.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 81, "wind": false}, "W1": {"xr": 17, "xt": 24.0, "rR": 0.4, "rT": 0.17, "s": -1, "row": 78, "wind": true}, "W2": {"xr": 9, "xt": 17.0, "rR": 0.4, "rT": 0.17, "s": -1, "row": 75, "wind": true}, "W3": {"xr": 9.0, "xt": 2, "rR": 0.4, "rT": 0.17, "s": 1, "row": 72, "wind": true}, "W4": {"xr": 15.0, "xt": 7, "rR": 0.4, "rT": 0.17, "s": 1, "row": 69, "wind": true}, "W5": {"xr": 15, "xt": 23.0, "rR": 0.4, "rT": 0.17, "s": -1, "row": 66, "wind": true}, "W6": {"xr": 16.0, "xt": 8, "rR": 0.4, "rT": 0.17, "s": 1, "row": 63, "wind": true}, "P": {"xr": 11.0, "xt": 3, "rR": 0.62, "rT": 0.26, "s": 1, "row": 50, "wind": false}, "Q": {"xr": 16.0, "xt": 9, "rR": 0.62, "rT": 0.26, "s": 1, "row": 47, "wind": false}, "R": {"xr": 14, "xt": 22.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 44, "wind": false}, "S": {"xr": 7, "xt": 15.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 41, "wind": false}, "U": {"xr": 11.0, "xt": 3, "rR": 0.62, "rT": 0.26, "s": 1, "row": 28, "wind": false}, "V": {"xr": 9, "xt": 17.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 25, "wind": false}, "Z": {"xr": 14, "xt": 22.0, "rR": 0.62, "rT": 0.26, "s": -1, "row": 22, "wind": false}}, "fungus": ["G1", "G2", "G3", "G4"], "limbsInfo": {"A": {"xr": 16, "s": -1}, "B": {"xr": 9, "s": -1}, "C": {"xr": 12.0, "s": 1}, "D": {"xr": 10, "s": -1}, "E": {"xr": 23.0, "s": 1}, "F": {"xr": 12, "s": -1}, "W1": {"xr": 17, "s": -1}, "W2": {"xr": 9, "s": -1}, "W3": {"xr": 9.0, "s": 1}, "W4": {"xr": 15.0, "s": 1}, "W5": {"xr": 15, "s": -1}, "W6": {"xr": 16.0, "s": 1}, "P": {"xr": 11.0, "s": 1}, "Q": {"xr": 16.0, "s": 1}, "R": {"xr": 14, "s": -1}, "S": {"xr": 7, "s": -1}, "U": {"xr": 11.0, "s": 1}, "V": {"xr": 9, "s": -1}, "Z": {"xr": 14, "s": -1}}};
 window.OAK_PARAMS = OAK_PARAMS;
   /* ==================================================================
      CLIMB 3D: THE GREAT OAK. One enormous old oak, climbed from its roots
@@ -45114,6 +45127,7 @@ window.OAK_PARAMS = OAK_PARAMS;
       scar:   lit({tex:"bark", rep:[0.25,1/30], tint:[1.55,1.34,1.02], bump:1.5}),
     };
     const B={}; for(const k in M) B[k]=new Batch();
+    const OTG=xmModel("rf3_oaktree", {default:M.trunk}), OT=!!OTG; TH.oak_tree=null;   /* (v1187) the whole tree, modeled in Blender (tools/oak/oaktree.py) */
     const T=P.trunk, CX=T.cx, FRONT=T.front;
     /* the trunk's radius up its height (it narrows a little toward the crown,
        its front face staying put just behind the back path) */
@@ -45123,6 +45137,7 @@ window.OAK_PARAMS = OAK_PARAMS;
     const ledges=P.ledges||[];
     const nearLedge=(x0,x1,r0,r1)=>ledges.some(l=> l.x1+0.5>x0 && l.x0-0.5<x1 && l.row>=r0 && l.row<=r1);
 
+    if(!OT){
     /* ---------------- THE TRUNK ----------------
        A full round trunk, deep vertical furrows, slow swellings, buttress
        roots flaring into the ground. */
@@ -45149,17 +45164,18 @@ window.OAK_PARAMS = OAK_PARAMS;
       for(let i=0;i<=8;i++){ const t=i/8; pts.push([CX+s*(2+t*15), CZ(-8)-2+t*4, -10+t*20]); rad.push(5.2-t*3.6); }
       tube(B.trunk, pts, rad, 28, {}); }
 
+    }
     /* ---------------- THE GROUND ---------------- */
     { const gm=new T3.Mesh(new T3.PlaneGeometry(220*TL, 140*TL), M.ground); gm.rotation.x=-Math.PI/2; gm.position.set(CX*TL, GY*TL, -40*TL); scene.add(gm);
       gm.geometry.setAttribute("auv", new T3.Float32BufferAttribute(new Float32Array(8),2)); gm.geometry.setAttribute("aao", new T3.Float32BufferAttribute(new Float32Array([1,1,1,1]),1)); }
     /* surface roots snaking out from the base, moss mounds, stones, ferns, toadstools */
-    for(let i=0;i<14;i++){ const a=U(rb,-1.4,1.4)+(i%2?Math.PI:0), x0=CX+Math.sin(a)*(T.R+1), d0=CZ(GY)-Math.cos(a)*(T.R+1);
+    if(!OT) for(let i=0;i<14;i++){ const a=U(rb,-1.4,1.4)+(i%2?Math.PI:0), x0=CX+Math.sin(a)*(T.R+1), d0=CZ(GY)-Math.cos(a)*(T.R+1);
       const L2=U(rb,6,16), pts=[]; for(let k=0;k<=6;k++){ const t=k/6; pts.push([x0+Math.sin(a)*L2*t+Math.sin(t*5+i)*1.2, d0-Math.cos(a)*L2*t+Math.cos(t*4+i)*0.8, GY+0.25*(1-t)+0.05]); }
       if(pts.some(p=>p[1]<2.5 && p[0]>1 && p[0]<23)) continue;
       tube(B.root, pts, pts.map((_,k)=>1.0*(1-k/7)+0.15), 10, {}); }
     for(let i=0;i<40;i++){ const x=U(rb,-30,55), d=U(rb,-12,40); if(d<1.5 && x>0 && x<25) continue; if(Math.abs(x-CX)<T.R+1 && d>CZ(GY)-T.R-2 && d<CZ(GY)+T.R) continue;
       blob(B.moss, x, d, GY, U(rb,1,3), U(rb,1,2.5), U(rb,0.3,0.8), 900+i, [8,12]); }
-    for(let i=0;i<22;i++){ const x=U(rb,-24,50), d=U(rb,-8,30); if(d<1.5 && x>0 && x<25) continue; if(Math.abs(x-CX)<T.R+1 && d>CZ(GY)-T.R-2 && d<CZ(GY)+T.R) continue;
+    if(!OT) for(let i=0;i<22;i++){ const x=U(rb,-24,50), d=U(rb,-8,30); if(d<1.5 && x>0 && x<25) continue; if(Math.abs(x-CX)<T.R+1 && d>CZ(GY)-T.R-2 && d<CZ(GY)+T.R) continue;
       blob(B.stone, x, d, GY+0.2, U(rb,0.6,1.6), U(rb,0.5,1.3), U(rb,0.4,0.9), 1200+i, [8,12]); }
     for(let i=0;i<34;i++){ const x=U(rb,-20,46), d=U(rb,-6,26); if(d<2.5 && x>-1 && x<26) continue; if(Math.abs(x-CX)<T.R+1 && d>CZ(GY)-T.R-2 && d<CZ(GY)+T.R) continue;
       const n=5+Math.floor(rb()*4); for(let k=0;k<n;k++){ const a=k/n*6.28+rb(); frond(B.fern, V3(x,d,GY+0.05), V3(Math.cos(a),Math.sin(a),0.9).normalize(), U(rb,2.2,3.6), rb); } }
@@ -45167,9 +45183,9 @@ window.OAK_PARAMS = OAK_PARAMS;
     const toad=(x,d,u,s)=>{ lathe(B.stem, x, d, [[0.16*s,u],[0.13*s,u+0.5*s],[0.12*s,u+0.9*s]], 10);
       lathe(B.cap, x, d, [[0.13*s,u+0.85*s],[0.55*s,u+0.9*s],[0.62*s,u+1.05*s],[0.45*s,u+1.32*s],[0.01,u+1.42*s]], 16);
       for(let k=0;k<6;k++){ const a=k/6*6.28+s; ellip(B.dot, V3(x+Math.cos(a)*0.32*s, d+Math.sin(a)*0.32*s, u+1.30*s), V3(1,0,0), 0.07*s, V3(0,1,0), 0.07*s, V3(0,0,1), 0.03*s); } };
-    for(const [x,d,s] of [[14.5,3.2,1.1],[15.6,3.8,0.8],[19.5,2.9,0.9],[3.2,3.5,1.0],[-3,1,1.3],[27,2,1.2],[28.2,2.6,0.8]]) toad(x,d,GY,s);
+    if(!OT) for(const [x,d,s] of [[14.5,3.2,1.1],[15.6,3.8,0.8],[19.5,2.9,0.9],[3.2,3.5,1.0],[-3,1,1.3],[27,2,1.2],[28.2,2.6,0.8]]) toad(x,d,GY,s);
     /* acorns in the leaf litter */
-    for(let i=0;i<30;i++){ const x=U(rb,-6,32), d=U(rb,-3,8); if(d<1 && x>1 && x<24) continue; const a=rb()*6.28;
+    if(!OT) for(let i=0;i<30;i++){ const x=U(rb,-6,32), d=U(rb,-3,8); if(d<1 && x>1 && x<24) continue; const a=rb()*6.28;
       ellip(B.acorn, V3(x,d,GY+0.22), V3(Math.cos(a),Math.sin(a),0), 0.32, V3(-Math.sin(a),Math.cos(a),0), 0.22, V3(0,0,1), 0.22);
       ellip(B.cupula, V3(x+Math.cos(a)*0.22,d+Math.sin(a)*0.22,GY+0.24), V3(Math.cos(a),Math.sin(a),0), 0.16, V3(-Math.sin(a),Math.cos(a),0), 0.24, V3(0,0,1), 0.24); }
 
@@ -45179,7 +45195,7 @@ window.OAK_PARAMS = OAK_PARAMS;
        from), so what he walks on is what you see. Under it the root flares
        down into the earth in lobes, with moss banked between them, so there is
        no open space under it that looks like a way through. */
-    if(P.ramp){ const R=P.ramp, ry=(x)=> x<=R.x0 ? R.y0 : x>=R.x1 ? R.y1 : R.y0+(R.y1-R.y0)*(x-R.x0)/(R.x1-R.x0);
+    if(P.ramp && !OT){ const R=P.ramp, ry=(x)=> x<=R.x0 ? R.y0 : x>=R.x1 ? R.y1 : R.y0+(R.y1-R.y0)*(x-R.x0)/(R.x1-R.x0);
       const rr=1.15, dC=0.25, pts=[], rad=[];
       pts.push([R.x0-2.2, dC, GY-0.9]); rad.push(rr*0.75);
       for(let x=R.x0-0.6; x<=R.xe-0.4; x+=0.5){ pts.push([x, dC, -ry(x)-rr]); rad.push(rr); }
@@ -45203,7 +45219,8 @@ window.OAK_PARAMS = OAK_PARAMS;
        its top. It leaves the trunk from whichever end keeps it clear of the
        ledges on the trunk behind. */
     const limbs=P.limbs||[];
-    for(const lb of limbs){ if(lb.deck) continue;
+    if(OT) for(const lb of limbs){ const mi=OAKTREE_META.limbs[lb.n]; if(mi){ lb._xr=mi.xr; lb._xt=mi.xt; lb._s=mi.s; lb._rR=mi.rR; lb._rT=mi.rT; lb._wind=mi.wind; } }
+    if(!OT) for(const lb of limbs){ if(lb.deck) continue;
       const up=-lb.row, x0=lb.x0, x1=lb.x1, n=x1-x0;
       const inner = Math.abs(x0-CX)<Math.abs(x1-CX) ? -1 : 1;              // the end nearer the trunk's middle
       const clash=(s)=>{ const xr = s<0 ? x0 : x1; return nearLedge(xr-(s<0?2.2:0), xr+(s<0?0:2.2), lb.row-2, lb.row+4); };
@@ -45247,9 +45264,14 @@ window.OAK_PARAMS = OAK_PARAMS;
       ellip(B.hole, V3(x,d,u), V3(1,0,0), rx, V3(0,0,1), ru, V3(0,1,0), 0.3);
       const pts=[]; for(let k=0;k<=24;k++){ const a=k/24*6.2832; pts.push([x+Math.cos(a)*rx*1.04, d-0.25-0.12*Math.max(0,-Math.sin(a)), u+Math.sin(a)*ru*1.04]); }
       tube(B.root, pts, pts.map((_,k)=>0.2+0.03*Math.sin(k*0.8)), 10, {}); };
+    if(window.__oakDumpOn){ const fg=[]; for(let u=-150;u<=0;u+=0.5){ const row=[]; for(let x=-3;x<=28;x+=0.25) row.push(+frontAt(x,u).toFixed(3)); fg.push(row); }
+      window.__oakDump={ CX, FRONT, R:T.R, DB, GY, limbs:limbs.map(l=>({n:l.n,row:l.row,x0:l.x0,x1:l.x1,xr:l._xr,xt:l._xt,s:l._s,deck:!!l.deck})), ledges, liana:P.liana, ivy:P.ivy, treehouse:P.treehouse, fg }; }
     TH.oak={ shafts:[], leaves:[], motes:[], flies:[], owl:null, peck:null, squirrel:null, glow:[] };
     const OAKM=(()=>{ const g=xmModel("rf3_oak", {default:M.trunk}); if(!g) return {}; const o={}; for(const m of g.children) o[m.userData.mat]=m.geometry; return o; })();   /* (v1186) the Blender pieces */
-    for(const l of ledges){
+    if(OT) for(const l of ledges){ const up=-l.row;     /* (v1187) the shelves are part of the trunk model; only the dreys are placed here */
+      if(l.kind==="drey" && OAKM.drey && (l.n==="Y1" || l.n==="Y3")){ const ex=l.x1+0.5, m=new T3.Mesh(OAKM.drey, lit({clay:1, vcol:true, double:true}));
+        m.scale.setScalar(TL*0.95); m.position.set(ex*TL, (up+0.45)*TL, -(DB+1.45)*TL); m.rotation.y=rb()*6; m.frustumCulled=false; scene.add(m); } }
+    if(!OT) for(const l of ledges){
       const xc=(l.x0+l.x1)/2, hw=(l.x1-l.x0)/2, up=-l.row, dT=frontAt(xc,up), reach=dT-(DB-1.05);
       if(l.kind==="fungus"){
         /* a shelf fungus: a broad half-plate out of the bark, banded in rust,
@@ -45297,7 +45319,7 @@ window.OAK_PARAMS = OAK_PARAMS;
       }
     }
     /* (v1186) THE LIGHTNING SCAR: a long split down the bark where the tree was struck, pale wood inside, charred along both lips */
-    { const SC=ledges.filter(l=>l.kind==="scar"); if(SC.length){ const r0=Math.min(...SC.map(l=>l.row))-5, r1=Math.max(...SC.map(l=>l.row))+4, xm=SC.reduce((a,l)=>a+(l.x0+l.x1)/2,0)/SC.length;
+    { const SC=OT?[]:ledges.filter(l=>l.kind==="scar"); if(SC.length){ const r0=Math.min(...SC.map(l=>l.row))-5, r1=Math.max(...SC.map(l=>l.row))+4, xm=SC.reduce((a,l)=>a+(l.x0+l.x1)/2,0)/SC.length;
         const pts=[], dk=[], lt=[], rt=[]; for(let r=r0; r<=r1; r+=0.5){ const u=-r, x=xm+1.6*Math.sin(r*0.42)+0.7*Math.sin(r*1.3+1), w=0.35+0.25*Math.sin(r*0.9)*Math.sin(r*0.23)+0.2*Math.min(1,(r-r0)/3,(r1-r)/3);
           const d=frontAt(x,u)-0.55; pts.push([x,d+0.1,u]); dk.push(Math.max(0.16,w)); lt.push([x-w-0.15,d-0.12,u]); rt.push([x+w+0.15,d-0.12,u]); }
         tube(B.scar, pts, dk, 8, {});
@@ -45310,7 +45332,7 @@ window.OAK_PARAMS = OAK_PARAMS;
       for(const ph of [0,2.1]){ const pts=[]; for(let u=top+1.0; u>=bot-0.95; u-=0.4) pts.push([lx+Math.sin(u*0.9+ph)*0.11, DB+0.02+Math.cos(u*0.9+ph)*0.08, u]); tube(B.liana, pts, pts.map(()=>0.11), 6, {}); }
       for(let u=top+0.6; u>=bot; u-=0.55){ const s=(Math.round(u*2)%2)?1:-1, dir=V3(s, -0.4, U(rb,-0.7,0.1)).normalize(); leaf(B.ivy, V3(lx+s*0.1, DB-0.05, u), dir, V3(0,0,1), U(rb,0.5,0.75), 0.3, 0.15, -0.1); } }
     /* woodpecker holes and the woodpecker at work, off to the side */
-    { const wx=3.2, wu=-100; holeAt(wx, wu+0.9, 0.28, 0.36); holeAt(wx-0.3, wu-1.4, 0.24, 0.3);
+    if(!OT){ const wx=3.2, wu=-100; holeAt(wx, wu+0.9, 0.28, 0.36); holeAt(wx-0.3, wu-1.4, 0.24, 0.3);
       TH.oak.peck=makeWoodpecker(wx+0.15, frontAt(wx+0.15,wu)-0.35, wu); }
     /* ivy creeping over the bark here and there, away from the climb */
     for(let i=0;i<9;i++){ const x=[1.5,3.5,22.5,23.5,20.5,2.0,22.0,4.0,21.0][i], u0=[-136,-115,-128,-98,-80,-70,-106,-86,-140][i];
@@ -45319,7 +45341,7 @@ window.OAK_PARAMS = OAK_PARAMS;
         leaf(B.ivy, V3(px,d,pu), dir, V3(0,0,1), U(rb,0.5,0.8), 0.32, 0.1, -0.05); px+=U(rb,-0.35,0.35); pu+=U(rb,0.2,0.5); } }
 
     /* ---------------- THE CROWN, up where the sky opens ---------------- */
-    { const clearOfPath=(x,d,u)=>{
+    if(!OT){ const clearOfPath=(x,d,u)=>{
         if(d<2.2 && x>-1 && x<26 && u<-12 && u>-24){ for(const lb of limbs){ if(lb.row<12||lb.row>26) continue; if(x>lb.x0-1.2 && x<lb.x1+1.2 && u>-lb.row-1.4 && u<-lb.row+3.2) return false; } }
         for(const l of ledges){ if(x>l.x0-2 && x<l.x1+2 && u>-l.row-1.5 && u<-l.row+3.5 && d<l.row*0+DB+1) return false; }
         if(d<1.2 && x>-0.5 && x<25.5 && u>-16 && u<-11) return false;           // the portal and the top limb
@@ -45342,6 +45364,31 @@ window.OAK_PARAMS = OAK_PARAMS;
       tube(B.far, pts, [r*1.25,r,r*0.9,r*0.8], 14, {});
       for(let k=0;k<3;k++) blob(B.crownF, x+U(rb,-6,6), d+U(rb,-3,3), U(rb,-24,8), U(rb,6,11), U(rb,5,9), U(rb,4,7), 3000+i*3+k, [8,12]); }
 
+    /* ---------------- (v1187) THE TREE, MODELED IN BLENDER ----------------
+       The trunk (one surface: the hollow, the shelves, the knotholes, the scar, the branch collars), each limb with its
+       forks and twigs as one filleted surface, the bracket fungi, the root ramp, the crown and its leaves, the ladder. */
+    if(OT){ const OM={
+        trunk: lit({tex:"bark", rep:[1,1/224], tint:[1.55,1.42,1.29], moss:0.42, mossLow:1, bump:6, fogk:0.02, vcol:true}),   /* vertex colors carry it at 0.62, so the scar wood can be pale */
+        heart: lit({tex:"bark", rep:[2,1/120], tint:[0.62,0.44,0.30], bump:3, fogk:0.02, vcol:true}),
+        scarwood: lit({tex:"bark", rep:[0.4,1/40], tint:[1.55,1.34,1.02], bump:1.5, vcol:true}),
+        crack: lit({tint:[0.06,0.07,0.10], glow:0}),
+        limb: lit({tex:"bark", rep:[0.5,1/150], tint:[1.02,0.94,0.86], moss:0.6, bump:3, vcol:true}),
+        trunkc: lit({tex:"bark", rep:[1.5,1/220], tint:[0.96,0.88,0.80], moss:0.5, bump:5, fogk:0.02, vcol:true}),
+        root: lit({tex:"bark", rep:[0.7,1/160], tint:[0.92,0.86,0.78], moss:0.9, mossLow:1, bump:4, vcol:true}),
+        fungus: lit({vcol:true, gloss:0.3, double:true, tint:[1.25,1.1,0.95]}),
+        wood: lit({clay:1, vcol:true, gloss:0.25}),
+        leafC: M.leaf, foxfire: lit({vcol:true, glow:1.1, tint:[1,1,1]}) };
+      const mats=new Proxy({}, { get:(o,k)=> typeof k!=="string" ? undefined : k.startsWith("limb_") ? OM.limb : k.startsWith("leaf_") ? M.leaf : OM[k] || (k==="default" ? M.trunk : undefined) });
+      const g=xmModel("rf3_oaktree", mats); g.scale.setScalar(TL); scene.add(g);
+      TH.oak_tree={ wind:[], crackM:OM.crack };
+      for(const m of g.children){ m.frustumCulled=false; const k=m.userData.mat;
+        if(k.startsWith("limb_W") || k.startsWith("leaf_W")){ const n=k.slice(5), mi=OAKTREE_META.limbs[n]; if(!mi) continue;
+          const pos=m.geometry.attributes.position; TH.oak_tree.wind.push({m, n, mi, base:Float32Array.from(pos.array), pos, ph:rb()*6.28}); } }
+      TH.oak_tree.windLimbs={}; for(const lb of limbs) if(lb._wind) TH.oak_tree.windLimbs[lb.row]=lb;
+      /* the foxfire in the hollow lights it a little: a soft cold glow round each patch */
+      for(const l of ledges) if(l.kind==="hollow"){ for(let k=0;k<2;k++){ const gs=new T3.Sprite(new T3.SpriteMaterial({map:glowTex(), blending:T3.AdditiveBlending, depthWrite:false, transparent:true, color:0x60ffd0, opacity:0.22}));
+        gs.scale.set(5*TL, 4*TL, 1); gs.position.set((l.x0+0.5+k*(l.x1-l.x0))*TL, (-l.row-0.8)*TL, -(DB+0.6)*TL); scene.add(gs); TH.oak.glow.push(gs); } }
+    }
     for(const k in B) if(B[k].I.length) B[k].mesh(M[k]);
     climbSky(cols, CANOPY);
 
@@ -45381,7 +45428,7 @@ window.OAK_PARAMS = OAK_PARAMS;
         /* THE TREEHOUSE, up on the last deck (row TH.row): the deck on joists back into the trunk, the cabin on its left with a lit
            window and a lantern by the door, the rope ladder up to it, a plank swing under a bough on its right */
         const TP=P.treehouse||{row:16}, g=new T3.Group(); g.scale.setScalar(TL); g.position.set(0, -TP.row*TL, 0);
-        for(const k of ["th_deck","th_cabin","th_roof","th_ladder"]) g.add(mesh(k, OMmat));
+        for(const k of ["th_deck","th_cabin","th_roof"].concat(OT?[]:["th_ladder"])) g.add(mesh(k, OMmat));
         g.add(mesh("th_glow", glowM)); g.add(mesh("th_lantern", glowM));
         const sw=new T3.Group(); sw.position.set(18.3, 3.4, -1.7); sw.add(mesh("th_swing", OMmat)); g.add(sw);
         g.traverse(o=>{ o.userData.noGround=true; }); scene.add(g);
@@ -45506,6 +45553,23 @@ window.OAK_PARAMS = OAK_PARAMS;
       p.head.rotation.x = tapping ? -Math.abs(Math.sin(t*28))*0.45 : Math.sin(t*1.3)*0.08;
       if(tapping && Math.abs(Math.sin(t*28))<0.15 && !p.tk){ p.tk=1; const dy=Math.abs((player.y+player.h/2)+p.g.position.y); if(dy<10*TL && typeof sfx==="function") sfx("knock"); }
       if(Math.abs(Math.sin(t*28))>0.5) p.tk=0; }
+    /* (v1187) THE WIND LIMBS: long and thin out at the edges, they sway in the gusts and give under him; the walk
+       follows the same bend (branchTopAt -> __oakDipPx), so he rides it */
+    { const OTr=TH.oak_tree; if(OTr){ const G=O.gust||0.5, fx2=(player.x+player.w/2)/TL, fr2=(player.y+player.h)/TL;
+        OTr.load=OTr.load||{}; OTr.amp=OTr.amp||{};
+        for(const row in OTr.windLimbs){ const lb=OTr.windLimbs[row], on=player.grounded && Math.abs(fr2-lb.row)<0.6 && fx2>Math.min(lb.x0,lb.x1+1)-0.2 && fx2<Math.max(lb.x0,lb.x1+1)+0.2;
+          const tg = on ? Math.min(1, Math.abs(fx2-lb._xr)/Math.abs(lb._xt-lb._xr)) : 0;
+          OTr.load[row]=(OTr.load[row]||0)+((tg*0.38)-(OTr.load[row]||0))*Math.min(1,dt*5);
+          OTr.amp[row]=0.10+0.16*G*(0.6+0.4*Math.sin(t*2.3+lb.row)) + OTr.load[row]; }
+        const dipAt=(lb,x)=>{ const k=Math.max(0,Math.min(1,(x-lb._xr)/(lb._xt-lb._xr))); return (OTr.amp[lb.row]||0)*k*k; };
+        OTr.dipAt=dipAt;
+        window.__oakDipPx=(r, wx)=>{ const lb=OTr.windLimbs[r]; return lb ? dipAt(lb, wx/TL)*TL : 0; };
+        window.__oakDipU=(row, x)=>{ const lb=OTr.windLimbs[row]; return lb ? dipAt(lb, x) : 0; };
+        for(const w of OTr.wind){ const lb=OTr.windLimbs[w.mi.row]; if(!lb) continue; const a=w.pos.array, b=w.base;
+          const sway=Math.sin(t*1.9+w.ph)*0.05*G;
+          for(let i=0;i<a.length;i+=3){ const x=b[i]; a[i+1]=b[i+1]-dipAt(lb,x); a[i+2]=b[i+2]+sway*Math.max(0,Math.min(1,(x-lb._xr)/(lb._xt-lb._xr))); }
+          w.pos.needsUpdate=true; }
+        if(OTr.crackM) OTr.crackM.uniforms.uGlow.value = (O.flashK||0)*120; } }
     /* (v1186) THE STORM: gusts in the leaves, rain blowing across, lightning far off and its thunder after */
     { O.gust = 0.5+0.5*Math.sin(t*0.37)*Math.sin(t*0.13+1.2); const G=O.gust; O.windX=(O.windX||0)+dt*(1.5+4*G);
       if(G>0.82 && !O.gustOn){ O.gustOn=1; if(typeof sfx==="function") sfx("gust", null, 5); } if(G<0.6) O.gustOn=0;
@@ -45532,7 +45596,7 @@ window.OAK_PARAMS = OAK_PARAMS;
       const a=run*Math.sin(ph)*0.12 + sit*0.9, ca=Math.cos(a), sa=Math.sin(a), px=-0.22, py=0.02;
       s.pose.rotation.z=a; s.pose.position.set(px-(px*ca-py*sa), py-(px*sa+py*ca) + run*Math.abs(Math.sin(ph))*0.07, 0);
       s.tail.rotation.z = -0.15 + run*0.35*Math.sin(ph-0.8) + (1-run)*(0.12*Math.sin(t*2.1+s.ph) + (s.flick||0)) + sit*0.35; };
-    const place=(s, x, d, u, dir, pitch)=>{ s.g.position.set(x*TL, u*TL, -d*TL); s.g.rotation.set(0, dir>0?0:Math.PI, pitch||0); };
+    const place=(s, x, d, u, dir, pitch)=>{ s.g.position.set(x*TL, (u-(window.__oakDipU && s.L ? window.__oakDipU(s.L.row, x) : 0))*TL, -d*TL); s.g.rotation.set(0, dir>0?0:Math.PI, pitch||0); };
     const into=(s, k)=>{ const L=s.L, xr=L._xr, sg=L._s||1, x=xr+sg*1.3*k, u=-L.row-0.55*k, d=O.limbD(xr)+(O.frontAt(x,u)-0.3-O.limbD(xr))*k;
       s.g.position.set(x*TL, u*TL, -d*TL); s.g.rotation.set(0, Math.PI/2*Math.min(1,k*3), 0); };
     for(const s of (O.sqs||[])){ const L=s.L, up=-L.row; s.t+=dt; s.flick=Math.max(0,(s.flick||0)-dt*3);
@@ -45554,7 +45618,7 @@ window.OAK_PARAMS = OAK_PARAMS;
     if(A && S){ const L=S.L, up=-L.row; S.t+=dt; A.t+=dt;
       const still=player.grounded && Math.abs(player.vx)<8 && Math.abs(fr-L.row)<0.7 && Math.abs(fx-A.x)>0.9 && Math.abs(fx-A.x)<5.5;
       O.idle = still ? (O.idle||0)+dt : 0; O.cool=Math.max(0,(O.cool||0)-dt);
-      if(A.st==="rest"){ A.g.visible=true; A.g.position.set(A.x*TL, (up-0.07)*TL, -A.d*TL); A.g.rotation.set(0,0,0); }
+      if(A.st==="rest"){ A.g.visible=true; A.g.position.set(A.x*TL, (up-0.07-(window.__oakDipU?window.__oakDipU(L.row,A.x):0))*TL, -A.d*TL); A.g.rotation.set(0,0,0); }
       else if(A.st==="drop"){ A.vy-=dt*30; A.y+=A.vy*dt; if(A.y<=0){ A.y=0; if(A.vy<-3){ A.vy=-A.vy*0.35; } else { A.st="rest"; } }
         A.g.visible=true; A.g.position.set(A.x*TL, (up-0.07+A.y)*TL, -A.d*TL); A.g.rotation.z+=dt*4; }
       if(S.st==="wait" && A.st==="rest" && O.idle>2 && O.cool<=0){ const fromTip = fx < A.x ? (L._xt>A.x) : (L._xt<A.x);
