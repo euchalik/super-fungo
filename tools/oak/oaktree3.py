@@ -135,7 +135,7 @@ def trunk():
         if l['kind']=='scar':
             col=np.where((gx*top*(UU>up-0.2))[...,None]>0.3, col*np.array([0.55,0.5,0.47]), col)
     # KNOTHOLES: a raised callus ring round a dark hole going in
-    KH=[(IN['doorIn']['x'],-IN['doorIn']['row']+1.25,0.85,1.15),(IN['doorOut']['to'][0],-IN['doorOut']['to'][1]+1.25,0.85,1.15)]+[(q['x'],q['u'],1.0,1.25) for q in P['throwers']]+[(21.0,-125.0,0.6,0.8),(2.6,-84.0,0.45,0.6),(21.8,-92.0,0.5,0.66)]+[(l['x0']+1.0,-l['row']+0.75,0.32,0.5) for l in P['ledges'] if l['kind']=='hold']
+    KH=[(IN['doorIn']['x'],-IN['doorIn']['row']+1.15,0.95,1.3),(8.3,-IN['doorOut']['to'][1]+1.15,0.95,1.3)]+[(q['x'],q['u'],1.0,1.25) for q in P['throwers']]+[(21.0,-125.0,0.6,0.8),(2.6,-84.0,0.45,0.6),(21.8,-92.0,0.5,0.66)]+[(l['x0']+1.0,-l['row']+0.75,0.32,0.5) for l in P['ledges'] if l['kind']=='hold']
     for (kx,ku,rx,ru) in KH:
         e=np.sqrt(((X0-kx)/rx)**2+((UU-ku)/ru)**2)
         dr+= 0.45*np.exp(-((e-1.05)/0.28)**2) - 1.6*sstep(0.95,0.6,e)
@@ -396,7 +396,7 @@ def interior():
         tt=np.clip(((UU-ua)/(ub-ua)),0,1); xq=xa+(xb-xa)*tt; on=(UU>min(ua,ub))&(UU<max(ua,ub))
         g=np.exp(-((X0-xq)/0.45)**2)*on*(back>0.5); dr+=0.55*g; ao=ao*(1-0.4*g)
     # the way out: a knothole in the back wall over the top gallery, daylight through it
-    do=IN['doorOut']; e=np.sqrt(((X0-do['x'])/0.9)**2+((UU-(-do['row']+1.3))/1.15)**2)*(back>0.5)+(back<=0.5)*9
+    do=IN['doorOut']; e=np.sqrt(((X0-do['x'])/0.95)**2+((UU-(-do['row']+1.15))/1.3)**2)*(back>0.5)+(back<=0.5)*9
     dr+= 1.2*sstep(0.95,0.5,e) - 0.4*np.exp(-((e-1.1)/0.25)**2)
     col=np.where((e<0.62)[...,None], np.array([0.85,0.92,1.0]), col)
     # the way in: low on the left wall, a knothole with the evening coming through
@@ -501,11 +501,12 @@ def holds():
             fr_=DB-0.95-0.15*math.sin(k*2.1)-r.uniform(0,0.2)
             pts=[(x,dT+0.8,up-0.32),(x,(dT+fr_)/2,up-0.3),(x,fr_,up-0.28-r.uniform(0,0.12))]
             ms.append(tube_mesh(pts,[0.2,0.19,0.13],8))
-        ms.append(tube_mesh([(xc-1.0,dT+0.6,up-0.55),(xc,dT+0.4,up-0.75),(xc+1.0,dT+0.6,up-0.55)],[0.4,0.45,0.4],10))
+        ms.append(tube_mesh([(xc-1.0,dT+0.6,up-0.55),(xc,dT+0.3,up-0.85),(xc+1.0,dT+0.6,up-0.55)],[0.55,0.62,0.55],10))
+        ms.append(tube_mesh([(xc-1.25,dT+0.9,up-0.2),(xc-1.15,dT+0.6,up-1.4)],[0.35,0.2],8)); ms.append(tube_mesh([(xc+1.25,dT+0.9,up-0.2),(xc+1.15,dT+0.6,up-1.4)],[0.35,0.2],8))
         V,N,F=union_remesh(ms,0.03,smooth=3,target=3500,name='hold')
         top=(N[:,2]>0.5)&(V[:,2]>up-0.3); V[top,2]=np.minimum(V[top,2],up)
         V[top,2]+= (up-np.max(V[top,2]))*0.9 if top.any() else 0
-        cc=np.where((N[:,2]>0.5)[:,None], np.array([0.95,0.80,0.58]), np.array([0.82,0.66,0.48]))
+        cc=np.where((N[:,2]>0.5)[:,None], np.array([0.78,0.62,0.44]), np.array([0.52,0.40,0.29]))
         part('hold_'+l['n'],'hold',V,N,F,col=np.c_[cc,0.7+0.3*np.clip(N[:,2],0,1)])
         meta[l['n']]=dict(x=xc,u=up,d=dT)
     META['holds']=meta
