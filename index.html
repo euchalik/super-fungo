@@ -16140,7 +16140,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1193 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1194 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -45681,24 +45681,33 @@ window.OAK_PARAMS = OAK_PARAMS;
         if(player.plane===1 && player.grounded && Math.abs(ff-di.row)<0.4 && fx>di.x-0.35 && fx<di.x+1.0 && (player.vx>5 || input.right)) { goDoor(di.to, 0); T.door.arch=1; T.door.x0=player.x; }
         else if(player.plane===1 && player.grounded && Math.abs(ff-dout.row)<0.4 && fx>dout.x-0.95 && fx<dout.x+0.8 && (player.vx>5 || input.right)) goDoor(dout.to, 1); }
       if(T.door){ const D_=T.door; D_.t+=dt;
-        if(D_.arch===1 && !D_.done){ /* (v1193) he walks into the doorway: in to the dark, then the fade */
-          const di=IN.doorIn; player.x+=((di.x*TILE-player.w/2)-player.x)*Math.min(1,dt*10); player.vx=0; player.vy=0; window.__plMixAdd=Math.min(0.55, D_.t*0.6); window.__oakWalkIn=1;
-          T.fade=Math.max(0,Math.min(1,(D_.t-0.45)/0.4)); if(D_.t>0.9){ D_.t=0.42; D_.arch=2; } }
+        if(D_.arch===1 && !D_.done){ /* (v1194) ONE MOVE: the camera follows him into the doorway and down the dark passage; no cut until it is black inside the wood */
+          const di=IN.doorIn; player.x+=((di.x*TILE-player.w/2)-player.x)*Math.min(1,dt*10); player.vx=0; player.vy=0;
+          if(!D_.c0){ const cm=(typeof camera!=="undefined" && camera) ? camera : null; D_.c0=cm ? [cm.position.x/TL, -cm.position.z/TL, cm.position.y/TL, fx, 7, -ff+1.2, cm.fov] : [fx, -34, -ff+3, fx, 7, -ff+1.2, 30]; D_.fa=TH.oak.frontAt(di.x, -di.row+1.5); }
+          const c0=D_.c0, fa=D_.fa, sm=(a,b,t)=>{ const k=Math.max(0,Math.min(1,(t-a)/(b-a))); return k*k*(3-2*k); }, L=(a,b,k)=>a+(b-a)*k;
+          const k1=sm(0,0.55,D_.t), k2=sm(0.45,1.35,D_.t);
+          const Fd=7+7*0.62*sm(0.15,1.1,D_.t), A=[di.x, 7-7.5, -98.6, di.x, 7+4, -99.8, 40], B=[di.x, Fd-5.0, -99.1, di.x, Fd+5, -99.7, 44];   /* stays a few steps behind him all the way in */
+          const c=[0,1,2,3,4,5,6].map(i=>L(L(c0[i],A[i],k1),B[i],k2));
+          window.__camOv={p:[c[0],c[1],c[2]], l:[c[3],c[4],c[5]], fov:c[6]};
+          window.__plMixAdd=0.62*sm(0.15,1.1,D_.t); window.__oakWalkIn=1;
+          T.fade=sm(1.0,1.45,D_.t); if(D_.t>1.45){ D_.t=0.42; D_.arch=2; } }
         else if(D_.t<0.42){ T.fade=Math.min(1, D_.t/0.4); player.vx*=0.8; }
         else if(!D_.done){ D_.done=1; const [tx,trow]=D_.to;
           player.x=tx*TILE-player.w/2; player.y=trow*TILE-player.h-1; player.vx=0; player.vy=0; player.plane=D_.plane; grid=grids[D_.plane]; player.shiftT=0; player.leap=null;
           player.handX=player.x+player.w/2; player.handY=player.y+player.h*0.5;
           if(D_.plane===1){ player.backSafe={x:player.x, y:player.y}; player.backY=player.y+player.h; }
           checkpoint={x:player.x, y:player.y, plane:D_.plane};
-          if(D_.arch){ D_.out=1; window.__plMixAdd=1.2; }   /* inside he comes out of the matching doorway in the back wall, toward you */
+          if(D_.arch){ D_.out=1; window.__plMixAdd=1.55; const ix=IN.doorIn.to[0]; T.camI=[ix, 4.0, -99.0, ix, 12, -99.6]; T.camFov=44; }   /* inside: the camera starts right at the far end of the passage, in the dark, and backs out into the hollow ahead of him */
           cam.x=player.x+player.w/2-cam.vw/2; cam.y=player.y+player.h/2-cam.vh*0.56; T.camI=null; }
-        else { T.fade=Math.max(0, 1-(D_.t-0.42)/0.5); if(D_.out){ const k=Math.min(1,(D_.t-0.42)/0.75); window.__plMixAdd=1.2*(1-k)*(1-k); window.__oakWalkIn=k<1?-1:0; } if(D_.t>(D_.out?1.2:0.95)){ T.door=null; window.__oakLock=0; window.__plMixAdd=0; window.__oakWalkIn=0; } } }
+        else { T.fade=Math.max(0, 1-(D_.t-0.42)/(D_.out?0.3:0.5)); if(D_.out){ const k=Math.min(1,(D_.t-0.42)/0.9); window.__plMixAdd=1.55*(1-k)*(1-k); window.__oakWalkIn=k<1?-1:0; } if(D_.t>(D_.out?1.6:0.95)){ T.door=null; window.__oakLock=0; window.__plMixAdd=0; window.__oakWalkIn=0; } } }
       if(T.fadeEl) T.fadeEl.style.opacity=T.fade.toFixed(3);
       /* ---- inside: a wide lens close in, the camera inside the hollow with him (its walls are all round it) ---- */
       if(inside){ const cxw=Math.max(IN.x0+3.2, Math.min(IN.x1-2.2, fx)), cyw=Math.max(-IN.r1+3.2, Math.min(-IN.r0-6.0, -ff+1.6));   /* (v1193) keeps him in frame right down at the floor and by the walls */
         const want=[cxw, -8.6, cyw+0.6, cxw, 3.0, cyw-0.2];
-        if(!T.camI) T.camI=want.slice(); for(let i=0;i<6;i++) T.camI[i]+=(want[i]-T.camI[i])*Math.min(1, dt*4);
-        const c=T.camI; window.__camOv={p:[c[0],c[1],c[2]], l:[c[3],c[4],c[5]], fov:68}; T.camWasIn=1;
+        const rate=(T.door&&T.door.out)?1.9:4;
+        if(!T.camI) T.camI=want.slice(); for(let i=0;i<6;i++) T.camI[i]+=(want[i]-T.camI[i])*Math.min(1, dt*rate);
+        T.camFov=(T.camFov||68)+(68-(T.camFov||68))*Math.min(1,dt*rate);
+        const c=T.camI; window.__camOv={p:[c[0],c[1],c[2]], l:[c[3],c[4],c[5]], fov:T.camFov}; T.camWasIn=1;
         if(O.rain) for(const r of O.rain) r.s.visible=false; }
       else if(T.camWasIn){ T.camWasIn=0; window.__camOv=null; T.camI=null; if(O.rain) for(const r of O.rain) r.s.visible=true; }
       /* ---- the woodpecker: clinging beside the hold you're heading for; when you land on one it hops up to the next and
@@ -49840,7 +49849,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     const dt=Math.min(0.05, Math.max(0, Z.lastT===null ? 0 : t-Z.lastT)); Z.lastT=t;
     try{ updateHand(t); }catch(err){}
     /* ---------- what he is doing (v4: hand-keyed clips, driven by the game's state) ---------- */
-    const sp=Math.abs(player.vx), onVine=!!player.onVine, gr=!!player.grounded && !onVine, vy=player.vy;
+    const sp=window.__oakWalkIn ? 150 : Math.abs(player.vx), onVine=!!player.onVine, gr=!!player.grounded && !onVine, vy=player.vy;   /* (v1194) walking through the oak's doorway */
     /* the charged jump's release: in 3D a DIVE (Tune > Pose 3D > Dive, Jump 3D > Dive), not the 2D curl-and-spin */
     /* Tune > Jump 3D > Charged leap: 1 = the 2D forward flip (curled up, spinning), 0 = the 3D dive */
     const roped = typeof lasso!=="undefined" && !!lasso && lasso.state==="attached";   /* (v234) once the lasso catches, the flip / dive / curl are over: he hangs */
@@ -50243,6 +50252,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     let dpf=-Math.PI/2-prof; while(dpf>Math.PI) dpf-=2*Math.PI; while(dpf<-Math.PI) dpf+=2*Math.PI;
     const TS=window.ZF3D, stepOn=TS.turnStep>0;
     let want = prof + dpf*(stepOn ? (fz>0.5?1:0) : fz);
+    if(window.__oakWalkIn===1) want=Math.PI/2; else if(window.__oakWalkIn===-1) want=-Math.PI/2;   /* (v1194) his back to us going in, toward us coming out */
     if((window.__zfHold==='ChargeFacing' || (Math.round(window.ZF3D.chargePose||0)===2 && !/^Charge/.test(window.__zfHold||''))) && (w.crouch||0)>0.05) want = prof + dpf*Math.max(fz, Math.min(1, w.crouch*1.2));   /* (Eric) 'facing us': he squares up to the camera while he holds */   /* with the turn step on, he turns all the way round in two steps (below) */
     { const cv = Math.max(Z.w.vine||0, window.__zfHold==="Climb" ? 1 : 0)*(window.__climbBack() ? (window.ZF3D.cBack!=null ? window.ZF3D.cBack : 1) : window.ZF3D.cAway);   /* (Eric) vines: back to us; the side of things: side-on */
       /* (Eric) climbing from behind: hanging still, he turns to look the way he's facing (and turns back to the vine to climb) */
