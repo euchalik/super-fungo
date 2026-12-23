@@ -11776,7 +11776,12 @@ const SFX = {
   bubblePop(c,d,t){ sOsc(c,d,t,"sine",1300,0.08,0.001,0.05,{to:2200,tt:0.03}); sNoise(c,d,t,"bandpass",3000,1,0.03,0.002,0.02); },
   rescue(c,d,t){ const w=sfxKey(); if(w==="reef"||w==="dish") { for(let i=0;i<3;i++) SFX.bubble(c,d,t+i*0.06); } else if(w==="cloud") SFX.gust(c,d,t); else sNoise(c,d,t,"lowpass",1200,0.8,0.08,0.01,0.2);
     [0,2,4].forEach((k,i)=>sfxDing(c,d,t+0.08+i*0.07,sfxNote(k),0.4)); },
-  splash(c,d,t){ sNoise(c,d,t,"lowpass",2600,0.7,0.14,0.005,0.32,{to:500,tt:0.3}); for(let i=0;i<3;i++) SFX.bubble(c,d,t+0.1+i*0.05); },
+  splash(c,d,t,p){ /* (v1196) p scales it: a full plunge (1+) adds the deep plunk and the slap of the spray falling back; a wading step is a soft slosh */
+    const v=(p==null)?1:p, g=c.createGain(); g.gain.value=Math.min(1.4,v); g.connect(d);
+    sNoise(c,g,t,"lowpass",2600,0.7,0.14,0.005,0.32,{to:500,tt:0.3}); for(let i=0;i<3;i++) SFX.bubble(c,g,t+0.1+i*0.05);
+    if(v>0.8){ const o=c.createOscillator(), og=c.createGain(); o.type="sine"; o.frequency.setValueAtTime(190,t); o.frequency.exponentialRampToValueAtTime(55,t+0.16);
+      og.gain.setValueAtTime(0.0001,t); og.gain.exponentialRampToValueAtTime(0.5,t+0.01); og.gain.exponentialRampToValueAtTime(0.0001,t+0.22); o.connect(og); og.connect(g); o.start(t); o.stop(t+0.25);
+      sNoise(c,g,t+0.18,"bandpass",3200,1.2,0.10,0.01,0.35,{to:1800,tt:0.3}); } },
   backHome(c,d,t){ sNoise(c,d,t,"bandpass",2400,1,0.06,0.02,0.3,{to:700,tt:0.28}); sfxDing(c,d,t+0.12,sfxNote(2),0.4); },
   /* picking things up */
   /* an orb is a quick, clean plink in the world's voice: the ding is cut off
@@ -16140,7 +16145,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1195 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1196 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -32333,6 +32338,14 @@ function makeShore(T, o){
        him follows the water where he stands: the run-up's sheet, the wave as it passes, the sea */
     window.__shoreWL = (pl && pl.plane===0 && fx < F.SHORE+F.RUN+2) ? -F.levelAt(fx)*TL : null;
     window.__groundY = (wx)=> -S.H(wx/TL-B2OX, 0)*TL;   /* the real sand under him, in the game's y */
+    /* (v1196, Eric: "Ocean needs a splash when jump in. Also need sfx") into the sea: a real splash and its sound when he lands in it,
+       a kick of spray when he jumps up out of it, and a slosh at each step while he wades */
+    if(pl && state==="play" && pl.plane===0){ const WS=S.wsp||(S.wsp={ g:false, vy:0, st:0 }); let wl=null; try{ wl=-F.levelAt(fx)*TL; }catch(e){}
+      const SPLA=(...q)=>{ if(typeof splashAt==="function") splashAt(...q); }, foot=pl.y+pl.h, inSea = wl!=null && isFinite(wl) && foot > wl+3, x=pl.x+pl.w/2;
+      if(inSea && pl.grounded && !WS.g){ const pw=Math.min(1.4, 0.6+Math.abs(WS.vy)/700); SPLA(x, wl, pw); sfx("splash", 0.7+0.5*pw); }
+      else if(inSea && !pl.grounded && WS.g && pl.vy<-50){ SPLA(x, wl, 0.5); sfx("splash", 0.45); }
+      if(inSea && pl.grounded && Math.abs(pl.vx)>40){ WS.st-=dt; if(WS.st<=0){ WS.st=0.3; SPLA(x+(pl.dir||1)*6, wl, 0.28); sfx("splash", 0.3); } } else WS.st=0;
+      WS.g=pl.grounded; WS.vy=pl.vy; }
     F.tick(t, dt, (xc)=>{ const near=Math.max(0, 1-Math.abs(fx-xc)/30); if(near>0.05) sfx("splash", 0.12+0.35*near); });
     /* the white roll coming in, and then the sheet's front running up the sand, carry him back up the beach: a nudge, no hop */
     if(pl && state==="play" && pl.plane===0 && fx<F.SHORE+F.RUN+0.5) for(const b of F.bores){
@@ -32765,9 +32778,14 @@ function makeShore(T, o){
      round his legs standing still; and his fish friend */
   function b2Wade(S, dt){ const pl=player, Lv=LEVELS[levelIdx]; if(!Lv || !Lv.backWade || typeof C3D==="undefined" || !C3D.wadeSplash) return;
     const W_=S.wade||(S.wade={ g:false, st:0, rt:0 }), x=pl.x+pl.w/2, foot=pl.y+pl.h, inW = pl.plane===1 && foot >= Lv.backWade*TILE-6 && foot <= Lv.backWade*TILE+6;
-    if(inW && pl.grounded && !W_.g) C3D.wadeSplash(x, Math.min(1, 0.35+Math.abs(W_.vy||0)/900), pl.vx*0.3);
+    if(inW && pl.grounded && !W_.g){ /* (v1196, Eric: "Ocean needs a splash when jump in. Also need sfx") landing in the water: a real splash, and its sound */
+      const pw=Math.min(1, 0.55+Math.abs(W_.vy||0)/700); C3D.wadeSplash(x, pw, pl.vx*0.3);
+      if(pw>0.6 && C3D.backSplash) C3D.backSplash(x);
+      try{ sfx("splash", 0.6+0.5*pw); }catch(e){} }
+    if(!inW && W_.g && pl.vy<-50){ /* jumping up out of it: a smaller kick and slosh */
+      C3D.wadeSplash(x, 0.45, pl.vx*0.3); try{ sfx("splash", 0.4); }catch(e){} }
     if(inW && pl.grounded){ const sp=Math.abs(pl.vx); W_.st-=dt*(0.6+sp/120);
-      if(sp>25 && W_.st<=0){ W_.st=0.32; C3D.wadeSplash(x + (pl.dir||1)*4, Math.min(0.7, 0.18+sp/700), pl.vx*0.25); try{ sfx("splash", 0.25); }catch(e){} }
+      if(sp>25 && W_.st<=0){ W_.st=0.32; C3D.wadeSplash(x + (pl.dir||1)*4, Math.min(0.7, 0.18+sp/700), pl.vx*0.25); try{ sfx("splash", 0.45); }catch(e){} }   /* (v1196) the wading steps louder */
       W_.rt-=dt; if(sp<=25 && W_.rt<=0){ W_.rt=1.1; C3D.wadeSplash(x, 0.05, 0); } }
     W_.g = inW && pl.grounded; W_.vy = pl.vy;
     b2Fish(S, dt, inW); }
