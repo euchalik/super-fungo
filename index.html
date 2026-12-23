@@ -16161,7 +16161,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1198 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1199 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -43273,7 +43273,7 @@ void main(){
         if(ex){ g.font="900 190px 'Arial Black', Impact, sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.lineWidth=16; g.strokeStyle="#2a1406"; g.fillStyle="#ff4a2a"; g.strokeText("!",256,128); g.fillText("!",256,128); }
         H.tx.needsUpdate=true; }
       H.s.visible = !!key; if(H.s.visible){ const hx=Q.x+(ex ? (S.face>0?0.7:-0.7) : 0); H.s.position.set(hx*TL, -(Q.row-(ex?4.2:3.0)-(zz?0.12*Math.sin(t*2):0))*TL, 0.5*TL); H.s.scale.set(4.4*TL, 2.2*TL, 1); }
-      const held=S.st==="held", wd = held ? "JUMP JUMP JUMP!" : S.msg>0 ? S.msgT : (inS && S.hint>0 && S.st==="sleep") ? "Shh... tiptoe!" : "", wkey=wd+(held ? "|"+Math.round((S.mash||0)*24)+"|"+Math.round((S.t||0)*8) : "");
+      const held=S.st==="held", wd = "" /* (v1199, Eric: "remove captions") */, wkey=wd+(held ? "|"+Math.round((S.mash||0)*24)+"|"+Math.round((S.t||0)*8) : "");
       if(wkey!==K.sqWord.key){ K.sqWord.key=wkey; const g=K.sqWord.g; g.clearRect(0,0,768,192); if(wd){ const fs=held ? 70 : 92; g.font="900 "+fs+"px 'Arial Black', Impact, sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.lineWidth=18; g.strokeStyle="#2a1406";
           g.fillStyle= (wd==="GOT IT!"||wd==="ESCAPED!") ? "#ffd24a" : (wd==="DEAD END!"||wd==="GOTCHA!"||wd==="HE TOOK IT BACK!") ? "#ff6a3a" : wd==="BROKE FREE!" ? "#9fe06a" : "#ffffff";
           if(held){ const j=Math.sin((S.t||0)*40)*4; g.save(); g.translate(j,0); g.strokeText(wd,384,58); g.fillText(wd,384,58); g.restore();
