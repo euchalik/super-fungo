@@ -424,7 +424,7 @@ function fwTick(dt){ const S=R8.fw; if(!S) return; fwLoad(); const I=fwIn(); S.t
     if(S.t>3.6){ S.main=null; S.done[S.lvKey]=1; if(S.lvCh==="K"){ S.won=true; S.end=1; } if(S.card) S.cards.push(S.card); if(S.cards.length>=3){ const C=S.cards, same=C[0]===C[1] && C[1]===C[2], n=same ? FW_CARDUP[C[0]] : 1; S.cards=[]; S.lives+=n; S.msgT=2.2; S.msgTx=n+"UP"; S.msgSame=same; try{ sfx("heart"); }catch(e){} } S.card=null; S.L=null; S.P=null; S.mode=S.end===1 ? "end" : "map";
       { const TA={ "1":[["r","LUCKY JUMP MUSHROOM."],["f","..."]], "2":[["r","MY ORBS ARE STAYING WITH ME!"],["f","!!"]], "3":[["r","HEHEHE... KEEP TRYING."],["f","...?"]],
           "4":[["r","YOU WILL NEVER REACH MY CASTLE."],["f","GRRR..."]], "5":[["r","STILL HERE? HOW ANNOYING."],["f","..."]], "F":[["r","BRAMBLE WAS USELESS!"],["r","I WILL DO IT MYSELF."],["f","!!"]], "6":[["r","COME AND GET ME!"],["f","...!"]] }[S.lvCh];
-        if(TA && S.mode==="map") S.rbSay={ q:TA.slice(), t:0 }; } if(S.end===1){ S.end=2; S.et=0; } S.t=0; } }
+        if(TA && S.mode==="map" && !fwFree()) S.rbSay={ q:TA.slice(), t:0 }; } if(S.end===1){ S.end=2; S.et=0; } S.t=0; } }
   if(S.mode==="end"){ S.et+=dt; if(S.et>12.5 && (I.aE || I.stE || I.bE)){ R8.fw=null; R8.title={ sel:0, t0:performance.now() }; } } }
 
 /* (v1047, Eric: "castles need a mini boss and then big boss") the bosses. The fortress ends in the Nut King's room; the castle has the Nut
@@ -432,9 +432,12 @@ function fwTick(dt){ const S=R8.fw; if(!S) return; fwLoad(); const I=fwIn(); S.t
    Nut King (the squirrel, crowned): hops at him twice, then throws three acorns in a spread; stomp him. A little quicker after each hit.
    Bramble (the hedgehog, crowned): walks at him (his spines hurt from above too), curls into a ball and rolls wall to wall, bouncing,
    then sits dizzy under spinning stars: stomp him then. Quicker after each hit. */
+/* (v1201, Eric: "Free play mode shouldn't show the robotdude in retro level ... or in nes") in free play Robo isn't in the game:
+   not over the map, no taunts, and Bramble (as before v1159) is the castle's last boss */
+function fwFree(){ try{ return typeof RSTORY!=="undefined" && RSTORY.mode==="free"; }catch(e){ return false; } }
 function fwBoss(S,dt){ const L=S.L, P=S.P, T=16; if(!L.ar || !L.ar.length) return;
   for(const A of L.ar){ if(A.st===0 && P.x>A.c0*T+40){ A.st=1; for(let r=1;r<10;r++) L.G[r][A.c0]="G";
-      const k=A.k, B={ k, A, hp:3, inv:0, sp:1, t:0, st:"wait", stT:0.9, x:(A.c1-4)*T, y:0, vx:0, vy:0, fl:false, gr:false, hops:0, thrown:false };
+      const k=(A.k==="rb" && fwFree()) ? "bb" : A.k, B={ k, A, hp:3, inv:0, sp:1, t:0, st:"wait", stT:0.9, x:(A.c1-4)*T, y:0, vx:0, vy:0, fl:false, gr:false, hops:0, thrown:false };
       if(k==="nk"){ B.w=30; B.h=38; } else if(k==="rb"){ B.w=40; B.h=48; B.st="enter"; B.stT=1.2; B.x=(A.c1-3)*T; B.ey=-70; B.bt=1.0; } else { B.w=40; B.h=40; } B.y=k==="rb" ? -70 : 10*T-B.h; L.boss=B; try{ sfx("stomp"); }catch(e){} } }
   const B=L.boss; if(!B) return; const A=B.A, xl=(A.c0+1)*T, xr=A.c1*T;
   B.t+=dt; if(B.inv>0) B.inv-=dt; B.stT-=dt;
@@ -627,7 +630,7 @@ function fwDrawMap(g,S,VW,t){ const CY="#b0f0f8", mx=Math.floor((VW-256)/2), bx=
       if(n) fwT(g,n,x,y); else fwT(g,"mDot",x+4,y+4); if(ch==="S") fwTxt(g,"GO",x+3,y+5,"#000"); } }
   let hx=S.mc, hy=S.mr, walking=false; if(S.mv){ const M=S.mv, i=Math.min(M.path.length-2,Math.floor(M.t)), u=Math.min(1,M.t-i), a=M.path[i], b=M.path[i+1]; hx=a[0]+(b[0]-a[0])*u; hy=a[1]+(b[1]-a[1])*u; walking=true; if(b[0]!==a[0]) S.mdir=b[0]>a[0] ? 1 : -1; }
   /* (v1159, Eric: Robo "flies over the map") Robo hovers over the next stop still to beat, flapping, facing Fungo; gone once the castle falls */
-  if(!S.won){ const nx=["1","2","3","4","5","F","6","K"].find(k=>{ for(let r=0;r<NR;r++){ const c=FW_MAP[r].indexOf(k); if(c>=0) return !S.done[c+","+r]; } return false; });
+  if(!S.won && !fwFree()){ const nx=["1","2","3","4","5","F","6","K"].find(k=>{ for(let r=0;r<NR;r++){ const c=FW_MAP[r].indexOf(k); if(c>=0) return !S.done[c+","+r]; } return false; });
     if(nx){ let tc=0, tr=0; for(let r=0;r<NR;r++){ const c=FW_MAP[r].indexOf(nx); if(c>=0){ tc=c; tr=r; } }
       const tx=bx+tc*16+8+Math.sin(t*1.3)*10, ty=oy+tr*16-4+Math.sin(t*2.6)*3; if(S.rbx==null){ S.rbx=tx; S.rby=ty; } S.rbx+=(tx-S.rbx)*0.06; S.rby+=(ty-S.rby)*0.06;
       fwDrawRobo(g,S.rbx,S.rby,Math.floor(t*9)%4,(bx+hx*16+8)>S.rbx,1,false,t); } }

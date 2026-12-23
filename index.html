@@ -740,7 +740,7 @@ try{ for(let i=localStorage.length-1;i>=0;i--){ const k=localStorage.key(i); if(
 <script src="data_misc.js?v=793"></script>
 <script src="data_duplo.js?v=882"></script>
 <script src="data_retro.js?v=965"></script>
-<script src="fw_game.js?v=1160"></script>
+<script src="fw_game.js?v=1201"></script>
 <script>/* (v1090, Eric: "initial loading is way too long") four levels' big pictures and meshes (about 15 MB: Supermarket + its rex,
    Art Table, Christmas Eve, Blocks) no longer load before the title: they come down in the background once the title is up, the
    last-played level's first, and a level whose files haven't landed waits on its loading card like a level waiting on models */
@@ -16164,7 +16164,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1200 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1201 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -27132,7 +27132,7 @@ uBend: o.bend || {value:new T3.Vector4(0,1,0,0)}, uPush:PUSHU, uPushK:{value:new
             for(const E of EYES){ const [x,y,z]=E.e; E.sp.position.set(M[o]*x+M[o+4]*y+M[o+8]*z+M[o+12], M[o+1]*x+M[o+5]*y+M[o+9]*z+M[o+13], M[o+2]*x+M[o+6]*y+M[o+10]*z+M[o+14]); E.sp.material.opacity=gl; } } };
         MO.G=G; MO.T3=T3;
         MO.spr=(col, sz, plain)=>{ const sp=new T3.Sprite(new T3.SpriteMaterial({map:plain ? null : glowTex(), color:col, blending:T3.AdditiveBlending, depthWrite:false, transparent:true})); sp.scale.setScalar(sz); sp.renderOrder=6; G.add(sp); return sp; };
-        if(typeof RSTORY!=="undefined" && RSTORY.mode==="story") MO.st="hide";   /* in story mode he only appears in his scenes */
+        if(typeof RSTORY!=="undefined" && (RSTORY.mode==="story" || RSTORY.mode==="free")) MO.st="hide";   /* in story mode he only appears in his scenes; (v1201, Eric) in free play not at all */
         window.__rtMoth=MO; MO.tick(0); }).catch(e=>{ window.__rtErr=String(e); });
       /* (v1072, Eric: "add this dinosaur laying on the chair") his toy dinosaur, its left forearm a nub, standing on the seat behind his lane (v1073: "stand it up") */
       J("rt3_dino.json").then(R=>{ if(!R || K!==TH.retro) return; const m=new T3.Mesh(propGeo(R), propMat("models/rt3_dino.jpg"+V, null, {gl:0.7, sp:0.35, sk:1})); m.frustumCulled=false; m.userData.noGround=true;
