@@ -16145,7 +16145,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1196 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1197 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -30963,7 +30963,7 @@ function makeShore(T, o){
     g.setAttribute("position", new T.BufferAttribute(P,3)); g.setAttribute("aSize", new T.BufferAttribute(Sz,1)); g.setAttribute("aA", new T.BufferAttribute(A,1));
     const sm=new T.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ uPx:{value:o.px||520} },
       vertexShader:`attribute float aSize, aA; varying float vA; uniform float uPx; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=aSize*uPx/max(1.0,-mv.z); vA=aA; gl_Position=projectionMatrix*mv; }`,
-      fragmentShader:`varying float vA; void main(){ vec2 p=gl_PointCoord*2.0-1.0; float r=length(p); if(r>1.0||vA<=0.0) discard; float k=1.0-r; gl_FragColor=vec4(vec3(0.96,0.98,1.0), vA*k*k); }` });
+      fragmentShader:`varying float vA; void main(){ vec2 p=gl_PointCoord*2.0-1.0; float r=length(p); if(r>1.0||vA<=0.0) discard; float k=smoothstep(1.0,0.3,r); gl_FragColor=vec4(vec3(0.97,0.99,1.0), min(1.0,vA*1.4)*k); }` });   /* (v1196) solid white drops, so a splash reads */
     const pts=new T.Points(g, sm); pts.frustumCulled=false; pts.renderOrder=6; o.scene.add(pts);
     S.spray={ pts, P, Sz, A, NS, v:new Float32Array(NS*3), life:new Float32Array(NS), L:new Float32Array(NS), s0:new Float32Array(NS), i:0 }; }
   const spray=(x,u,d,vx,vu,life,size)=>{ const Q=S.spray, i=Q.i++ % Q.NS; Q.P[i*3]=x*TL+OXs; Q.P[i*3+1]=u*TL; Q.P[i*3+2]=-d*TL; Q.v[i*3]=vx*TL; Q.v[i*3+1]=vu*TL; Q.v[i*3+2]=0;
@@ -30979,6 +30979,10 @@ function makeShore(T, o){
     const xc = k<0 ? X0+(x0-X0)*a*(1.15-0.15*a)+0.5*vr*(1-a) : xeOf(d,k,W.R,sd);
     return { xc, A:HMAX*(0.22+0.78*ss(0.15,0.82,a))*ss(0,0.10,a)*(0.86+0.2*vr)*(1-0.72*ss(0.84,1.0,a))*(1-ss(0,0.34,kk)),
       wb:3.4+(2.1-3.4)*ss(0.3,0.9,a)+1.2*ss(0,0.25,kk), wf:2.6+(0.8-2.6)*ss(0.4,0.96,a)+1.1*ss(0,0.22,kk) }; };
+  /* (v1196, Eric: "Ocean needs a splash when jump in") a splash where he goes in: a burst of the surf's own drops, thrown up off the water at x */
+  S.splash=(x,pw)=>{ const u=S.levelAt(x); if(!S.active) S.setActive(true); const n=Math.round(26+34*pw);
+    const xs=x;
+    for(let i=0;i<n;i++){ const a=Math.random()-0.5; spray(xs+a*0.5, u+0.1, (Math.random()-0.5)*0.9, a*5.0*pw, (2.0+Math.random()*3.2)*Math.min(1.2,pw), 0.55+Math.random()*0.35, 0.35+Math.random()*0.45); } };   /* a crown of drops about his height, falling straight back */   /* big drops: these points are sized for far-off surf */
   S.levelAt=(x)=>{ let sw=0, th=0; const dry=H(x,0)-WY, sea=1-ss(0.05,0.7,dry);
     for(const W of S.waves){ if(W.a<=0) continue; const C=crest(W,0), s=x-C.xc; sw+=C.A*Math.exp(-Math.pow(s/(s<0?C.wb:C.wf),2));
       if(W.k>=0){ const b=xeOf(0,W.k,W.R,W.sd)-x; if(b>0) th=Math.max(th, (0.05+0.20*Math.min(1,b/2.6))*ss(0,0.3,b)*ss(0,0.06,W.k)*(1-ss(0.78,1,W.k))*ss(SHORE-7,SHORE-2,x)); } }
@@ -32341,17 +32345,17 @@ function makeShore(T, o){
     /* (v1196, Eric: "Ocean needs a splash when jump in. Also need sfx") into the sea: a real splash and its sound when he lands in it,
        a kick of spray when he jumps up out of it, and a slosh at each step while he wades */
     if(pl && state==="play" && pl.plane===0){ const WS=S.wsp||(S.wsp={ g:false, vy:0, st:0 }); let wl=null; try{ wl=-F.levelAt(fx)*TL; }catch(e){}
-      const SPLA=(...q)=>{ if(typeof splashAt==="function") splashAt(...q); }, foot=pl.y+pl.h, inSea = wl!=null && isFinite(wl) && foot > wl+3, x=pl.x+pl.w/2;
-      if(inSea && pl.grounded && !WS.g){ const pw=Math.min(1.4, 0.6+Math.abs(WS.vy)/700); SPLA(x, wl, pw); sfx("splash", 0.7+0.5*pw); }
-      else if(inSea && !pl.grounded && WS.g && pl.vy<-50){ SPLA(x, wl, 0.5); sfx("splash", 0.45); }
-      if(inSea && pl.grounded && Math.abs(pl.vx)>40){ WS.st-=dt; if(WS.st<=0){ WS.st=0.3; SPLA(x+(pl.dir||1)*6, wl, 0.28); sfx("splash", 0.3); } } else WS.st=0;
+      const SPLA=(...q)=>{ if(typeof C3D!=="undefined" && C3D.splashAt) C3D.splashAt(...q); }, foot=pl.y+pl.h, inSea = wl!=null && isFinite(wl) && foot > wl+3, x=pl.x+pl.w/2;
+      if(inSea && pl.grounded && !WS.g){ const pw=Math.min(1.4, 0.6+Math.abs(WS.vy)/700); SPLA(x, wl, pw, 0, true); if(F.splash) F.splash(fx, pw); sfx("splash", 0.7+0.5*pw); }
+      else if(inSea && !pl.grounded && WS.g && pl.vy<-50){ SPLA(x, wl, 0.6, 0, true); if(F.splash) F.splash(fx, 0.55); sfx("splash", 0.45); }
+      if(inSea && pl.grounded && Math.abs(pl.vx)>40){ WS.st-=dt; if(WS.st<=0){ WS.st=0.3; SPLA(x+(pl.dir||1)*6, wl, 0.35, 0, true); if(F.splash) F.splash(fx+(pl.dir||1)*0.2, 0.3); sfx("splash", 0.3); } } else WS.st=0;
       WS.g=pl.grounded; WS.vy=pl.vy; }
     F.tick(t, dt, (xc)=>{ const near=Math.max(0, 1-Math.abs(fx-xc)/30); if(near>0.05) sfx("splash", 0.12+0.35*near); });
     /* the white roll coming in, and then the sheet's front running up the sand, carry him back up the beach: a nudge, no hop */
     if(pl && state==="play" && pl.plane===0 && fx<F.SHORE+F.RUN+0.5) for(const b of F.bores){
       if(fx>b.front-1.0 && fx<b.front+0.3 && (!S.wash || S.wash.wi!==b.wi || S.wash.t>1.5)){ S.wash={ t:0, wi:b.wi, pw: b.run ? 0.5*(1-b.k) + 0.25 : 1.0 };
         /* (v398, Eric: "less almost no push back ... it should splash him") the wave breaks over him: a splash, a sound */
-        if(typeof splashAt==="function") splashAt(pl.x+pl.w/2, b.run ? pl.y+pl.h : -S.WY*TL, b.run ? 0.7 : 1.2);
+        if(typeof C3D!=="undefined" && C3D.splashAt) C3D.splashAt(pl.x+pl.w/2, b.run ? pl.y+pl.h : -S.WY*TL, b.run ? 0.7 : 1.2);
         sfx("splash", 0.5); } }
     /* (v403, Eric: "I also want fungo to lay on its back and relax in the water if idle. And the waves just bump him. He can
        rotate slowly around in a circle looking up at the sky") three seconds idle in the water here and he lies back and
@@ -45727,7 +45731,7 @@ window.OAK_PARAMS = OAK_PARAMS;
     scene = new T3.Scene(); window.__lateOver=null; window.__pourWet=0; if(window.ZFGR && ZFGR.uPour) ZFGR.uPour.value[0]=0; const _bt0=performance.now();
     motes.length=0; GAL.planets.length=0; GAL.sky=null; GAL.stars=null;
     window.__lagW=null; window.__lagMesh=null;   /* (v464) the beach's raised lagoon belongs to the beach alone */
-    window.__scene3=scene;
+    window.__scene3=scene; window.__camera3=()=>camera;
     if(WTU.p.value) WTU.p.value.x=1e9; window.__lagCut=null;
     if(XLU.mood) XLU.mood.value=0; if(XLU.pl.value) for(const v of XLU.pl.value) v.set(0,0,0,0); if(window.NIGHTU) window.NIGHTU.value=0; if(window.__pfB2 && window.POSTFX) Object.assign(window.POSTFX.beach2, JSON.parse(JSON.stringify(window.__pfB2)));   /* (v459) the beach's night stays on the beach */
     CS.dome=null; CS.clouds.length=0; CS.flies=null; CS.reveal=null; CS.deep=0; CS.glints=[];
@@ -46849,14 +46853,14 @@ window.OAK_PARAMS = OAK_PARAMS;
     SPL.spk.push({sp, sz, ph:Math.random()*40, f:U(Math.random,1.4,3.2), gap:U(Math.random,5,11)});
   }
   function ripple(x, z, str){ const v=RIPU.value[SPL.ri++ % RIPU.value.length]; v.set(x, z, FOGU.time.value, str); }
-  function spray(x, y, n, pow, vx0, zb){
+  function spray(x, y, n, pow, vx0, zb, big){ const K=big?1.75:1; if(big) n=Math.round(n*1.8);   /* (v1196) big: the Beach's sea, seen from far off: higher, fatter drops */
     for(let i=0;i<n;i++){ if(SPL.drops.length>=90) SPL.drops.shift();
       const a=U(Math.random,-1,1);
-      SPL.drops.push({x:x+a*8, y:y+2, z:(zb||0)+U(Math.random,-6,6), vx:a*70*pow+vx0*0.25, vy:U(Math.random,0.55,1.0)*230*pow, vz:U(Math.random,-60,60)*pow, s:U(Math.random,3.8,8.0), life:1}); } }
+      SPL.drops.push({x:x+a*8*K, y:y+2, z:(zb||0)+U(Math.random,-6,6)*K, vx:a*70*pow*K+vx0*0.25, vy:U(Math.random,0.55,1.0)*230*pow*K, vz:U(Math.random,-60,60)*pow*K, s:U(Math.random,3.8,8.0)*K, life:1}); } }
   /* THE SAME SPLASH, for a level with its own water (the bath): the crown and the drops */
-  function splashAt(x, wgGame, pw, zb){ if(!SPL.pts) return; SPL.extOn=true; SPL.extWG=wgGame;
-    spray(x, -wgGame, Math.round(16+pw*14), pw, 0, zb||0);
-    const b=SPL.burst[SPL.bi++ % SPL.burst.length]; if(b){ b.t=0; b.pw=pw; b.x=x; b.y=-wgGame; b.z=zb||0; } }
+  function splashAt(x, wgGame, pw, zb, big){ if(!SPL.pts) return; if(window.__shoreWL==null){ SPL.extOn=true; SPL.extWG=wgGame; }
+    spray(x, -wgGame, Math.round(16+pw*14), pw, 0, zb||0, big);
+    const b=SPL.burst[SPL.bi++ % SPL.burst.length]; if(b){ b.t=0; b.pw=pw; b.x=x; b.y=-wgGame; b.z=zb||0; b.big=!!big; } }
   function tickSplash(){
     if(!SPL.pts || (BEACH.water===null && !SPL.extOn && window.__shoreWL==null)) return; const EXT=BEACH.water===null;
     /* the splash and the water line belong to his own pass, which is made after the world */
@@ -46888,8 +46892,8 @@ window.OAK_PARAMS = OAK_PARAMS;
     
     WAKEU.value.set(cx, 0, player.w*(0.62+0.55*FK), inW ? 1+0.6*FK : 0);
     /* the drops fly and fall back in */
-    for(const b of SPL.burst){ b.t+=dt; const k=b.t/0.55; b.sp.visible=k<1;
-      if(k<1){ const e=1-Math.pow(1-k,3), w=(26+30*b.pw)*(0.45+0.75*e);
+    for(const b of SPL.burst){ b.t+=dt; const k=b.t/(b.big?0.9:0.55); b.sp.visible=k<1;
+      if(k<1){ const e=1-Math.pow(1-k,3), w=(26+30*b.pw)*(0.45+0.75*e)*(b.big?1.8:1);
         b.sp.scale.set(w*1.5, w*(1.15-0.45*k)*(0.6+0.4*b.pw), 1); b.sp.position.set(b.x, b.y-1, (EXT ? 2 : 18)+(b.z||0)); b.sp.material.opacity=Math.min(1,(1-k)*1.7); } }
     SPL.inW=inW; SPL.wg=WG;
     { const t=FOGU.time.value; for(const q of SPL.spk){ const v=Math.max(0, Math.sin(t*q.f+q.ph)), o=Math.pow(v, q.gap);
@@ -51851,7 +51855,8 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     /* he fell into the sea off a secret spot: a splash out there as he is carried home */
     lavaPop(x, y){ try{ lavaPopFx(x, y); }catch(e){} },
     camTick(dt){ camDepth(dt); },          /* tests: step the camera's depth without drawing */
-    backSplash(x){ try{ if(SPL.pts && BEACH.water!==null){ const y=(window.__lagW!=null ? window.__lagW : BEACH.water)*TL; spray(x, y, 26, 1.2, 0, backZ()); ripple(x, backZ(), 1.3); ripple(x, backZ(), 0.8); } }catch(e){} },
+    splashAt(x,wg,pw,zb,big){ try{ splashAt(x,wg,pw,zb,big); }catch(e){} },   /* (v1196) for the Beach's shore code, which lives outside this module */
+  backSplash(x){ try{ if(SPL.pts && BEACH.water!==null){ const y=(window.__lagW!=null ? window.__lagW : BEACH.water)*TL; spray(x, y, 26, 1.2, 0, backZ()); ripple(x, backZ(), 1.3); ripple(x, backZ(), 0.8); } }catch(e){} },
     /* (v462) wading the lagoon: a kick of spray and a ring at each step, bigger when he lands */
     wadeSplash(x, pw, vx){ try{ if(SPL.pts && BEACH.water!==null){ const y=(window.__lagW!=null ? window.__lagW : BEACH.water)*TL; spray(x, y, Math.round(6+14*pw), 0.35+0.75*pw, vx||0, backZ()); ripple(x, backZ(), 0.35+0.9*pw); } }catch(e){} } };
 })();
