@@ -7774,6 +7774,7 @@ const RETRO_DOORS={
 const R8={ cv:null, g:null, img:null, ready:false, tiles:null, walkD:0, lastX:0, blinkT:2.5, prevChar:null, warpT:0 };
 function retroWarp(name){
   const idx=LEVELS.findIndex(l=>l && l.name===name); if(idx<0 || state!=="play") return false;
+  if(name==="Retro Consoles") R8.noPad=true;   /* (v1200) coming back to the room never sets a pad off */
   state="warp"; try{ sfx("portalEnter"); }catch(e){}
   const fl=document.getElementById("warpFlash"); if(fl){ fl.style.transition="opacity .5s ease-in"; fl.style.opacity="1"; }
   setTimeout(()=>{ levelIdx=idx; try{ startGame(); }catch(e){ window.__retroErr=String(e&&e.stack||e); }
@@ -8062,7 +8063,7 @@ addEventListener("keydown",(e)=>{ if(typeof rtvWant!=="function") return; const 
 function retroExitRoom(){ const L=LEVELS[levelIdx]; if(!L || !(L.pix8 || L.kart || L.retro==="64")){ rtPause(false); return; } const idx=LEVELS.findIndex(l=>l && l.name==="Retro Consoles"); if(idx<0){ rtPause(false); return; }
   const tv=!!window.__rtvOn && typeof RTV!=="undefined" && !!RTV.el;
   let ran=0; const run=()=>{ if(ran) return; ran=1; if(RGM.kind) rgmClose(); window.__rtPaused=false;
-    R8.out={ from:L.name, t0:performance.now(), tv }; levelIdx=idx; window.__rtvSkipLoad=1; try{ startGame(); }catch(e){ window.__retroErr=String(e&&e.stack||e); } window.__rtvSkipLoad=0;
+    R8.out={ from:L.name, t0:performance.now(), tv }; R8.noPad=true; levelIdx=idx; window.__rtvSkipLoad=1; try{ startGame(); }catch(e){ window.__retroErr=String(e&&e.stack||e); } window.__rtvSkipLoad=0;
     /* no portal for this arrival: he comes back out of the glass, to the floor in front of the set */
     try{ ENTRY.on=false; ENTRY.wait=false; ENTRY.open=0; ENTRY.len=0; window.__hideHero=false; }catch(e){}
     player.x=(window.__rtTvX||19)*TILE-player.w/2; player.y=15*TILE-player.h; player.preX=player.x; player.preY=player.y; player.vx=0; player.vy=0; try{ camUpdate(0,true); }catch(e){} };
@@ -8248,6 +8249,8 @@ function retroTick(dt){
   const D=RETRO_DOORS[L.name]||[], px=player.x+player.w/2, py=player.y+player.h-2;
   const land = player.grounded && R8.wasG===false && (R8.lastVy||0)>150;      /* he came down onto the floor this frame */
   let padI=0; const padOpen=(L.retro==="hub") ? rsPadsOpen() : 9;
+  /* (v1200, Eric: "returning from a retro game should never activate mario kart") just back from a game, the pads are dead until he has stood on the floor off them */
+  if(R8.noPad && player.grounded && !R8.fly){ const pc=player.x+player.w/2; if(!D.some(d=>d.tramp && pc>d.c*TILE-4 && pc<(d.c+d.w)*TILE+4)) R8.noPad=false; }
   for(const d of D){
     if(d.tramp){ const pI=padI++; if(pI>=padOpen){ if(d.padG) d.padG.visible=false; if(R8.onPad===d) R8.onPad=null; d.on=false; continue; } if(d.padG && !d.padG.visible) d.padG.visible=true;
       if(d.drop!=null){ d.drop+=dt; const tq=d.drop/0.6; if(tq<1){ d.dropY=4.5*(1-tq*tq); } else { d.dropY=0; d.bv=5.5; d.sq=1; d.drop=null; try{ sfx("bounce"); }catch(e){} } }   /* (v1158) Robo throws it down */
@@ -8264,7 +8267,7 @@ function retroTick(dt){
           d.padG.position.y=d.padY0+(Math.max(-0.02,by)+(d.dropY||0))*TILE/sy; } }   /* dropY: thrown down in a cut scene (not under his feet until it lands) */
 
       { const ty=(15-(d.top||1))*TILE, ft=player.y+player.h, lf=(R8.lastFeet==null) ? ft : R8.lastFeet;      /* (v981) the pad's own top (his controller is 0.7 of a tile thick): coming down through it springs him */
-        if(!R8.fly && !player.grounded && player.vy>60 && lf<=ty+1 && ft>=ty && px>d.c*TILE+4 && px<(d.c+d.w)*TILE-4){ player.y=ty-player.h; player.vy=0; d.sq=1; d.bv=(d.bv||0)+6.0; try{ sfx("bounce"); }catch(e){} retroFly(d); R8.lastFeet=null; return; } }
+        if(!R8.fly && !R8.noPad && !player.grounded && player.vy>60 && lf<=ty+1 && ft>=ty && px>d.c*TILE+4 && px<(d.c+d.w)*TILE-4){ player.y=ty-player.h; player.vy=0; d.sq=1; d.bv=(d.bv||0)+6.0; try{ sfx("bounce"); }catch(e){} retroFly(d); R8.lastFeet=null; return; } }
       continue; }
     if(px>d.c*TILE && px<(d.c+d.w)*TILE && py>d.r*TILE && py<(d.r+d.h)*TILE+2 && player.grounded){ retroWarp(d.dest); return; } }
   R8.wasG=player.grounded; R8.lastVy=player.vy; R8.lastFeet=player.y+player.h;
@@ -16161,7 +16164,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1199 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1200 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
