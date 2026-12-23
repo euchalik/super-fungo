@@ -6430,6 +6430,21 @@ function lvSqGrab(S){ S.st="held"; S.t=0; S.hx=null; S.hy=null; S.ld=S.ld||S.fac
 function lvAmbSet(solid){ const A=LV_PARAMS.amb, g=grids[0]; if(!A || !g) return;
   for(const k in A.hump){ const c=+k; for(let r=44; r<50; r++) if(g[r]) g[r][c] = (solid && r>=A.hump[k]) ? "#" : "."; }
   try{ const GD=C3D._gnd; if(GD && GD.b && GD.b[0]){ for(const B of GD.b[0]) if(B && B.delete) for(const k in A.hump) B.delete(+k); GD.cache && GD.cache.clear(); } }catch(e){} }
+/* (v1198, Eric: "rapid fire acorns thrown over the rakes so that you dive into the between spots ... waves of acorns? It stops as soon as
+   you're past the rake") THE RAKE VOLLEYS: while he is at the rake, waves of acorns come in fast and flat from the right, skimming
+   just over the tines' tips. Up on a tine (or hopping between) they bonk him back; down in the gaps between the tines they go over his head. */
+function lvRakeVolley(dt, P, cx, foot){
+  const R=P.rake, S=LV.sq; if(!R || !R.posts || !S) return; const V=LV.vol||(LV.vol={t:-1.2, n:0, w:0, said:false});
+  const fx=cx/TILE, ff=foot/TILE, p0=R.posts[0], p1=R.posts[R.posts.length-1];
+  const on = player.plane===0 && fx>p0-4 && fx<p1+0.6 && ff>R.top-4 && ff<=P.GR+0.2 && state==="play";
+  if(!on){ V.t=Math.min(V.t, -0.8); V.n=0; return; }
+  V.t+=dt;
+  if(V.t>=0 && V.n===0){ V.n=6+Math.min(4, V.w); V.gap=Math.max(0.12, 0.2-0.015*V.w); V.k=0; sfx("chitter"); if(!V.said){ V.said=true; S.msg=1.2; S.msgT="DUCK!"; } }
+  if(V.n>0 && V.t>=0.55){ V.k-=dt; if(V.k<=0){ V.k=V.gap; V.n--;
+      const y0=R.top-0.62-Math.random()*1.0, x0=p1+7, vx=-(10.5+Math.random()*2.5);
+      S.nuts.push({x:x0, y:y0, vx, vy:(Math.random()-0.5)*0.25, a:0, t:0, b:0, flat:true}); sfx("woosh", 0, 0.02);
+      if(V.n===0){ V.t=-(1.6+Math.random()*0.6); V.w++; } } }
+}
 function lvSquirrel(dt, P, cx, foot, rm, landed){
   const Q=P.squirrel, S=LV.sq; if(!Q) return; S.t+=dt; S.cut=Math.max(0, S.cut-dt); S.cutK += ((S.cut>0?1:0)-S.cutK)*Math.min(1, dt*(S.cut>0?2.5:2)); if(S.title>0) S.title+=dt;
   S.shake=Math.max(0, S.shake-dt); S.hint=Math.max(0, S.hint-dt); S.msg=Math.max(0, S.msg-dt);
@@ -6501,11 +6516,12 @@ function lvSquirrel(dt, P, cx, foot, rm, landed){
     if(S.t>=0.8){ S.thrown=false; S.st="chase"; S.t=Math.max(S.t, 1.0); S.throwCD=2.4-0.3*(S.rage||0); } }
   /* (v729) its acorns in flight: they fall, bounce once off the floor, and bonk him if they hit (he's knocked silly a moment) */
   if(S.nuts && S.nuts.length){ const g0=grids[0], w=player.w/TILE, h=player.h/TILE;
-    for(const n of S.nuts){ n.t+=dt; n.vy+=26*dt; n.x+=n.vx*dt; n.y+=n.vy*dt; n.a+=dt*14;
+    for(const n of S.nuts){ n.t+=dt; n.vy+=(n.flat?0.6:26)*dt; n.x+=n.vx*dt; n.y+=n.vy*dt; n.a+=dt*14;
       const r=Math.floor(n.y), c=Math.floor(n.x); if(n.vy>0 && g0[r] && g0[r][c]==="#"){ n.y=r; n.vy*=-0.35; n.vx*=0.5; n.b++; if(n.b===1) sfx("rexStomp", 0, 0.03); }
       const qx=Math.max(fx-w/2, Math.min(n.x, fx+w/2)), qy=Math.max(ff-h, Math.min(n.y, ff));
-      if(!n.hit && !S.fly && Math.hypot(qx-n.x, qy-n.y)<0.28){ n.hit=true; n.vy=-6; n.vx=-n.vx*0.4; S.stun=0.7; squashKick(9); sfx("boing"); sfx("chitter"); S.msg=1.0; S.msgT="BONK!"; } }
-    S.nuts=S.nuts.filter(n=>n.t<2.2 && n.b<3); }
+      if(!n.hit && !S.fly && Math.hypot(qx-n.x, qy-n.y)<0.3){ n.hit=true; n.vy=-6; n.vx=-n.vx*0.4; S.stun=0.7; squashKick(9); sfx("boing"); sfx("chitter"); S.msg=1.0; S.msgT="BONK!";
+        if(n.flat){ n.flat=false; S.stun=0; player.vx=-300; player.vy=Math.min(player.vy,-280); player.grounded=false; } } }   /* (v1198) a volley acorn knocks him back off the tines */
+    S.nuts=S.nuts.filter(n=>n.t<(n.flat?3.0:2.2) && n.b<3); }
   if(S.stun>0){ S.stun=Math.max(0, S.stun-dt); player.vx*=0.15; }
   if(S.amb>0) S.amb+=dt;
   if(S.ambPend){ const A=P.amb, c=Math.floor(fx); if(!(c>=A.c0-1 && c<=A.c1+1)){ S.ambPend=false; lvAmbSet(true); } }
@@ -6876,7 +6892,7 @@ function lvCamHook(){ if(window.__camFocus && window.__camFocus.__lv) return; co
         if(S.t>T.back && clear){ S.st="up"; S.t=0; lvTrapSet(true); } } }
     /* ---------- THE SQUIRREL: on its hoard; it bolts when he drops in, and comes back when he has gone ---------- */
     lvSneak(dt, P, cx, foot); lvFinale(dt, cx);
-    lvSquirrel(dt, P, cx, foot, rm, landed);
+    lvSquirrel(dt, P, cx, foot, rm, landed); lvRakeVolley(dt, P, cx, foot);
     /* ---------- the leaves underfoot: soft, crunchy ---------- */
     const onLeaves = ground && !LV.mush.some(M=>rf===M.cap && c>=M.c0-1 && c<=M.c1+1) && ((sr!==undefined && sr<P.GR) || (c>=P.inX[0]-8 && c<=P.inX[1]+8));
     if(landed && LV.landV>250){ sfx("crunch", 0, 0.05); if(onLeaves){ squashKick(-6); LV.fx.push({k:"leaves", x:cx, y:foot, t:0, n:4+Math.min(6, LV.landV/120|0)}); } }
@@ -16145,7 +16161,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1197 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1198 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
