@@ -228,32 +228,72 @@ for k in range(2):
         o_.location = (sx, -0.07, FB - 0.01); bpy.context.view_layer.update()
         for f in o_.data.polygons: G['green'].faces.new([G['green'].verts.new(o_.matrix_world @ o_.data.vertices[v].co) for v in f.vertices])
         bpy.data.objects.remove(o_)
-    box(G['path'], door_x - 0.07, door_x + 0.07, -0.65, -PD - 0.1, -0.055, -0.045)
+    box(G['path'], door_x - 0.07, door_x + 0.07, -0.69, -PD - 0.1, 0.038, 0.044)   # on the bank's top
     lx = door_x + [0.30, -0.30][k]
-    box(G['lamp'], lx - 0.008, lx + 0.008, -0.55, -0.534, -0.06, 0.32); box(G['lamp'], lx - 0.03, lx + 0.03, -0.572, -0.512, 0.32, 0.385)
+    box(G['lamp'], lx - 0.008, lx + 0.008, -0.55, -0.534, 0.0, 0.32); box(G['lamp'], lx - 0.03, lx + 0.03, -0.572, -0.512, 0.32, 0.385)
     prism(G['lamp'], [(lx - 0.036, 0.385), (lx + 0.036, 0.385), (lx, 0.42)], -0.578, -0.506)
     # --- the snow banked round it
     prism(G['snow'], [(-W_/2 - 0.5, -0.06), (W_/2 + 0.5, -0.06), (W_/2 + 0.2, 0.04), (-W_/2 - 0.2, 0.04)], -0.7, D_ + 0.2)
-    # --- colour each group, join into one body
-    cols = dict(wall=C['wall'], trim=C['trim'], shut=C['shut'], door=C['door'], roof=C['roof'], snow=SNOW, stone=STONE, brick=BRICK, green=GREEN, red=RED, path=(0.46, 0.55, 0.66), lamp=(0.08, 0.08, 0.09))
-    objs = []
+    # --- (v1204, Eric: "They look vector" / "no twilight magic moonlight ... no level of detail on the lights out of the house")
+    # each part gets its own material (painted wood / snow / brick / fieldstone / evergreen, textured in the game), its hard edges
+    # bevelled so they catch the light, and then the whole house is lit in its colours: shade where it is shut in (rays against the
+    # whole house), the moon from high on the left (cool, bright on the snow that faces it), and the warm light of every window
+    # spilling onto the sills, the porch, the snow in front and the walls beside it.
+    MATOF = dict(wall='wn_house', trim='wn_house', shut='wn_house', door='wn_house', roof='wn_house', red='wn_house', lamp='wn_house',
+                 snow='wn_hsnow', path='wn_hsnow', brick='wn_hbrick', stone='wn_hstone', green='wn_hgreen')
+    UVS = dict(wn_house=0.25, wn_hsnow=0.35, wn_hbrick=0.18, wn_hstone=0.22, wn_hgreen=0.15)
+    cols = dict(wall=C['wall'], trim=C['trim'], shut=C['shut'], door=C['door'], roof=C['roof'], snow=SNOW, stone=(1.0, 1.0, 1.0), brick=(1.0, 1.0, 1.0), green=GREEN, red=RED, path=(0.62, 0.70, 0.80), lamp=(0.10, 0.10, 0.11))
+    objs = {}
     for n, bm in G.items():
         if not bm.verts: continue
         if n == 'snow': bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if e.calc_length() > 0.03], cuts=5, use_grid_fill=True)
+        if n in ('trim', 'roof', 'shut', 'door', 'stone', 'brick', 'lamp'):
+            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+            try: bmesh.ops.bevel(bm, geom=[e for e in bm.edges if e.is_manifold and e.calc_face_angle(0) > 0.6], offset=0.0022, segments=2, profile=0.5, affect='EDGES', clamp_overlap=True)
+            except Exception as ex_: print('bevel', n, ex_)
         o_ = mesh_obj('h%d_%s' % (k, n), bm); o_.data.transform(Matrix.Translation((ox, 0, 0))); c_ = cols[n]
-        if n == 'brick':
-            f_ = lambda i, v, nn, c_=c_: tuple(c*(0.80 + 0.35*((int((v.z)*120) % 2)*0.3 + fbm(v*60, 2)*0.4)) for c in c_)
-        elif n == 'stone':
-            f_ = lambda i, v, nn, c_=c_: tuple(c*(0.75 + 0.45*fbm(v*45, 2)) for c in c_)
-        elif n == 'green':
+        if n == 'green':
             f_ = lambda i, v, nn, c_=c_: tuple((c + (SNOW[q] - c)*max(0, min(1, (nn.z - 0.45)/0.3)))*(0.8 + 0.3*fbm(v*80, 2)) for q, c in enumerate(c_))
         elif n == 'wall':
-            f_ = lambda i, v, nn, c_=c_: tuple(c*(0.84 + 0.20*fbm(v*20, 2))*(0.80 if nn.z < -0.5 else 1.0) for c in c_)
+            f_ = lambda i, v, nn, c_=c_: tuple(c*(0.88 + 0.14*fbm(v*20, 2)) for c in c_)
         else:
-            f_ = lambda i, v, nn, c_=c_: tuple(c*(0.90 + 0.14*fbm(v*30, 2)) for c in c_)
-        finish(o_, 'wn_house@%d' % k, f_, sharp=30, ao=False, lump=(0.006 if n == 'snow' else 0.0), lf=14.0, keep=(lambda co: co.z < -0.03) if n == 'snow' else None); objs.append(o_)
-    for o_ in objs[1:]: PARTS.remove(o_)
-    join(objs, 'house%d' % k)
+            f_ = lambda i, v, nn, c_=c_: tuple(c*(0.92 + 0.12*fbm(v*30, 2)) for c in c_)
+        mn = MATOF[n]
+        finish(o_, '%s@%d' % (mn, k), f_, sharp=30, ao=False, uvs=UVS[mn], lump=(0.006 if n == 'snow' else 0.0), lf=14.0, keep=(lambda co: co.z < -0.03) if n == 'snow' else None)
+        objs.setdefault(mn, []).append(o_)
+    bodies = []
+    for mn, L in objs.items():
+        for o_ in L[1:]: PARTS.remove(o_)
+        bodies.append(join(L, '%s%d' % (mn, k)) if len(L) > 1 else L[0])
+    # the light, over the whole house
+    allV = []; allF = []
+    for o_ in bodies:
+        base_ = len(allV); allV += [tuple(v.co) for v in o_.data.vertices]; allF += [tuple(base_ + i for i in p.vertices) for p in o_.data.polygons]
+    bvh = BVHTree.FromPolygons(allV, allF); rr = random.Random(9); dirs = [Vector((rr.gauss(0, 1), rr.gauss(0, 1), rr.gauss(0, 1))).normalized() for _ in range(14)]
+    MOON = Vector((-0.45, -0.55, 0.70)).normalized(); WARM = Vector((1.0, 0.62, 0.30))
+    lights_w = [(Vector((ox + wxx, yy - 0.01, wz + wh*0.5)), 0.10 + ww*0.9) for (wxx, wz, ww, wh, yy) in panes] + [(Vector((ox + lx, -0.574, 0.355)), 0.16)]
+    for o_ in bodies:
+        me = o_.data; ca = me.color_attributes['Col']; me.calc_normals_split() if hasattr(me, 'calc_normals_split') else None
+        cols_ = np.array([c.color[:] for c in ca.data])
+        for i, v in enumerate(me.vertices):
+            p = v.co; nn = v.normal; hit = 0; cnt = 0
+            for d in dirs:
+                if d.dot(nn) < 0.15: continue
+                cnt += 1
+                if bvh.ray_cast(p + nn*0.0015, d, 0.10)[0] is not None: hit += 1
+            ao = 1 - 0.62*(hit/max(1, cnt))
+            moon = 0.62 + 0.55*max(0.0, nn.dot(MOON))
+            if bvh.ray_cast(p + nn*0.002, MOON, 1.5)[0] is not None: moon = 0.62 + 0.12*max(0.0, nn.dot(MOON))     # in the moon's shadow
+            warm = 0.0
+            for (lp, r) in lights_w:
+                dv = p - lp; d2 = dv.length
+                if d2 < r*2.5 and dv.y < 0.02:
+                    t = max(0.0, 1 - d2/(r*2.5)); warm += t*t*1.4*max(0.15, -nn.dot(dv.normalized()) if d2 > 1e-4 else 1)
+            warm = min(1.4, warm)
+            c = cols_[i]; cool = np.array([0.86, 0.93, 1.10])
+            rgb = c[:3]*ao*moon*cool + np.array(WARM)*warm*0.55*ao
+            cols_[i, :3] = np.clip(rgb, 0, 1.6)
+        ca.data.foreach_set('color', cols_.ravel())
     # --- the panes (lit), mapped 0..1 per pane for the game's muntin shader; the lamp's glass too
     bm = bmesh.new()
     for (wxx, wz, ww, wh, yy) in panes: quad(bm, [(wxx - ww/2, yy, wz), (wxx + ww/2, yy, wz), (wxx + ww/2, yy, wz + wh), (wxx - ww/2, yy, wz + wh)])
@@ -270,7 +310,7 @@ for k in range(2):
     run((-W_/2 - OV, -OV - 0.02, WH - 0.03), (W_/2 + OV, -OV - 0.02, WH - 0.03), int(W_*26))
     run((wx - WW/2 - OV, -WD - OV - 0.02, WH + 0.03 - OV*0.5), (wx, -WD - OV - 0.02, WH + 0.04 + WRH), 14); run((wx, -WD - OV - 0.02, WH + 0.04 + WRH), (wx + WW/2 + OV, -WD - OV - 0.02, WH + 0.03 - OV*0.5), 14)
     nwarm = len(pts); run((px0 - 0.03, -PD - 0.05, PH - 0.01), (px1 + 0.03, -PD - 0.05, PH - 0.01), 12)
-    EX['houses'].append(dict(k=k, ox=ox, w=W_, warm=nwarm, lights=pts))
+    EX['houses'].append(dict(k=k, ox=ox, w=W_, warm=nwarm, lights=pts, wins=[[round(wxx,4), round(yy,4), round(wz,4), round(ww,4), round(wh,4)] for (wxx, wz, ww, wh, yy) in panes], lamp=[round(lx,4), -0.574, 0.355], chim=[round(cx_,4), round(D_*0.535,4), round(WH + RH + 0.19,4)]))
 json.dump(EX, open(os.path.join(OUT, 'far_extras.json'), 'w'), separators=(',', ':'))
 export('far')
 preview(os.path.join(OUT, 'far_preview.png'), [(49.6, -2.6, 0.75, 80, -14), (56.3, -2.9, 0.75, 80, 14)], res=(700, 520))

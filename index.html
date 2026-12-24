@@ -16203,7 +16203,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1203 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1204 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -42431,20 +42431,26 @@ void main(){
         K.grp.add(pv); return { pv, tg, snow, mat, n:Kd.bulbs.length, on:0, a:[0,0,0], sk:1 }; }); }
     /* ---------- the street far behind: pines wound with lights, houses, each standing on the snow back there ---------- */
     { const FX_=ex("wn_far"), TXE=ex("wn_terrain"), bgH=TXE.bgH||[];
-      const fm=base({uvtex:false, bump:0.4, fogk:0.0042, fog0:14}), hm=base({uvtex:false, bump:0.3, fogk:0.0042, fog0:14});
+      const fm=base({uvtex:false, bump:0.4, fogk:0.0042, fog0:14}), hm=base({uvtex:true, tex:H.tx("wn_tx_hwood"), bump:1.1, fogk:0.0042, fog0:14});
+      /* (v1204, Eric: "They look vector" / "no twilight magic moonlight ray casting or some level of detail on the lights out of the house")
+         the houses' own materials: painted wood, snow, brick, fieldstone, evergreen; their colours carry the moon, the shade and the windows' spill */
+      const hSnow=base({uvtex:true, tex:H.tx("wn_tx_snow"), bump:1.4, sheen:0.25, fogk:0.0042, fog0:14}), hBrick=base({uvtex:true, tex:H.tx("wn_tx_hbrick"), bump:1.6, fogk:0.0042, fog0:14}),
+            hStone=base({uvtex:true, tex:H.tx("wn_tx_hstone"), bump:2.0, fogk:0.0042, fog0:14}), hGreen=base({uvtex:true, tex:H.tx("ob_tx_moss"), bump:1.4, fogk:0.0042, fog0:14});
       const winM=new T3.ShaderMaterial({ uniforms:{ uK:{value:1}, uFogLo:FOGU.lo }, vertexShader:"attribute vec2 auv; varying vec3 vW; varying vec2 vU; void main(){ vU=auv; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }",
         fragmentShader:"precision highp float; varying vec3 vW; varying vec2 vU; uniform float uK; uniform vec3 uFogLo; void main(){ float d=length(cameraPosition-vW); vec2 q=abs(fract(vU*vec2(2.0,2.0))-0.5); float bar=smoothstep(0.42, 0.47, max(q.x, q.y)); float edge=smoothstep(0.0, 0.06, min(min(vU.x, 1.0-vU.x), min(vU.y, 1.0-vU.y))); vec3 c=mix(vec3(1.0,0.50,0.16), vec3(1.0,0.80,0.46), smoothstep(0.0, 1.0, vU.y))*(0.55+0.35*edge)*(1.0-0.75*bar)*uK; gl_FragColor=vec4(mix(c, uFogLo, 0.25*(1.0-exp(-d*0.00012))), 1.0); }" });
-      const mats={ default:fm }; for(let k=0;k<3;k++) mats["wn_fpine@"+k]=fm; for(let k=0;k<2;k++){ mats["wn_house@"+k]=hm; mats["wn_window@"+k]=winM; }
+      const mats={ default:fm }; for(let k=0;k<3;k++) mats["wn_fpine@"+k]=fm; for(let k=0;k<2;k++){ mats["wn_house@"+k]=hm; mats["wn_window@"+k]=winM; mats["wn_hsnow@"+k]=hSnow; mats["wn_hbrick@"+k]=hBrick; mats["wn_hstone@"+k]=hStone; mats["wn_hgreen@"+k]=hGreen; }
       const g=xmModel("wn_far", mats), geo={}; if(g) for(const m of g.children) geo[m.userData.mat]=m;
       let sd=991; const rnd=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
       P.bg.forEach((B,i)=>{ const gy=(bgH[i]==null ? 0 : bgH[i])-P.G, pv=new T3.Group(); pv.userData.noGround=true; pv.position.set(B.x*TL, (gy-0.3)*TL, -B.d*TL); pv.scale.setScalar(B.h); K.grp.add(pv);
         const key="bg:"+i, isP=B.k==="pine", src=isP ? (FX_.pines||[])[B.v] : (FX_.houses||[])[B.v]; if(!src) return;
-        for(const nm of (isP ? ["wn_fpine@"+B.v] : ["wn_house@"+B.v, "wn_window@"+B.v])){ const s_=geo[nm]; if(!s_) continue; const m=new T3.Mesh(s_.geometry, s_.material); m.userData.noGround=true; m.frustumCulled=true; m.scale.setScalar(TL); m.position.set(-src.ox*TL, 0, 0); pv.add(m); }
+        for(const nm of (isP ? ["wn_fpine@"+B.v] : ["wn_house@"+B.v, "wn_window@"+B.v, "wn_hsnow@"+B.v, "wn_hbrick@"+B.v, "wn_hstone@"+B.v, "wn_hgreen@"+B.v])){ const s_=geo[nm]; if(!s_) continue; const m=new T3.Mesh(s_.geometry, s_.material); m.userData.noGround=true; m.frustumCulled=true; m.scale.setScalar(TL); m.position.set(-src.ox*TL, 0, 0); pv.add(m); }
         if(isP) pv.rotation.z=(rnd()-0.5)*0.07;
         const sz=(0.20+B.d*0.0075)*(isP ? 1 : 0.9);
         src.lights.forEach((q,j)=>{ let c = isP ? (B.c==="white" ? WN_COL.white : B.c==="ice" ? (rnd()<0.6 ? WN_COL.ice : WN_COL.white) : (rnd()<0.74 ? WN_COL.teal : WN_COL.white)) : (B.v===1 && j>=46 ? WN_COL.warm : (j%3===0 ? WN_COL.white : WN_COL.teal));
           addLight(key, B.x+q[0]*B.h, gy-0.3+q[2]*B.h, -B.d-q[1]*B.h+0.3, sz*(0.8+0.5*rnd()), c, 1); });
-        K.bg.push({ key, x:B.x, d:B.d, lit:false }); }); }
+        if(!isP) try{ wnHouseGlow(K, B, src, gy); }catch(e){ window.__wnErr=String(e)+(e.stack||'').slice(0,300); }
+        K.bg.push({ key, x:B.x, d:B.d, lit:false }); });
+      wnMoonBeams(K); }
     /* ---------- the batch of lights ---------- */
     { const N=LQ.length, g=new T3.BufferGeometry(), Pp=new Float32Array(N*12), C=new Float32Array(N*8), S=new Float32Array(N*8), Cc=new Float32Array(N*12), Tm=new Float32Array(N*8), I=new (N*4>65535 ? Uint32Array : Uint16Array)(N*6);
       for(let i=0;i<N;i++){ const q=LQ[i], c=[[-1,-1],[1,-1],[1,1],[-1,1]]; for(let k=0;k<4;k++){ const o=i*4+k; Pp[o*3]=q[0]*TL; Pp[o*3+1]=q[1]*TL; Pp[o*3+2]=q[2]*TL; C[o*2]=c[k][0]; C[o*2+1]=c[k][1]; S[o*2]=q[3]*TL; S[o*2+1]=q[7]; Cc[o*3]=q[4]; Cc[o*3+1]=q[5]; Cc[o*3+2]=q[6]; Tm[o*2]=1e9; Tm[o*2+1]=(i*0.61803)%1; }
@@ -42466,7 +42472,39 @@ void main(){
      rising note (its "spore" run, climbing while they keep coming); a whole tree or bough lit: its "letter" */
   function wnBulbSfx(K){ if(K.t-(K.chT==null ? -9 : K.chT)>1.6) K.chain=0; K.chT=K.t; try{ sfx("spore", K.chain||0); }catch(e){} K.chain=(K.chain||0)+1; }
   function wnLitSfx(){ try{ sfx("letter"); }catch(e){} }
+  /* (v1204) THE HOUSES' LIGHT: each lit window throws a warm glow, a soft shaft down to the snow and a pool of light on it; the lamp
+     post its halo and pool; smoke curls up from every chimney, moonlit. And the moon's rays slant down through the air over the street. */
+  let WN_GRAD=null;
+  function wnGrad(){ if(WN_GRAD) return WN_GRAD; const c=document.createElement("canvas"); c.width=c.height=128; const g=c.getContext("2d");
+    const r=g.createRadialGradient(64,64,0,64,64,64); r.addColorStop(0,"rgba(255,255,255,1)"); r.addColorStop(0.45,"rgba(255,255,255,0.45)"); r.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=r; g.fillRect(0,0,128,128);
+    const s=document.createElement("canvas"); s.width=64; s.height=128; const h=s.getContext("2d"); const lg=h.createLinearGradient(0,0,0,128); lg.addColorStop(0,"rgba(255,255,255,0.9)"); lg.addColorStop(1,"rgba(255,255,255,0)"); h.fillStyle=lg; h.fillRect(0,0,64,128);
+    const im=h.getImageData(0,0,64,128); for(let y=0;y<128;y++) for(let x=0;x<64;x++){ const e=Math.sin(Math.PI*x/63); im.data[(y*64+x)*4+3]*=e*e; } h.putImageData(im,0,0);
+    WN_GRAD={ rad:new T3.CanvasTexture(c), shaft:new T3.CanvasTexture(s) }; return WN_GRAD; }
+  function wnAddQuad(K, P4, tex, col, op){ const g=new T3.BufferGeometry(); g.setAttribute("position", new T3.BufferAttribute(new Float32Array(P4.flat()),3)); g.setAttribute("uv", new T3.BufferAttribute(new Float32Array([0,0,1,0,1,1,0,1]),2)); g.setIndex([0,1,2,0,2,3]);
+    const m=new T3.Mesh(g, new T3.MeshBasicMaterial({map:tex, color:col, transparent:true, opacity:op, depthWrite:false, blending:T3.AdditiveBlending, side:T3.DoubleSide, fog:false})); m.userData.noGround=true; m.frustumCulled=false; m.renderOrder=30; K.grp.add(m); return m; }
+  function wnHouseGlow(K, B, src, gy){ window.__wnK=K; const GR=wnGrad(), h=B.h, W=(q)=>[(B.x+q[0]*h)*TL, (gy-0.3+q[2]*h)*TL, -(B.d+q[1]*h)*TL], warm=0xffa457;
+    K.hglow=K.hglow||[]; K.smoke=K.smoke||[];
+    for(const w of (src.wins||[])){ const [x,y,z,ww,wh]=w, c=W([x, y-0.16, z+wh*0.5]);   /* a little out in front of the wall, so the wall doesn't cut it */
+      if(K.glowS){ const s=K.glowS(warm, (ww+0.08)*h*2.6*TL); s.position.set(c[0],c[1],c[2]); s.material.opacity=0.9; s.material.fog=false; s.renderOrder=31; K.grp.add(s); K.hglow.push({s, base:0.9, ph:Math.random()*6}); }
+      if(z<0.3){ /* the shaft down to the snow, and the pool on it (ground floor windows) */
+        const a=W([x-ww*0.55, y-0.012, z+wh]), b=W([x+ww*0.55, y-0.012, z+wh]), b2=W([x+ww*1.2, y-0.42, 0.05]), a2=W([x-ww*1.2, y-0.42, 0.05]);
+        K.hglow.push({s:wnAddQuad(K, [a,b,b2,a2], GR.shaft, warm, 0.34), base:0.34, ph:Math.random()*6});
+        const p0=W([x-ww*1.6, y-0.05, 0.047]), p1=W([x+ww*1.6, y-0.05, 0.047]), p2=W([x+ww*1.6, y-0.62, 0.047]), p3=W([x-ww*1.6, y-0.62, 0.047]);   /* on the snow banked round the house */
+        K.hglow.push({s:wnAddQuad(K, [p0,p1,p2,p3], GR.rad, warm, 0.85), base:0.85, ph:Math.random()*6}); } }
+    if(src.lamp){ const [x,y,z]=src.lamp, c=W([x, y-0.08, z]);
+      if(K.glowS){ const s=K.glowS(0xffc070, 0.55*h*TL); s.position.set(c[0],c[1],c[2]); s.material.opacity=0.8; s.material.fog=false; s.renderOrder=31; K.grp.add(s); K.hglow.push({s, base:0.8, ph:Math.random()*6}); }
+      const q=[[x-0.22, y+0.2, 0.047],[x+0.22, y+0.2, 0.047],[x+0.22, y-0.22, 0.047],[x-0.22, y-0.22, 0.047]].map(W); K.hglow.push({s:wnAddQuad(K, q, GR.rad, 0xffb060, 0.5), base:0.5, ph:Math.random()*6}); }
+    if(src.chim){ const c=W(src.chim); for(let i=0;i<7;i++){ const sp=new T3.Sprite(new T3.SpriteMaterial({map:GR.rad, color:0xb8c8dc, transparent:true, depthWrite:false, opacity:0, fog:false})); sp.userData.noGround=true; sp.renderOrder=29; K.grp.add(sp); K.smoke.push({sp, c, t:i/7*6, h}); } } }
+  function wnMoonBeams(K){ const GR=wnGrad(); K.beams=[];
+    for(let i=0;i<6;i++){ const x0=20+i*58+Math.random()*30, d=70+Math.random()*50, top=40, wd=10+Math.random()*12, sl=36;
+      const q=[[x0-wd*0.3, top, -d],[x0+wd*0.3, top, -d],[x0+sl+wd, -44, -d],[x0+sl-wd, -44, -d]].map(p=>[p[0]*TL, p[1]*TL, p[2]*TL]);
+      const m=wnAddQuad(K, q, GR.shaft, 0x9cc8ff, 0.05); m.renderOrder=28; K.beams.push({m, base:0.07+0.05*Math.random(), ph:Math.random()*6}); } }
+  function wnTickHouses(K, t, dt, clear){
+    for(const g of (K.hglow||[])) g.s.material.opacity=g.base*(0.88+0.12*Math.sin(t*1.7+g.ph)*Math.sin(t*0.7+g.ph*2.0));
+    for(const S of (K.smoke||[])){ S.t+=dt; const u=(S.t%6)/6, h=S.h; S.sp.position.set(S.c[0]+(Math.sin(S.t*0.6)*0.05+u*0.25)*h*TL, S.c[1]+u*0.75*h*TL, S.c[2]); const sc=(0.06+u*0.30)*h*TL; S.sp.scale.set(sc,sc,1); S.sp.material.opacity=0.30*Math.sin(Math.PI*u)*(1-u*0.5); }
+    for(const b of (K.beams||[])) b.m.material.opacity=b.base*(0.5+0.8*(clear==null?0.5:clear))*(0.75+0.25*Math.sin(t*0.23+b.ph)); }
   function wnTickWorld(K, P, O, t, dt, E){
+    try{ wnTickHouses(K, K.t, dt, E && E.clear); }catch(e){}
     const now=K.t;
     /* ---------- the street far behind lights up ahead of him; the first of it is on when he arrives ---------- */
     { const mx=Math.max(O.maxX||0, 24), fin=(O.finale||0)>0;
