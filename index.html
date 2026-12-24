@@ -14926,7 +14926,46 @@ function bdMake(k, mat, T, cv){ T=T||window.__T3; const R=bdData(k); if(!R || !T
   g.setAttribute("position", new T.BufferAttribute(new Float32Array(R.pos),3)); g.setAttribute("normal", new T.BufferAttribute(new Float32Array(R.nrm),3));
   g.setAttribute("acol", new T.BufferAttribute(C,3)); g.setAttribute("aao", new T.BufferAttribute(A,1));
   const uv=new T.BufferAttribute(new Float32Array(n*2),2); g.setAttribute("auv",uv); g.setAttribute("uv",uv); g.setIndex(new T.BufferAttribute(R.idx,1));
-  const m=new T.Mesh(g, mat); m.frustumCulled=false; m.scale.setScalar(TILE); return { m, R, M:new Float32Array(R.nb*16) }; }   /* (v1052) frog and hedgehog are built at half size in Blender (Eric: "the frog is 2X too loarge" / "same with the hedgehog") */
+  const m=new T.Mesh(g, mat); m.frustumCulled=false; m.scale.setScalar(TILE); const o={ m, R, M:new Float32Array(R.nb*16) }; try{ bdHatAttach(o, k, cv, T); }catch(e){} return o; }   /* (v1052) frog and hedgehog are built at half size in Blender (Eric: "the frog is 2X too loarge" / "same with the hedgehog") */
+/* (v1202, Eric: "In snow and Christmas level give snails and frogs and porcupines different holiday hats" / "Not just Santa hats
+   multiple types of colorful etc") HOLIDAY HATS in Snowfall and Christmas Eve: five styles made in Blender (tools/hats/hats2.py ->
+   models/bd_hats.json): Santa hat, elf hat, knit beanie, reindeer antlers (+ a red nose on a porcupine), gift bow. Each critter
+   gets a style and a palette from its spot (the same each time). The hat rides its head bone (snails: the back of the shell),
+   skinned with the critter each frame. */
+const BDH={ data:null, req:false, pend:[] };
+const BDH_PLACE={ snail:{ bone:"shell", o:[-0.14,0.765,0], tz:0.10, s:1.0 }, frog:{ bone:"DEF-spine.010", o:[0.245,0.612,0], tz:-0.22, s:0.9 }, hedge:{ bone:"DEF-spine.010", o:[0.31,0.70,0], tz:-0.30, s:0.9 } };
+const BDH_TYPES=["santa","elf","beanie","antlers","bow"], BDH_YAW={ antlers:0.5, bow:Math.PI/2 };
+const W_=[0.97,0.96,0.94], GD=[1.0,0.80,0.25];
+const BDH_PAL={
+  santa:[[[0.82,0.07,0.08],W_,W_],[[0.10,0.52,0.24],W_,W_],[[0.16,0.36,0.86],W_,W_],[[0.58,0.18,0.70],W_,W_],[[0.98,0.40,0.62],W_,W_],[[0.08,0.62,0.64],W_,W_]],
+  elf:[[[0.10,0.55,0.20],W_,GD,[0.86,0.10,0.10]],[[0.86,0.12,0.12],W_,GD,[0.10,0.55,0.20]],[[0.55,0.18,0.68],W_,GD,[1.0,0.78,0.12]],[[0.08,0.60,0.66],W_,GD,[0.98,0.42,0.62]],[[1.0,0.55,0.10],W_,GD,[0.16,0.36,0.86]]],
+  beanie:[[[0.86,0.12,0.12],[0.86,0.12,0.12],W_,W_,W_],[[0.10,0.60,0.66],[0.98,0.80,0.15],[0.98,0.45,0.62],W_,[0.98,0.80,0.15]],[[0.55,0.20,0.70],[0.98,0.45,0.62],W_,W_,[0.98,0.45,0.62]],
+          [[0.16,0.36,0.86],W_,[0.98,0.80,0.15],W_,W_],[[1.0,0.52,0.10],[1.0,0.90,0.70],[0.86,0.12,0.12],W_,[1.0,0.90,0.70]],[[0.12,0.52,0.24],[0.86,0.12,0.12],W_,W_,[0.86,0.12,0.12]]],
+  antlers:[[[0.56,0.37,0.21],W_,[0.92,0.08,0.08],[0.84,0.10,0.12]],[[0.62,0.42,0.24],W_,[0.92,0.08,0.08],[0.12,0.55,0.26]],[[0.50,0.32,0.18],W_,[0.92,0.08,0.08],[0.98,0.78,0.15]]],
+  bow:[[[0.90,0.10,0.15],0,0,[0.72,0.06,0.10]],[[0.98,0.78,0.15],0,0,[0.86,0.60,0.08]],[[0.16,0.40,0.90],0,0,[0.10,0.28,0.70]],[[0.98,0.45,0.66],0,0,[0.86,0.28,0.50]],[[0.10,0.62,0.34],0,0,[0.06,0.45,0.24]],[[0.62,0.24,0.80],0,0,[0.45,0.14,0.62]]] };
+function bdHatOn(){ const th=(LEVELS[levelIdx]||{}).theme; return th==="snow" || th==="xmas"; }
+function bdHatPiece(T, d, P, yaw, pal, bi){ const n=d.n, R=new Float32Array(n*3), RN=new Float32Array(n*3), C=new Float32Array(n*3), A=new Float32Array(n).fill(1);
+  const cz=Math.cos(P.tz), sz=Math.sin(P.tz), cy=Math.cos(yaw), sy=Math.sin(yaw), s=P.s;
+  for(let i=0;i<n;i++){ for(const [src,dst,sc,off] of [[d.pos,R,s,1],[d.nrm,RN,1,0]]){ let x=src[i*3]*sc, y=src[i*3+1]*sc, z=src[i*3+2]*sc;
+      const x1=x*cy+z*sy, z1=-x*sy+z*cy; const x2=x1*cz-y*sz, y2=x1*sz+y*cz;
+      dst[i*3]=x2+(off?P.o[0]:0); dst[i*3+1]=y2+(off?P.o[1]:0); dst[i*3+2]=z1+(off?P.o[2]:0); }
+    const c=pal[d.reg[i]] || pal[0], k=d.sh[i]; C[i*3]=c[0]*k; C[i*3+1]=c[1]*k; C[i*3+2]=c[2]*k; }
+  const g=new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(R),3)); g.setAttribute("normal", new T.BufferAttribute(new Float32Array(RN),3));
+  g.setAttribute("acol", new T.BufferAttribute(C,3)); g.setAttribute("aao", new T.BufferAttribute(A,1)); const uv=new T.BufferAttribute(new Float32Array(n*2),2); g.setAttribute("auv",uv); g.setAttribute("uv",uv);
+  g.setIndex(new T.BufferAttribute(new Uint16Array(d.idx),1)); return { g, R, RN, bi }; }
+function bdHatBuild(o){ const D=BDH.data, T=o.T, k=o.hk, P=BDH_PLACE[k]; if(!D || !P) return; const j=(window.__models["bd_"+k]||{}).rig; if(!j) return;
+  const bix=(nm)=>Math.max(0, j.bones.indexOf(nm)), cv=o.hcv>>>0, ty=BDH_TYPES[(cv>>3)%BDH_TYPES.length], pals=BDH_PAL[ty], pal=pals[cv%pals.length].map(c=>c||pals[cv%pals.length][0]);
+  const parts=[bdHatPiece(T, D[ty], P, BDH_YAW[ty]||0, pal, bix(P.bone))];
+  if(ty==="antlers" && k==="hedge" && D.nose) parts.push(bdHatPiece(T, D.nose, { o:[0.49,0.345,0], tz:0, s:1 }, 0, [[0.92,0.08,0.08],[0.92,0.08,0.08],[0.92,0.08,0.08]], bix("DEF-spine.011")));
+  o.hat=parts; for(const q of parts){ q.m=new T.Mesh(q.g, window.__bdHatMat || o.m.material); q.m.frustumCulled=false; o.m.add(q.m); } }
+function bdHatAttach(o, k, cv, T){ if(!bdHatOn() || !BDH_PLACE[k]) return; o.hk=k; o.hcv=cv||0; o.T=T;
+  if(BDH.data){ bdHatBuild(o); return; } BDH.pend.push(o);
+  if(!BDH.req){ BDH.req=true; fetch("models/bd_hats.json?v=1202").then(r=>r.json()).then(d=>{ BDH.data=d; for(const q of BDH.pend.splice(0)) try{ bdHatBuild(q); }catch(e){} }).catch(()=>{ BDH.req=false; }); } }
+function bdHatPose(o){ const M=o.M; for(const q of o.hat){ const b=q.bi*16, P=q.m.geometry.attributes.position.array, N=q.m.geometry.attributes.normal.array, R=q.R, RN=q.RN, n=R.length/3;
+    for(let i=0;i<n;i++){ const x=R[i*3], y=R[i*3+1], z=R[i*3+2], nx=RN[i*3], ny=RN[i*3+1], nz=RN[i*3+2];
+      P[i*3]=M[b]*x+M[b+4]*y+M[b+8]*z+M[b+12]; P[i*3+1]=M[b+1]*x+M[b+5]*y+M[b+9]*z+M[b+13]; P[i*3+2]=M[b+2]*x+M[b+6]*y+M[b+10]*z+M[b+14];
+      N[i*3]=M[b]*nx+M[b+4]*ny+M[b+8]*nz; N[i*3+1]=M[b+1]*nx+M[b+5]*ny+M[b+9]*nz; N[i*3+2]=M[b+2]*nx+M[b+6]*ny+M[b+10]*nz; }
+    q.m.geometry.attributes.position.needsUpdate=true; q.m.geometry.attributes.normal.needsUpdate=true; } }
 /* clip c at time t (looping unless once), mixed by w toward clip c2 at t2 */
 function bdPose(o, c, t, once, c2, t2, w){ const R=o.R, A=R.clips[c]; if(!A) return; const nb=R.nb, n=R.n, M=o.M, Z=nb*16;
   const fr=(q,tt,on)=>{ let f=tt*q.fps; if(on) f=Math.max(0,Math.min(q.n-1.001,f)); else f=((f%q.n)+q.n)%q.n; const i=Math.floor(f); return [i, on ? Math.min(q.n-1,i+1) : (i+1)%q.n, f-i]; };
@@ -14938,7 +14977,7 @@ function bdPose(o, c, t, once, c2, t2, w){ const R=o.R, A=R.clips[c]; if(!A) ret
       px+=f*(M[b]*x+M[b+4]*y+M[b+8]*z+M[b+12]); py+=f*(M[b+1]*x+M[b+5]*y+M[b+9]*z+M[b+13]); pz+=f*(M[b+2]*x+M[b+6]*y+M[b+10]*z+M[b+14]);
       qx+=f*(M[b]*nx+M[b+4]*ny+M[b+8]*nz); qy+=f*(M[b+1]*nx+M[b+5]*ny+M[b+9]*nz); qz+=f*(M[b+2]*nx+M[b+6]*ny+M[b+10]*nz); }
     P[v3]=px; P[v3+1]=py; P[v3+2]=pz; const l=Math.hypot(qx,qy,qz)||1; N[v3]=qx/l; N[v3+1]=qy/l; N[v3+2]=qz/l; }
-  o.m.geometry.attributes.position.needsUpdate=true; o.m.geometry.attributes.normal.needsUpdate=true; }
+  o.m.geometry.attributes.position.needsUpdate=true; o.m.geometry.attributes.normal.needsUpdate=true; if(o.hat) bdHatPose(o); }
 /* which baddie stands where: the same each time (from its spot); the Practice Path gets only ones he can stomp */
 function bdKind(e, th){ const r=srnd(Math.floor(e.x/TILE)*13+Math.floor(e.y/TILE)*7+3), ks=th==="practice" ? ["snail","frog"] : BD_K; return ks[Math.floor(r*ks.length)%ks.length]; }
 /* (v1051, Eric: "you can't put them in the shitting placement on the trees stuck in holes in the ground") only where the
@@ -16164,7 +16203,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1201 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1202 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -50496,7 +50535,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
      rounded solid, so they keep every line of the art but stand in the
      world with depth and light, the way he does.
   ================================================================== */
-  const ACT={ on:false, list:[], puffs:{}, geo:{} };
+  const ACT={ on:false, list:[], puffs:{}, geo:{} }; window.__ACT3=ACT;
   let PSLIT=null, ESLIT=null;
   function geoOf(fill){
     const B=new Batch(); fill(B);
@@ -50804,7 +50843,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
       const body=new T3.Group(); body.scale.set(k,k,k);
       /* (v1054) his creatures, placed on open ground by bdPlace */
       if(e.bd && !bdData(e.bd) && (e.bd==="fuzz" || e.zat)){ if(!M.bdMat) M.bdMat=lit({clay:1, vcol:true}); add(g); ACT.list.push({kind:"bug", bdWait:e.bd, mat:M.bdMat, o:e, g, body, legs:[], face:e.vx<0?-1:1}); continue; }   /* (v1066) its model not landed yet: it appears when it does */
-      if(e.bd && bdData(e.bd)){ if(!M.bdMat) M.bdMat=lit({clay:1, vcol:true}); let rig=null; if(e.cv===undefined) e.cv=Math.floor(srnd(Math.floor(e.x/TILE)*31+Math.floor(e.y/TILE)*17+5)*997); try{ rig=bdMake(e.bd, M.bdMat, T3, e.cv); }catch(_){ rig=null; }
+      if(e.bd && bdData(e.bd)){ if(!M.bdMat) M.bdMat=lit({clay:1, vcol:true}); if(!window.__bdHatMat) window.__bdHatMat=lit({vcol:true, gloss:0.35});   /* (v1202) the hats keep their colours */ let rig=null; if(e.cv===undefined) e.cv=Math.floor(srnd(Math.floor(e.x/TILE)*31+Math.floor(e.y/TILE)*17+5)*997); try{ rig=bdMake(e.bd, M.bdMat, T3, e.cv); }catch(_){ rig=null; }
         if(rig){ g.add(rig.m); add(g); ACT.list.push({kind:"bug", bd:e.bd, rig, o:e, g, body, legs:[], face:e.vx<0?-1:1, pt:-1}); continue; } }
       if(THEME()==="living"){ body.scale.setScalar(k*1.45);
         /* A DUST GUY: a gray ball of fluff, a tangle of fibers wound round it,
@@ -50836,7 +50875,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
       /* (v1050) HIS BADDIES in place of the beetles */
       if(THEME()==="practice" && bdReady()){ if(!e.bd){   /* (v1054, Eric: "Why is there a shit bug") every beetle is his now, branches too: they stand on the branch top (grounding, v1053) */ e.bd=bdKind(e, THEME()); bdSize(e); }
         if(!M.bdMat) M.bdMat=lit({clay:1, vcol:true});
-        let rig=null; try{ rig=bdMake(e.bd, M.bdMat, T3); }catch(_){ rig=null; } if(rig){ g.add(rig.m); add(g); ACT.list.push({kind:"bug", bd:e.bd, rig, o:e, g, body, legs:[], face:e.vx<0?-1:1, pt:-1}); continue; } }
+        let rig=null; try{ rig=bdMake(e.bd, M.bdMat, T3, Math.floor(srnd(Math.floor(e.x/TILE)*31+Math.floor(e.y/TILE)*17+5)*997)); }catch(_){ rig=null; } if(rig){ g.add(rig.m); add(g); ACT.list.push({kind:"bug", bd:e.bd, rig, o:e, g, body, legs:[], face:e.vx<0?-1:1, pt:-1}); continue; } }
       const bugM = reef ? actMat([0.92,0.34,0.26]) : M.bug, shM = reef ? actMat([1.0,0.52,0.32]) : M.shell;
       body.add(new T3.Mesh(G.beetle.body, bugM), new T3.Mesh(G.beetle.shell, shM), new T3.Mesh(G.beetle.head, bugM));
       if(THEME()==="toy" || THEME()==="xmas"){ /* a wind-up mouse: gray, pink ears, a gold key on its back */
