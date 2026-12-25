@@ -71,7 +71,7 @@ SNOWMAN=dict(x=133.0, row=round(grow(133.0),3), bx=133.0, bd=5.6,
   # scarf blown out and its knot, his carrot, the brim of his hat beside the crown, the top of his hat (jump from it: it springs you)
   crown=[130.45,135.55,G-21,G-17.7],
   ledges=[dict(k='ball',c0=124,c1=126,row=G-3), dict(k='mL',c0=121,c1=124,row=G-9), dict(k='mR',c0=141,c1=144,row=G-11),
-          dict(k='knot',c0=127,c1=134,row=G-12), dict(k='nose',c0=135,c1=138,row=G-15),
+          dict(k='knot',c0=129,c1=133,row=G-12), dict(k='nose',c0=135,c1=138,row=G-15),
           dict(k='brim',c0=128,c1=129,row=G-18), dict(k='brim',c0=136,c1=137,row=G-18), dict(k='top',c0=131,c1=134,row=G-21)])
 # ---- the sled: waits on the hilltop; step on and it goes: down the run, off the lip, over the creek ----
 def sled_path():
@@ -143,7 +143,7 @@ for R in ROCK: line(R['c'],R['c']+1,R['row']-2,1)
 for B in BOUGH:
     line(B['c0']+1,B['c1']-1,B['row']-2,2)
 for S_ in SNOWMAN['ledges']:                                   # up the snowman: one or two over each step
-    if S_['k']=='top': continue
+    if S_['k'] in ('top','knot'): continue                     # (none on the knot: they'd sit on his cheeks)
     for c in range(S_['c0'], S_['c1']+1, 2 if S_['c1']-S_['c0']>2 else 3): orb(c+0.5, S_['row']-1.6)
 for k in range(4): orb(131.5+k, G-21-1.6)                      # along the top of his hat
 for k in range(7): orb(133.0+(k-3)*1.3, G-29.5-2.2*math.cos((k-3)/3*1.2))     # high over it: only the hat's spring reaches them

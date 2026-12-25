@@ -220,44 +220,33 @@ def ball(name, c, r, seed, sq=0.97):
     return mesh_obj(name, bm)
 def snowcol(i, v, n):
     t = max(0.0, n.z)**1.2; g = 0.94 + 0.06*fbm(v*0.9, 2); lo = (0.66, 0.80, 0.98); hi = (0.98, 0.99, 1.0); return tuple((lo[q] + (hi[q] - lo[q])*t)*g for q in range(3))
-HC = Vector((CX, 3.6, -24.95)); HR = 2.85
+# (v1207, Eric: "Your animated one was honestly better it just had shitty mittens and arms. Why is there a break in this one? Why does it
+# look sooooo fucking low quality") HIS BODY, HEAD, FACE, BUTTONS AND SCARF ARE THE ONES HE HAD BEFORE (v1204), brought back out of that
+# build (assets/props_v1204.gltf): one fused body with no break between the balls, his face, his draped scarf. Only placed for the climb:
+# the body just behind the path, the head and scarf leaning out a little over it.
+OLDX = 52.0; Db = 6.0; Dh = 4.4; Ds = 5.0; Zb = -40.8; dzh = 1.6; dzs = -0.14
+before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath='/home/claude/main/winter/tools/assets/props_v1204.gltf')
+OLD = {}
+for o in list(set(bpy.data.objects) - before):
+    nm = {'sm_body': 'sm_body', 'sm_head': 'sm_head', 'sm_coal': 'sm_coal0', 'sm_btn': 'sm_btn0', 'sm_scarf': 'sm_scarf_wrap'}.get(o.name.split('.')[0], '') if o.type == 'MESH' else ''
+    if nm and nm not in OLD:
+        o.data = o.data.copy(); o.data.transform(o.matrix_world); o.parent = None; o.matrix_world = Matrix.Identity(4); OLD[nm] = o
+    else: bpy.data.objects.remove(o, do_unlink=True)
+for nm, (dy, dz) in {'sm_body': (Db, 0.0), 'sm_btn0': (Db, 0.0), 'sm_head': (Dh, dzh), 'sm_coal0': (Dh, dzh), 'sm_scarf_wrap': (Ds, dzs)}.items():
+    o = OLD[nm]; o.data.transform(Matrix.Translation((CX + OLDX, dy, Zb + dz))); o.data.update()
+m_ = OLD['sm_scarf_wrap']; m_.data.transform(Matrix.Translation((CX, 0, 0)) @ Matrix.Scale(-1, 4, Vector((1, 0, 0))) @ Matrix.Translation((-CX, 0, 0))); m_.data.flip_normals(); m_.data.update()   # its knot and ends to his right, where the climb comes up
+for nm, mt in (('sm_body', 'sm_snow@s'), ('sm_btn0', 'sm_coal@s'), ('sm_head', 'sm_snow@s'), ('sm_coal0', 'sm_eye@s'), ('sm_scarf_wrap', 'sm_scarf@knot')):
+    me = OLD[nm].data; me.materials.clear(); me.materials.append(mat(mt, None))
+    if me.color_attributes: me.color_attributes.active_color = me.color_attributes[0]
+PARTS.extend(OLD.values())
+hd = OLD['sm_head']; HZv = [v.co.z for v in hd.data.vertices]; HYv = [v.co.y for v in hd.data.vertices]
+HC = Vector((CX, (min(HYv) + max(HYv))/2, (min(HZv) + max(HZv))/2)); HR = (max(HZv) - min(HZv))/2
+scw = OLD['sm_scarf_wrap']; fy = min(v.co.y for v in scw.data.vertices); front = [v.co for v in scw.data.vertices if v.co.y < fy + 1.0]
+BV = [v.co for v in OLD['sm_body'].data.vertices]
+print('MEASURE head top row', round(-max(HZv), 2), 'ctr', [round(c, 2) for c in HC], 'R', round(HR, 2), '| scarf front top row', round(-max(p.z for p in front), 2),
+      'x', round(min(p.x for p in front), 2), round(max(p.x for p in front), 2), 'y', round(fy, 2), '| body', [round(min(v[i] for v in BV), 2) for i in range(3)], [round(max(v[i] for v in BV), 2) for i in range(3)])
 def on_head(dx, dz, out=0.0):
     dy = -math.sqrt(max(0.0, HR*HR - dx*dx - dz*dz)); return HC + Vector((dx, dy, dz))*(1 + out/HR)
-B0 = ball('sm_ball0', (CX, 5.6, -36.2), 4.6, 1); B1 = ball('sm_ball1', (CX, 4.6, -31.4), 3.8, 2); HD = ball('sm_head', (CX, 3.6, -24.95), 2.85, 3, sq=1.0)
-def headcol(i, v, n):
-    c = snowcol(i, v, n); w = 0.0
-    for sx_ in (-1, 1):
-        q = on_head(1.70*sx_, -0.85); w = max(w, math.exp(-((v - q).length/0.80)**2))
-    return tuple(c[j]*(1 - 0.75*w) + (1.0, 0.50, 0.58)[j]*0.75*w for j in range(3))
-for o in (B0, B1): finish(o, 'sm_snow@s', snowcol, uvs=4.0, sharp=0, ao=True, reach=2.5, k=0.45)
-finish(HD, 'sm_snow@s', headcol, uvs=4.0, sharp=0, ao=True, reach=2.5, k=0.45)
-def on_head(dx, dz, out=0.0):
-    dy = -math.sqrt(max(0.0, HR*HR - dx*dx - dz*dz)); return HC + Vector((dx, dy, dz))*(1 + out/HR)
-# (v1205, Eric: "Make the face look good and not shit. In blender") THE FACE, after the classic drawn snowman face (big round dark eyes with
-# a spark of light in each, rosy cheeks, a smile of coal set in a curve that lifts at its ends): eyes of polished coal, rounded and a
-# little tall, pressed into the snow; seven small coals for the smile; rosy cheeks in the snow's colour.
-# (v1206, Eric: "Don't use vector shit as ref material on 3D games") re-made after PHOTOS of real snowmen and 3D renders, not clip art:
-# real lumps of coal, dull and broken-edged, no glint; uneven pieces for the smile
-def press(o, c, d):
-    """turn a piece so its local -y faces out along d (the head's surface), set at c"""
-    d = d.normalized(); up = Vector((0, 0, 1)); X = up.cross(-d).normalized() if abs(d.z) < 0.95 else Vector((1, 0, 0)); Z = (-d).cross(X).normalized() * -1
-    Y = -d; Z = X.cross(Y); R = Matrix(((X.x, Y.x, Z.x, 0), (X.y, Y.y, Z.y, 0), (X.z, Y.z, Z.z, 0), (0, 0, 0, 1)))
-    o.data.transform(Matrix.Translation(c) @ R); o.data.update(); return o
-def pebble(name, r, sx, sy, sz, sub=3):
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1.0)
-    sd = Vector((random.random()*9, random.random()*9, 0))
-    for v in bm.verts: v.co = Vector((v.co.x*r*sx, v.co.y*r*sy, v.co.z*r*sz))*(1 + 0.16*fbm(v.co*1.6 + sd, 3) + 0.05*fbm(v.co*5.0 + sd, 2))     # a broken lump of coal
-    return mesh_obj(name, bm)
-eyes = []; shine = []
-for k_, sx_ in enumerate((-1, 1)):
-    c_ = on_head(0.92*sx_, 0.78, -0.10); d_ = c_ - HC
-    eyes.append(press(pebble('sm_eye%d' % k_, 0.40, 1.0, 0.55, 1.22), c_, d_))
-[o_.select_set(o_ in eyes) for o_ in bpy.data.objects]; bpy.context.view_layer.objects.active = eyes[0]; bpy.ops.object.join(); finish(eyes[0], 'sm_eye@s', lambda i, v, n: tuple(c*(0.8 + 0.5*fbm(v*9, 2)) for c in (0.07, 0.07, 0.08)), sharp=35, ao=False)
-co = []
-for k_ in range(7):
-    a_ = (k_ - 3)/3; c_ = on_head(1.25*a_, -2.30 + 0.45*a_*a_, -0.04)
-    co.append(press(pebble('sm_smile%d' % k_, (0.20 - 0.03*abs(a_))*random.uniform(0.85, 1.15), 1.0, 0.7, random.uniform(0.75, 1.05), 2), c_, c_ - HC))
-[o_.select_set(o_ in co) for o_ in bpy.data.objects]; bpy.context.view_layer.objects.active = co[0]; bpy.ops.object.join(); finish(co[0], 'sm_coal@s', flat((0.07, 0.08, 0.10)), sharp=30, ao=False)
 # the carrot: out of the middle of his face, pointing out over the path and to his left; its top is the ledge (G-15), so its middle
 # line rises as it narrows; ringed with the grooves carrots have
 z5 = ztop('nose'); NP = []
@@ -273,8 +262,8 @@ def cr(u): return 0.09 + 0.66*(1 - u)**1.1
 NN = 70
 for i in range(NN):
     u = i/(NN - 1); r = cr(u)*(1 + 0.035*math.sin(u*17 + 1.3) + 0.02*math.sin(u*41))
-    NP.append((Vector((CX + 0.5 + 4.9*u, 1.4 - 2.6*u, 0)), r, u))
-for p, r, u in NP: p.z = z5 - cr(u) - 0.02 - 0.10*u*u                                            # its line follows its top; the tip droops a little
+    NP.append((Vector((CX + 0.5 + 4.9*u, 1.95 - 3.0*u, 0)), r, u))
+for p, r, u in NP: p.z = z5 - cr(u) - 0.02                                            # its line follows its top; the tip droops a little
 def csec(i, u):
     p, r, uu = NP[i]; pts = []
     for q in range(20):
@@ -290,7 +279,7 @@ nose = loft_path('sm_nose', [q[0] for q in NP], csec, up=Vector((0, 0, 1)), tip1
 CAX0 = NP[0][0]; CAX1 = NP[-1][0]
 def carcol(i, v, n):
     d = CAX1 - CAX0; u = max(0.0, min(1.0, (v - CAX0).dot(d)/d.length_squared))
-    base_ = (0.90, 0.42, 0.08); g = 0.0
+    base_ = (0.97, 0.48, 0.09); g = 0.0
     for (gu, gw, gd, ga, gspan) in grooves: g = max(g, gd*math.exp(-((u - gu)/(gw*1.3))**2))
     f = 0.92 + 0.10*fbm(v*7.0, 2) - 0.10*u - 0.28*g
     c = tuple(base_[q]*f for q in range(3))
@@ -298,7 +287,7 @@ def carcol(i, v, n):
     return c
 finish(nose, 'sm_carrot@nose', carcol, sharp=0, ao=False)
 # ---- the top hat: brim (G-18) and crown (G-21), pulled down a little forward on his head ----
-HZ = ztop('brim'); HT = ztop('top'); HP = Vector((CX, 1.9, HZ - 0.30))
+HZ = ztop('brim'); HT = ztop('top'); HP = Vector((CX, 2.4, HZ - 0.30))
 bm = bmesh.new(); hp = [(0.0, HT - 0.02), (2.40, HT - 0.02), (2.58, HT - 0.10), (2.66, HT - 0.30), (2.55, HZ + 0.55), (2.50, HZ + 0.02), (5.12, HZ + 0.02), (5.30, HZ - 0.06),
                         (5.36, HZ - 0.18), (5.20, HZ - 0.30), (2.45, HZ - 0.30), (2.30, HZ - 0.30), (0.0, HZ - 0.30)]
 ns = 48; rs = []
@@ -323,43 +312,6 @@ for k_ in range(3):
     o_ = rock('sm_berry%d' % k_, 0.15, 1, 1, 1, seed=240 + k_, sub=2); o_.data.transform(Matrix.Translation(hb + Vector((0.12*(k_ - 1), -0.12, 0.10*(k_ % 2))))); hl.append(o_)
 [o_.select_set(o_ in hl) for o_ in bpy.data.objects]; bpy.context.view_layer.objects.active = hl[0]; bpy.ops.object.join()
 finish(hl[0], 'sm_holly@hat', lambda i, v, n: (0.78, 0.08, 0.10) if (v - hb).length < 0.32 and abs(v.y - (hb.y - 0.12)) < 0.2 and v.z > hb.z - 0.1 and (v - hb).length < 0.30 else (0.06, 0.32, 0.14), sharp=40, ao=False)
-# ---- the scarf: a thick knitted roll round his neck, a fat knot in front (G-12), one end hanging down his front, the other blown
-# out to his right and frozen stiff (G-9), icicles under it ----
-SC = Vector((CX, 4.1, -28.25))
-ringp = [SC + Vector((2.55*math.cos(a), 2.55*math.sin(a), 0.18*math.sin(a))) for a in [q/72*6.2832 for q in range(73)]]
-wrap = loft_path('sm_wrap', ringp, lambda i, u: [((0.42 + 0.06*math.cos(a*2))*math.cos(a)*(1 + 0.05*math.cos(u*6.2832*28)), 0.72*math.sin(a)) for a in [q/14*6.2832 for q in range(14)]], up=Vector((0, 0, 1)), cap0=False, cap1=False)
-zk = ztop('knot'); KC = Vector((CX + 0.1, 0.85, zk - 0.64))
-knot = fuse([(tuple(KC), 0.64, (2.35, 1.35, 1.0)), (tuple(KC + Vector((-0.75, 0.25, -0.15))), 0.55, (1.2, 1.2, 1.05)), (tuple(KC + Vector((0.8, 0.25, -0.2))), 0.55, (1.2, 1.2, 1.0)),
-             (tuple(KC + Vector((0.2, 1.1, 0.10))), 0.6, (2.0, 1.0, 0.9))], 0.06, smooth=3, tris=2400, name='sm_knot')
-zs_ = [v.co.z for v in knot.data.vertices]; mx_ = max(zs_)
-for v in knot.data.vertices:
-    if v.co.z > zk - 0.35: v.co.z = zk - 0.35 + (v.co.z - (zk - 0.35))*(0.35/max(0.01, mx_ - (zk - 0.35)))     # its top packed flat at the ledge
-knot.data.update()
-hang = loft_path('sm_hang', curve([KC + Vector((0.7, 0.1, -0.4)), KC + Vector((1.05, -0.05, -1.6)), KC + Vector((1.2, 0.05, -3.0))], 16), lambda i, u: rounded([(-0.13, -0.62), (0.13, -0.62), (0.13, 0.62), (-0.13, 0.62)], 0.08, 2), up=Vector((0, -1, 0)))
-zt_ = ztop('knot')
-# the free end of the scarf blown straight out in the wind, flat face to us, frozen stiff: its top edge (crusted with snow) is the
-# ledge, level with the top of the knot (G-12)
-TP = [Vector((CX - 1.0 - 5.4*u, 0.55 - 0.5*u, zt_ - 0.66 - (0.06*math.sin(u*9.0) if u > 0.85 else 0.0))) for u in [k/24 for k in range(25)]]
-tail = loft_path('sm_tail', TP, lambda i, u: [(0.20*math.cos(a), 0.64*math.sin(a)) for a in [q/18*6.2832 for q in range(18)]], up=Vector((0, 1, 0)))
-fr = []
-for (tp, dirv, ax) in ((KC + Vector((1.2, 0.05, -3.0)), Vector((0, 0, -1)), Vector((1, 0, 0))), (TP[-1], Vector((-1, 0, -0.15)), Vector((0, 0, 1)))):
-    for k_ in range(6):
-        o_ = (k_ - 2.5)/2.5*0.52; p0 = tp + ax*o_; fr.append(loft_path('sm_fr', [p0, p0 + dirv*0.34 + Vector((0, 0, -0.03))], lambda i, u: ring(0.06, 0.05, 6), up=Vector((0, 0, 1)) if dirv.z == 0 else Vector((0, -1, 0)), tip1=0.03))
-def sccol(i, v, n):
-    if n is not None and n.z > 0.6 and v.x < CX - 2.4 and abs(v.z - zt_) < 0.25: return (0.92, 0.96, 1.0)          # snow crusted along the frozen end's top edge
-    k = (v.x*2.2 + v.z*1.4)
-    return (0.95, 0.93, 0.88) if (k % 3.0) < 0.9 else (0.10, 0.36, 0.34)
-for o_, nm in ((wrap, 'sm_scarf@s'), (hang, 'sm_scarf@s')): pass
-[o_.select_set(o_ in [wrap, hang] + fr[:6]) for o_ in bpy.data.objects]; bpy.context.view_layer.objects.active = wrap; bpy.ops.object.join()
-KN = lambda v: ((v.x + v.y)*2.0, v.z*2.6)
-finish(wrap, 'sm_scarf@s', sccol, sharp=0, ao=False, uvf=KN)
-finish(knot, 'sm_scarf@knot', sccol, sharp=0, ao=False, uvf=KN)
-[o_.select_set(o_ in [tail] + fr[6:]) for o_ in bpy.data.objects]; bpy.context.view_layer.objects.active = tail; bpy.ops.object.join()
-finish(tail, 'sm_scarf@tail', sccol, sharp=0, ao=False, uvf=KN)
-ic = []
-for k_, x_ in enumerate((CX - 2.6, CX - 3.9, CX - 5.2)):
-    ln = (0.45, 0.7, 0.35)[k_]; o_ = loft_path('sm_icicle', [Vector((x_, 0.05, zt_ - 1.20)), Vector((x_ + 0.02, 0.05, zt_ - 1.20 - ln))], lambda i, u: ring(0.13, 0.12, 7, wob=0.1, seed=k_), up=Vector((0, 1, 0)), tip1=0.0); ic.append(o_)
-[o_.select_set(o_ in ic) for o_ in bpy.data.objects]; bpy.context.view_layer.objects.active = ic[0]; bpy.ops.object.join(); finish(ic[0], 'sm_ice@tail', (0.80, 0.92, 1.0), sharp=0, ao=False)
 # ---- the mittens: big, puffy, knitted; a full palm turned up (its top is the ledge), a fat thumb out toward the path, a ribbed
 # cuff with a white band where the arm goes in. Built along +X from the cuff (0) to the fingertips (Lm), its top at Z = 0 ----
 def mitten2(name, Lm=5.6, Wd=2.6, Th=1.9, seed=0):
@@ -424,20 +376,31 @@ for o_, cf in ((mL, cuffL), (mR, cuffR)):
     me = o_.data; ca = me.color_attributes['Col']; f_ = mcol(LmL)
     ca.data.foreach_set('color', np.array([(*f_(0, Vector((abs(v.co.x - cf.x), 0, 0)), None), 1.0) for v in me.vertices], float).ravel())
 # ---- the arms: clean branches, gently bent at the elbow, tapering from the shoulder into the cuff; one short twig off each ----
-C1 = Vector((CX, 4.6, -31.4))
+C1 = Vector((CX, Db + 0.7, -30.7))                                                       # (the middle of his old body's upper ball)
 def arm(name, sh_dir, cuff, seed):
-    """(Eric: "Arms fucking outright like a snowman. With gloves outright on them"; "Sticks for the arms") a straight stick out of
-    his side into the mitten's cuff: one straight piece, round, an even slight taper, no bend, no twist, no knots"""
-    sh = C1 + Vector(sh_dir).normalized()*3.3; cin = cuff + Vector((0.0, 0.0, -0.95)) + Vector((1 if cuff.x < CX else -1, 0, 0))*0.5
-    path = [sh.lerp(cin, u/16) for u in range(17)]
-    def sec(i, u): r = 0.50 + (0.38 - 0.50)*u; return [(r*math.cos(q/16*6.2832), r*math.sin(q/16*6.2832)) for q in range(16)]
-    return loft_path(name, path, sec, up=Vector((0, 0, 1)))
-aL = arm('sm_armL', (-0.90, -0.40, -0.10), cuffL, 31); aR = arm('sm_armR', (0.90, -0.40, 0.10), cuffR, 33)
-[o_.select_set(o_ in (aL, aR)) for o_ in bpy.data.objects]; bpy.context.view_layer.objects.active = aL; bpy.ops.object.join()
-finish(aL, 'sm_wood@s', lambda i, v, n: (0.40, 0.29, 0.21), sharp=0, ao=False)
+    """(Eric: "Arms fucking outright like a snowman. With gloves outright on them"; "Sticks for the arms") a real stick, straight out of
+    his side into the mitten's cuff: one straight line, never bent or twisted; an even taper; bark on it, a couple of knots where twigs
+    were snapped off"""
+    sh = C1 + Vector(sh_dir).normalized()*3.0; cin = cuff + Vector((0.0, 0.0, -0.95)) + Vector((1 if cuff.x < CX else -1, 0, 0))*0.5
+    rr = random.Random(seed); knots = [(rr.uniform(0.3, 0.45), rr.uniform(0, 6.28)), (rr.uniform(0.6, 0.75), rr.uniform(0, 6.28))]
+    path = [sh.lerp(cin, u/40) for u in range(41)]
+    def sec(i, u):
+        r = 0.52 + (0.40 - 0.52)*u; pts = []
+        for q in range(18):
+            a_ = q/18*6.2832; k = 1 + 0.03*math.sin(a_*7 + u*30) + 0.02*math.sin(u*55 + a_*3)
+            for (ku, ka) in knots: k += 0.28*math.exp(-((u - ku)/0.025)**2)*max(0.0, math.cos(a_ - ka))**6
+            pts.append((r*k*math.cos(a_), r*k*math.sin(a_)))
+        return pts
+    o = loft_path(name, path, sec, up=Vector((0, 0, 1))); d = (cin - sh).normalized(); X = d.cross(Vector((0, 0, 1))).normalized(); Y = d.cross(X)
+    return o, sh, d, X, Y
+(aL, shL, dL, XL, YL) = arm('sm_armL', (-0.90, -0.40, -0.10), cuffL, 31); (aR, shR, dR, XR, YR) = arm('sm_armR', (0.90, -0.40, 0.10), cuffR, 33)
+def barkuv(sh, d, X, Y):
+    return lambda v: (math.atan2((v - sh).dot(Y), (v - sh).dot(X))/6.2832*1.0, (v - sh).dot(d)*0.45)
+def barkcol(i, v, n): return tuple(c*(0.78 + 0.35*fbm(v*2.2, 3)) for c in (0.42, 0.31, 0.22))
+finish(aL, 'sm_wood@s', barkcol, img=BARK, sharp=0, ao=False, uvf=barkuv(shL, dL, XL, YL)); finish(aR, 'sm_wood@s', barkcol, img=BARK, sharp=0, ao=False, uvf=barkuv(shR, dR, XR, YR))
 zb = ztop('ball'); BC = Vector(((LG['ball']['c0'] + LG['ball']['c1'] + 1)/2, 0.3, zb - 1.75)); sb = ball('sm_snowball', tuple(BC), 1.75, 7, sq=1.0)
 finish(sb, 'sm_snow@ball', snowcol, uvs=4.0, sharp=0, ao=False); PIV['ball'] = BC + Vector((0, 0, 1.75))
-PIV['tail'] = Vector((CX - 1.0, 0.5, zt_)); PIV['knot'] = Vector((CX, 0.85, zk)); PIV['nose'] = Vector((CX + 0.4, 1.6, z5)); PIV['hat'] = HP
+PIV['knot'] = Vector((CX, fy, -28.0)); PIV['head'] = HC + Vector((0, 0, -HR*0.8)); PIV['nose'] = Vector((CX + 0.4, 1.6, z5)); PIV['hat'] = HP
 EX['at']['snowman'] = dict(x=CX, piv={k: [round(v.x, 3), round(v.y, 3), round(v.z, 3)] for k, v in PIV.items()})
 # ---- the sled: deck top at z = 0.62 (where he stands), runners on the snow at z = 0 ----
 lx = slot('sled'); SW = L['sled']['w']; DZ = 0.62
