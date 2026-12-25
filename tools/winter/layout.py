@@ -64,15 +64,16 @@ BABY=[dict(x=x,h=h,k=k,row=round(grow(x),3)) for (x,h,k) in BABY]
 PILE=[37.0,44.6,51.0,58.2,119.0,208.2,214.0,236.2,245.0,281.0]
 PILE=[dict(x=x,row=round(grow(x),3),r=1.25+0.2*((i*7)%3)) for i,x in enumerate(PILE)]
 # ---- the snowman: come down on his hat and he throws you ----
-SNOWMAN=dict(x=133.0, row=round(grow(133.0),3), bx=133.0, bd=5.6,
-  # (v1205, Eric: "Rethink how we play on snow man ... climbable the hat and head etc and gloves should be big"; "Arms fucking outright
-  # like a snowman. With gloves outright on them"; "Sticks for the arms") HE IS THE CLIMB: two straight stick arms straight out from
-  # his sides, a big mitten on the end of each, palm up. Up him: a snowball at his feet, the pine's bough, his left mitten, his
-  # scarf blown out and its knot, his carrot, the brim of his hat beside the crown, the top of his hat (jump from it: it springs you)
-  crown=[130.45,135.55,G-21,G-17.7],
-  ledges=[dict(k='ball',c0=124,c1=126,row=G-3), dict(k='mL',c0=121,c1=124,row=G-9), dict(k='mR',c0=141,c1=144,row=G-11),
-          dict(k='knot',c0=129,c1=133,row=G-12), dict(k='nose',c0=135,c1=138,row=G-15),
-          dict(k='brim',c0=128,c1=129,row=G-18), dict(k='brim',c0=136,c1=137,row=G-18), dict(k='top',c0=131,c1=134,row=G-21)])
+SNOWMAN=dict(x=133.0, row=round(grow(133.0),3), bx=133.0, bd=6.0,
+  # (v1208) HE IS THE CLIMB, and he is a real snowman (the one he was, v1204; a felt hat pushed down on his head; stick arms up and out
+  # with a big mitten upright on each). Fungo is stepped back in depth onto each part (d: its depth at its left end and its right end).
+  # Up him: the pine's boughs beside him -> the top of his left mitten -> his scarf on his shoulder -> the brim of his hat -> the top
+  # of his hat (jump from it: it springs you). His right mitten is a perch off his other shoulder. His carrot and his hat's crown
+  # are solid: walked into, not through.
+  walls=[[130.5,135.5,G-18,G-14.7],[132.2,133.8,G-14.0,G-11.8]],
+  ledges=[dict(k='ball',c0=124,c1=126,row=G-3,d=[0.3,0.3]), dict(k='mL',c0=124,c1=126,row=G-12,d=[3.6,3.6]), dict(k='mR',c0=139,c1=141,row=G-12,d=[3.4,3.4]),
+          dict(k='scarf',c0=129,c1=131,row=G-12,d=[4.7,2.8]), dict(k='scarf',c0=134,c1=136,row=G-12,d=[2.8,4.7]),
+          dict(k='brim',c0=129,c1=130,row=G-15,d=[5.8,5.8]), dict(k='brim',c0=135,c1=136,row=G-15,d=[5.8,5.8]), dict(k='top',c0=131,c1=134,row=G-18,d=[6.0,6.0])])
 # ---- the sled: waits on the hilltop; step on and it goes: down the run, off the lip, over the creek ----
 def sled_path():
     g=20.0; dt=1/30.0; x=152.2; v=0.0; t=0.0; pts=[]; air=False; vy=0.0; y=gh(x)
@@ -142,11 +143,11 @@ line(68,98,G+2-2,3)                                            # skating the pon
 for R in ROCK: line(R['c'],R['c']+1,R['row']-2,1)
 for B in BOUGH:
     line(B['c0']+1,B['c1']-1,B['row']-2,2)
-for S_ in SNOWMAN['ledges']:                                   # up the snowman: one or two over each step
-    if S_['k'] in ('top','knot'): continue                     # (none on the knot: they'd sit on his cheeks)
-    for c in range(S_['c0'], S_['c1']+1, 2 if S_['c1']-S_['c0']>2 else 3): orb(c+0.5, S_['row']-1.6)
-for k in range(4): orb(131.5+k, G-21-1.6)                      # along the top of his hat
-for k in range(7): orb(133.0+(k-3)*1.3, G-29.5-2.2*math.cos((k-3)/3*1.2))     # high over it: only the hat's spring reaches them
+for S_ in SNOWMAN['ledges']:                                   # on the snowman: over his mittens and the brim of his hat
+    if S_['k'] in ('top','scarf','ball'): continue
+    for c in range(S_['c0'], S_['c1']+1, 2): orb(c+0.5, S_['row']-1.6)
+for k in range(4): orb(131.5+k, G-18-1.6)                      # along the top of his hat
+for k in range(7): orb(133.0+(k-3)*1.3, G-26.5-2.2*math.cos((k-3)/3*1.2))     # high over it: only the hat's spring reaches them
 over(131,149,3,1.7)
 for (t,x,r,a) in SLED['path'][::9]:
     if 158<x<212: orb(x, r-2.6)
