@@ -71,8 +71,8 @@ SNOWMAN=dict(x=133.0, row=round(grow(133.0),3), bx=133.0, bd=6.0,
   # of his hat (jump from it: it springs you). His right mitten is a perch off his other shoulder. His carrot and his hat's crown
   # are solid: walked into, not through.
   walls=[[130.5,135.5,G-18,G-14.7],[132.2,133.8,G-14.0,G-11.8]],
-  ledges=[dict(k='ball',c0=124,c1=126,row=G-3,d=[0.3,0.3]), dict(k='mL',c0=124,c1=126,row=G-12,d=[3.6,3.6]), dict(k='mR',c0=139,c1=141,row=G-12,d=[3.4,3.4]),
-          dict(k='scarf',c0=129,c1=131,row=G-12,d=[4.7,2.8]), dict(k='scarf',c0=134,c1=136,row=G-12,d=[2.8,4.7]),
+  ledges=[dict(k='ball',c0=124,c1=126,row=G-3,d=[0.3,0.3]), dict(k='mL',c0=123,c1=124,row=G-12,d=[3.6,3.6]), dict(k='mR',c0=141,c1=142,row=G-12,d=[3.4,3.4]),
+          dict(k='scarf',c0=129,c1=131,row=G-12,d=[5.9,3.1]), dict(k='scarf',c0=134,c1=136,row=G-12,d=[3.1,5.9]),
           dict(k='brim',c0=129,c1=130,row=G-15,d=[5.8,5.8]), dict(k='brim',c0=135,c1=136,row=G-15,d=[5.8,5.8]), dict(k='top',c0=131,c1=134,row=G-18,d=[6.0,6.0])])
 # ---- the sled: waits on the hilltop; step on and it goes: down the run, off the lip, over the creek ----
 def sled_path():

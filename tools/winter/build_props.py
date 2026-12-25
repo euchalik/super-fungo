@@ -233,12 +233,12 @@ for m_ in set(bpy.data.materials) - mbefore: m_.name = '_old_' + m_.name        
 OLD = {}; new_ = list(set(bpy.data.objects) - before)
 for o in new_:
     nm = o.name.split('.')[0] if o.type == 'MESH' else ''
-    if nm in ('sm_body', 'sm_head', 'sm_coal', 'sm_btn', 'sm_scarf', 'sm_nose') and nm not in OLD: o.data = o.data.copy(); o.data.transform(o.matrix_world); OLD[nm] = o
+    if nm in ('sm_body', 'sm_head', 'sm_coal', 'sm_btn', 'sm_nose') and nm not in OLD: o.data = o.data.copy(); o.data.transform(o.matrix_world); OLD[nm] = o
 for o in new_:
     if o in OLD.values(): o.parent = None; o.matrix_world = Matrix.Identity(4)
 for o in new_:
     if o not in OLD.values(): bpy.data.objects.remove(o, do_unlink=True)
-for nm, mt in (('sm_body', 'sm_snow@s'), ('sm_btn', 'sm_coal@s'), ('sm_scarf', 'sm_scarf@s'), ('sm_head', 'sm_snow@head'), ('sm_coal', 'sm_eye@head'), ('sm_nose', 'sm_carrot@head')):
+for nm, mt in (('sm_body', 'sm_snow@s'), ('sm_btn', 'sm_coal@s'), ('sm_head', 'sm_snow@head'), ('sm_coal', 'sm_eye@head'), ('sm_nose', 'sm_carrot@head')):
     o = OLD[nm]; me = o.data; me.transform(Matrix.Translation((CX + OLDX, Db, Zb))); me.update(); me.materials.clear(); me.materials.append(mat(mt, None))
     if me.color_attributes: me.color_attributes.active_color = me.color_attributes[0]
 PARTS.extend(OLD.values())
@@ -300,46 +300,128 @@ for k_, sx_ in enumerate((-1, 1)):
     bc = hatW(Vector((3.15*sx_, 0.1, 0.25)))
     hs.append(snowlump('sm_hsnow%d' % (k_ + 1), [(tuple(bc + Vector((0, yy, 0))), rr_, (0.95, 1.2, 0.30)) for (yy, rr_) in ((-0.9, 0.55), (0.0, 0.70), (0.9, 0.6), (1.7, 0.45))], zbrim, tris=1200, flat=0.12))
 [o_.select_set(o_ in hs) for o_ in bpy.data.objects]; bpy.context.view_layer.objects.active = hs[0]; bpy.ops.object.join(); finish(hs[0], 'sm_snow@hat', snowcol, uvs=4.0, sharp=0, ao=False)
-# ---- THE MITTENS: big, puffy, knitted; stuck upright on the ends of the sticks, the flat of the hand to us, the thumb to the inside ----
-def mitten3(name, side, seed):
-    """built upright: cuff at the bottom (z 0), fingers up, x its width (thumb toward +x*side), y its thickness"""
-    rr = random.Random(seed); T = 0.50
-    balls = [((0.0, 0.0, 1.75), 1.0, (1.28, T, 1.15)), ((0.02, 0.0, 2.45), 1.0, (1.42, T*1.06, 1.0)), ((-0.62, 0.0, 2.78), 0.8, (0.98, T*1.25, 0.86)), ((0.60, 0.0, 2.80), 0.8, (0.98, T*1.25, 0.84)),
-             ((0.0, 0.05, 2.2), 0.9, (1.1, T*1.4, 1.1))]
-    for j in range(7):
-        u = j/6; p = Vector((0.95, 0.0, 1.30)).lerp(Vector((2.02, 0.05, 2.42)), u); balls.append(((p.x*side, p.y, p.z), 0.52 - 0.07*u, (1.0, 0.86, 1.0)))
-    o = fuse(balls, 0.06, smooth=3, tris=5200, name=name)
+# ---- THE SCARF (v1209, Eric: "the gloves and the scarf are boxes... why so yuck?"): after his photos, a thick soft knitted scarf wound once
+# round his neck: a fat band of cloth lying on his shoulders, folded along its length, bunched (never the same width twice), sagging
+# under his chin; tied at the front to his left, both ends hanging down his front over the curve of his body, soft and a little
+# rumpled, fringed. Its top (where it lies on his shoulders) is the ledge Fungo stands on ----
+from mathutils.bvhtree import BVHTree
+_bm = OLD['sm_body'].data; BVH = BVHTree.FromPolygons([v.co.copy() for v in _bm.vertices], [tuple(p.vertices) for p in _bm.polygons])
+def body_r(a, z):
+    """how far his body's surface stands from his axis, at height z (his own measure) in the direction a"""
+    o = W(12*math.cos(a), 12*math.sin(a), z); hit = BVH.ray_cast(o, Vector((-math.cos(a), -math.sin(a), 0.0)), 12.0)
+    return 12.0 - hit[3] if hit[0] is not None else 0.0
+def sweep(name, frames, sec, closed=False):
+    bm = bmesh.new(); rings = []; n = len(frames)
+    for i, (P, A, B) in enumerate(frames): rings.append([bm.verts.new(P + A*a + B*b) for (a, b) in sec(i, i/(n if closed else n - 1))])
+    m = len(rings[0])
+    for R0, R1 in list(zip(rings, rings[1:])) + ([(rings[-1], rings[0])] if closed else []):
+        for q in range(m): bm.faces.new((R0[q], R0[(q + 1) % m], R1[(q + 1) % m], R1[q]))
+    if not closed:
+        for R_ in (rings[0], rings[-1]):
+            c = bm.verts.new(sum((v.co for v in R_), Vector())/m)
+            for q in range(m): bm.faces.new((R_[q], R_[(q + 1) % m], c))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); return mesh_obj(name, bm)
+def cloth(ha, hb, ph, e=2.3, m=24, crease=0.10):
+    """a folded band of cloth in section: soft and rounded, creased along its length"""
+    pts = []
+    for q in range(m):
+        t = q/m*6.2832; c_, s_ = math.cos(t), math.sin(t); k = 1 - crease*max(0.0, math.sin(3*t + ph))**2 - 0.05*max(0.0, math.sin(5*t - ph*1.7))**2
+        pts.append((ha*k*math.copysign(abs(c_)**(2/e), c_), hb*k*math.copysign(abs(s_)**(2/e), s_)))
+    return pts
+SCR = 3.22; SCZ = 13.15 - 0.62; AK = math.radians(-62.0)                                      # the ring's radius; its middle line; where it is tied
+def ring_at(a):
+    da = math.atan2(math.sin(a + 1.5708), math.cos(a + 1.5708)); sag = 0.42*math.exp(-(da/0.27)**2)       # sagging under his chin: his smile shows
+    R = SCR + 0.10*math.sin(2*a + 0.6) + 0.05*math.sin(5*a); z = SCZ - sag + (0.05*math.sin(3*a + 1.0) if math.sin(a) > 0.2 else 0.0)
+    rad = Vector((math.cos(a), math.sin(a), 0.0)); return W(R*math.cos(a), R*math.sin(a), z), rad
+fr = []
+for i in range(120):
+    a = i/120*6.2832; P, rad = ring_at(a); A = (rad + Vector((0, 0, 0.32))).normalized(); B = (Vector((0, 0, 1)) - rad*0.32).normalized(); fr.append((P, A, B))
+def ringsec(i, u):
+    a = u*6.2832; hb = 0.64*(1 + 0.10*math.sin(3*a + 1.3) + 0.06*math.sin(7*a)); return cloth(0.50*(1 + 0.08*math.sin(4*a + 0.5)), hb, 2.0*math.sin(2*a) + 0.8)
+ringo = sweep('sm_scarf_ring', fr, ringsec, closed=True)
+PK, radK = ring_at(AK); tanK = Vector((-math.sin(AK), math.cos(AK), 0.0))
+knot = fuse([(tuple(PK + radK*0.30 + Vector((0, 0, -0.10))), 0.80, (1.0, 1.0, 1.0)), (tuple(PK + radK*0.42 + tanK*0.30 + Vector((0, 0, -0.52))), 0.60, (1.0, 1.0, 1.0)),
+             (tuple(PK + radK*0.38 - tanK*0.32 + Vector((0, 0, -0.50))), 0.56, (1.0, 1.0, 1.0)), (tuple(PK + radK*0.12 + Vector((0, 0, 0.28))), 0.58, (1.0, 1.0, 0.8))], 0.06, smooth=3, tris=2200, name='sm_scarf_knot')
+for v in knot.data.vertices: v.co += v.normal*(0.05*fbm(v.co*2.0, 3) - 0.05*max(0.0, math.sin(v.co.z*9.0 + v.co.x*3.0))**4)      # wound cloth: folds round it
+knot.data.update()
+def tail(name, a0, drift, z0, z1, out, seed, hw=0.70):
+    rr = random.Random(seed); fr_ = []; n = 34; ph = rr.uniform(0, 6.28)
+    for i in range(n):
+        u = i/(n - 1); z = z0 + (z1 - z0)*u; a = a0 + drift*(z0 - z)*(1 + 0.25*math.sin(u*4 + ph)); rad = Vector((math.cos(a), math.sin(a), 0.0)); tan = Vector((-math.sin(a), math.cos(a), 0.0))
+        r = max(body_r(a - 0.10, z), body_r(a, z), body_r(a + 0.10, z)) + 0.24 + out*(1 - 0.4*u) + 0.07*math.sin(u*8 + ph) + (0.5*(1 - u/0.12)**2 if u < 0.12 else 0.0)
+        fr_.append((W(r*math.cos(a), r*math.sin(a), z), tan, rad))
+    def sec(i, u):
+        w = hw*(0.72 + 0.28*min(1.0, u/0.15))*(1 + 0.06*math.sin(u*9 + ph)); pts = []
+        for (a_, b_) in cloth(w, 0.20, ph + u*3.0, e=2.8, m=24, crease=0.0):
+            x_ = a_/w; pts.append((a_, b_ + 0.10*(1 - x_*x_) + 0.05*math.sin(x_*4.0 + u*6 + ph)))                 # bowed and rumpled across, never flat
+        return pts
+    o = sweep(name, fr_, sec); Pe, tan, rad = fr_[-1]; fr2 = []
+    for k in range(9):                                                                           # the fringe: strands of yarn, each hanging its own way
+        off = (k - 4)/4*hw*0.92; L_ = rr.uniform(0.42, 0.62); sw = rr.uniform(-0.08, 0.08); p0 = Pe + tan*off + rad*0.08 + Vector((0, 0, 0.05))
+        frm = [(p0 + Vector((0, 0, -L_*t)) + tan*sw*t*t + rad*0.05*t, tan, rad) for t in [j/5 for j in range(6)]]
+        fr2.append(sweep(name + 'f%d' % k, frm, lambda i, u: [((0.075 - 0.03*u)*math.cos(q/7*6.2832), (0.075 - 0.03*u)*math.sin(q/7*6.2832)) for q in range(7)]))
+    [o_.select_set(o_ in [o] + fr2) for o_ in bpy.data.objects]; bpy.context.view_layer.objects.active = o; bpy.ops.object.join(); return o, z1
+t1, e1 = tail('sm_scarf_t1', AK + 0.10, 0.045, 12.25, 7.9, 0.0, 51); t2, e2 = tail('sm_scarf_t2', AK - 0.12, -0.05, 12.25, 9.3, 0.26, 52, hw=0.66)
+def scarfcol(ze):
+    def f(i, v, n):
+        zl = v.z - Zb; g = 0.86 + 0.22*fbm(v*1.5, 2)
+        if ze is not None:
+            d = zl - ze
+            if d < 0.02: return (0.90*g, 0.87*g, 0.80*g) if (int((v.x + v.y)*6.0) % 2 == 0) else (0.74*g, 0.09*g, 0.12*g)
+            if 0.35 < d < 0.72 or 1.02 < d < 1.39: return (0.92*g, 0.89*g, 0.82*g)
+        return (0.78*g, 0.09*g, 0.12*g)
+    return f
+SUV = lambda v: (math.atan2(v.y - Db, v.x - CX)*2.6, (v.z - Zb)*1.1)
+finish(ringo, 'sm_scarf@s', scarfcol(None), sharp=0, ao=False, uvf=SUV); finish(knot, 'sm_scarf@s', scarfcol(None), sharp=0, ao=False, uvf=SUV)
+finish(t1, 'sm_scarf@s', scarfcol(e1), sharp=0, ao=False, uvf=SUV); finish(t2, 'sm_scarf@s', scarfcol(e2), sharp=0, ao=False, uvf=SUV)
+# ---- THE MITTENS (v1209): big, soft, stuffed knitted mittens, round everywhere: a narrow ribbed cuff gathered at the wrist, the hand
+# swelling out from it to a rounded top, a fat thumb to the inside; a little slouched. Stuck upright on the ends of the sticks ----
+def mitten4(name, side, seed):
+    def w_(z):
+        if z < 0.90: return 0.98 + 0.06*math.exp(-((z - 0.08)/0.10)**2)
+        if z < 1.10: return 0.98 - 0.10*math.sin((z - 0.90)/0.20*math.pi)
+        if z < 2.15: s = (z - 1.10)/1.05; return 0.98 + 0.46*(s*s*(3 - 2*s))
+        s = min(1.0, (z - 2.15)/1.42); return 1.44*max(0.0, 1 - s*s)**0.5
+    def t_(z):
+        if z < 1.10: return 0.68
+        if z < 2.15: s = (z - 1.10)/1.05; return 0.68 + 0.14*(s*s*(3 - 2*s))
+        s = min(1.0, (z - 2.15)/1.42); return 0.82*max(0.0, 1 - s*s)**0.42
+    balls = []; z = 0.16
+    while z < 3.46:
+        w, t = w_(z), t_(z)
+        if w > 0.2: balls.append(((0.0, 0.0, z), 1.0, (w, t, 0.30)))
+        z += 0.10
+    for j in range(8):
+        u = j/7; p = Vector((0.80, -0.02, 1.42)).lerp(Vector((1.98, -0.10, 2.50)), u) + Vector((0.10*math.sin(u*math.pi), 0, 0)); balls.append(((p.x*side, p.y, p.z), 0.50 - 0.07*u, (1.0, 0.92, 1.0)))
+    o = fuse(balls, 0.055, smooth=3, tris=6500, name=name)
     for v in o.data.vertices:
-        v.co += v.normal*0.035*fbm(v.co*1.6 + Vector((seed, 0, 0)), 3)                             # stuffed and lumpy, not moulded
-        if v.co.z > 3.2: v.co.z = 3.2 + (v.co.z - 3.2)*0.55
-    o.data.update()
-    bm = bmesh.new(); n = 40; rings = []
-    for (z, w, t) in ((-0.02, 1.02, 0.44), (0.0, 1.20, 0.56), (0.12, 1.25, 0.60), (0.45, 1.22, 0.59), (0.80, 1.17, 0.57), (0.92, 1.10, 0.53), (0.94, 0.95, 0.42)):
-        r_ = []
-        for q in range(n):
-            a = q/n*6.2832; c_, s_ = math.cos(a), math.sin(a); e = 2.6; k = 1 + (0.04*math.cos(a*24) if 0.0 < z < 0.92 else 0.0)
-            r_.append(bm.verts.new((w*k*math.copysign(abs(c_)**(2/e), c_), t*k*math.copysign(abs(s_)**(2/e), s_), z)))
-        rings.append(r_)
-    for A, B_ in zip(rings, rings[1:]):
-        for q in range(n): bm.faces.new((A[q], A[(q + 1) % n], B_[(q + 1) % n], B_[q]))
-    bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); cuff = mesh_obj(name + '_cuff', bm)
-    return o, cuff
-def place_mit(objs, lean, yaw, at_x, at_y, top):
-    M = Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Rotation(math.radians(lean), 4, 'Y')
-    for o in objs: o.data.transform(M)
-    mx_ = max(v.co.z for v in objs[0].data.vertices); cx_ = sum(v.co.x for v in objs[1].data.vertices)/len(objs[1].data.vertices)
-    T_ = Matrix.Translation((at_x, at_y, top - mx_))
-    for o in objs: o.data.transform(T_); o.data.update()
-    cv = [v.co for v in objs[1].data.vertices]; return sum(cv, Vector())/len(cv)                    # the middle of its cuff: where the stick goes in
-def knitcol(seed):
-    return lambda i, v, n: tuple(c*(0.86 + 0.22*fbm(v*1.4 + Vector((seed, 0, 0)), 2)) for c in (0.80, 0.10, 0.13))
+        z = v.co.z
+        if 0.06 < z < 0.90:                                                                     # the cuff's ribs
+            a = math.atan2(v.co.y/0.68, v.co.x/0.98); v.co += Vector((v.co.x, v.co.y, 0)).normalized()*0.035*math.cos(a*22)*min(1.0, (z - 0.06)/0.1, (0.90 - z)/0.1)
+        else: v.co += v.normal*0.03*fbm(v.co*1.7 + Vector((seed, 0, 0)), 3)                       # stuffed, a little lumpy
+        if z > 1.0: v.co.y -= 0.05*(z - 1.0)**2; v.co.x += side*0.02*(z - 1.0)**2                   # slouching forward
+    o.data.update(); return o
+# (Eric: "Why are the gloves up? Why can't you make this natural looking?") each mitten is ON its stick, the way a mitten pushed onto a
+# stick sits: in line with it, pointing out and a little up, its thumb hanging down, drooping a touch at the fingertips, the flat of
+# the hand to us. Fungo stands along the top of its fingers
 PIV = {}; CUF = {}
-for key, side, lean, yaw, seed in (('mL', 1, 5.0, 14.0, 3), ('mR', -1, -7.0, -17.0, 4)):
-    q = LG[key]; mx_ = (q['c0'] + q['c1'] + 1)/2; hand, cuff = mitten3('sm_' + key, side, seed); cc = place_mit([hand, cuff], lean, yaw, mx_, q['d'][0], -q['row'])
-    finish(hand, 'sm_knit@' + key, knitcol(seed), sharp=0, ao=False, uvf=lambda v: (v.x*0.9 + v.y*0.5, v.z*1.2))
-    finish(cuff, 'sm_cuff@' + key, lambda i, v, n: tuple(c*(0.88 + 0.16*fbm(v*3, 2)) for c in (0.93, 0.90, 0.83)), sharp=0, ao=False, uvf=lambda v: (v.x*0.9 + v.y*0.5, v.z*1.2))
-    CUF[key] = cc; PIV[key] = Vector((cc.x, cc.y, cc.z - 0.45))
+for key, out, tilt, yaw, roll, tipx, seed in (('mL', -1, 9.0, 9.0, 8.0, LG['mL']['c0'] - 0.5, 3), ('mR', 1, 7.0, -11.0, -6.0, LG['mR']['c1'] + 1.5, 4)):
+    q = LG[key]; hand = mitten4('sm_' + key, 1, seed); th = math.radians(tilt)
+    ez = Vector((out*math.cos(th), 0.0, math.sin(th))); ex = Vector((out*math.sin(th), 0.0, -math.cos(th))); ey = ez.cross(ex)      # its length out along the stick; its thumb down
+    R_ = Matrix(((ex.x, ey.x, ez.x, 0), (ex.y, ey.y, ez.y, 0), (ex.z, ey.z, ez.z, 0), (0, 0, 0, 1)))
+    M_ = Matrix.Rotation(math.radians(yaw), 4, 'Z') @ R_ @ Matrix.Rotation(math.radians(roll), 4, 'Z') @ Matrix.Scale(1.04, 4); hand.data.transform(M_)
+    xs_ = [v.co.x for v in hand.data.vertices]; dx_ = tipx - (min(xs_) if out < 0 else max(xs_))
+    zt_ = max(v.co.z for v in hand.data.vertices if q['c0'] + 0.3 < v.co.x + dx_ < q['c1'] + 0.7)
+    T_ = Matrix.Translation((dx_, q['d'][0], -q['row'] - zt_)); hand.data.transform(T_); hand.data.update(); MI = (T_ @ M_).inverted()
+    finish(hand, 'sm_knit@' + key, (1, 1, 1), sharp=0, ao=False, uvf=lambda v: (v.x*0.9 + v.y*0.5, v.z*1.2))
+    me = hand.data; ca = me.color_attributes[0]; cols = []
+    for v in me.vertices:
+        l = MI @ v.co; g = 0.86 + 0.22*fbm(v.co*1.4 + Vector((seed, 0, 0)), 2)
+        if l.z < 0.93: a = math.atan2(l.y/0.68, l.x/0.98); g2 = g*(0.90 + 0.10*math.cos(a*22)); cols.append((0.93*g2, 0.90*g2, 0.83*g2, 1.0))
+        else: cols.append((0.80*g, 0.10*g, 0.13*g, 1.0))
+    if ca.domain == 'POINT': ca.data.foreach_set('color', np.array(cols, float).ravel())
+    else: ca.data.foreach_set('color', np.array([cols[l.vertex_index] for l in me.loops], float).ravel())
+    cc = (T_ @ M_) @ Vector((0, 0, 0.45)); CUF[key] = cc; PIV[key] = cc.copy()
 # ---- THE ARMS: sticks. Each one straight piece of branch poked into his side, up and out; bark; a knot or two where a twig snapped off ----
 def arm(name, p0, p1, seed, r0=0.34, r1=0.24):
     rr = random.Random(seed); knots = [(rr.uniform(0.30, 0.42), rr.uniform(0, 6.28)), (rr.uniform(0.60, 0.72), rr.uniform(0, 6.28))]
@@ -355,7 +437,7 @@ def arm(name, p0, p1, seed, r0=0.34, r1=0.24):
     finish(o, 'sm_wood@s', lambda i, v, n: tuple(c*(0.78 + 0.35*fbm(v*2.2, 3)) for c in (0.42, 0.31, 0.22)), img=BARK, sharp=0, ao=False,
            uvf=lambda v: (math.atan2((v - p0).dot(Y), (v - p0).dot(X))/6.2832, (v - p0).dot(d)*0.45))
     return o
-arm('sm_armL', W(-2.9, -0.9, 8.55), CUF['mL'] + Vector((0.15, 0, 0.1)), 31); arm('sm_armR', W(2.9, -0.9, 8.75), CUF['mR'] + Vector((-0.15, 0, 0.1)), 33)
+arm('sm_armL', W(-3.2, -0.8, 10.55), CUF['mL'], 31); arm('sm_armR', W(3.2, -0.8, 10.75), CUF['mR'], 33)
 zb = ztop('ball'); BC = Vector(((LG['ball']['c0'] + LG['ball']['c1'] + 1)/2, 0.3, zb - 1.75)); sb = ball('sm_snowball', tuple(BC), 1.75, 7, sq=1.0)
 finish(sb, 'sm_snow@ball', snowcol, uvs=4.0, sharp=0, ao=False); PIV['ball'] = BC + Vector((0, 0, 1.75))
 PIV['head'] = W(0, 0, 14.3); PIV['hat'] = W(0, 0, 15.9)
@@ -421,4 +503,4 @@ export('props')
 preview(os.path.join(OUT, 'props_preview.png'), [(22.5, -36, 22), (82, -39.5, 16), (7, -32, 34)], res=(560, 560), tex=True)
 preview(os.path.join(OUT, 'props_preview2.png'), [(EX['at']['bulb']['x'], -0.5, 3), (EX['at']['snowman']['x'] - 1, -30, 46), (EX['at']['sled']['x'], 0.5, 8), (EX['at']['floe0']['x'] + 1, -0.2, 7), (EX['at']['pile0']['x'], 0.4, 6), (EX['at']['star']['x'], 0, 6)], res=(360, 420), tex=True)
 print('ok bulbs', len(EX['bulbs']))
-preview(os.path.join(OUT, 'snowman_preview.png'), [(CX, -44, -31, 88, 0), (CX + 22, -34, -27, 84, 34), (CX + 1.5, -9, -26.2, 92, 6)], res=(520, 640), tex=False)
+preview(os.path.join(OUT, 'snowman_preview.png'), [(CX, -40, -31, 88, 0), (CX + 20, -30, -28, 84, 34), (CX + 2.0, -12, -29.0, 90, 8), (CX - 7.0, -12, -29.5, 90, 0)], res=(520, 640), tex=False)
