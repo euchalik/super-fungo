@@ -235,7 +235,9 @@ def on_head(dx, dz, out=0.0):
     dy = -math.sqrt(max(0.0, HR*HR - dx*dx - dz*dz)); return HC + Vector((dx, dy, dz))*(1 + out/HR)
 # (v1205, Eric: "Make the face look good and not shit. In blender") THE FACE, after the classic drawn snowman face (big round dark eyes with
 # a spark of light in each, rosy cheeks, a smile of coal set in a curve that lifts at its ends): eyes of polished coal, rounded and a
-# little tall, pressed into the snow; a white glint on each; seven small coals for the smile; rosy cheeks in the snow's colour
+# little tall, pressed into the snow; seven small coals for the smile; rosy cheeks in the snow's colour.
+# (v1206, Eric: "Don't use vector shit as ref material on 3D games") re-made after PHOTOS of real snowmen and 3D renders, not clip art:
+# real lumps of coal, dull and broken-edged, no glint; uneven pieces for the smile
 def press(o, c, d):
     """turn a piece so its local -y faces out along d (the head's surface), set at c"""
     d = d.normalized(); up = Vector((0, 0, 1)); X = up.cross(-d).normalized() if abs(d.z) < 0.95 else Vector((1, 0, 0)); Z = (-d).cross(X).normalized() * -1
@@ -243,29 +245,58 @@ def press(o, c, d):
     o.data.transform(Matrix.Translation(c) @ R); o.data.update(); return o
 def pebble(name, r, sx, sy, sz, sub=3):
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1.0)
-    for v in bm.verts: v.co = Vector((v.co.x*r*sx, v.co.y*r*sy, v.co.z*r*sz))*(1 + 0.03*fbm(v.co*3.0, 2))
+    sd = Vector((random.random()*9, random.random()*9, 0))
+    for v in bm.verts: v.co = Vector((v.co.x*r*sx, v.co.y*r*sy, v.co.z*r*sz))*(1 + 0.16*fbm(v.co*1.6 + sd, 3) + 0.05*fbm(v.co*5.0 + sd, 2))     # a broken lump of coal
     return mesh_obj(name, bm)
 eyes = []; shine = []
 for k_, sx_ in enumerate((-1, 1)):
     c_ = on_head(0.92*sx_, 0.78, -0.10); d_ = c_ - HC
     eyes.append(press(pebble('sm_eye%d' % k_, 0.40, 1.0, 0.55, 1.22), c_, d_))
-    g_ = on_head(0.92*sx_ + 0.13, 0.78 + 0.20, 0.10); shine.append(press(pebble('sm_shine%d' % k_, 0.11, 1.0, 0.5, 1.0, 2), g_, g_ - HC))
-[o_.select_set(o_ in eyes) for o_ in bpy.data.objects]; bpy.context.view_layer.objects.active = eyes[0]; bpy.ops.object.join(); finish(eyes[0], 'sm_eye@s', (0.05, 0.05, 0.07), sharp=0, ao=False)
-[o_.select_set(o_ in shine) for o_ in bpy.data.objects]; bpy.context.view_layer.objects.active = shine[0]; bpy.ops.object.join(); finish(shine[0], 'sm_shine@s', (1.0, 1.0, 1.0), sharp=0, ao=False)
+[o_.select_set(o_ in eyes) for o_ in bpy.data.objects]; bpy.context.view_layer.objects.active = eyes[0]; bpy.ops.object.join(); finish(eyes[0], 'sm_eye@s', lambda i, v, n: tuple(c*(0.8 + 0.5*fbm(v*9, 2)) for c in (0.07, 0.07, 0.08)), sharp=35, ao=False)
 co = []
 for k_ in range(7):
     a_ = (k_ - 3)/3; c_ = on_head(1.25*a_, -2.30 + 0.45*a_*a_, -0.04)
-    co.append(press(pebble('sm_smile%d' % k_, 0.19 - 0.03*abs(a_), 1.0, 0.7, 0.9, 2), c_, c_ - HC))
+    co.append(press(pebble('sm_smile%d' % k_, (0.20 - 0.03*abs(a_))*random.uniform(0.85, 1.15), 1.0, 0.7, random.uniform(0.75, 1.05), 2), c_, c_ - HC))
 [o_.select_set(o_ in co) for o_ in bpy.data.objects]; bpy.context.view_layer.objects.active = co[0]; bpy.ops.object.join(); finish(co[0], 'sm_coal@s', flat((0.07, 0.08, 0.10)), sharp=30, ao=False)
 # the carrot: out of the middle of his face, pointing out over the path and to his left; its top is the ledge (G-15), so its middle
 # line rises as it narrows; ringed with the grooves carrots have
 z5 = ztop('nose'); NP = []
-for i in range(24):
-    u = i/23; r = 0.09 + 0.66*(1 - u)**1.1
-    NP.append((Vector((CX + 0.5 + 4.9*u, 1.4 - 2.6*u, 0)), r))
-for p, r in NP: p.z = z5 - r - 0.02
-nose = loft_path('sm_nose', [p for p, r in NP], lambda i, u: ring(NP[i][1]*(1 - 0.06*max(0.0, math.sin(u*44))), None, 14, wob=0.03, seed=i), up=Vector((0, 0, 1)), tip1=0.06)
-finish(nose, 'sm_carrot@nose', lambda i, v, n: tuple(c*(0.84 + 0.20*fbm(v*6, 2)) for c in (1.0, 0.48, 0.10)), sharp=0, ao=False)
+# (v1206, Eric: "Why would a snow man have a shiny nose" / "A carrot is not made of glass") a REAL carrot, after photos of carrots: dull,
+# not glossy; a slightly lumpy, uneven taper with a gentle bend; uneven rings around it where it grew (shallow grooves at irregular
+# spacing, some only part way round); little root-hair pits and lines; orange that varies, paler between the rings, darker in them and
+# toward the tip; the cut end pushed into his face
+crng = random.Random(41); grooves = []
+u_ = 0.04
+while u_ < 0.97:
+    grooves.append((u_, crng.uniform(0.010, 0.022), crng.uniform(0.5, 1.0), crng.uniform(0, 6.28), crng.uniform(0.35, 1.0))); u_ += crng.uniform(0.035, 0.075)
+def cr(u): return 0.09 + 0.66*(1 - u)**1.1
+NN = 70
+for i in range(NN):
+    u = i/(NN - 1); r = cr(u)*(1 + 0.035*math.sin(u*17 + 1.3) + 0.02*math.sin(u*41))
+    NP.append((Vector((CX + 0.5 + 4.9*u, 1.4 - 2.6*u, 0)), r, u))
+for p, r, u in NP: p.z = z5 - cr(u) - 0.02 - 0.10*u*u                                            # its line follows its top; the tip droops a little
+def csec(i, u):
+    p, r, uu = NP[i]; pts = []
+    for q in range(20):
+        a = q/20*6.2832; k = 1.0
+        for (gu, gw, gd, ga, gspan) in grooves:                                                     # the rings it grew with: grooves, some only part way round
+            if abs(uu - gu) < gw*2.5:
+                cov = 0.5 + 0.5*math.cos(a - ga); cov = 1.0 if gspan > 0.85 else max(0.0, (cov - (1 - gspan))/gspan)
+                k -= 0.045*gd*cov*math.exp(-((uu - gu)/gw)**2)
+        k *= 1 + 0.025*math.sin(a*3 + uu*9) + 0.015*math.sin(a*5 - uu*13)                              # not perfectly round
+        pts.append((r*k*math.cos(a), r*k*math.sin(a)))
+    return pts
+nose = loft_path('sm_nose', [q[0] for q in NP], csec, up=Vector((0, 0, 1)), tip1=0.07)
+CAX0 = NP[0][0]; CAX1 = NP[-1][0]
+def carcol(i, v, n):
+    d = CAX1 - CAX0; u = max(0.0, min(1.0, (v - CAX0).dot(d)/d.length_squared))
+    base_ = (0.90, 0.42, 0.08); g = 0.0
+    for (gu, gw, gd, ga, gspan) in grooves: g = max(g, gd*math.exp(-((u - gu)/(gw*1.3))**2))
+    f = 0.92 + 0.10*fbm(v*7.0, 2) - 0.10*u - 0.28*g
+    c = tuple(base_[q]*f for q in range(3))
+    if fbm(v*16.0 + Vector((3, 1, 0)), 2) > 0.62: c = (c[0]*0.62, c[1]*0.50, c[2]*0.45)              # root-hair pits
+    return c
+finish(nose, 'sm_carrot@nose', carcol, sharp=0, ao=False)
 # ---- the top hat: brim (G-18) and crown (G-21), pulled down a little forward on his head ----
 HZ = ztop('brim'); HT = ztop('top'); HP = Vector((CX, 1.9, HZ - 0.30))
 bm = bmesh.new(); hp = [(0.0, HT - 0.02), (2.40, HT - 0.02), (2.58, HT - 0.10), (2.66, HT - 0.30), (2.55, HZ + 0.55), (2.50, HZ + 0.02), (5.12, HZ + 0.02), (5.30, HZ - 0.06),

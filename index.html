@@ -16214,7 +16214,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1205 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1206 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -42339,8 +42339,8 @@ void main(){
     /* (v797) his knitted mittens (Blender: build_props.py mitten_obj), wearing the knit */
     { const knit=base({tex:H.tx("wn_tx_knit"), bump:2.0, sheen:-0.2, tint:[1.7,1.55,1.55]}); MP["wn_mitten@body"]=knit; MP["wn_mitten@arm"]=knit; }
     { const knit=base({tex:H.tx("wn_tx_knit"), bump:2.0, sheen:-0.2, tint:[1.7,1.55,1.55]}), scarf=base({tex:H.tx("wn_tx_knit"), bump:2.0, sheen:-0.2, tint:[1.45,1.45,1.45]});
-      Object.assign(MP, { "sm_snow@s":snowM, "sm_snow@ball":snowM, "sm_coal@s":plain({tint:[1,1,1], sheen:0.5}), "sm_eye@s":plain({tint:[1,1,1], sheen:0.9, gloss:0.9}), "sm_shine@s":plain({tint:[1.6,1.6,1.6], sheen:0.2}), "sm_wood@s":plain({tint:[1.15,1.1,1.05], sheen:0.1}), "sm_knit@mL":knit, "sm_knit@mR":knit, "sm_scarf@s":scarf, "sm_scarf@knot":scarf, "sm_scarf@tail":scarf,
-        "sm_ice@tail":plain({sheen:0.9, gloss:0.8}), "sm_carrot@nose":plain({sheen:0.15}), "sm_hat@hat":plain({sheen:0.3, gloss:0.3}), "sm_band@hat":plain({sheen:0.2}), "sm_holly@hat":plain({sheen:0.5, gloss:0.4}) }); }
+      Object.assign(MP, { "sm_snow@s":snowM, "sm_snow@ball":snowM, "sm_coal@s":plain({tint:[1,1,1], sheen:-0.3, gloss:0}), "sm_eye@s":plain({tint:[1,1,1], sheen:-0.3, gloss:0}), "sm_shine@s":plain({tint:[1.6,1.6,1.6], sheen:0.2}), "sm_wood@s":plain({tint:[1.15,1.1,1.05], sheen:0.1}), "sm_knit@mL":knit, "sm_knit@mR":knit, "sm_scarf@s":scarf, "sm_scarf@knot":scarf, "sm_scarf@tail":scarf,
+        "sm_ice@tail":plain({sheen:0.9, gloss:0.8}), "sm_carrot@nose":plain({sheen:-0.4, gloss:0, bump:1.2}), "sm_hat@hat":plain({sheen:0.3, gloss:0.3}), "sm_band@hat":plain({sheen:0.2}), "sm_holly@hat":plain({sheen:0.5, gloss:0.4}) }); }
     for(const q of ["body","head"]){ MP["wn_sman@"+q]=snowM; MP["wn_coal@"+q]=plain({tint:[1,1,1], sheen:0.5}); MP["wn_scarf@"+q]=plain({tint:[1,1,1], sheen:-0.3, bump:1.6}); MP["wn_wood@"+q]=wood; MP["wn_hat@"+q]=plain({sheen:0.3}); MP["wn_carrot@"+q]=plain({sheen:0.15}); }
     const floeM=plain({sheen:0.9, gloss:0.8, glit:1.2}); for(let k=0;k<3;k++) MP["wn_floe@"+k]=floeM; for(let k=0;k<2;k++) MP["wn_pile@"+k]=snowM;
     MP.default=snowM;
