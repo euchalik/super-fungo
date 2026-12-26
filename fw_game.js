@@ -669,7 +669,7 @@ function fwDrawLevel(g,S,VW,t){ const L=S.L, P=S.P, TH=L.th, cam=S.cam||0, T=16,
   if(TH.lava) for(let c=c0;c<=c1;c++) if(L.G[11][c]!=="#") fwT(g,"lava"+fr3,c*T-cam,11*T);
   for(const b of L.big){ if((b.mv || b.c==="cloud") && b.x-cam<VW && b.x+b.w+8-cam>0) fwBig(g,b,cam); }
   for(const o of L.orbs){ if(o.got) continue; const x=o.x-cam; if(x>-10 && x<VW+10) fwT(g,"orb"+(Math.floor(t*8)%4),x-6,o.y-7); }
-  for(const o of L.ltr){ if(o.got) continue; const x=o.x-cam, yb=Math.round(Math.sin(t*3+o.x)*1.5); if(x>-10 && x<VW+10){ fwT(g,"ltr",x-7,o.y-7+yb); fwTxt(g,o.ch,x-2,o.y-3+yb,"#000"); } }
+  for(const o of L.ltr){ if(o.got) continue; const x=o.x-cam, yb=Math.round(Math.sin(t*3+o.x)*1.5); if(x>-10 && x<VW+10){ window.__ltrPix(g,"FUNGO".indexOf(o.ch),x,o.y+yb,t); } }
   for(const it of L.items){ const x=it.x-cam; if(x>-14 && x<VW+14){ const n=it.k==="up" ? "cAcorn" : it.k==="rb" ? "cShoe" : "heartBig", yy=(it.cy==null ? it.y : it.cy);
       if(it.t<0.45){ const bt=Math.round(it.y); g.save(); g.beginPath(); g.rect(x-2,bt-20,18,20); g.clip(); fwT(g,n,x,yy); g.restore(); } else fwT(g,n,x,yy); } }
   for(const q of L.hooks){ const x=q.x-cam; if(x<-40 || x>VW+40) continue;   /* hung like the swing rings: from a cloud (or a stalactite in the dark), a knob of branch, its ring */
