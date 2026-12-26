@@ -10305,12 +10305,12 @@ const LETTER_HUE=[0.48, 0.61, 0.77, 0.91, 1.05];   /* each coin's own light: tea
 const LETTER_GLOW=[0x2fe8d8, 0x3f8cff, 0xa05cff, 0xff5cc0, 0xffb040];
 /* a letter coin for the 8-bit games: 18 pixels, his letter in white on black opal, its rim's colors stepping round */
 window.__ltrPix=function(g, i, x, y, t){ const f=Math.floor(t*7)%6, k=i*6+f, S=window.__ltrPx||(window.__ltrPx={}); let c=S[k];
-  if(!c){ c=S[k]=document.createElement("canvas"); c.width=c.height=20; const q=c.getContext("2d"), R=["#f83800","#f8b800","#58d854","#3cbcfc","#6888fc","#f878f8"], D=["#0000a8","#2038ec","#4428bc","#940084","#a80020"];
-    for(let b=0;b<20;b++) for(let a=0;a<20;a++){ const dx=a-9.5, dy=b-9.5, r=Math.hypot(dx,dy); if(r>9.9) continue;
-      const w=Math.floor((Math.atan2(dy,dx)/6.2832+1)*6+f)%6; q.fillStyle = r>9.0 ? "#000" : r>7.9 ? R[w] : (Math.floor((Math.atan2(dy,dx)/6.2832+1)*3+r*0.45+f/2)%2 ? D[i] : "#000030"); q.fillRect(a,b,1,1); }
-    const m=LETTER_PIX[i], P=(o,p,col)=>{ q.fillStyle=col; for(let b=0;b<12;b++) for(let a=0;a<12;a++) if(m[b][a]==="1") q.fillRect(4+a+o,4+b+p,1,1); };
-    for(const o of [[1,1],[0,1]]) P(o[0],o[1],"#000"); P(0,0,"#fcfcfc"); }
-  g.drawImage(c, Math.round(x)-10, Math.round(y)-10); };
+  if(!c){ c=S[k]=document.createElement("canvas"); c.width=c.height=24; const q=c.getContext("2d"), R=["#f83800","#f8b800","#58d854","#3cbcfc","#6888fc","#f878f8"], D=["#0000a8","#2038ec","#4428bc","#940084","#a80020"], HI=["#b8f8d8","#a4e4fc","#d8b8f8","#f8b8f8","#f8d878"], LO=["#00e8d8","#3cbcfc","#9878f8","#f878f8","#f8a040"];
+    for(let b=0;b<24;b++) for(let a=0;a<24;a++){ const dx=a-11.5, dy=b-11.5, r=Math.hypot(dx,dy); if(r>11.9) continue;
+      const w=Math.floor((Math.atan2(dy,dx)/6.2832+1)*6+f)%6; q.fillStyle = r>10.9 ? "#000" : r>9.3 ? R[w] : r>8.4 ? "#000" : (Math.floor((Math.atan2(dy,dx)/6.2832+1)*3+r*0.45+f/2)%2 ? D[i] : "#000030"); q.fillRect(a,b,1,1); }
+    const m=LETTER_PIX[i], P=(o,p,col)=>{ for(let b=0;b<12;b++) for(let a=0;a<12;a++) if(m[b][a]==="1"){ q.fillStyle=col||(b<5 ? HI[i] : LO[i]); q.fillRect(6+a+o,6+b+p,1,1); } };
+    for(const o of [[1,1],[0,1],[1,0],[-1,0],[0,-1]]) P(o[0],o[1],"#000"); P(0,0); }
+  g.drawImage(c, Math.round(x)-12, Math.round(y)-12); };
 
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -16241,7 +16241,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1214 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1215 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -20676,7 +20676,7 @@ function drawSpores(t, pl){
 
 /* (v1213) pictures of the letter coins (shot from the 3D ones), for the flat levels and the 64 game */
 window.__ltrPic=function(i, cb){ let I=window.__ltrPicI; if(!I){ I=window.__ltrPicI=new Image(); I.q=[]; I.onload=()=>{ I.ok=true; I.q.forEach(f=>f(I)); I.q=[]; };
-    fetch("models/ltr_coins.png?v=1213").then(r=>r.blob()).then(b=>{ const f=new FileReader(); f.onload=()=>{ I.src=f.result; }; f.readAsDataURL(b); }).catch(()=>{}); }
+    fetch("models/ltr_coins.png?v=1215").then(r=>r.blob()).then(b=>{ const f=new FileReader(); f.onload=()=>{ I.src=f.result; }; f.readAsDataURL(b); }).catch(()=>{}); }
   if(cb){ if(I.ok) cb(I); else I.q.push(cb); } return I.ok ? I : null; };
 function drawLetters(t, pl){
   for(const L of letters){
@@ -47393,12 +47393,14 @@ window.__ltrMat=function(hue, letter){ return new T3.ShaderMaterial({ uniforms:{
       float ndv=max(dot(N,V),0.0), fr=pow(1.0-ndv,2.6), sp=pow(max(dot(reflect(-L,N),V),0.0),40.0), dif=0.5+0.5*dot(N,L);
       vec3 col; float r=length(vO.xy), an=atan(vO.y,vO.x);
     #ifdef LET
-      /* his letter: mother of pearl, white first */
-      float film=uH+0.22*vO.y+0.10*vO.x+0.55*(1.0-ndv)+0.05*sin(uT*0.7+vO.x*3.0);
-      vec3 sh=mix(mix(vib(uH),vec3(0.75),0.35)*0.60, vec3(1.0), smoothstep(0.12,0.92,dif))*(0.72+0.28*ndv);
-      col=mix(vec3(1.0,0.985,0.96), vib(film), 0.08+0.50*fr)*sh*1.17;
-      float sw=vO.x*0.8+vO.y*0.6-(mod(uT*0.42+uH*2.0,2.2)*2.0-1.6); col+=vib(uH+0.35+sw)*0.55*exp(-sw*sw*46.0);
-      col+=vec3(sp*0.35);
+      /* (v1215, Eric: "Make them match the coin art better over just white") his letter is the rim's own stuff: the same bright thin film, polished,
+         lit from above, its colors sliding over it as it turns; paler than the rim so it reads against the dark stone */
+      float film=uH+0.15*sin(vO.y*3.4-vO.x*1.6+ndv*2.6-uT*0.55);
+      vec3 body=mix(vib(film), vec3(1.0), 0.40), low=vib(film+0.13)*0.42;
+      col=mix(low, body, smoothstep(0.18,0.95,dif))*1.10;
+      vec3 R=reflect(-V,N); float sky=smoothstep(0.15,0.75,R.y)*0.42; col=mix(col, mix(vec3(1.0),vib(film-0.10),0.22), sky);
+      col+=mix(vec3(1.0),vib(film),0.3)*(pow(max(dot(reflect(-L,N),V),0.0),14.0)*0.40+sp*0.7)+vib(film+0.18)*fr*0.75;
+      float sw=vO.x*0.8+vO.y*0.6-(mod(uT*0.42+uH*2.0,2.2)*2.0-1.6); col+=mix(vec3(1.0),vib(uH+sw),0.5)*0.50*exp(-sw*sw*60.0);
     #else
       float side=sign(vO.z+1e-4), face=1.0-smoothstep(0.765,0.80,r);
       vec2 par=Vo.xy/max(abs(Vo.z),0.35);
@@ -47413,7 +47415,7 @@ window.__ltrMat=function(hue, letter){ return new T3.ShaderMaterial({ uniforms:{
         for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 g=vec2(float(i),float(j)), o=g+h2(n0+g)-f0; float d=dot(o,o); if(d<md){ m2=md; md=d; id=n0+g; } else m2=min(m2,d); }
         vec2 t2=h2(id+5.3)*2.0-1.0; float c=dot(Vo.xy,t2)*5.0+h1(id)*6.2832+uT*(0.7+0.5*h1(id+2.0)), lit_=pow(0.5+0.5*sin(c),3.5)*smoothstep(0.0,0.42,sqrt(m2)-sqrt(md));
         col+=vib(uH+0.40*(h1(id+9.1)-0.5)+0.10*sin(c))*lit_*(1.15-0.40*fk); }
-      col*=0.80+0.35*dif; col+=vec3(0.85,0.95,1.0)*(sp*0.9+fr*0.30);
+      col*=(0.80+0.35*dif)*(0.30+0.70*smoothstep(0.34,0.74,r)); col+=vec3(0.85,0.95,1.0)*(sp*0.9+fr*0.30);   /* (darker behind the letter) */
       /* the groove by the rim is in shade */
       col*=1.0-0.55*smoothstep(0.62,0.78,r);
       /* the rim: a bright thin film, and light running round it */
@@ -47424,7 +47426,7 @@ window.__ltrMat=function(hue, letter){ return new T3.ShaderMaterial({ uniforms:{
     #endif
       col+=(vib(uH)*0.6+0.5)*uF;
       gl_FragColor=vec4(col,1.0); }` }); };
-window.__ltrLoad=function(){ return window.__ltrP||(window.__ltrP=fetch("models/ltr_coin.json?v=1213").then(r=>r.json()).then(J=>{ const D=(b,A)=>{ const q=atob(b), u=new Uint8Array(q.length); for(let i=0;i<q.length;i++) u[i]=q.charCodeAt(i); return new A(u.buffer); }, G={};
+window.__ltrLoad=function(){ return window.__ltrP||(window.__ltrP=fetch("models/ltr_coin.json?v=1215").then(r=>r.json()).then(J=>{ const D=(b,A)=>{ const q=atob(b), u=new Uint8Array(q.length); for(let i=0;i<q.length;i++) u[i]=q.charCodeAt(i); return new A(u.buffer); }, G={};
     for(const k in J){ const o=J[k], P=D(o.p,Int16Array), N=D(o.n,Int8Array), g=new T3.BufferGeometry(), a=new Float32Array(P.length), n=new Float32Array(N.length); for(let i=0;i<a.length;i++){ a[i]=P[i]/32767*1.2; n[i]=N[i]/127; }
       g.setAttribute("position", new T3.BufferAttribute(a,3)); g.setAttribute("normal", new T3.BufferAttribute(n,3)); g.setIndex(new T3.BufferAttribute(D(o.i,Uint16Array),1)); G[k]=g; }
     return (window.__ltrG=G); }).catch(e=>{ window.__ltrP=null; })); };

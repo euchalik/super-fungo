@@ -42,7 +42,7 @@ for i,g in enumerate(L):
         e=min(1,kd.find((v.co.x,v.co.y,0))[2]/.17); v.co.z=(v.co.z*(1+.85*(1-(1-e)**2))) if v.co.z>0 else v.co.z
     mod(o,'SMOOTH',factor=.5,iterations=3); mod(o,'TRIANGULATE'); mod(o,'DECIMATE',ratio=min(1,3000/len(o.data.polygons)))
     for v in o.data.vertices:                                                             # sat on the stone, following its swell
-        r=math.hypot(v.co.x,v.co.y); v.co.z+=.148-.05*(r/.7)**2.2+.045
+        v.co.x*=.74; v.co.y*=.74; v.co.z*=.86; r=math.hypot(v.co.x,v.co.y); v.co.z+=.148-.05*(r/.7)**2.2+.036        # (v1215, Eric: "The letters are too big in the coin")
     [setattr(p,'use_smooth',True) for p in o.data.polygons]; o.data.update(); o.name='L%d'%i; objs.append(o); print(o.name,len(o.data.vertices),len(o.data.polygons),[round(x,2) for x in o.dimensions])
 mod(coin,'TRIANGULATE')
 out={}
