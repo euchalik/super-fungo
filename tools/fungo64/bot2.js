@@ -1,0 +1,20 @@
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+(async()=>{ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}); const p=await b.newPage({viewport:{width:390,height:844}}); p.setDefaultTimeout(120000); p.on('pageerror',e=>console.log('ERR',String(e).slice(0,300)));
+ await p.addInitScript(()=>{ try{ localStorage.setItem('fungoRetroView','tv'); }catch(e){} });
+ await p.goto('http://localhost:8798/index.html?v='+Date.now(),{waitUntil:'domcontentloaded'}); await p.waitForTimeout(3000);
+ await p.evaluate(()=>{ RSTORY.mode="free"; levelIdx=LEVELS.findIndex(L=>L.name==="Fungo 64"); startGame(); });
+ await p.waitForFunction(()=>state==="play" && R64.on && R64.built && window.__ZF && window.__ZF.state==="ready" && !r64Held(),null,{timeout:200000});
+ /* 1: can every step of the mountain path, the field and the plateau ramp be walked? (the game's own blocked and steep tests) */
+ console.log(await p.evaluate(()=>{ const bad=[]; let prev=null, n=0; for(let u=0;u<=1.0001;u+=0.002){ const q=r64PathAt(Math.min(1,u)), x=q[0], z=q[2], y=r64TH(x,z); if(prev){ n++; if(r64Blocked(x,z,prev[1])) bad.push(['blocked',u.toFixed(3),(y-prev[1]).toFixed(2)]); if(r64Steep(prev[0],prev[2],x,z,prev[1])) bad.push(['steep',u.toFixed(3)]); } prev=[x,y,z]; } const line=(x0,z0,x1,z1)=>{ let c=0,pv=null; for(let t=0;t<=1;t+=0.01){ const x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,y=r64Ground(x,z,(pv?pv[1]:r64TH(x0,z0))+0.8); if(pv && (r64Blocked(x,z,pv[1]) || r64Steep(pv[0],pv[2],x,z,pv[1]))) c++; pv=[x,y,z]; } return c; };
+   return JSON.stringify({steps:n,bad:bad.slice(0,12),nbad:bad.length,toBridge:line(0,15,0,-4),bridge:line(0,-4,0,-16),ramp:line(-28,-12,-42,-12),summit:r64TH(0,-42).toFixed(2),letters:R64.shards.map(q=>(q.p[1]-r64Ground(q.p[0],q.p[2],q.p[1])).toFixed(2)),orbs:R64.coins.filter(c=>c.p[1]-r64Ground(c.p[0],c.p[2],c.p[1]+0.3)<0.3).length,foes:R64.foes.length}); }));
+ /* 3: what is drawn in a frame, looking every way from several places */
+ console.log('drawn',await p.evaluate(async()=>{ const R=window.__R3; R.info.autoReset=false; let out=[]; for(const [x,z] of [[0,15],[-40,-20],[20,-40],[34,-50],[0,-42]]) for(let k=0;k<4;k++){ R64.x=x;R64.z=z;R64.gy=R64.y=r64TH(x,z);R64.cyaw=R64.head=k*1.57;R64.cp=null; await new Promise(r=>setTimeout(r,500)); R64.scn.updateMatrixWorld&&0; R.info.reset(); R.render(R64.scn,R64.cam); out.push(R.info.render.triangles); R.info.reset(); } R.info.autoReset=true; return 'max '+Math.max(...out)+' avg '+Math.round(out.reduce((a,b)=>a+b)/out.length)+' '+out.join(','); }));
+ /* 4: take a letter; pause */
+ console.log('letter',await p.evaluate(async()=>{ const q=R64.shards[4]; R64.x=q.p[0];R64.z=q.p[2];R64.gy=R64.y=r64TH(q.p[0],q.p[2]); await new Promise(r=>setTimeout(r,2500)); return JSON.stringify([q.got,q.tk&&q.tk.toFixed(2),q.m.visible,R64.sh,window.__r64Err||'']); }));
+ console.log('ramp',await p.evaluate(()=>{ const f=(x)=>{ let pv=null,c=0,mx=0; for(let z=-3;z>-21;z-=0.15){ const y=r64Ground(x,z,(pv?pv[1]:r64TH(x,-3))+0.5); if(pv && (r64Blocked(x,z,pv[1])||r64Steep(pv[0],pv[2],x,z,pv[1]))) c++; mx=Math.max(mx,y); pv=[x,y,z]; } return x+':'+c+'/'+mx.toFixed(1); }; return [-39,-38,-37,-36].map(f).join(' '); }));
+ const go=async(n,x,y,z,h,pit)=>{ await p.evaluate(([x,y,z,h,pit])=>{ R64.x=x;R64.z=z;R64.gy=R64.y=y;R64.lookY=y;R64.head=R64.cyaw=h;R64.cpit=pit;R64.cp=null;R64.pE=null; },[x,y,z,h,pit]); await p.waitForTimeout(3000); await p.screenshot({path:'v_'+n+'.png'}); };
+ await p.evaluate(()=>{ RTV.mode='full'; }); const D=await p.evaluate(()=>{ const D=R64.discs[0]; return [D.x,D.y,D.z,D.r,R64.discs.length,R64.discs[6].x,R64.discs[6].y,R64.discs[6].z]; });
+ await go('foot',26,await p.evaluate(()=>r64TH(26,-46)),-46,0.85,0.1); await go('deck',D[0]-D[3]*0.8,D[1],D[2],0,0.3); await go('step',D[5],D[6],D[7],1.2,0.35);
+ await p.evaluate(()=>{ RTV.pbtn.click(); }); await p.waitForTimeout(2000); await p.screenshot({path:'v_pause.png'});
+ console.log('err',await p.evaluate(()=>window.__r64Err||'none'));
+ await b.close(); })();

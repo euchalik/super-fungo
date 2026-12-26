@@ -1,0 +1,12 @@
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const TAG=process.argv[2]||'before';
+(async()=>{ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ for(const mode of ['tv','full']){ const p=await b.newPage({viewport:{width:390,height:844}}); p.setDefaultTimeout(120000); const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,300))); p.on('console',m=>{ if(m.type()==='error'&&/shader|THREE|program/i.test(m.text())) errs.push(m.text().slice(0,600)); });
+ await p.addInitScript(m=>{ try{ localStorage.setItem('fungoRetroView',m); }catch(e){} },mode);
+ await p.goto('http://localhost:8798/index.html?v='+Date.now(),{waitUntil:'domcontentloaded'}); await p.waitForTimeout(3000);
+ await p.evaluate(()=>{ RSTORY.mode="free"; levelIdx=LEVELS.findIndex(L=>L.name==="Fungo 64"); startGame(); });
+ await p.waitForFunction(()=>state==="play" && R64.on && R64.built && window.__ZF && window.__ZF.state==="ready" && !r64Held(),null,{timeout:200000});
+ const spots=[['start',0,15,1.57],['letter',-21,14.4,2.36],['mount',-2,-6,1.57],['tree',30,-40,0.9]];
+ for(const [n,x,z,h] of spots){ await p.evaluate(([x,z,h])=>{ R64.x=x; R64.z=z; R64.gy=R64.y=r64TH(x,z); R64.head=h; R64.cyaw=h; R64.cp=null; R64.pE=null; R64.lookY=R64.gy; },[x,z,h]); await p.waitForTimeout(3500); await p.screenshot({path:TAG+'_'+mode+'_'+n+'.png'}); }
+ if(mode==='tv'){ console.log(await p.evaluate(()=>{ const o=[]; let tot=0; const g={}; R64.scn.traverse(m=>{ if(!m.isMesh&&!m.geometry) return; const G=m.geometry; if(!G||!G.attributes||!G.attributes.position) return; const t=(G.index?G.index.count:G.attributes.position.count)/3; let q=m, inF=false; while(q){ if(q===window.__ZF.grp) inF=true; q=q.parent; } let vis=true; q=m; while(q){ if(!q.visible) vis=false; q=q.parent; } if(!vis) return; tot+=t; const k=inF?'FUNGO '+(m.name||''):(m.parent===R64.ground?'GROUND':(m.material&&m.material.map?Object.keys(R64.TX).find(k=>R64.TX[k]===m.material.map)||'othermap':'plain/'+(m.material&&m.material.type))); g[k]=(g[k]||0)+t; }); const tx=Object.entries(R64.TX).map(([k,t])=>k+':'+(t.image?(t.image.naturalWidth||t.image.width)+'x'+(t.image.naturalHeight||t.image.height):'?')); return JSON.stringify({tot,g},null,1)+'\n'+tx.join(' '); })); }
+ console.log(mode,'errors',JSON.stringify(errs.slice(0,5))); await p.close(); } await b.close(); })();
