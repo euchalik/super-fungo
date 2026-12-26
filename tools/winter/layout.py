@@ -70,10 +70,10 @@ SNOWMAN=dict(x=133.0, row=round(grow(133.0),3), bx=133.0, bd=6.0,
   # Up him: the pine's boughs beside him -> the top of his left mitten -> his scarf on his shoulder -> the brim of his hat -> the top
   # of his hat (jump from it: it springs you). His right mitten is a perch off his other shoulder. His carrot and his hat's crown
   # are solid: walked into, not through.
-  walls=[[130.5,135.5,G-18,G-14.7],[132.2,133.8,G-14.0,G-11.8]],
+  nose=[132.25,133.75,G-13.5,G-12.3],                             # (v1210, Eric: "It shouldn't be a wall"; "jump through the brim"; "bounce on nose") nothing on him blocks; his carrot bounces
   ledges=[dict(k='ball',c0=124,c1=126,row=G-3,d=[0.3,0.3]), dict(k='mL',c0=123,c1=124,row=G-12,d=[3.6,3.6]), dict(k='mR',c0=141,c1=142,row=G-12,d=[3.4,3.4]),
           dict(k='scarf',c0=129,c1=131,row=G-12,d=[5.9,3.1]), dict(k='scarf',c0=134,c1=136,row=G-12,d=[3.1,5.9]),
-          dict(k='brim',c0=129,c1=130,row=G-15,d=[5.8,5.8]), dict(k='brim',c0=135,c1=136,row=G-15,d=[5.8,5.8]), dict(k='top',c0=131,c1=134,row=G-18,d=[6.0,6.0])])
+          dict(k='brim',c0=129,c1=136,row=G-15,d=[6.0,6.0],arc=3.2), dict(k='top',c0=131,c1=134,row=G-18,d=[6.0,6.0])])
 # ---- the sled: waits on the hilltop; step on and it goes: down the run, off the lip, over the creek ----
 def sled_path():
     g=20.0; dt=1/30.0; x=152.2; v=0.0; t=0.0; pts=[]; air=False; vy=0.0; y=gh(x)
@@ -145,7 +145,7 @@ for B in BOUGH:
     line(B['c0']+1,B['c1']-1,B['row']-2,2)
 for S_ in SNOWMAN['ledges']:                                   # on the snowman: over his mittens and the brim of his hat
     if S_['k'] in ('top','scarf','ball'): continue
-    for c in range(S_['c0'], S_['c1']+1, 2): orb(c+0.5, S_['row']-1.6)
+    for c in ((129, 135) if S_['k'] == 'brim' else range(S_['c0'], S_['c1']+1, 2)): orb(c+0.5, S_['row']-1.6)
 for k in range(4): orb(131.5+k, G-18-1.6)                      # along the top of his hat
 for k in range(7): orb(133.0+(k-3)*1.3, G-26.5-2.2*math.cos((k-3)/3*1.2))     # high over it: only the hat's spring reaches them
 over(131,149,3,1.7)
