@@ -70,6 +70,9 @@ SNOWMAN=dict(x=133.0, row=round(grow(133.0),3), bx=133.0, bd=6.0,
   # Up him: the pine's boughs beside him -> the top of his left mitten -> his scarf on his shoulder -> the brim of his hat -> the top
   # of his hat (jump from it: it springs you). His right mitten is a perch off his other shoulder. His carrot and his hat's crown
   # are solid: walked into, not through.
+  # (v1212, Eric: "allow walking on the stick arms") [x, row, depth] along the top of each: mitten, its cuff, the stick, up over his shoulder to the scarf
+  arms=[[[124.0,27.98,3.4],[124.6,27.98,3.35],[125.1,28.2,3.35],[126.2,28.62,3.4],[127.0,29.62,3.8],[129.0,30.06,4.7],[129.4,30.05,4.0],[130.1,29.1,3.0],[130.8,28.3,2.6],[131.2,27.98,2.6],[131.5,27.98,2.6]],
+        [[134.7,27.98,2.7],[135.0,27.98,2.6],[135.4,28.3,2.6],[136.0,29.0,2.9],[136.7,29.92,4.0],[137.1,29.88,4.6],[139.0,29.57,3.95],[139.8,28.64,3.3],[140.5,28.58,3.15],[141.3,28.12,2.9],[141.6,27.98,2.85],[142.2,27.98,2.8]]],
   nose=[132.25,133.75,G-13.5,G-12.3],                             # (v1210, Eric: "It shouldn't be a wall"; "jump through the brim"; "bounce on nose") nothing on him blocks; his carrot bounces
   ledges=[dict(k='ball',c0=124,c1=126,row=G-3,d=[0.3,0.3]), dict(k='mL',c0=123,c1=124,row=G-12,d=[3.6,3.6]), dict(k='mR',c0=141,c1=142,row=G-12,d=[3.4,3.4]),
           dict(k='scarf',c0=129,c1=131,row=G-12,d=[5.9,3.1]), dict(k='scarf',c0=134,c1=136,row=G-12,d=[3.1,5.9]),
