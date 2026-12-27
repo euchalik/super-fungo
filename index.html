@@ -15134,7 +15134,10 @@ if(typeof buildWorld==="function"){ const _bw=buildWorld; buildWorld=function(){
 /* an ember: near the fire a coal catches light again (not in the first 3 s after it was put out, so it gets clear if he knocked it clear);
    it steps out from under the grate when it wakes, and goes back under when it settles */
 function emNear(e){ const c=(e.x+e.w/2)/TILE; return typeof XMAS_PARAMS!=="undefined" && c>82.6 && c<95.8 && (e.y+e.h)/TILE>XMAS_PARAMS.FL-3; }
-function emTick(e, dt){ e.out=(e.out||0)+dt; if(e.flare>0) e.flare=Math.max(0,e.flare-dt*1.6);
+function emTick(e, dt){ e.out=(e.out||0)+dt;
+  /* (v1223, Eric: "There should be no lit guys by the tree.") away from the hearth a lit one burns out: a puff, and it is coal */
+  if(e.lit){ const c=(e.x+e.w/2)/TILE; if(c<76 || c>102){ e.lit=0; e.out=0; e.flare=0; e.puff=(e.puff||0)+1; bdS(e,"fluff",0,0.1); } }
+  if(e.flare>0) e.flare=Math.max(0,e.flare-dt*1.6);
   if(!e.lit && e.out>3 && !(e.kbT>0) && e.fz!=="flat" && emNear(e)) emLight(e); emTouch(e);
   const tg=(e.lit && e.fz==="sleep" && emNear(e)) ? 2.4 : 0; e.rwD+=(tg-e.rwD)*Math.min(1,dt*(tg ? 1.5 : 4)); if(!tg && e.rwD<0.02) e.rwD=0; }
 /* hit by him: a lit one goes out in a puff of smoke and tumbles off as coal; a coal one is sent rolling (into the fire, if that is the way), or, bopped from above, goes flat and pops back up */
@@ -16341,7 +16344,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1222 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1223 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
