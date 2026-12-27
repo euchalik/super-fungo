@@ -11868,6 +11868,7 @@ const SFX = {
   /* a stork clattering its bill: a fast run of hollow wooden knocks, slowing as it ends */
   clatter(c,d,t){ let tt=t; for(let i=0;i<11;i++){ const k=i/10; sNoise(c,d,tt,"bandpass",1250-k*300,5,0.06*(1-k*0.55),0.001,0.022); sOsc(c,d,tt,"triangle",520-k*90,0.025*(1-k*0.5),0.001,0.02); tt+=0.052+k*0.03; } },
   /* landing on feathers: a soft, low puff */
+  emLight(c,d,t){ sNoise(c,d,t,"lowpass",500,0.8,0.09,0.03,0.32,{to:2600,tt:0.22}); sNoise(c,d,t+0.16,"bandpass",3200,1.2,0.02,0.002,0.10); sOsc(c,d,t+0.10,"sine",620,0.045,0.02,0.20,{to:1320,tt:0.14}); },   /* (v1221) catching light: a soft whoomp and a pleased little chirp */
   fluff(c,d,t){ sNoise(c,d,t,"lowpass",900,0.7,0.07,0.01,0.16,{to:400,tt:0.14}); sNoise(c,d,t+0.02,"highpass",3000,0.7,0.012,0.01,0.1); },
   /* into a tunnel: a soft breath of air sweeping past */
   woosh(c,d,t,p){ const v=(p==null?1:p); sNoise(c,d,t,"bandpass",260,0.9,0.10*v,0.12,0.42,{to:1400,tt:0.30}); sNoise(c,d,t+0.04,"lowpass",800,0.6,0.07*v,0.14,0.36,{to:200,tt:0.36}); sNoise(c,d,t+0.08,"highpass",2600,0.7,0.012*v,0.10,0.25); },
@@ -15047,7 +15048,7 @@ function bdPlace(){ const L=LEVELS[levelIdx]; if(!L || !L.three) return; const t
      fire. Roll into it and it turns into coal dude with a puff of smoke. If it gets too close to fire place it lights up again" /
      "Put a couple of them under the fire. Put a couple coal ones under the Christmas tree") THE EMBERS: little dust bunnies in every way
      (bd "fuzz", the small size, same sleep / wake / walk), lit or out (e.lit). The two by the fire sleep under the grate and come out. */
-  if(th==="xmas" && typeof XMAS_PARAMS!=="undefined") for(const [x,li] of [[86.4,1],[92.2,1],[166.5,0],[173.5,0]]){ const e={ x:x*TILE-10, y:XMAS_PARAMS.FL*TILE-22, w:20, h:22, vx:0, dead:0, plane:0, bd:"fuzz", emb:1, lit:li, out:9, nest:li ? 2.4 : 0, rwD:li ? 2.4 : 0 }; bdSize(e); enemies.push(e); }
+  if(th==="xmas" && typeof XMAS_PARAMS!=="undefined") for(const [x,li] of [[84.6,1],[87.4,1],[90.2,1],[93.4,1],[96.4,0],[162.5,0],[166.5,0],[169.5,0],[173.5,0],[176.5,0]]){ const e={ x:x*TILE-10, y:XMAS_PARAMS.FL*TILE-22, w:20, h:22, vx:0, dead:0, plane:0, bd:"fuzz", emb:1, lit:li, out:9, nest:li ? 2.4 : 0, rwD:li ? 2.4 : 0, home:x*TILE, wk:1.5+srnd(x*7)*2.5 }; bdSize(e); enemies.push(e); }
   const picks=[]; let i=0;
   const order=runs.map((q,j)=>[srnd(q[0]*7+q[2]*13+1),q]).sort((a,b)=>a[0]-b[0]).map(z=>z[1]);
   for(const [c0,c1,r] of order){ if(picks.length>=10) break; const m=Math.floor((c0+c1)/2);
@@ -15075,9 +15076,30 @@ if(typeof buildWorld==="function"){ const _bw=buildWorld; buildWorld=function(){
    it steps out from under the grate when it wakes, and goes back under when it settles */
 function emNear(e){ const c=(e.x+e.w/2)/TILE; return typeof XMAS_PARAMS!=="undefined" && c>82.6 && c<95.8 && (e.y+e.h)/TILE>XMAS_PARAMS.FL-3; }
 function emTick(e, dt){ e.out=(e.out||0)+dt; if(e.flare>0) e.flare=Math.max(0,e.flare-dt*1.6);
-  if(!e.lit && e.out>3 && !(e.kbT>0) && e.fz!=="flat" && emNear(e)){ e.lit=1; e.flare=1; if(e.fz==="sleep"){ e.fz="wake"; e.fzT=0; } }
+  if(!e.lit && e.out>3 && !(e.kbT>0) && e.fz!=="flat" && emNear(e)) emLight(e); emTouch(e);
   const tg=(e.lit && e.fz==="sleep" && emNear(e)) ? 2.4 : 0; e.rwD+=(tg-e.rwD)*Math.min(1,dt*(tg ? 1.5 : 4)); if(!tg && e.rwD<0.02) e.rwD=0; }
 /* hit by him: a lit one goes out in a puff of smoke and tumbles off as coal; a coal one is sent rolling (into the fire, if that is the way), or, bopped from above, goes flat and pops back up */
+/* (v1221, Eric: "They need some stopping pausing and idle") it walks a bit, stops for a pause (looks about, sits down and nods off, shakes
+   itself, just stands breathing, or hops, two in a row now and then), then strolls on. It stays about its own spot, and a lit one with a coal
+   one close by goes over to it. */
+const EM_LEN={ look:3, sit:4.67, shake:1.25, hop:1.083, idle:2.4 };
+function emRest(e, k){ e.fz="rest"; e.rk=k; e.fzT=0; e.vx=0; }
+function emPick(e){ const q=Math.random(), l=e.lit; let k=q<0.34 ? "look" : q<0.58 ? "sit" : q<0.76 ? "idle" : q<(l ? 0.86 : 0.94) ? "shake" : "hop"; if(k===e.lk) k=k==="look" ? "idle" : "look"; e.lk=k; return k; }
+function emRoam(e, dt, fpx){ e.far=Math.abs(fpx)>10*TILE ? (e.far||0)+dt : 0;
+  if(e.home===undefined || Math.abs(e.x-e.home)>10*TILE) e.home=e.x;   /* sent a long way off: that is its spot now */
+  if(e.fz==="rest"){ e.vx=0; if(e.fzT<EM_LEN[e.rk]) return;
+    if(e.far>9){ e.fz="sleep"; e.fzT=0; return; }
+    if((e.rk==="idle" || e.rk==="hop") && Math.random()<0.55){ emRest(e, emPick(e)); return; }
+    e.fz="walk"; e.fzT=0; e.wk=1.3+Math.random()*2.6; const off=e.x-e.home; let d=Math.random()<0.5 ? -1 : 1; if(Math.abs(off)>3.5*TILE) d=off>0 ? -1 : 1;
+    if(e.lit){ let b=6*TILE; for(const o of enemies){ if(!o.emb || o.lit || o===e || Math.abs((o.y+o.h)-(e.y+e.h))>8) continue; const g=o.x-e.x; if(Math.abs(g)<b){ b=Math.abs(g); d=g<0 ? -1 : 1; e.wk=Math.min(4, b/38+0.3); } } }
+    e.sd=d; e.vx=d*38; return; }
+  const c=e.x/TILE; if(c>78 && c<101){ if(c<82) e.sd=1; else if(c>97) e.sd=-1; }   /* the fire's own stay on the hearth */
+  for(const o of enemies){ if(!o.emb || o===e || o.dead || Math.abs((o.y+o.h)-(e.y+e.h))>8 || Math.abs((o.rwD||0)-(e.rwD||0))>0.7) continue; const g=o.x-e.x; if(Math.abs(g)<27 && (g<0 ? -1 : 1)===e.sd){ e.sd=-e.sd; break; } }   /* they never walk through one another */
+  e.vx=e.sd*38; if(e.fzT>(e.wk||2.5)) emRest(e, emPick(e)); }
+/* (v1221, Eric: "If a lit one touches a coal one it should ignite") the coal one catches, flares up and hops; not in the first second after it was put out */
+function emTouch(e){ if(e.lit || !(e.out>1) || e.fz==="flat") return; for(const o of enemies){ if(!o.emb || !o.lit || o===e || o.dead) continue;
+    if(Math.abs((o.x+o.w/2)-(e.x+e.w/2))<(o.w+e.w)/2+6 && Math.abs((o.y+o.h-(o.hy||0))-(e.y+e.h-(e.hy||0)))<22 && Math.abs((o.rwD||0)-(e.rwD||0))<0.7){ emLight(e); if(!(o.kbT>0) && (o.fz==="walk" || o.fz==="rest")){ emRest(o,"hop"); o.sd=e.x<o.x ? -1 : 1; } return; } } }
+function emLight(e){ e.lit=1; e.flare=1; bdS(e,"emLight",0,0.2); if(e.fz==="sleep"){ e.fz="wake"; e.fzT=0; } else if(!(e.kbT>0) && e.fz!=="wake") emRest(e,"hop"); }
 function emHit(e, dir, stomp){ if(e.lit){ e.lit=0; e.out=0; e.flare=0; e.puff=(e.puff||0)+1; try{ sfx("fluff",0,0.1); }catch(_){} }
   else if(stomp){ if(e.fz!=="flat"){ e.fz="flat"; e.fzT=0; e.vx=0; bdS(e,"snailSquish",0,0.15); } return; }
   e.fz="walk"; e.fzT=0; e.kbT=0.5; e.kbV=dir*(stomp ? 120 : 330); e.kbD=dir; e.sd=dir; e.bmpT=0.5; bdS(e,"snailCoo",0,0.3); }
@@ -15138,7 +15160,7 @@ function bdPre(e, dt){ e.bdT=(e.bdT||0)+dt; if(e.sd===undefined) e.sd=Math.sign(
   if(bdBounce(e, dt)) return;
   const fpx=player.x+player.w/2-(e.x+e.w/2), fpy=player.y+player.h-(e.y+e.h);
   /* (v1068) boxed in (a wall one way, an edge or a pile the other) it would turn back and forth on the spot: it sits a while instead */
-  if((e.zat || e.bd==="fuzz") && e.vx && !(e.hy>0)){ e.stT=(e.stT||0)+dt; if(e.stT>1.2){ if(Math.abs(e.x-(e.stX===undefined ? e.x+99 : e.stX))<6){ if(e.zat){ e.zs="rest"; e.zT=2.5+Math.random()*2; } else { e.fz="sleep"; e.fzT=0; e.slp=4; } e.vx=0; } e.stT=0; e.stX=e.x; } }
+  if((e.zat || e.bd==="fuzz") && e.vx && !(e.hy>0)){ e.stT=(e.stT||0)+dt; if(e.stT>1.2){ if(Math.abs(e.x-(e.stX===undefined ? e.x+99 : e.stX))<6){ if(e.zat){ e.zs="rest"; e.zT=2.5+Math.random()*2; } else if(e.emb) emRest(e, "look"); else { e.fz="sleep"; e.fzT=0; e.slp=4; } e.vx=0; } e.stT=0; e.stX=e.x; } }
   if(e.slp>0) e.slp-=dt;
   /* (v1066) a fuzzy sleeps, eyes shut, till he comes near: then its eyes pop open, it springs up, and it walks; left alone a good
      while (him far off) it settles down to sleep again */
@@ -15148,6 +15170,7 @@ function bdPre(e, dt){ e.bdT=(e.bdT||0)+dt; if(e.sd===undefined) e.sd=Math.sign(
     if(e.fz==="sleep"){ e.vx=0; if(!(e.slp>0) && Math.abs(fpx)<5*TILE && Math.abs(fpy)<3*TILE){ e.fz="wake"; e.fzT=0; e.sd=fpx<0?-1:1; bdS(e,"snailCoo",0,0.4); } }
     else if(e.fz==="wake"){ e.vx=0; if(e.fzT>0.7){ e.fz="walk"; e.fzT=0; } }
     else if(e.fz==="flat"){ e.vx=0; if(e.fzT>1.5){ e.fz="wake"; e.fzT=0; bdS(e,"snailCoo",0,0.4); } }
+    else if(e.emb){ emRoam(e, dt, fpx); }
     else { e.vx=e.sd*38*(e.fs>1 ? 1.35 : 1); if(e.fzT>9 && Math.abs(fpx)>10*TILE){ e.fz="sleep"; e.fzT=0; e.vx=0; } } }
   /* (v1066) a zat (friendly): crawls a while, stops and sniffs about with its trunk, crawls on; scurries off if he comes close */
   else if(e.zat){ if(!e.zs){ e.zs="crawl"; e.zT=1.5+Math.random()*2; }
@@ -16259,7 +16282,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1220 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1221 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -50920,6 +50943,11 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
           float I=smoothstep(0.0,0.42,e)*(0.55+0.7*n)*smoothstep(1.0,0.62,p.y+0.25*(1.0-n)); I*=uK;
           vec3 c=mix(vec3(0.50,0.05,0.01), vec3(1.0,0.30,0.03), smoothstep(0.05,0.38,I)); c=mix(c, vec3(1.0,0.60,0.13), smoothstep(0.40,0.70,I)); c=mix(c, vec3(1.0,0.90,0.60), smoothstep(0.78,1.05,I));
           float al=smoothstep(0.05,0.34,I)*smoothstep(0.0,0.08,vU.y)*smoothstep(1.0,0.86,vU.y)*smoothstep(1.0,0.85,abs(vU.x*2.0-1.0)); gl_FragColor=vec4(c*al*0.9, al); }` }); }
+  /* (v1221) its clip by what it is doing, a change of clip fading over a sixth of a second */
+  function emClip(a, o, t){ const d=a.ct0===undefined ? 0 : Math.min(0.05,Math.max(0,t-a.ct0)); a.ct0=t; const k=o.fz==="rest" ? o.rk : o.fz==="walk" ? "walk" : o.fz==="wake" ? "wake" : "sleep", id=k+(o.fz==="rest" && (o.fzT||0)<(a.lfz||0) ? "+" : ""); a.lfz=o.fz==="rest" ? (o.fzT||0) : 0;
+    if(id!==a.ck){ if(a.ck!==undefined && k!=="wake"){ a.pk=a.ck1; a.pkT=a.ckT; a.fd=0.17; } a.ck=k; a.ck1=k; }
+    a.wt=(a.wt||0)+d*Math.abs(o.vx||0)/38*1.1; const T=k==="walk" ? a.wt : k==="sleep" ? t+o.x*0.013 : k==="idle" ? (o.fzT||0) : Math.min(o.fzT||0, (EM_LEN[k]||0.66)-0.01); a.ckT=T; a.fd=Math.max(0,(a.fd||0)-d);
+    bdPose(a.rig, k, T, k!=="walk" && k!=="sleep" && k!=="idle", a.fd>0 ? a.pk : null, a.pkT||0, a.fd/0.17); }
   function emPose(a, o, g, t){ if(!a.rF){ if(!bdData("flame") || !bdData("coal")){ g.visible=false; return false; } emMat();
       a.rF=bdMake("flame", EMM.emF, T3, 0); a.rC=bdMake("coal", EMM.emC, T3, 0); { const C=a.rC.m.geometry.attributes.acol.array; for(let i=0;i<C.length;i++) C[i]=Math.min(1,C[i]*2.1+0.03); }   /* a night room: lifted so the coal still reads as a little someone */ g.add(a.rF.m); g.add(a.rC.m); a.pt=-1;
       a.fg=new T3.Group(); a.fire=[]; for(const [w,h,z,k,sd] of [[1.45,1.55,-0.34,1.0,a.o.x*0.01%7],[1.05,0.62,0.36,0.62,a.o.x*0.013%5+2]]){ const m=new T3.Mesh(new T3.PlaneGeometry(w*TL,h*TL), EMM.emFire(sd,k)); m.position.set(0,h*TL*0.5-0.05*TL,z*TL); m.renderOrder=z<0 ? 5 : 7; m.frustumCulled=false; m.userData.noGround=true; m.userData.k=k; a.fg.add(m); a.fire.push(m); }
@@ -50929,7 +50957,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
   function emDress(a, o, g, t, fk){ const m=a.rig.m, dt=a.lt2===undefined ? 0 : Math.min(0.05,Math.max(0,t-a.lt2)); a.lt2=t;
     /* knocked: it tumbles over and over the way it was sent */
     if(o.kbT>0 && o.kbD){ const an=-o.kbD*6.283*(1-o.kbT/0.5)*(Math.abs(o.kbV)>200 ? 2 : 1), hh=0.31*fk; m.rotation.x=-an; m.position.set(0, hh-hh*Math.cos(an), hh*Math.sin(an)); } else { m.rotation.x=0; m.position.set(0,0,0); if(!(o.kbT>0)) o.kbD=0; }
-    const P=g.position; a.fg.position.set(P.x,P.y,P.z); a.lk=(a.lk===undefined ? (o.lit?1:0) : a.lk)+((o.lit?1:0)-(a.lk||0))*Math.min(1,dt*(o.lit ? 7 : 16)); const fl=1+0.7*(o.flare||0), slp=o.fz==="sleep" ? 0.78 : 1; a.fg.visible=a.lk>0.02;
+    const P=g.position; a.fg.position.set(P.x,P.y+Math.max(0,a.rig.M[13])*fk,P.z); a.lk=(a.lk===undefined ? (o.lit?1:0) : a.lk)+((o.lit?1:0)-(a.lk||0))*Math.min(1,dt*(o.lit ? 7 : 16)); const fl=1+0.7*(o.flare||0), slp=o.fz==="sleep" ? 0.78 : 1; a.fg.visible=a.lk>0.02;
     if(a.fg.visible){ for(const f of a.fire){ f.material.uniforms.uT.value=t; f.material.uniforms.uK.value=f.userData.k*a.lk*(1+0.35*(o.flare||0)); f.scale.set(1+0.25*(fl-1), fl*slp, 1); f.position.y=f.geometry.parameters.height*0.5*fl*slp-0.05*TL; } a.gl.material.opacity=(0.34+0.05*Math.sin(t*11+o.x)+0.03*Math.sin(t*23))*a.lk*(1+0.6*(o.flare||0)); }
     if((o.puff||0)!==a.pf){ a.pf=o.puff||0; a.smT=0; a.smP=[P.x,P.y,P.z]; }
     if(a.smT<1.9){ a.smT+=dt; const S=a.smP; a.smk.forEach((s,i)=>{ const j=i/a.smk.length, t0=j*0.07, u=(a.smT-t0)/(1.15+0.55*((i*5)%9)/9); if(u<=0 || u>=1){ s.visible=false; return; } const an=i*2.4, r=(0.16+0.72*Math.sqrt(u))*TL*(0.6+0.5*((i*7)%5)/5), sz=(0.55+1.25*Math.sqrt(u))*TL*(0.8+0.4*((i*3)%5)/5); s.visible=true; s.position.set(S[0]+Math.cos(an)*r, S[1]+0.34*TL+Math.sin(an)*r*0.45+u*u*1.1*TL+u*0.9*TL, S[2]+0.45*TL); s.scale.set(sz,sz,1); s.material.rotation=an+u*0.8; const c=0.80-0.26*u+0.14*((i*3)%4)/4; s.material.color.setRGB(c,c*0.96,c*0.92); s.material.opacity=0.95*(1-u*u)*(1-u*0.35)*Math.min(1,u*16); }); } else if(a.smk[0].visible || a.smT<9){ for(const s of a.smk) s.visible=false; a.smT=9; } }
@@ -51297,7 +51325,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
                 const st=u<0.35 ? 1+0.22*Math.sin(u/0.35*Math.PI) : 1; a.rig.m.scale.set(TL/Math.sqrt(st), TL*st, TL/Math.sqrt(st));
                 if(o.big) g.rotation.z += -(a.face||1)*Math.PI*2*Math.min(1,Math.max(0,(u-0.12)/0.76)); }
               else { bdPose(a.rig, "hop", o.land>0 ? 0.17 : 0, true); const sq=o.land>0 ? 1-0.28*Math.sin((0.18-o.land)/0.18*Math.PI) : 1; a.rig.m.scale.set(TL/Math.sqrt(sq), TL*sq, TL/Math.sqrt(sq)); } }
-            else if(a.bd==="fuzz"){ if(o.fz==="wake") bdPose(a.rig, "wake", o.fzT||0, true); else if(o.fz==="walk" || o.ko) bdPose(a.rig, "walk", t*1.1+o.x*0.01, false); else if(o.fz!=="flat") bdPose(a.rig, "sleep", t+o.x*0.013, false); const fk=TL*(o.fs||1);
+            else if(a.bd==="fuzz"){ if(a.emb && o.fz!=="flat") emClip(a, o, t); else if(o.fz==="wake") bdPose(a.rig, "wake", o.fzT||0, true); else if(o.fz==="walk" || o.ko) bdPose(a.rig, "walk", t*1.1+o.x*0.01, false); else if(o.fz!=="flat") bdPose(a.rig, "sleep", t+o.x*0.013, false); const fk=TL*(o.fs||1);
               /* (v1071) flat as a pancake for a moment (eyes shut), then the wake clip pops it back up */
               if(o.fz==="flat"){ bdPose(a.rig, "sleep", 0, false); const u=Math.min(1,(o.fzT||0)/0.08), sq=0.72*u; a.rig.m.scale.set(fk*(1+0.55*sq),fk*(1-sq),fk*(1+0.55*sq)); }
               else a.rig.m.scale.set(fk,fk,fk);

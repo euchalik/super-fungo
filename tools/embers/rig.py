@@ -9,6 +9,8 @@ for _ in range(4):
 me=o.data; P=np.array([v.co[:] for v in me.vertices]); K=np.zeros(len(P)*4,np.float32); me.color_attributes['col'].data.foreach_get('color',K); K=K.reshape(-1,4)[:,:3]
 # size: the little dust bunny's 0.62 tiles (the flame's point rises a touch over it, so the two have the same body and eyes)
 HT={'flame':.70,'coal':.62}[n]; z0=P[:,2].min(); s=HT/(P[:,2].max()-z0); P=np.c_[P[:,0]-(P[:,0].min()+P[:,0].max())/2,P[:,1]-(P[:,1].min()+P[:,1].max())/2,P[:,2]-z0]*s; me.vertices.foreach_set('co',P.ravel()); me.update()
+if n=='flame':   # its soles came unpainted (near black): the feet's own orange, seen when it sits
+    lo_=P[:,2]<.13; dk=lo_&(K.max(1)<.45); K[dk]=np.median(K[lo_&~dk],0)*.88; print('soles',int(dk.sum()))
 raw={'flame':[(-.2245,-.063,.125,.155),(.2245,-.064,.125,.155)],'coal':[(-.265,.19,.185,.205),(.30,.19,.185,.205)]}[n]; cx0=0
 xs=np.array([v.co[:] for v in me.vertices])
 E_=[((x)*s,(z-z0)*s,a*s,b*s) for x,z,a,b in raw]
@@ -78,6 +80,34 @@ def wlk(f,t):   # a quick waddle: the feet swing forward in turn, the body tips 
         else: v=(u-.5)/.5; y=.075-.15*(v*v*(3-2*v)); z=.055*S(v*math.pi); rx=-.5*S(v*math.pi)
         key(f,sd,loc=(0,y,z),rot=(rx,0,0))
     eyes(f,1); tip(f,.24*S(a-.9),.28,1)
+# ---- the pauses (v1221): each starts and ends standing as in idle, so they fade into one another
+kfs=lambda t,pts:float(np.interp(t,[p[0] for p in pts],[p[1] for p in pts])); sm=lambda u:(lambda v:v*v*(3-2*v))(min(1,max(0,u)))
+def ease(t,pts):   # holds and smooth moves between (time, value) keys
+    for (t0,v0),(t1,v1) in zip(pts,pts[1:]):
+        if t<=t1: return v0+(v1-v0)*sm((t-t0)/(t1-t0))
+    return pts[-1][1]
+def lok(f,t):   # looks one way, blinks, looks the other, leans in, back
+    y=ease(t,[(0,0),(.10,.75),(.34,.75),(.46,-.80),(.80,-.80),(.92,0),(1,0)]); ln=ease(t,[(0,0),(.52,0),(.62,.16),(.74,.16),(.84,0),(1,0)]); dip=.05*(S(sm(t/.10)*math.pi)+S(sm((t-.34)/.12)*math.pi)+S(sm((t-.80)/.12)*math.pi)); b=S(t*pi2*3)
+    key(f,'body',loc=(-.01*y,0,-.10*dip),rot=(ln,-.07*y,y),scl=(1+.5*dip-.008*b,1+.5*dip-.008*b,1-dip+.014*b)); key(f,'leg.L',rot=(0,0,.25*y)); key(f,'leg.R',rot=(0,0,.25*y))
+    eyes(f,kfs(t,[(0,1),(.03,1),(.06,.1),(.09,1),(.24,1),(.26,.1),(.29,1),(.36,1),(.40,.1),(.44,1),(.60,1.08),(.74,1.08),(.83,1),(.86,.1),(.90,1),(1,1)])); tip(f,-.35*S((t-.03)*pi2*2)*(1-t)+.10*S(t*pi2*5),.1*S(t*pi2*2))
+def sit(f,t):   # plops down, feet out in front, sways, nods off, jerks awake, gets up
+    d=ease(t,[(0,0),(.07,1),(.90,1),(.97,0),(1,0)]); im=.16*math.exp(-((t-.095)/.02)**2)-.10*math.exp(-((t-.955)/.02)**2); nd=ease(t,[(0,0),(.40,0),(.62,.30),(.70,.34),(.735,-.10),(.80,0),(1,0)]); b=S(t*pi2*3); sw=S(t*pi2*2)*d*(1-min(1,nd*3))
+    key(f,'body',loc=(.012*sw,0,-legz*.98*d),rot=(nd,.06*sw,0),scl=(1+.6*im+.05*d-.01*b,1+.6*im+.05*d-.01*b,1-im-.05*d+.018*b))
+    for sd,q in(('leg.L',1),('leg.R',-1)):
+        w=.22*S(t*pi2*4+q)*d*(1-min(1,nd*3)); key(f,sd,loc=(q*.015*d,-.13*d,-legz*.72*d),rot=(-1.15*d,0,q*(.30*d+w)),scl=(1,1,1-.15*d))
+    eyes(f,kfs(t,[(0,1),(.08,1),(.10,.2),(.13,1),(.30,1),(.33,.1),(.36,1),(.44,.8),(.56,.35),(.62,0),(.71,0),(.735,1.15),(.80,1.1),(.84,1),(.86,.1),(.89,1),(1,1)])); tip(f,.22*S(t*pi2*4)*(1-nd),.6*nd,1-.12*max(0,nd)/.34)
+def shk(f,t):   # shakes itself off like a wet dog, then a puff-up
+    e=S(min(1,t/.72)*math.pi) if t<.72 else 0; pf=S(sm((t-.70)/.30)*math.pi); y=.55*e*S(t*pi2*7); key(f,'body',loc=(0,0,-.02*e),rot=(.12*e,.10*e*Co(t*pi2*7),y),scl=(1+.06*e+.07*pf,1+.06*e+.07*pf,1-.07*e+.07*pf)); key(f,'leg.L',loc=(.012*e,0,0)); key(f,'leg.R',loc=(-.012*e,0,0))
+    eyes(f,kfs(t,[(0,1),(.08,.12),(.70,.12),(.78,1.12),(1,1)])); tip(f,-.8*e*S(t*pi2*7-1.1),0,1+.15*pf)
+def hop(f,t):   # two happy hops
+    h=0;q=1;air=0
+    for t0 in(.04,.50):
+        u=(t-t0)/.46
+        if 0<=u<=1: a_=min(1,max(0,(u-.20)/.56)); h=.17*4*a_*(1-a_); air=S(a_*math.pi); q=kfs(u,[(0,1),(.16,.80),(.30,1.14),(.48,1.04),(.74,.98),(.83,.80),(1,1)])
+    key(f,'body',loc=(0,0,h-legz*.35*max(0,1-q)),rot=(0,.10*S(t*pi2)*air,0),scl=(1+(1-q)*.55,1+(1-q)*.55,q))
+    for sd,g_ in(('leg.L',1),('leg.R',-1)): key(f,sd,loc=(0,0,h),rot=(.35*air,0,g_*.3*air),scl=(1,1,1-.4*max(0,1-q)))
+    eyes(f,1+.12*air); tip(f,.15*S(t*pi2*2),0,1+.25*S(t*pi2*2-.6)*(1 if .04<t<.98 else 0))
+clip('look',54,18,lok); clip('sit',84,18,sit); clip('shake',30,24,shk); clip('hop',26,24,hop)
 clip('sleep',24,12,slp); clip('idle',24,12,idl); clip('wake',16,24,wak,False); clip('walk',12,24,wlk)
 # ---- out: game axes are x forward (-Y here), y up, z = -X
 G=Matrix(((0,-1,0,0),(0,0,1,0),(-1,0,0,0),(0,0,0,1))); Gi=G.inverted(); Gn=np.array(G)[:3,:3]
@@ -114,7 +144,8 @@ mt=bpy.data.materials.new('v'); mt.use_nodes=True; nt=mt.node_tree; at=nt.nodes.
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.7,.72,.78,1); L=bpy.data.lights.new('l','SUN'); L.energy=3; l=bpy.data.objects.new('l',L); l.rotation_euler=(.8,.2,-.5); sc.collection.objects.link(l)
 bpy.ops.mesh.primitive_plane_add(size=9); cd=bpy.data.cameras.new('c'); cd.type='ORTHO'; cd.ortho_scale=1.15; co=bpy.data.objects.new('c',cd); sc.collection.objects.link(co); sc.camera=co; ctr=Vector((0,0,.40)); a=.55; co.location=ctr+Vector((S(a)*4,-Co(a)*4,.7)); co.rotation_euler=(ctr-co.location).to_track_quat('-Z','Y').to_euler()
 sc.render.engine='CYCLES'; sc.cycles.samples=10; sc.render.resolution_x=sc.render.resolution_y=240
-for i,(nm,f) in enumerate((('sleep',0),('sleep',6),('wake',2),('wake',5),('wake',8),('wake',12),('idle',4),('walk',0),('walk',3),('walk',6),('walk',9))):
+import os
+for i,(nm,f) in enumerate((('look',10),('look',30),('look',36),('sit',8),('sit',22),('sit',55),('sit',62),('shake',5),('shake',8),('shake',25),('hop',4),('hop',7),('hop',10))):
     ac=CL[nm][2]; ao.animation_data.action=ac
     if ac.slots: ao.animation_data.action_slot=ac.slots[0]
     sc.frame_set(f); sc.render.filepath=f'/home/claude/work/ember/r_{n}_{i:02d}.png'; bpy.ops.render.render(write_still=True)
