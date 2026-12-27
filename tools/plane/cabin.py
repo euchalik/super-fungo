@@ -1,0 +1,82 @@
+# the cabin seen along its length: the row of seats faces us, side by side with their dividers, from the left wall to the right one with its window;
+# more rows behind, bins overhead, the galley far back
+exec(open('/home/claude/super-fungo/tools/plane/plib.py').read()); exec(open('/home/claude/super-fungo/tools/plane/seat.py').read())
+sc=fresh(); WHITE=(236,237,240); Y0,Y1=-42,86; ROWS=[0,21,42,63]; GOFF={}; PLACE={}
+def flat(o,up=(0,0,1)):
+    bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(o.data); bm.free()
+    if sum((f.normal.dot(V(up)))*f.area for f in o.data.polygons)<0: o.data.flip_normals()
+    return o
+def yw(z): return .8*math.sin(math.pi*min(z,38)/38)-(.3*(z-38) if z>38 else 0)
+# ---------- carpet
+xs=np.arange(-2,176,.75); ys=np.concatenate([np.arange(Y0,-10,2.),np.arange(-10,30,.75),np.arange(30,Y1+.1,2.)])
+o=flat(grid('carpet',[[V((x,y,0)) for y in ys] for x in xs])); sm(o,'cab_k',(38,48,104),.95)
+for b in S.B:
+    for x in (b+4.6,b+S.BW-4.6): o=box('track',(x,20,.06),(.3,60,.08),.04,1); sm(o,'cab_p',(150,156,170),.35); dice(o,2,'y')
+# ---------- the two walls with their windows
+WY=[S.WINY+S.WINP*k for k in range(-3,7)]; WZC=sum(S.WINZ)/2
+def inwin(y,z):
+    for c in WY:
+        dx=abs(y-c)-(4.0-2.5); dz=abs(z-WZC)-(5.5-2.5)
+        if math.hypot(max(dx,0),max(dz,0))+min(max(dx,dz),0)<2.5: return True
+    return False
+def wall(x0,sg):
+    ya=np.arange(Y0,Y1+.1,.5); za=np.arange(0,45.01,.5); K=len(za); vs=[(x0+sg*yw(z),y,z) for y in ya for z in za]; fs=[]
+    for i in range(len(ya)-1):
+        for k in range(K-1):
+            if not inwin(ya[i]+.25,za[k]+.25): fs.append((i*K+k,(i+1)*K+k,(i+1)*K+k+1,i*K+k+1))
+    o=flat(mesh('wall',vs,fs),(-sg,0,0)); bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context='VERTS'); bm.to_mesh(o.data); bm.free(); sm(o,'cab_p',WHITE,.5)
+    for c in WY:
+        L=[]
+        for (h,v,r,d) in ((4.6,6.1,2.7,-.02),(4.3,5.8,2.6,-.22),(3.8,5.3,2.5,-.28),(3.45,4.95,2.4,.05),(3.05,4.55,2.2,1.1),(2.95,4.45,2.15,1.25)): L.append([V((x0+sg*(yw(z)+d),c+a,z)) for (a,z) in rrect(0,WZC,h,v,r,10)])
+        o=flat(loft('rev',L,False),(-sg,0,0)); sm(o,'cab_p',(242,243,245),.4)
+        o=prism('pull',[(c-1.1,WZC+3.6),(c+1.1,WZC+3.6),(c+1.1,WZC+4.0),(c-1.1,WZC+4.0)],0,.25,.08,2); o.data.transform(Matrix(((0,sg,0,x0+sg*(yw(WZC)+.75)),(1,0,0,0),(0,0,1,0),(0,0,0,1)))); o.data.update(); flat(o,(-sg,0,0)); sm(o,'cab_p',(206,208,213),.5)
+        s_=prism('shade',[(c-3.1,WZC+3.9),(c+3.1,WZC+3.9),(c+3.1,WZC+4.9),(c-3.1,WZC+4.9)],0,.12,0); s_.data.transform(Matrix(((0,sg,0,x0+sg*(yw(WZC)+.95)),(1,0,0,0),(0,0,1,0),(0,0,0,1)))); s_.data.update(); sm(s_,'cab_p',(228,230,234),.5)
+    for c in WY: o=tube('seam',[V((x0+sg*(yw(z)+.02),c+6.5,z)) for z in np.linspace(1,40,24)],lambda t:.09,6); sm(o,'cab_p',(178,181,189),.5)
+    o=box('kick',(x0-sg*.05,20,3.4),(.22,62,3.3),.08,2); sm(o,'cab_p',(118,124,138),.5); dice(o,2,'y')
+    for c in WY:
+        for k in range(5): o=box('slat',(x0-sg*.36,c,1.6+.85*k),(.12,3.0,.2),.05,1); sm(o,'cab_p',(168,173,184),.5)
+wall(S.WR+.2,1); wall(S.WL-.2,-1)
+# ---------- bins: over each side block and a double one over the middle; the ceiling glows softly between them
+def ext(n,prof,name,col,rough,step=3.):
+    P_=[tuple(q) for q in spline([(a,0,b) for a,b in prof],36)]; ya=np.arange(Y0,Y1+.1,step); o=grid(n,[[V((p[0],y,p[2])) for p in P_] for y in ya]); return o,P_
+sb=[(-1.5,41.0),(4,40.6),(22,40.4),(29,41.0),(32.5,43.0),(33.5,46.5),(31.5,51),(27,55)]
+for (x0,sg) in ((S.WL,1),(S.WR,-1)):
+    o,_=ext('bin',[(x0+sg*a,b) for a,b in sb],'cab_p',WHITE,.4); flat(o,(0,0,-1)); sm(o,'cab_p',(242,242,244),.4)
+mx=(S.B[1]+S.BW/2); mb=[(-22,55),(-25.5,50),(-26,45.5),(-23.5,42),(-17,40.6),(0,40.3),(17,40.6),(23.5,42),(26,45.5),(25.5,50),(22,55)]
+o,_=ext('binm',[(mx+a,b) for a,b in mb],'cab_p',WHITE,.4); flat(o,(0,0,-1)); sm(o,'cab_p',(242,242,244),.4)
+o=grid('ceil',[[V((x,y,55+3.5*math.sin(math.pi*(x-2)/169))) for y in np.arange(Y0,Y1+.1,4.)] for x in np.arange(0,174,3.)]); flat(o,(0,0,-1)); sm(o,'cab_p',(226,234,250),.6)
+for k in range(5):
+    y=-14+21*k
+    for (xa,xb) in ((S.WL+1,S.WL+33),(mx-25.5,mx+25.5),(S.WR-33,S.WR-1)): o=box('bseam',((xa+xb)/2,y,40.3),((xb-xa)/2-4,.07,.1),0); sm(o,'cab_p',(170,173,180),.5)
+    for b in S.B:
+        for q in range(3):
+            x=b+7.7+14*q; o=lathe('lamp',(x,y+9,40.45),[(0,-.25),(.8,-.25),(1.0,0),(0,0)],16); sm(o,'cab_e',(255,246,218),.3)
+            o=lathe('vent',(x+3,y+9,40.45),[(0,-.3),(.5,-.3),(.75,-.05),(0,0)],12); sm(o,'cab_p',(96,98,106),.4)
+# ---------- far end: a blue divider with a silver frame over each block, galley lockers in the middle, soft curtains in the aisles
+for i,b in enumerate(S.B):
+    o=box('fdiv',(b+22,80,24),(22,.8,24),.3,3); sm(o,'cab_p',(56,82,158),.5); dice(o,3)
+    o=box('ftrim',(b+22,79.1,47.6),(22.2,.2,.6),.1,2); sm(o,'cab_p',(200,204,212),.3)
+    for q in range(3): o=box('fscr',(b+8+14*q,79.0,33),(4.6,.2,3.1),.12,2); sm(o,'cab_p',(30,34,48),.2)
+for x in (61,119,3.5):
+    for k in range(9): o=cyl('curt',(x-6+1.5*k,82,0),(x-6+1.5*k,82,50),1.0,10); sm(o,'cab_p',(96,124,190),.9); dice(o,3,'z')
+# ---------- the seats
+o=tocab(seat()+tray_up(),0); tag(o,'seat'); SEAT=o
+for k,o in enumerate(o): o.location=(S.sc(4),0,0)
+GOFF['seat']=[S.sc(4),0,0]; PLACE['seat']=[[S.sc(i),d,0] for d in ROWS for i in range(9)]
+for (x,d,_) in PLACE['seat']:
+    if (x,d)!=(S.sc(4),0):
+        for q in SEAT: c=q.copy(); sc.collection.objects.link(c); c.location=(x,d,0); c['grp']='x'; c['ref']=0
+AR=tag(arm(0),'arm'); PLACE['arm']=[[b+14*k+1.0,d,0] for d in ROWS for b in S.B for k in range(4)]; a0=[S.B[1]+15.0,0,0]; GOFF['arm']=a0
+for q in AR: q.location=a0
+for p in PLACE['arm']:
+    if p!=a0:
+        for q in AR: c=q.copy(); sc.collection.objects.link(c); c.location=p; c['grp']='x'; c['ref']=0
+exec(open('/home/claude/super-fungo/tools/plane/stuff.py').read())
+json.dump(dict(goff=GOFF,place=PLACE),open(W+'goff.json','w'))
+# ---------- light: sun low through the right-hand windows, sky from both sides, soft light overhead
+l=bpy.data.lights.new('sun','SUN'); l.energy=8; l.angle=.03; l.color=(1,.94,.84); lo=bpy.data.objects.new('sun',l); sc.collection.objects.link(lo); lo.rotation_euler=V((-.78,.22,-.52)).to_track_quat('-Z','Y').to_euler()
+sc.world=bpy.data.worlds.new('w'); sc.world.use_nodes=True; bg=sc.world.node_tree.nodes['Background']; bg.inputs[0].default_value=(.60,.77,1,1); bg.inputs[1].default_value=4.2
+for (n,c,h) in (('top',(86,22,60),(96,66,.3)),('front',(86,Y0-.5,28),(96,.3,34)),('rear',(86,Y1+.5,28),(96,.3,34)),('under',(86,22,-.6),(96,66,.3))): o=box(n,c,h,0); sm(o,'x_blk',(214,214,212),.8)
+for (n,loc,sx,sy,e,rot,col) in (('aisle',(86,-22,54),170,30,95000,(math.radians(18),0,0),(1,.97,.93)),('washL',(40,24,54),10,110,24000,(0,0,0),(.84,.91,1)),('washR',(132,24,54),10,110,24000,(0,0,0),(.84,.91,1))):
+    a=bpy.data.lights.new(n,'AREA'); a.shape='RECTANGLE'; a.size=sx; a.size_y=sy; a.energy=e; a.color=col; ao=bpy.data.objects.new(n,a); sc.collection.objects.link(ao); ao.location=loc; ao.rotation_euler=rot
+bpy.ops.wm.save_as_mainfile(filepath=W+'cabin.blend'); print('objects',len(sc.objects),'verts',sum(len(o.data.vertices) for o in sc.objects if o.type=='MESH' and o.get('ref',1)))

@@ -1,0 +1,11 @@
+exec(open('/home/claude/super-fungo/tools/plane/plib.py').read()); exec(open('/home/claude/super-fungo/tools/plane/seat.py').read())
+sc=fresh(); O=seat()+tray_up()+belt()
+for o in seat()+tray_down(): xf(o,(20,0,0))
+for o in mask(): xf(o,(12,0,0))
+f=box('floor',(10,0,-.5),(60,40,.5),0); sm(f,'f',(40,44,70))
+w=box('wall',(10,12,25),(60,.5,25),0); sm(w,'w',(232,233,236))
+l=bpy.data.lights.new('s','SUN'); l.energy=3.0; l.angle=.2; lo=bpy.data.objects.new('s',l); sc.collection.objects.link(lo); lo.rotation_euler=(math.radians(50),0,math.radians(-35))
+sc.world=bpy.data.worlds.new('w'); sc.world.use_nodes=True; sc.world.node_tree.nodes['Background'].inputs[0].default_value=(.8,.86,1,1); sc.world.node_tree.nodes['Background'].inputs[1].default_value=.9
+preview(W+'seat_a.jpg',(-14,-46,26),(12,3,14),(900,900),40,60)
+preview(W+'seat_b.jpg',(10,-60,14),(10,3,14),(900,900),40,70)
+preview(W+'seat_c.jpg',(48,-30,30),(12,3,14),(900,900),40,60)
