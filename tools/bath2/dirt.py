@@ -71,3 +71,45 @@ R("""    d.textContent="v1227 · models "+got+"/"+NMS.length; }catch""","""    l
           Promise.all(jobs).then(go, ()=>{ busy=false; sp.textContent="no connection"; try{ b.firstChild.getAnimations().forEach(a=>a.cancel()); }catch(_){} setTimeout(()=>{ delete d.dataset.msg; tag(); },2500); }); });
         d.appendChild(b); } }
     if(!d.dataset.msg) sp.textContent="v1227 · models "+got+"/"+NMS.length; }catch""")
+# ================================================ (v1228, Eric: "The faucet should also clean him off") the rinse you can see, and real white water
+s=s.replace("v1227 · models","v1228 · models")
+R("D.cut=Math.min(D.cut, 1.25)-dt*0.9; D.st-=dt; if(D.st<=0){ D.st=0.18; bathDirtCloud(cx, -bathWaterY(pl.x+pl.w/2)/TL, 21.0, 0); }","D.cut=Math.min(D.cut, Math.min(1.25,D.y+0.25))-dt*0.55; D.mud=Math.min(1,(D.mud||0)+dt*4); D.mt=0.5; D.st-=dt; if(D.st<=0){ D.st=0.15; bathDirtCloud(cx+(Math.random()-0.5)*2.2, 1.15-bathWaterY(pl.x+pl.w/2)/TL, 19.2, 0); }")
+R("  /* crumbs drop off him for a while:","""  /* the dirty water: down the stream from him and out through the foam, then clear again */
+  D.mt=Math.max(0,(D.mt||0)-dt); if(D.mt<=0) D.mud=Math.max(0,(D.mud||0)-dt/1.4);
+  if(window.__bMud){ const m=window.__bMud.value; if(D.mt>0){ m[0]=pl.x+pl.w/2; m[1]=-(pl.y+pl.h*0.55); } m[2]=D.mud||0; }
+  /* crumbs drop off him for a while:""")
+R("uCut:{value:new T3.Vector4(0,0,0,0)}, uHole:BHOLE, uLate:LATEU.uLate, uHZ:LATEU.uHZ, uEnv","uCut:{value:new T3.Vector4(0,0,0,0)}, uMud:(window.__bMud=window.__bMud||{value:[0,0,0]}), uHole:BHOLE, uLate:LATEU.uLate, uHZ:LATEU.uHZ, uEnv")
+R("uniform float uT, uHead, uTail; uniform vec4 uHole, uCut;","uniform float uT, uHead, uTail; uniform vec3 uMud; uniform vec4 uHole, uCut;")
+R("            float ends=smoothstep(uHead, uHead-0.03, t)","""            if(uMud.z>0.001){ float dn=(uMud.y-vW.y)/32.0, wd=0.55+max(dn,0.0)*0.16, mx=abs(vW.x-uMud.x)/32.0/wd;
+              float mu=uMud.z*smoothstep(-0.25,0.35,dn)*(1.0-smoothstep(0.35,1.15,mx+0.35*(vn(vec2(a*16.0,y*0.8))-0.5)))*(0.35+0.65*smoothstep(0.30,0.62,vn(vec2(a*34.0,y*0.45))));
+              col=mix(col, vec3(0.36,0.24,0.145)*(0.85+0.5*st), mu*0.92); al=max(al, mu*0.80); }
+            float ends=smoothstep(uHead, uHead-0.03, t)""")
+# the crown: thin torn water with bright lips, not white paper
+i=s.index("            float jag=vn(vec2(a*26.0, uT*6.0))*0.55"); j=s.index("            gl_FragColor=vec4(col, al*(uLate>0.5 ? 0.55 : 1.0)); }` });",i)
+s=s[:i]+"""            float jag=vn(vec2(a*26.0, uT*6.0))*0.55+vn(vec2(a*61.0, uT*11.0))*0.45, top=0.30+0.70*jag;
+            float ho=vn(vec2(a*40.0, v*6.0-uT*5.0)), hc=0.22+v*0.30;
+            float e1=(top-v)/0.16, e2=v>0.22 ? (ho-hc)/0.16 : 1.0, e=min(e1,e2); if(e<=0.0) discard;
+            float str=vn(vec2(a*120.0, v*3.0-uT*4.0)), lip=1.0-smoothstep(0.0,0.75,e);
+            vec3 col=mix(vec3(0.62,0.83,0.90), vec3(1.0), clamp(lip*0.85+smoothstep(0.5,0.85,str)*0.7+v*0.25,0.0,1.0));
+            float al=smoothstep(0.0,0.22,e)*(0.20+0.55*lip+0.38*smoothstep(0.45,0.85,str))*(1.0-0.35*v)*uK;
+"""+s[j:]
+# the churn: billowing white water that boils outward and melts into the bath at its edge (the cell pattern read as cracked rock)
+R("        vertexShader:`uniform float uT, uK; varying vec2 vUv; varying vec3 vW, vN;\n          float h1(vec3 p)","        vertexShader:`uniform float uT, uK; varying vec2 vUv; varying vec3 vW, vN, vO;\n          float h1(vec3 p)")
+R("void main(){ vUv=uv; vec3 n=normalize(position);\n            float b=","void main(){ vUv=uv; vec3 n=normalize(position); vO=n;\n            float b=")
+R("uK:{value:0}, uHole:BHOLE, uLate:LATEU.uLate, uHZ:LATEU.uHZ },\n        vertexShader:`uniform float uT, uK; varying vec2 vUv; varying vec3 vW, vN, vO;","uK:{value:0}, uMud:window.__bMud, uHole:BHOLE, uLate:LATEU.uLate, uHZ:LATEU.uHZ },\n        vertexShader:`uniform float uT, uK; varying vec2 vUv; varying vec3 vW, vN, vO;")
+i=s.index("          void main(){ holeCut(vW); vec2 q=vW.xz/32.0*3.0+vec2(uT*0.6,-uT*0.4);"); j=s.index("      const churn=new T3.Mesh(chG, churnM);",i)
+s=s[:i]+"""          varying vec3 vO; uniform vec3 uMud;
+          float fb(vec2 p){ return vn(p)*0.50+vn(p*2.3+7.1)*0.30+vn(p*5.1+3.7)*0.20; }
+          float boil(vec2 p){ float a=fract(uT*0.75), b=fract(uT*0.75+0.5), k=floor(uT*0.75), m=floor(uT*0.75+0.5);
+            return mix(fb(p*(1.35-0.60*a)+k*3.7), fb(p*(1.35-0.60*b)+m*5.3+20.0), abs(a*2.0-1.0)); }
+          void main(){ holeCut(vW); vec2 p=vec2(vO.x*5.2, vO.z*4.2-vO.y*4.6);
+            float h=boil(p), hx=boil(p+vec2(0.16,0.0)), hy=boil(p+vec2(0.0,-0.16));
+            vec3 n=normalize(normalize(vN)+vec3(h-hx, 0.0, 0.0)*4.2+vec3(0.0, h-hy, 0.0)*4.2), V=normalize(cameraPosition-vW);
+            float df=0.5+0.5*dot(n, normalize(vec3(-0.40,0.85,0.45))), puff=smoothstep(0.32,0.60,h);
+            float bub=smoothstep(0.70,0.92, vn(p*15.0+uT*vec2(1.3,-2.1)));
+            vec3 col=mix(vec3(0.55,0.78,0.85), vec3(1.0), puff*0.75+0.25*df)*(0.72+0.36*df)+bub*0.16;
+            float md=uMud.z*(1.0-smoothstep(0.5,2.6,abs(vW.x-uMud.x)/32.0))*smoothstep(0.28,0.62,vn(p*1.5+vec2(0.0,uT*1.6)));
+            col=mix(col, vec3(0.42,0.29,0.18)*(0.70+0.55*df), md*0.80);
+            float ed=smoothstep(0.02,0.46, vO.y+(h-0.5)*1.1)*smoothstep(0.02,0.42, abs(dot(normalize(vN),V))+(h-0.5)*0.9);
+            gl_FragColor=vec4(min(col,vec3(1.0)), ed*(0.72+0.26*puff)*uK*(uLate>0.5 ? 0.55 : 1.0)); }` });
+"""+s[j:]

@@ -16379,7 +16379,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
           if(window.caches) jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).catch(()=>{}));
           Promise.all(jobs).then(go, ()=>{ busy=false; sp.textContent="no connection"; try{ b.firstChild.getAnimations().forEach(a=>a.cancel()); }catch(_){} setTimeout(()=>{ delete d.dataset.msg; tag(); },2500); }); });
         d.appendChild(b); } }
-    if(!d.dataset.msg) sp.textContent="v1227 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    if(!d.dataset.msg) sp.textContent="v1228 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -33149,7 +33149,10 @@ function bathDirt(dt){ const D=DIRT, Z=window.__ZF, pl=(typeof player!=="undefin
   /* in the water: it comes off him in a brown cloud, and he comes up clean and dripping */
   if(BATH.dunk){ if(D.k>0.02){ bathDirtCloud(BATH.dunk.x/TL, -bathWaterY(BATH.dunk.x)/TL, pl.plane===1 ? 21.6 : 0, Math.min(1.2, D.y)); D.k=0; D.y=0; D.fresh=0; } D.film=1; } else D.film=Math.max(0, D.film-dt/1.5);
   /* under the faucet it is rinsed off from the top down */
-  if(D.k>0.02 && (window.__pourWet||0)>0.4){ D.cut=Math.min(D.cut, 1.25)-dt*0.9; D.st-=dt; if(D.st<=0){ D.st=0.18; bathDirtCloud(cx, -bathWaterY(pl.x+pl.w/2)/TL, 21.0, 0); } if(D.cut<-0.1){ D.k=0; D.y=0; D.fresh=0; } }
+  if(D.k>0.02 && (window.__pourWet||0)>0.4){ D.cut=Math.min(D.cut, Math.min(1.25,D.y+0.25))-dt*0.55; D.mud=Math.min(1,(D.mud||0)+dt*4); D.mt=0.5; D.st-=dt; if(D.st<=0){ D.st=0.15; bathDirtCloud(cx+(Math.random()-0.5)*2.2, 1.15-bathWaterY(pl.x+pl.w/2)/TL, 19.2, 0); } if(D.cut<-0.1){ D.k=0; D.y=0; D.fresh=0; } }
+  /* the dirty water: down the stream from him and out through the foam, then clear again */
+  D.mt=Math.max(0,(D.mt||0)-dt); if(D.mt<=0) D.mud=Math.max(0,(D.mud||0)-dt/1.4);
+  if(window.__bMud){ const m=window.__bMud.value; if(D.mt>0){ m[0]=pl.x+pl.w/2; m[1]=-(pl.y+pl.h*0.55); } m[2]=D.mud||0; }
   /* crumbs drop off him for a while: a burst when he lands, a few as he runs */
   const Q=BPOT, crumb=(n,up)=>{ for(let i=0;i<n;i++){ const g=Q.grains.find(o=>o.t>=o.life); if(!g) return; g.x=cx+(Math.random()-0.5)*0.7; g.y=fy+0.15+Math.random()*0.9*Math.min(1,D.y); g.z=(pl.plane===1 ? 21.4 : -0.2)+(Math.random()-0.5)*0.4; g.vx=(Math.random()-0.5)*1.6; g.vz=(Math.random()-0.5)*0.8; g.vy=up*(0.5+Math.random()); g.t=0; g.life=0.6+Math.random()*0.5; g.fl=fy+0.04; g.sz=(0.06+Math.random()*0.09)*TL; const c=0.8+Math.random()*0.5; g.s.material.color.setRGB(0.27*c,0.17*c,0.10*c); } };
   if(D.k>0.5 && !BPOT.on){ D.fresh=Math.max(0, D.fresh-dt); if(pl.grounded && !D.g) crumb(Math.round(5+7*Math.min(1,D.y)), 1.6); else if(pl.grounded && D.fresh>0 && Math.abs(pl.vx)>60){ D.st-=dt; if(D.st<=0){ D.st=0.16; crumb(1, 0.6); } } }
@@ -35418,14 +35421,14 @@ const WEAVE_PARAMS = {"W": 26, "H": 150, "GR": 144, "top": 17, "trunks": [[[147,
       for(let j=0;j<NV;j++) for(let k=0;k<K;k++){ const a=j*(K+1)+k, b=a+1, c=a+K+1, d=c+1; I.push(a,b,c, b,d,c); }
       const g=new T3.BufferGeometry(); g.setAttribute("position", new T3.Float32BufferAttribute(P,3)); g.setAttribute("normal", new T3.Float32BufferAttribute(N,3)); g.setAttribute("uv", new T3.Float32BufferAttribute(UV,2)); g.setIndex(I);
       const mat=new T3.ShaderMaterial({ transparent:true, depthWrite:false, side:T3.DoubleSide,
-        uniforms:{ uT:{value:0}, uHead:{value:0}, uTail:{value:0}, uCut:{value:new T3.Vector4(0,0,0,0)}, uHole:BHOLE, uLate:LATEU.uLate, uHZ:LATEU.uHZ, uEnv:BTH_ENVU, uEnvOn:BTH_ENVON },
+        uniforms:{ uT:{value:0}, uHead:{value:0}, uTail:{value:0}, uCut:{value:new T3.Vector4(0,0,0,0)}, uMud:(window.__bMud=window.__bMud||{value:[0,0,0]}), uHole:BHOLE, uLate:LATEU.uLate, uHZ:LATEU.uHZ, uEnv:BTH_ENVU, uEnvOn:BTH_ENVON },
         vertexShader:`uniform float uT; varying vec2 vUv; varying vec3 vW, vN;
           void main(){ vUv=uv; float a=uv.x*6.2832, t=uv.y;
             /* lumps of water running down its skin */
             float lump=sin(t*18.0-uT*11.0+sin(a*3.0+t*4.0)*2.0)*0.6+sin(t*9.0-uT*7.0+a*5.0)*0.4;
             vec3 p=position+normal*(lump*(0.5+2.2*t*t));
             vec4 w=modelMatrix*vec4(p,1.0); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }`,
-        fragmentShader:`varying vec2 vUv; varying vec3 vW, vN; uniform float uT, uHead, uTail; uniform vec4 uHole, uCut; uniform float uLate, uHZ;
+        fragmentShader:`varying vec2 vUv; varying vec3 vW, vN; uniform float uT, uHead, uTail; uniform vec3 uMud; uniform vec4 uHole, uCut; uniform float uLate, uHZ;
           void holeCut(vec3 vW){ if(uLate>0.5 && vW.z<uHZ) discard; if(uHole.w>0.5){ float t=(vW.z-cameraPosition.z)/(uHole.z-cameraPosition.z);
             if(t>0.0 && t<1.0 && vW.z-uHole.z>40.0){ vec2 q=mix(cameraPosition.xy, uHole.xy, t); float r=length(vW.xy-q)/(t*62.0+2.0);
               vec2 pa=mod(floor(gl_FragCoord.xy),2.0), pb=mod(floor(gl_FragCoord.xy*0.5),2.0);
@@ -35450,6 +35453,9 @@ const WEAVE_PARAMS = {"W": 26, "H": 150, "GR": 144, "top": 17, "trunks": [[[147,
             vec3 col=mix(vec3(0.50,0.78,0.88), env, 0.25+0.7*fr) + vec3(1.0)*(spc*1.6+st*0.55);
             col=mix(col, vec3(0.97,0.99,1.0), aer*0.85);
             float al=0.30+0.55*fr+0.35*st+spc+aer*0.6;
+            if(uMud.z>0.001){ float dn=(uMud.y-vW.y)/32.0, wd=0.55+max(dn,0.0)*0.16, mx=abs(vW.x-uMud.x)/32.0/wd;
+              float mu=uMud.z*smoothstep(-0.25,0.35,dn)*(1.0-smoothstep(0.35,1.15,mx+0.35*(vn(vec2(a*16.0,y*0.8))-0.5)))*(0.35+0.65*smoothstep(0.30,0.62,vn(vec2(a*34.0,y*0.45))));
+              col=mix(col, vec3(0.36,0.24,0.145)*(0.85+0.5*st), mu*0.92); al=max(al, mu*0.80); }
             float ends=smoothstep(uHead, uHead-0.03, t)*smoothstep(uTail, uTail+0.03, t);
             float cut=1.0; if(uCut.w>0.0){ vec2 e=vec2((vW.x-uCut.x)/21.0, (vW.y-0.5*(uCut.y+uCut.z))/(0.5*(uCut.y-uCut.z)));   /* (v410) it parts round him: a soft oval, thinned to a film over him */
               float ed=length(e); cut=mix(1.0, 0.28+0.12*smoothstep(0.3,1.0,ed), uCut.w*(1.0-smoothstep(0.75,1.15,ed))); col=mix(col, vec3(0.92,0.97,1.0), (1.0-cut)*0.15); }
@@ -35480,30 +35486,38 @@ const WEAVE_PARAMS = {"W": 26, "H": 150, "GR": 144, "top": 17, "trunks": [[[147,
             vec4 w=modelMatrix*vec4(p,1.0); vW=w.xyz; vN=normal; gl_Position=projectionMatrix*viewMatrix*w; }`,
         fragmentShader:SPL_FS+`
           void main(){ float a=vUv.x, v=vUv.y; holeCut(vW);
-            float jag=vn(vec2(a*26.0, uT*6.0))*0.55+vn(vec2(a*61.0, uT*11.0))*0.45;
-            if(v > 0.35+0.65*jag) discard;
-            float holes=vn(vec2(a*40.0, v*6.0-uT*5.0)); if(v>0.3 && holes<0.28+v*0.25) discard;
-            vec3 col=mix(vec3(0.82,0.94,0.99), vec3(1.0), smoothstep(0.2,0.9,v)+0.3*holes);
-            float al=(0.55+0.4*v)*uK;
+            float jag=vn(vec2(a*26.0, uT*6.0))*0.55+vn(vec2(a*61.0, uT*11.0))*0.45, top=0.30+0.70*jag;
+            float ho=vn(vec2(a*40.0, v*6.0-uT*5.0)), hc=0.22+v*0.30;
+            float e1=(top-v)/0.16, e2=v>0.22 ? (ho-hc)/0.16 : 1.0, e=min(e1,e2); if(e<=0.0) discard;
+            float str=vn(vec2(a*120.0, v*3.0-uT*4.0)), lip=1.0-smoothstep(0.0,0.75,e);
+            vec3 col=mix(vec3(0.62,0.83,0.90), vec3(1.0), clamp(lip*0.85+smoothstep(0.5,0.85,str)*0.7+v*0.25,0.0,1.0));
+            float al=smoothstep(0.0,0.22,e)*(0.20+0.55*lip+0.38*smoothstep(0.45,0.85,str))*(1.0-0.35*v)*uK;
             gl_FragColor=vec4(col, al*(uLate>0.5 ? 0.55 : 1.0)); }` });
       const crown=new T3.Mesh(cg, crownM); crown.position.copy(toW([ix, idd, iu])); crown.renderOrder=8; crown.frustumCulled=false; crown.visible=false; crown.userData.noGround=true; scene.add(crown);
       /* the churn: a heaving heap of white foam where it plunges in */
       const chG=new T3.SphereGeometry(TL, 40, 16, 0, Math.PI*2, 0, Math.PI/2);
-      const churnM=new T3.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ uT:{value:0}, uK:{value:0}, uHole:BHOLE, uLate:LATEU.uLate, uHZ:LATEU.uHZ },
-        vertexShader:`uniform float uT, uK; varying vec2 vUv; varying vec3 vW, vN;
+      const churnM=new T3.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ uT:{value:0}, uK:{value:0}, uMud:window.__bMud, uHole:BHOLE, uLate:LATEU.uLate, uHZ:LATEU.uHZ },
+        vertexShader:`uniform float uT, uK; varying vec2 vUv; varying vec3 vW, vN, vO;
           float h1(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
-          void main(){ vUv=uv; vec3 n=normalize(position);
+          void main(){ vUv=uv; vec3 n=normalize(position); vO=n;
             float b=sin(n.x*7.0+uT*8.0)*sin(n.z*6.0-uT*7.0)*0.18+sin(n.x*13.0-uT*11.0+n.z*9.0)*0.10;
             vec3 p=position*(1.0+b); p.y*=0.55*uK; p.xz*=0.4+0.6*uK;
             vec4 w=modelMatrix*vec4(p,1.0); vW=w.xyz; vN=normalize(mat3(modelMatrix)*n); gl_Position=projectionMatrix*viewMatrix*w; }`,
         fragmentShader:SPL_FS+`
-          void main(){ holeCut(vW); vec2 q=vW.xz/32.0*3.0+vec2(uT*0.6,-uT*0.4);
-            vec2 bi=floor(q), bf=fract(q); float d1=9.0, d2=9.0;
-            for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 g=vec2(float(i),float(j)); vec2 h=fract(sin(vec2(dot(bi+g,vec2(127.1,311.7)),dot(bi+g,vec2(269.5,183.3))))*43758.5453); float dd=length(g+h-bf); if(dd<d1){ d2=d1; d1=dd; } else if(dd<d2) d2=dd; }
-            float rim=1.0-smoothstep(0.0,0.1,d2-d1);
-            float lit=0.82+0.18*max(0.0,vN.y);
-            vec3 col=mix(vec3(0.90,0.95,0.98), vec3(1.0), rim)*lit;
-            gl_FragColor=vec4(col, 0.92*uK*(uLate>0.5 ? 0.55 : 1.0)); }` });
+          varying vec3 vO; uniform vec3 uMud;
+          float fb(vec2 p){ return vn(p)*0.50+vn(p*2.3+7.1)*0.30+vn(p*5.1+3.7)*0.20; }
+          float boil(vec2 p){ float a=fract(uT*0.75), b=fract(uT*0.75+0.5), k=floor(uT*0.75), m=floor(uT*0.75+0.5);
+            return mix(fb(p*(1.35-0.60*a)+k*3.7), fb(p*(1.35-0.60*b)+m*5.3+20.0), abs(a*2.0-1.0)); }
+          void main(){ holeCut(vW); vec2 p=vec2(vO.x*5.2, vO.z*4.2-vO.y*4.6);
+            float h=boil(p), hx=boil(p+vec2(0.16,0.0)), hy=boil(p+vec2(0.0,-0.16));
+            vec3 n=normalize(normalize(vN)+vec3(h-hx, 0.0, 0.0)*4.2+vec3(0.0, h-hy, 0.0)*4.2), V=normalize(cameraPosition-vW);
+            float df=0.5+0.5*dot(n, normalize(vec3(-0.40,0.85,0.45))), puff=smoothstep(0.32,0.60,h);
+            float bub=smoothstep(0.70,0.92, vn(p*15.0+uT*vec2(1.3,-2.1)));
+            vec3 col=mix(vec3(0.55,0.78,0.85), vec3(1.0), puff*0.75+0.25*df)*(0.72+0.36*df)+bub*0.16;
+            float md=uMud.z*(1.0-smoothstep(0.5,2.6,abs(vW.x-uMud.x)/32.0))*smoothstep(0.28,0.62,vn(p*1.5+vec2(0.0,uT*1.6)));
+            col=mix(col, vec3(0.42,0.29,0.18)*(0.70+0.55*df), md*0.80);
+            float ed=smoothstep(0.02,0.46, vO.y+(h-0.5)*1.1)*smoothstep(0.02,0.42, abs(dot(normalize(vN),V))+(h-0.5)*0.9);
+            gl_FragColor=vec4(min(col,vec3(1.0)), ed*(0.72+0.26*puff)*uK*(uLate>0.5 ? 0.55 : 1.0)); }` });
       const churn=new T3.Mesh(chG, churnM); churn.position.copy(toW([ix, idd, iu-0.15])); churn.scale.set(2.3, 1.6, 1.9); churn.renderOrder=8; churn.frustumCulled=false; churn.visible=false; churn.userData.noGround=true; scene.add(churn);
       const foam=[]; for(let i=0;i<10;i++){ const f=new T3.Sprite(new T3.SpriteMaterial({map:puffTex(), color:0xffffff, transparent:true, depthWrite:false, opacity:0})); f.renderOrder=9; f.visible=false; scene.add(f); foam.push(f); }
       const hcM=new T3.ShaderMaterial({ transparent:true, depthWrite:false, side:T3.DoubleSide, uniforms:{ uT:{value:0}, uK:{value:0}, uHole:BHOLE, uLate:LATEU.uLate, uHZ:LATEU.uHZ },
