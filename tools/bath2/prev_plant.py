@@ -1,0 +1,4 @@
+exec(open('/home/claude/super-fungo/tools/bath2/lib.py').read()); exec(open('/home/claude/super-fungo/tools/bath2/plant.py').read()); sc=fresh(); G=colors(build()); print({k:len(o.data.vertices) for k,o in G.items()})
+w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.75,.82,.9,1); L=bpy.data.lights.new('l','SUN'); L.energy=4; L.angle=.03; l=link(L,'l'); l.rotation_euler=(.8,-.5,-.3); o=box('bk',(6,12,-10),(30,.2,40),0); setm(o,'bk',(.8,.8,.78),.3)
+cd=bpy.data.cameras.new('c'); cd.lens=50; co=link(cd,'c'); sc.camera=co; sc.render.engine='CYCLES'; sc.cycles.samples=24; sc.cycles.use_denoising=True; sc.render.resolution_x=620; sc.render.resolution_y=900
+for i,(p,q) in enumerate([((6,-30,-10),(6,0,-13)),((7,-13,-7),(6.8,0,-9))]): co.location=p; co.rotation_euler=(V(q)-V(p)).to_track_quat('-Z','Y').to_euler(); sc.render.filepath=W+f'pl{i}.png'; bpy.ops.render.render(write_still=True)
