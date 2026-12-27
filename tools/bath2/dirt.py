@@ -53,24 +53,6 @@ R("    try{\n      try{ if(TH.lv && window.__lvCamFit)",r"""    /* (v1227, Eric:
     try{
       try{ if(TH.lv && window.__lvCamFit)""")
 
-# ---- (v1227) the refresh button beside the build number
-R("""    d.textContent="v1227 · models "+got+"/"+NMS.length; }catch""","""    let sp=d.firstChild; if(!sp){ sp=document.createElement("span"); d.appendChild(sp);
-      /* (v1227, Eric: "add a small refresh button next to version. A tiny refresh icon ... so it force reloads") for the game opened on its own
-         page or from a Home Screen or desktop link: it fetches every file of the game past the saved copies, then reloads. In play it asks for a second tap */
-      let top=false; try{ top=window.top===window; }catch(e){}
-      if(top){ d.style.display="flex"; d.style.alignItems="center"; d.style.right="0"; d.style.bottom="env(safe-area-inset-bottom,0px)"; d.style.zIndex="60"; const b=document.createElement("button"); b.id="buildReload"; b.type="button"; b.setAttribute("aria-label","Reload the latest version");
-        b.style.cssText="pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation;background:none;border:0;margin:0;padding:7px 8px 6px 6px;color:inherit;font:inherit;line-height:0;cursor:pointer;";
-        b.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.8 2.6v5h-5"/></svg>';
-        let arm=0, busy=false; const eat=(e)=>{ e.stopPropagation(); }; for(const k of ["pointerdown","pointerup","touchstart","touchend","mousedown","mouseup"]) b.addEventListener(k, eat, {passive:true});
-        b.addEventListener("click",(e)=>{ e.stopPropagation(); e.preventDefault(); if(busy) return;
-          if(typeof state!=="undefined" && state==="play" && Date.now()-arm>2500){ arm=Date.now(); d.dataset.msg="1"; sp.textContent="tap again to reload"; setTimeout(()=>{ if(!busy){ delete d.dataset.msg; tag(); } },2500); return; }
-          busy=true; d.dataset.msg="1"; sp.textContent="getting the latest"; try{ b.firstChild.animate([{transform:"rotate(0deg)"},{transform:"rotate(360deg)"}],{duration:900,iterations:Infinity}); }catch(_){}
-          const own=[...document.scripts].map(q=>q.src).filter(u=>u && u.indexOf(location.origin)===0), page=location.href.split("#")[0], go=()=>location.reload();
-          const jobs=[fetch(page,{cache:"reload"}).then(r=>r.arrayBuffer()), ...own.map(u=>fetch(u,{cache:"no-cache"}).then(r=>r.arrayBuffer()).catch(()=>{}))];
-          if(window.caches) jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).catch(()=>{}));
-          Promise.all(jobs).then(go, ()=>{ busy=false; sp.textContent="no connection"; try{ b.firstChild.getAnimations().forEach(a=>a.cancel()); }catch(_){} setTimeout(()=>{ delete d.dataset.msg; tag(); },2500); }); });
-        d.appendChild(b); } }
-    if(!d.dataset.msg) sp.textContent="v1227 · models "+got+"/"+NMS.length; }catch""")
 # ================================================ (v1228, Eric: "The faucet should also clean him off") the rinse you can see, and real white water
 s=s.replace("v1227 · models","v1228 · models")
 R("D.cut=Math.min(D.cut, 1.25)-dt*0.9; D.st-=dt; if(D.st<=0){ D.st=0.18; bathDirtCloud(cx, -bathWaterY(pl.x+pl.w/2)/TL, 21.0, 0); }","D.cut=Math.min(D.cut, Math.min(1.25,D.y+0.25))-dt*0.55; D.mud=Math.min(1,(D.mud||0)+dt*4); D.mt=0.5; D.st-=dt; if(D.st<=0){ D.st=0.15; bathDirtCloud(cx+(Math.random()-0.5)*2.2, 1.15-bathWaterY(pl.x+pl.w/2)/TL, 19.2, 0); }")

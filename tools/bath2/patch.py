@@ -254,6 +254,7 @@ R('const inBoat = (typeof BATH!=="undefined" && BATH.on && BATH.ride','const inB
 R("    _tick(dt);\n    BATH.t+=dt;","    _tick(dt); bathSolid(dt);\n    BATH.t+=dt;")
 R("SHU.p.value.set(FT ? FT.x : cx, on ? -vis : 0, hgt, on ? Math.max(0, 1-hgt/420) : 0);","SHU.p.value.set(FT ? FT.x : cx, on ? -vis : 0, hgt, on && !(typeof BPOT!==\"undefined\" && (BPOT.on || BATH.sliding) && BATHY()) ? Math.max(0, 1-hgt/420) : 0);   /* (v1226) in the pot's dirt he throws none: it fell on the pot's front as a smudge */")
 exec(open('/home/claude/super-fungo/tools/bath2/dirt.py').read())
+exec(open('/home/claude/super-fungo/tools/bath2/coal.py').read())
 open(F,'w').write(s)
 # the old reflection map goes along for the boats, so they stay exactly as they were
 f='/home/claude/super-fungo/models/bth2_set.json'; q=json.load(open(f)); q['extras']['tex']['env0']=json.load(open('/home/claude/super-fungo/models/bth_tub.json'))['extras']['tex']['env']; json.dump(q,open(f,'w'),separators=(',',':'))
