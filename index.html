@@ -10,7 +10,7 @@ try{ for(let i=localStorage.length-1;i>=0;i--){ const k=localStorage.key(i); if(
 </script>
 <script>/* (v1065) the big model files are stored gzipped (as .gz.wasm, a binary type the artifact serves) to keep the game small: a request for one of them fetches the
    packed file and unpacks it here, before the code that asked for it sees it */
-(function(){ const of=window.fetch.bind(window), GZ=new Set(["models/stk2","models/stk2_env","models/cr_spin","models/cr_static","models/cr_animals","fsword_add","fungo64_add","fungo_zb","hood_zb","jawa3_zb","jawa_zb","models/accord","models/art_brush","models/art_kit","models/art_props","models/art_ride","models/art_world","models/b2_castle","models/b2_drinkumb","models/b2_grove","models/b2_gull_fly","models/b2_gull_stand","models/b2_hammock","models/b2_interior","models/b2_life","models/b2_lounge","models/b2_palms","models/b2_party","models/b2_sanderling","models/b2_spots","models/b2_towelset","models/b2_toys","models/bd_frog","models/bd_fuzz","models/bd_hedge","models/bd_snail","models/bd_zatb","models/bd_zatg","models/bd_zato","models/bq_lib","models/bq_room","models/bq_stems","models/bth_plant","models/bth_towel","models/bth_tub","models/bx_chest","models/bx_dolphin","models/bx_fish","models/bx_hermitA","models/bx_hermitB","models/bx_whale","models/car_cabin","models/car_int","models/console_tv","models/cookie_table","models/couch","models/couch_toy","models/frog","models/lv_ambx","models/lv_bd","models/lv_crown","models/lv_drift","models/lv_fwk","models/lv_gate","models/lv_goldnut","models/lv_nest","models/lv_pile","models/lv_rake","models/lv_run","models/lv_shed","models/lv_sq","models/lv_yt","models/mk_bananas","models/mk_checkout","models/mk_freezer","models/mk_gum","models/mk_items","models/mk_produce","models/mk_scale","models/mk_store","models/mold_broom","models/mold_cane","models/mold_deer","models/mold_gingerbread","models/mold_santa","models/mold_snowman","models/mold_soldier","models/ob_deco","models/ob_fx","models/ob_isles","models/ob_parts","models/ob_turtle","models/pie","models/recliner","models/rf2_crust","models/rf2_fish","models/rf2_props","models/rf_coral","models/rf3_reef","models/rf3_fish","models/rf3_cave","models/rf3_treasure","models/rf3_oak","models/rf3_oaktree","models/rf3_oakbirds","models/rocking_horse","models/roof_snow","models/rt2_tv","models/rt3_chair","models/rt3_n64","models/rt3_nes","models/rt3_snes","models/rt3_snescon","models/rt3_wires","models/rw_squirrel","models/sp_clouds","models/sp_land","models/sp_props","models/sp_rocks","models/tg_candle","models/tg_center","models/tg_cran","models/tg_gravy","models/tg_ladle","models/tg_mash","models/tg_plates","models/tg_rolls","models/tg_setting","models/tg_turkey","models/tree_gifts","models/tree_maple","models/tv_clip","models/wn_babies","models/wn_far","models/wn_fx","models/wn_needles_b","models/wn_needles_p","models/wn_pines","models/wn_props","models/wn_terrain","models/xm_bow","models/xm_clock","models/xm_pinecone","models/xm_stand"]);
+(function(){ const of=window.fetch.bind(window), GZ=new Set(["models/bd_flame","models/bd_coal","models/stk2","models/stk2_env","models/cr_spin","models/cr_static","models/cr_animals","fsword_add","fungo64_add","fungo_zb","hood_zb","jawa3_zb","jawa_zb","models/accord","models/art_brush","models/art_kit","models/art_props","models/art_ride","models/art_world","models/b2_castle","models/b2_drinkumb","models/b2_grove","models/b2_gull_fly","models/b2_gull_stand","models/b2_hammock","models/b2_interior","models/b2_life","models/b2_lounge","models/b2_palms","models/b2_party","models/b2_sanderling","models/b2_spots","models/b2_towelset","models/b2_toys","models/bd_frog","models/bd_fuzz","models/bd_hedge","models/bd_snail","models/bd_zatb","models/bd_zatg","models/bd_zato","models/bq_lib","models/bq_room","models/bq_stems","models/bth_plant","models/bth_towel","models/bth_tub","models/bx_chest","models/bx_dolphin","models/bx_fish","models/bx_hermitA","models/bx_hermitB","models/bx_whale","models/car_cabin","models/car_int","models/console_tv","models/cookie_table","models/couch","models/couch_toy","models/frog","models/lv_ambx","models/lv_bd","models/lv_crown","models/lv_drift","models/lv_fwk","models/lv_gate","models/lv_goldnut","models/lv_nest","models/lv_pile","models/lv_rake","models/lv_run","models/lv_shed","models/lv_sq","models/lv_yt","models/mk_bananas","models/mk_checkout","models/mk_freezer","models/mk_gum","models/mk_items","models/mk_produce","models/mk_scale","models/mk_store","models/mold_broom","models/mold_cane","models/mold_deer","models/mold_gingerbread","models/mold_santa","models/mold_snowman","models/mold_soldier","models/ob_deco","models/ob_fx","models/ob_isles","models/ob_parts","models/ob_turtle","models/pie","models/recliner","models/rf2_crust","models/rf2_fish","models/rf2_props","models/rf_coral","models/rf3_reef","models/rf3_fish","models/rf3_cave","models/rf3_treasure","models/rf3_oak","models/rf3_oaktree","models/rf3_oakbirds","models/rocking_horse","models/roof_snow","models/rt2_tv","models/rt3_chair","models/rt3_n64","models/rt3_nes","models/rt3_snes","models/rt3_snescon","models/rt3_wires","models/rw_squirrel","models/sp_clouds","models/sp_land","models/sp_props","models/sp_rocks","models/tg_candle","models/tg_center","models/tg_cran","models/tg_gravy","models/tg_ladle","models/tg_mash","models/tg_plates","models/tg_rolls","models/tg_setting","models/tg_turkey","models/tree_gifts","models/tree_maple","models/tv_clip","models/wn_babies","models/wn_far","models/wn_fx","models/wn_needles_b","models/wn_needles_p","models/wn_pines","models/wn_props","models/wn_terrain","models/xm_bow","models/xm_clock","models/xm_pinecone","models/xm_stand"]);
   window.fetch=function(u,o){ const s=typeof u==="string" ? u : (u && u.url) || ""; const m=s.match(/^([^?#]*)\.json([?#].*)?$/);
     if(!m || !GZ.has(m[1].replace(/^\.?\//,""))) return of(u,o);
     return of(m[1]+".gz.wasm"+(m[2]||""),o).then(async (r)=>{ if(!r.ok) return of(u,o);
@@ -15043,6 +15043,11 @@ function bdPlace(){ const L=LEVELS[levelIdx]; if(!L || !L.three) return; const t
   const runs=[];
   for(let r=3;r<Hh;r++){ for(const t of ["#","="]){ let c=0; while(c<Ww){ const ok=(cc)=>G[r][cc]===t && open(r-1,cc) && open(r-2,cc);
       if(ok(c)){ const c0=c; while(c<Ww && ok(c)) c++; if(c-c0>=(t==="#" ? 5 : 4)) runs.push([c0+(t==="=" ? 1 : 0),c-1-(t==="=" ? 1 : 0),r]); } else c++; } } }
+  /* (v1220, Eric: "Just like the little dust buddy, rig this little dude under the fire in Christmas Eve. When first by fire it's the
+     fire. Roll into it and it turns into coal dude with a puff of smoke. If it gets too close to fire place it lights up again" /
+     "Put a couple of them under the fire. Put a couple coal ones under the Christmas tree") THE EMBERS: little dust bunnies in every way
+     (bd "fuzz", the small size, same sleep / wake / walk), lit or out (e.lit). The two by the fire sleep under the grate and come out. */
+  if(th==="xmas" && typeof XMAS_PARAMS!=="undefined") for(const [x,li] of [[86.4,1],[92.2,1],[166.5,0],[173.5,0]]){ const e={ x:x*TILE-10, y:XMAS_PARAMS.FL*TILE-22, w:20, h:22, vx:0, dead:0, plane:0, bd:"fuzz", emb:1, lit:li, out:9, nest:li ? 2.4 : 0, rwD:li ? 2.4 : 0 }; bdSize(e); enemies.push(e); }
   const picks=[]; let i=0;
   const order=runs.map((q,j)=>[srnd(q[0]*7+q[2]*13+1),q]).sort((a,b)=>a[0]-b[0]).map(z=>z[1]);
   for(const [c0,c1,r] of order){ if(picks.length>=10) break; const m=Math.floor((c0+c1)/2);
@@ -15066,6 +15071,16 @@ function bdPlace(){ const L=LEVELS[levelIdx]; if(!L || !L.three) return; const t
   for(let j=0;j<2;j++) enemies.push({ x:-9999, y:-9999, w:72, h:22, vx:0, dead:0, plane:0, bd:["zatb","zatg","zato"][Math.floor(Math.random()*3)], zat:1, friend:1, zfly:1, zs:"float", bt:0, wait:3+j*7+Math.random()*4, rwD:-1.1, cv:Math.floor(Math.random()*997) });   /* (v1077) two that fly past in bubbles */
   window.__bdPlaced=picks.length; window.__zatPlaced=zs.length; }
 if(typeof buildWorld==="function"){ const _bw=buildWorld; buildWorld=function(){ const r=_bw.apply(this, arguments); try{ bdPlace(); }catch(e){ window.__bdErr=String(e&&e.stack||e); } return r; }; }
+/* an ember: near the fire a coal catches light again (not in the first 3 s after it was put out, so it gets clear if he knocked it clear);
+   it steps out from under the grate when it wakes, and goes back under when it settles */
+function emNear(e){ const c=(e.x+e.w/2)/TILE; return typeof XMAS_PARAMS!=="undefined" && c>82.6 && c<95.8 && (e.y+e.h)/TILE>XMAS_PARAMS.FL-3; }
+function emTick(e, dt){ e.out=(e.out||0)+dt; if(e.flare>0) e.flare=Math.max(0,e.flare-dt*1.6);
+  if(!e.lit && e.out>3 && !(e.kbT>0) && e.fz!=="flat" && emNear(e)){ e.lit=1; e.flare=1; if(e.fz==="sleep"){ e.fz="wake"; e.fzT=0; } }
+  const tg=(e.lit && e.fz==="sleep" && emNear(e)) ? 2.4 : 0; e.rwD+=(tg-e.rwD)*Math.min(1,dt*(tg ? 1.5 : 4)); if(!tg && e.rwD<0.02) e.rwD=0; }
+/* hit by him: a lit one goes out in a puff of smoke and tumbles off as coal; a coal one is sent rolling (into the fire, if that is the way), or, bopped from above, goes flat and pops back up */
+function emHit(e, dir, stomp){ if(e.lit){ e.lit=0; e.out=0; e.flare=0; e.puff=(e.puff||0)+1; try{ sfx("fluff",0,0.1); }catch(_){} }
+  else if(stomp){ if(e.fz!=="flat"){ e.fz="flat"; e.fzT=0; e.vx=0; bdS(e,"snailSquish",0,0.15); } return; }
+  e.fz="walk"; e.fzT=0; e.kbT=0.5; e.kbV=dir*(stomp ? 120 : 330); e.kbD=dir; e.sd=dir; e.bmpT=0.5; bdS(e,"snailCoo",0,0.3); }
 function bdSize(e){ const Z={ snail:[29,20], frog:[26,24], hedge:[28,24], fuzz:[22,20], zatb:[72,22], zatg:[72,18], zato:[72,22] }[e.bd]; const fs=e.fs||1;   /* (v1058, Eric: "Make snails 50% smaller too") */ const cx=e.x+e.w/2, foot=e.y+e.h; e.w=Z[0]*fs; e.h=Z[1]*fs; e.x=cx-e.w/2; e.y=foot-e.h; }
 /* (v1058, Eric: "Critters should never clip into things. And should be able to use trampolines if walk into") a bounce pad (any
    level's '^') throws a critter that walks into it high over to the far side (or back, if there is no ground over there); anything
@@ -15128,7 +15143,7 @@ function bdPre(e, dt){ e.bdT=(e.bdT||0)+dt; if(e.sd===undefined) e.sd=Math.sign(
   /* (v1066) a fuzzy sleeps, eyes shut, till he comes near: then its eyes pop open, it springs up, and it walks; left alone a good
      while (him far off) it settles down to sleep again */
   if(e.bd==="fuzz"){ if(!e.fz){ e.fz="sleep"; e.fzT=0; }
-    e.fzT+=dt; if(e.bmpT>0) e.bmpT-=dt;
+    e.fzT+=dt; if(e.bmpT>0) e.bmpT-=dt; if(e.emb) emTick(e, dt);
     if(e.kbT>0){ const T0=e.fs>1 ? 0.25 : 0.5; e.kbT-=dt; e.vx=e.kbV*(0.4+0.6*Math.max(0,e.kbT/T0)); e.hy=(e.fs>1 ? 6 : 30)*Math.sin(Math.PI*Math.min(1,1-e.kbT/T0)); if(e.kbT<=0){ e.hy=0; if(e.fz==="sleep") { e.fz="wake"; e.fzT=0; } } return; }   /* (v1084) bounced off him */
     if(e.fz==="sleep"){ e.vx=0; if(!(e.slp>0) && Math.abs(fpx)<5*TILE && Math.abs(fpy)<3*TILE){ e.fz="wake"; e.fzT=0; e.sd=fpx<0?-1:1; bdS(e,"snailCoo",0,0.4); } }
     else if(e.fz==="wake"){ e.vx=0; if(e.fzT>0.7){ e.fz="walk"; e.fzT=0; } }
@@ -15215,7 +15230,7 @@ function bdPre(e, dt){ e.bdT=(e.bdT||0)+dt; if(e.sd===undefined) e.sd=Math.sign(
         e.hopT=0; e.vx=e.hd*e.hs; if(big) bdS(e,"frogLeap",0,0.3); else bdS(e,"frogHop",Math.random(),0.14); if(Math.random()<0.12) bdS(e,"frogRibbit",Math.random(),2.5); } } } }
 /* (v1055, Eric: "When you roll or bop into these guys I don't want them to die. I want them to bounce away and leave like the nuggets")
    knocked: it flies off tumbling, lands, then runs off away from him with little hops and is gone; harmless all the while */
-function bdKnock(e, dir){ if(e.bd==="fuzz"){ if(e.fz!=="flat"){ e.fz="flat"; e.fzT=0; e.vx=0; } return; }   /* (v1071) fuzzies just go flat */
+function bdKnock(e, dir){ if(e.bd==="fuzz"){ if(e.emb){ emHit(e, dir, false); return; } if(e.fz!=="flat"){ e.fz="flat"; e.fzT=0; e.vx=0; } return; }   /* (v1071) fuzzies just go flat */
   /* (v1101, Eric: "If I flick a snail or hedgehog it won't fly in the air it follows the ground. And it can disappear on water if needed")
      a snail (in its shell) or a hedgehog (curled) is sent skidding and rolling along the ground, over the edges and down the steps, and
      if it rolls into water it sinks with a splash and is gone. Frogs still fly. */
@@ -16236,7 +16251,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* glTF as JSON with its buffer inlined (base64): the page's host serves .json */
   /* (v192) a level built before its models arrived is built again once the last one lands (a big one can take a
      few seconds on a phone); window.__modelsMissed holds the names a build asked for while they were on their way */
-  const NMS=["bd_frog","bd_snail","bd_hedge","bd_fuzz","bd_zatb","bd_zatg","bd_zato","wn_terrain","wn_pines","wn_babies","wn_props","wn_far","ob_isles","ob_parts","ob_deco","ob_turtle","sp_rocks","sp_props","sp_land","sp_clouds","sp_fly","rf3_reef","rf3_fish","rf3_cave","rf3_treasure","rf3_oak","rf3_oaktree","rf3_oakbirds","rf2_props","rf2_fish","rf2_crust","bq_lib","bq_room","bq_stems","b2_palms","b2_hammock","b2_party","pie","bth_plant","bth_tub","bth_faucet","bth_lever","bth_towel","mold_broom","art_brush","xm_stand","xm_bow","rocking_horse","recliner","console_tv","tree_gifts","mold_deer","mold_cane","mold_santa","couch","cookie_table","couch_toy","c9_big","roof_snow","mold_snowman","mold_gingerbread","mold_soldier","xm_pinecone","frog","tv_clip","accord","tree_pine","tree_maple","car_cabin","art_props","art_ride","art_kit","art_world","xm_clock","b2_towelset","b2_lounge","b2_grove","b2_spots","b2_life","b2_toys","b2_gull_stand","b2_gull_fly","b2_sanderling","b2_castle","acc_sun_wayfarer","b2_drinkumb","b2_interior","mk_store","mk_produce","mk_freezer","mk_checkout","mk_items","mk_scale","mk_bananas","mk_dinobox","mk_gum","tg_mash","tg_rolls","tg_gravy","tg_turkey","tg_cran","tg_candle","tg_plates","tg_center","tg_ladle","tg_setting","lv_pile","rw_squirrel","lv_bd","lv_yt","lv_yard","lv_run","lv_shed","lv_rake","lv_gate","lv_goldnut","lv_drift","lv_ambx","lv_tuft","lv_tuft","lv_snt"];
+  const NMS=["bd_flame","bd_coal","bd_frog","bd_snail","bd_hedge","bd_fuzz","bd_zatb","bd_zatg","bd_zato","wn_terrain","wn_pines","wn_babies","wn_props","wn_far","ob_isles","ob_parts","ob_deco","ob_turtle","sp_rocks","sp_props","sp_land","sp_clouds","sp_fly","rf3_reef","rf3_fish","rf3_cave","rf3_treasure","rf3_oak","rf3_oaktree","rf3_oakbirds","rf2_props","rf2_fish","rf2_crust","bq_lib","bq_room","bq_stems","b2_palms","b2_hammock","b2_party","pie","bth_plant","bth_tub","bth_faucet","bth_lever","bth_towel","mold_broom","art_brush","xm_stand","xm_bow","rocking_horse","recliner","console_tv","tree_gifts","mold_deer","mold_cane","mold_santa","couch","cookie_table","couch_toy","c9_big","roof_snow","mold_snowman","mold_gingerbread","mold_soldier","xm_pinecone","frog","tv_clip","accord","tree_pine","tree_maple","car_cabin","art_props","art_ride","art_kit","art_world","xm_clock","b2_towelset","b2_lounge","b2_grove","b2_spots","b2_life","b2_toys","b2_gull_stand","b2_gull_fly","b2_sanderling","b2_castle","acc_sun_wayfarer","b2_drinkumb","b2_interior","mk_store","mk_produce","mk_freezer","mk_checkout","mk_items","mk_scale","mk_bananas","mk_dinobox","mk_gum","tg_mash","tg_rolls","tg_gravy","tg_turkey","tg_cran","tg_candle","tg_plates","tg_center","tg_ladle","tg_setting","lv_pile","rw_squirrel","lv_bd","lv_yt","lv_yard","lv_run","lv_shed","lv_rake","lv_gate","lv_goldnut","lv_drift","lv_ambx","lv_tuft","lv_tuft","lv_snt"];
   /* (v1090, Eric: "Offload carousel as much as possible, I'm not going to work on it right now") the carousel's models (about 8 MB)
      are never fetched in the background: only when the Carousel level itself is started (its loading card waits for them) */
   const ONDEMAND={ carousel:["cr_static","cr_spin","cr_animals"], stork:["stk2","stk2_env"] };
@@ -16244,7 +16259,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1219 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1220 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -16257,7 +16272,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
      parsed and decoded at the same moment: a phone ran out of memory). Now ONE AT A TIME, and the level being played first:
      startGame moves its models to the front of the queue (window.__modelsFirst) */
   const GROUPS={ oak:["rf3_oak","rf3_oaktree","rf3_oakbirds"], carousel:["cr_static","cr_spin","cr_animals"], stork:["stk2","stk2_env"], snow:["wn_terrain","wn_pines","wn_babies","wn_props","wn_far"], orbit:["ob_isles","ob_parts","ob_deco","ob_turtle"], leaves:["lv_pile","lv_bd","lv_yard","lv_run","lv_shed","lv_rake","lv_gate","lv_goldnut","lv_drift","lv_ambx","lv_snt"], reef:["rf3_reef","rf3_fish","rf3_cave","rf3_treasure","rf2_props","rf2_fish","rf2_crust"], vase:["bq_lib","bq_room","bq_stems","pie","tg_mash","tg_rolls","tg_gravy","tg_turkey","tg_cran","tg_candle","tg_plates","tg_center","tg_ladle","tg_setting"], market:["mk_store","mk_produce","mk_freezer","mk_checkout","mk_items","mk_scale","mk_bananas","mk_dinobox","mk_gum"], bath:["bth_plant","bth_tub","bth_faucet","bth_lever","bth_towel"], art:["art_world","art_props","art_ride","art_kit","art_brush"], car:["car_cabin","accord","tree_pine","tree_maple","tv_clip"], practice:["frog","sp_rocks","sp_props","sp_land","sp_clouds","sp_fly"],
-    retro:[], xmas:["pie","mold_broom","xm_stand","xm_bow","xm_clock","couch","recliner","console_tv","tree_gifts","rocking_horse","cookie_table","couch_toy","c9_big","roof_snow","mold_deer","mold_cane","mold_santa","mold_snowman","mold_gingerbread","mold_soldier","xm_pinecone"], beach2:["b2_towelset","b2_lounge","b2_grove","b2_palms","b2_hammock","b2_party","b2_spots","b2_life","b2_toys","b2_gull_stand","b2_gull_fly","b2_sanderling","b2_castle","acc_sun_wayfarer","b2_drinkumb","b2_interior"] };
+    retro:[], xmas:["bd_flame","bd_coal","pie","mold_broom","xm_stand","xm_bow","xm_clock","couch","recliner","console_tv","tree_gifts","rocking_horse","cookie_table","couch_toy","c9_big","roof_snow","mold_deer","mold_cane","mold_santa","mold_snowman","mold_gingerbread","mold_soldier","xm_pinecone"], beach2:["b2_towelset","b2_lounge","b2_grove","b2_palms","b2_hammock","b2_party","b2_spots","b2_life","b2_toys","b2_gull_stand","b2_gull_fly","b2_sanderling","b2_castle","acc_sun_wayfarer","b2_drinkumb","b2_interior"] };
   window.__modelGroups=GROUPS; window.__modelsFailed=new Set();
   /* (v661, Eric: "loading time on models has been way too long on the load level screen") the level's own models come down
      three at a time and jump the line; nothing else is fetched while they are on their way (one at a time after, in the
@@ -17801,7 +17816,9 @@ function updatePlayer(dt){
     if(!hit) continue;
     /* (v1071, Eric: "For dust bunnies. They never die just go flat then pop up. They don't hurt fungo.") a fuzzy is never knocked out
        and never hurts him: bopped, rolled into or launched into, it goes flat, then pops back up and carries on */
+    if(e.emb && ((e.rwD||0)>0.9 || (e.out<0.35 && !e.lit))) continue;   /* (v1220) still back under the grate, or only just knocked */
     if(e.bd==="fuzz"){ const stomp=player.vy>0 && prevBottom<=ey+12;
+      if(e.emb && (stomp || player.rolling>0 || player.launched)){ if(stomp){ player.vy=STOMP_V; player.cuttable=false; squashKick(-10); sfx("stomp"); } else squashKick(5); emHit(e, player.x+player.w/2<e.x+e.w/2 ? 1 : -1, stomp); continue; }
       if(stomp){ player.vy=STOMP_V; player.cuttable=false; squashKick(-10); sfx("stomp"); }
       if((stomp || player.rolling>0 || player.launched) && e.fz!=="flat"){ e.fz="flat"; e.fzT=0; e.vx=0; e.flatK=0; bdS(e,"snailSquish",0,0.15); if(!stomp) squashKick(5); }
       /* (v1084, Eric: "The little ones should bounce off fungo. Large ones bunch [bump] fungo. No hurt") walking into one: a little one
@@ -50885,6 +50902,37 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
       const qs=new T3.Scene(); qs.add(quad);
       return { qs, quad, PU, fb:null, n:0, on:false, prev:0, dist:0, rot:rot||0 };
   }
+  /* (v1220) THE EMBERS, drawn: his Little Flame and Pebble Gaze, the one showing by whether it is lit. Lit, it burns: tongues of the
+     fireplace's own fire rise behind it and lick up in front, with a warm glow on the floor; put out, a puff of smoke rolls up off it. */
+  const EMM={};
+  function emMat(){ if(EMM.emF) return; EMM.emF=lit({clay:1, vcol:true, glow:0.62}); EMM.emC=lit({clay:1, vcol:true, gloss:0.6, sheen:0.35, glow:0.10});
+    EMM.emFire=(sd,k)=>new T3.ShaderMaterial({ transparent:true, depthWrite:false, blending:T3.AdditiveBlending, side:T3.DoubleSide, uniforms:{ uT:{value:0}, uS:{value:sd}, uK:{value:k} },
+      vertexShader:"varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      fragmentShader:`varying vec2 vU; uniform float uT, uS, uK;
+        float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+        float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+        float fb(vec2 p){ return 0.55*vn(p)+0.3*vn(p*2.03+3.1)+0.15*vn(p*4.1+7.7); }
+        void main(){ float t=uT+uS*3.0; vec2 p=vec2(vU.x*2.0-1.0, vU.y); p.x+=(0.10*sin(t*2.3+uS)+0.05*sin(t*5.1))*p.y;
+          float n=fb(vec2(p.x*2.6+uS, p.y*3.0-t*2.4)), n2=fb(vec2(p.x*5.2-uS, p.y*4.0-t*3.6));
+          /* round him like his own shape: wide at the belly, drawn up to licking points */
+          float w=0.80*pow(max(0.0,1.0-p.y),0.62)*smoothstep(-0.10,0.22,p.y+0.06);
+          float tong=0.5+0.5*sin(p.x*9.0+uS*4.0+sin(t*1.7)*1.5); float e=w*(0.62+0.55*n+0.22*tong*p.y)-abs(p.x)+(n2-0.5)*0.30*p.y;
+          float I=smoothstep(0.0,0.42,e)*(0.55+0.7*n)*smoothstep(1.0,0.62,p.y+0.25*(1.0-n)); I*=uK;
+          vec3 c=mix(vec3(0.50,0.05,0.01), vec3(1.0,0.30,0.03), smoothstep(0.05,0.38,I)); c=mix(c, vec3(1.0,0.60,0.13), smoothstep(0.40,0.70,I)); c=mix(c, vec3(1.0,0.90,0.60), smoothstep(0.78,1.05,I));
+          float al=smoothstep(0.05,0.34,I)*smoothstep(0.0,0.08,vU.y)*smoothstep(1.0,0.86,vU.y)*smoothstep(1.0,0.85,abs(vU.x*2.0-1.0)); gl_FragColor=vec4(c*al*0.9, al); }` }); }
+  function emPose(a, o, g, t){ if(!a.rF){ if(!bdData("flame") || !bdData("coal")){ g.visible=false; return false; } emMat();
+      a.rF=bdMake("flame", EMM.emF, T3, 0); a.rC=bdMake("coal", EMM.emC, T3, 0); { const C=a.rC.m.geometry.attributes.acol.array; for(let i=0;i<C.length;i++) C[i]=Math.min(1,C[i]*2.1+0.03); }   /* a night room: lifted so the coal still reads as a little someone */ g.add(a.rF.m); g.add(a.rC.m); a.pt=-1;
+      a.fg=new T3.Group(); a.fire=[]; for(const [w,h,z,k,sd] of [[1.45,1.55,-0.34,1.0,a.o.x*0.01%7],[1.05,0.62,0.36,0.62,a.o.x*0.013%5+2]]){ const m=new T3.Mesh(new T3.PlaneGeometry(w*TL,h*TL), EMM.emFire(sd,k)); m.position.set(0,h*TL*0.5-0.05*TL,z*TL); m.renderOrder=z<0 ? 5 : 7; m.frustumCulled=false; m.userData.noGround=true; m.userData.k=k; a.fg.add(m); a.fire.push(m); }
+      a.gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex(), blending:T3.AdditiveBlending, depthWrite:false, transparent:true, color:0xff7a2a})); a.gl.scale.set(3.4*TL,3.4*TL,1); a.gl.userData.noGround=true; a.gl.position.set(0,0.35*TL,-0.5*TL); a.gl.renderOrder=4; a.fg.add(a.gl); a.addF(a.fg);
+      a.smk=[]; for(let i=0;i<9;i++){ const s=new T3.Sprite(new T3.SpriteMaterial({map:puffTex(), transparent:true, depthWrite:false, opacity:0, color:0xffffff})); s.visible=false; s.renderOrder=11; a.addF(s); a.smk.push(s); } a.smT=9; }
+    a.rig=o.lit ? a.rF : a.rC; a.rF.m.visible=!!o.lit; a.rC.m.visible=!o.lit; return true; }
+  function emDress(a, o, g, t, fk){ const m=a.rig.m, dt=a.lt2===undefined ? 0 : Math.min(0.05,Math.max(0,t-a.lt2)); a.lt2=t;
+    /* knocked: it tumbles over and over the way it was sent */
+    if(o.kbT>0 && o.kbD){ const an=-o.kbD*6.283*(1-o.kbT/0.5)*(Math.abs(o.kbV)>200 ? 2 : 1), hh=0.31*fk; m.rotation.x=-an; m.position.set(0, hh-hh*Math.cos(an), hh*Math.sin(an)); } else { m.rotation.x=0; m.position.set(0,0,0); if(!(o.kbT>0)) o.kbD=0; }
+    const P=g.position; a.fg.position.set(P.x,P.y,P.z); a.lk=(a.lk===undefined ? (o.lit?1:0) : a.lk)+((o.lit?1:0)-(a.lk||0))*Math.min(1,dt*(o.lit ? 7 : 16)); const fl=1+0.7*(o.flare||0), slp=o.fz==="sleep" ? 0.78 : 1; a.fg.visible=a.lk>0.02;
+    if(a.fg.visible){ for(const f of a.fire){ f.material.uniforms.uT.value=t; f.material.uniforms.uK.value=f.userData.k*a.lk*(1+0.35*(o.flare||0)); f.scale.set(1+0.25*(fl-1), fl*slp, 1); f.position.y=f.geometry.parameters.height*0.5*fl*slp-0.05*TL; } a.gl.material.opacity=(0.34+0.05*Math.sin(t*11+o.x)+0.03*Math.sin(t*23))*a.lk*(1+0.6*(o.flare||0)); }
+    if((o.puff||0)!==a.pf){ a.pf=o.puff||0; a.smT=0; a.smP=[P.x,P.y,P.z]; }
+    if(a.smT<1.9){ a.smT+=dt; const S=a.smP; a.smk.forEach((s,i)=>{ const j=i/a.smk.length, t0=j*0.07, u=(a.smT-t0)/(1.15+0.55*((i*5)%9)/9); if(u<=0 || u>=1){ s.visible=false; return; } const an=i*2.4, r=(0.16+0.72*Math.sqrt(u))*TL*(0.6+0.5*((i*7)%5)/5), sz=(0.55+1.25*Math.sqrt(u))*TL*(0.8+0.4*((i*3)%5)/5); s.visible=true; s.position.set(S[0]+Math.cos(an)*r, S[1]+0.34*TL+Math.sin(an)*r*0.45+u*u*1.1*TL+u*0.9*TL, S[2]+0.45*TL); s.scale.set(sz,sz,1); s.material.rotation=an+u*0.8; const c=0.80-0.26*u+0.14*((i*3)%4)/4; s.material.color.setRGB(c,c*0.96,c*0.92); s.material.opacity=0.95*(1-u*u)*(1-u*0.35)*Math.min(1,u*16); }); } else if(a.smk[0].visible || a.smT<9){ for(const s of a.smk) s.visible=false; a.smT=9; } }
   function buildActors(){
     ACT.list.length=0; ACT.on=true; ACT.crPuffs=null; ACT.crLt=undefined;
     const G=ACT.geo;
@@ -50995,6 +51043,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
       const g=new T3.Group(), k=e.w/TL;
       const body=new T3.Group(); body.scale.set(k,k,k);
       /* (v1054) his creatures, placed on open ground by bdPlace */
+      if(e.emb){ add(g); ACT.list.push({kind:"bug", emb:1, addF:add, bd:"fuzz", o:e, g, body, legs:[], face:e.vx<0?-1:1, pt:-1, pf:e.puff||0}); continue; }   /* (v1220) an ember: built when its two models land */
       if(e.bd && !bdData(e.bd) && (e.bd==="fuzz" || e.zat)){ if(!M.bdMat) M.bdMat=lit({clay:1, vcol:true}); add(g); ACT.list.push({kind:"bug", bdWait:e.bd, mat:M.bdMat, o:e, g, body, legs:[], face:e.vx<0?-1:1}); continue; }   /* (v1066) its model not landed yet: it appears when it does */
       if(e.bd && bdData(e.bd)){ if(!M.bdMat) M.bdMat=lit({clay:1, vcol:true}); if(!window.__bdHatMat) window.__bdHatMat=lit({vcol:true, gloss:0.35});   /* (v1202) the hats keep their colours */ let rig=null; if(e.cv===undefined) e.cv=Math.floor(srnd(Math.floor(e.x/TILE)*31+Math.floor(e.y/TILE)*17+5)*997); try{ rig=bdMake(e.bd, M.bdMat, T3, e.cv); }catch(_){ rig=null; }
         if(rig){ g.add(rig.m); add(g); ACT.list.push({kind:"bug", bd:e.bd, rig, o:e, g, body, legs:[], face:e.vx<0?-1:1, pt:-1}); continue; } }
@@ -51217,6 +51266,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
         if(a.bdWait){ if(!bdData(a.bdWait)){ g.visible=false; continue; }
           if(o.cv===undefined) o.cv=Math.floor(srnd(Math.floor(o.x/TILE)*31+Math.floor(o.y/TILE)*17+5)*997);
           let rig=null; try{ rig=bdMake(a.bdWait, a.mat, T3, o.cv); }catch(_){ rig=null; } if(!rig){ g.visible=false; continue; } g.add(rig.m); a.rig=rig; a.bd=a.bdWait; a.bdWait=null; a.pt=-1; g.visible=true; }
+        if(a.emb && !emPose(a, o, g, t)) continue;
         if(a.bd && o.zfly && o.wait>0){ g.visible=false; continue; }
         if(a.bd){ /* (v1050) his baddies: face the way they go, posed from what they are doing */
           if(o.vx) a.face=o.vx<0?-1:1; else if(o.cs==="alert" || o.fz || o.zs==="float") a.face=o.sd||a.face; a.ry=(a.ry===undefined ? (a.face<0?Math.PI:0) : a.ry); const ty=(a.bd==="fuzz" && !o.ko) ? -0.5*Math.PI+(o.fz==="walk" ? (a.face||1)*0.6 : 0) : o.look ? (a.face<0 ? 1.5*Math.PI : -0.5*Math.PI) : (a.face<0?Math.PI:0); a.ry+=(ty-a.ry)*(o.look!==undefined ? 0.12 : 0.25); g.rotation.set(0, a.ry, 0);   /* (v1060) a hedgehog stopped to look turns its face to you */
@@ -51250,7 +51300,8 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
             else if(a.bd==="fuzz"){ if(o.fz==="wake") bdPose(a.rig, "wake", o.fzT||0, true); else if(o.fz==="walk" || o.ko) bdPose(a.rig, "walk", t*1.1+o.x*0.01, false); else if(o.fz!=="flat") bdPose(a.rig, "sleep", t+o.x*0.013, false); const fk=TL*(o.fs||1);
               /* (v1071) flat as a pancake for a moment (eyes shut), then the wake clip pops it back up */
               if(o.fz==="flat"){ bdPose(a.rig, "sleep", 0, false); const u=Math.min(1,(o.fzT||0)/0.08), sq=0.72*u; a.rig.m.scale.set(fk*(1+0.55*sq),fk*(1-sq),fk*(1+0.55*sq)); }
-              else a.rig.m.scale.set(fk,fk,fk); }
+              else a.rig.m.scale.set(fk,fk,fk);
+              if(a.emb) emDress(a, o, g, t, fk); }
             else if(o.zat){ const dtc=a.lt===undefined ? 0 : Math.min(0.05, Math.max(0, t-a.lt)); a.lt=t; a.ct=(a.ct||0)+dtc*Math.abs(o.vx||0)/53;   /* one crawl cycle (1 s of clip) carries it 0.34 of its length = 53 px at this size: feet don't slide */
               /* (v1077) its clip by what it is doing: crawl; standing sway; trunk up and sniffing; trunk up to blow its bubble; paddling
                  in the bubble. A change of clip cross-fades over a fifth of a second (no snapping from one pose to the next). */

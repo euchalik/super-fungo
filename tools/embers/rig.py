@@ -1,0 +1,120 @@
+# Little Flame and Pebble Gaze on the dust bunny's rig (Blender): body, two feet, two eyes that shut, plus a tip bone for the flame's point.
+# Clips keyed in Blender with the dust bunny's names and lengths: sleep, idle, wake, walk. Out: models/bd_flame.json, bd_coal.json
+import bpy,numpy as np,sys,math,json,base64,zlib
+from mathutils import Matrix,Vector
+n=sys.argv[-1]; bpy.ops.wm.open_mainfile(filepath=f'/home/claude/work/ember/{n}_lo.blend'); C=bpy.context; sc=C.scene; o=bpy.data.objects[n]; C.view_layer.objects.active=o; o.select_set(True)
+for _ in range(4):
+    break
+    d=o.modifiers.new('d','DECIMATE'); d.ratio=12500/len(o.data.polygons); bpy.ops.object.modifier_apply(modifier='d')
+me=o.data; P=np.array([v.co[:] for v in me.vertices]); K=np.zeros(len(P)*4,np.float32); me.color_attributes['col'].data.foreach_get('color',K); K=K.reshape(-1,4)[:,:3]
+# size: the little dust bunny's 0.62 tiles (the flame's point rises a touch over it, so the two have the same body and eyes)
+HT={'flame':.70,'coal':.62}[n]; z0=P[:,2].min(); s=HT/(P[:,2].max()-z0); P=np.c_[P[:,0]-(P[:,0].min()+P[:,0].max())/2,P[:,1]-(P[:,1].min()+P[:,1].max())/2,P[:,2]-z0]*s; me.vertices.foreach_set('co',P.ravel()); me.update()
+raw={'flame':[(-.2245,-.063,.125,.155),(.2245,-.064,.125,.155)],'coal':[(-.265,.19,.185,.205),(.30,.19,.185,.205)]}[n]; cx0=0
+xs=np.array([v.co[:] for v in me.vertices])
+E_=[((x)*s,(z-z0)*s,a*s,b*s) for x,z,a,b in raw]
+hip={'flame':.30,'coal':.24}[n]*.62/.62; legz={'flame':(-.60-z0)*s,'coal':(-.55-z0)*s}[n]
+ar=bpy.data.armatures.new('rig'); ao=bpy.data.objects.new('rig',ar); sc.collection.objects.link(ao); bpy.ops.object.select_all(action='DESELECT'); ao.select_set(True); C.view_layer.objects.active=ao; bpy.ops.object.mode_set(mode='EDIT')
+def bone(nm,h,t,par=None):
+    b=ar.edit_bones.new(nm); b.head=h; b.tail=t; b.roll=0
+    if par: b.parent=ar.edit_bones[par]
+    return b
+body=bone('body',(0,0,legz*.9),(0,0,legz*.9+.2)); lx={'flame':.27*s,'coal':.36*s}[n]
+fr=P[(P[:,2]<legz*.5)]; ly=(fr[:,1].min()+fr[:,1].max())/2
+bone('leg.L',(lx,ly+.02,legz*1.15),(lx,ly+.02,0)); bone('leg.R',(-lx,ly+.02,legz*1.15),(-lx,ly+.02,0))
+bv=[]
+for nm,(x,z,a,b) in zip(('eye.R','eye.L'),E_):
+    q=(np.abs(P[:,0]-x)<a*.6)&(np.abs(P[:,2]-z)<b*.6)&(P[:,1]<0); y=P[q][:,1].mean(); bone(nm,(x,y,z),(x,y-.05,z),'body')
+if n=='flame': bone('tip',(0,0,HT*.68),(0,0,HT),'body')
+bpy.ops.object.mode_set(mode='OBJECT')
+NB=['body','leg.L','leg.R','eye.L','eye.R']+(['tip'] if n=='flame' else [])
+W=np.zeros((len(P),len(NB))); ss=lambda e0,e1,x:(lambda t:t*t*(3-2*t))(np.clip((x-e0)/(e1-e0),0,1))
+low=1-ss(legz*.80,legz*1.25,P[:,2]); side=P[:,0]>0
+W[:,1]=low*side; W[:,2]=low*~side; W[:,0]=1-low
+for bi,(x,z,a,b) in zip((4,3),E_):
+    e=np.hypot((P[:,0]-x)/a,(P[:,2]-z)/b); w=(1-ss(.98,1.22,e))*(P[:,1]<-.02); W[:,bi]=w; W[:,0]*=1-w
+if n=='flame': w=ss(HT*.66,HT*.95,P[:,2]); W[:,5]=W[:,0]*w; W[:,0]*=1-w
+W/=W.sum(1,keepdims=True)
+for i,b in enumerate(NB):
+    g=o.vertex_groups.new(name=b); 
+    for v in np.flatnonzero(W[:,i]>.004): g.add([int(v)],float(W[v,i]),'REPLACE')
+o.parent=ao; m=o.modifiers.new('a','ARMATURE'); m.object=ao
+# ---- clips, keyed on the bones (Blender): places in armature axes
+PB=ao.pose.bones
+for b in PB: b.rotation_mode='XYZ'
+def key(f,bn,loc=(0,0,0),rot=(0,0,0),scl=(1,1,1)):   # loc/rot/scale given in world axes about the bone's head
+    b=PB[bn]; R=b.bone.matrix_local.to_3x3(); T=Matrix.Translation(b.bone.head_local); D=Matrix.Translation(Vector(loc))@T@(Matrix.Rotation(rot[2],4,'Z')@Matrix.Rotation(rot[1],4,'Y')@Matrix.Rotation(rot[0],4,'X')@Matrix.Diagonal((*scl,1)))@T.inverted()
+    M=b.bone.matrix_local.inverted()@D@b.bone.matrix_local; b.matrix_basis=M
+    for p in ('location','rotation_euler','scale'): b.keyframe_insert(p,frame=f)
+CL={}
+def clip(nm,N,fps,fn,loop=True):
+    a=bpy.data.actions.new(nm); ao.animation_data_create(); ao.animation_data.action=a
+    for f in range(0,N+1,1): 
+        t=f/N if loop else f/(N-1) if N>1 else 0
+        if not loop and f>=N: break
+        fn(f,t)
+    a.use_fake_user=True; CL[nm]=(N,fps,a)
+pi2=2*math.pi; S=math.sin; Co=math.cos
+def eyes(f,k):   # shut: squashed flat along the lid line
+    for e in ('eye.L','eye.R'): key(f,e,scl=(1+.06*(1-k),1,max(.10,k)))
+def tip(f,sx,sy=0,h=1):
+    if n=='flame': key(f,'tip',rot=(sy,sx,0),scl=(1,1,h))
+def slp(f,t):
+    b=S(t*pi2); q=.90+.025*b; drop=-legz*1.02+(1-q)*.0; key(f,'body',loc=(0,0,drop),scl=(1+(1-q)*.55,1+(1-q)*.55,q)); 
+    for sd,x in(('leg.L',1),('leg.R',-1)): key(f,sd,loc=(0,-.012,-legz*.80),scl=(1.02,1.02,.30))
+    eyes(f,.0); tip(f,.18*S(t*pi2+.6),0,.95+.05*b)
+def idl(f,t):
+    b=S(t*pi2); key(f,'body',loc=(.004*S(t*pi2),0,0),rot=(0,.035*S(t*pi2),0),scl=(1-.012*b,1-.012*b,1+.02*b)); key(f,'leg.L'); key(f,'leg.R'); u=(t*24)%24; k=1 if not 17<=u<20 else (.35 if u<18 or u>=19 else 0.); eyes(f,k); tip(f,.22*S(t*pi2*2),.1*Co(t*pi2),1+.06*S(t*pi2*3))
+def wak(f,t):   # pops up: crouch, spring, land, settle; the eyes snap open on the way
+    kf=lambda pts:np.interp(t,[p[0] for p in pts],[p[1] for p in pts]); h=kf([(0,0),(.16,0),(.42,.20),(.66,0),(1,0)]); hh=S(min(1,max(0,(t-.16)/.5))*math.pi)*.20; q=kf([(0,.90),(.14,.74),(.30,1.16),(.46,1.05),(.66,.96),(.74,.82),(.88,1.05),(1,1)]); dr=kf([(0,-legz*1.02),(.14,-legz*1.02),(.24,0),(1,0)]); ld=kf([(0,-legz*.80),(.14,-legz*.80),(.24,0),(1,0)])
+    key(f,'body',loc=(0,0,hh+dr),scl=(1+(1-q)*.55,1+(1-q)*.55,q))
+    ls=kf([(0,.30),(.14,.30),(.26,1.1),(.66,1),(1,1)])
+    for sd in('leg.L','leg.R'): key(f,sd,loc=(0,0,hh+ld),scl=(1.03,1.03,ls),rot=(.5*S(min(1,max(0,(t-.16)/.5))*math.pi),0,0))
+    eyes(f,kf([(0,0),(.14,0),(.30,1.14),(.5,1.1),(.7,1),(1,1)])); tip(f,.5*S(t*9)*(1-t),0,kf([(0,.95),(.14,.8),(.34,1.3),(.7,.85),(1,1)]))
+def wlk(f,t):   # a quick waddle: the feet swing forward in turn, the body tips over the one it stands on
+    a=t*pi2; key(f,'body',loc=(.012*S(a),0,.012*abs(Co(a))),rot=(.06,-.11*S(a),.07*Co(a)),scl=(1,1,1+.03*Co(2*a)))
+    for sd,ph in(('leg.L',0),('leg.R',math.pi)):
+        u=(t+ph/pi2)%1; 
+        if u<.5: y=-.075+.15*(u/.5); z=0; rx=0      # on the floor, sliding back under him
+        else: v=(u-.5)/.5; y=.075-.15*(v*v*(3-2*v)); z=.055*S(v*math.pi); rx=-.5*S(v*math.pi)
+        key(f,sd,loc=(0,y,z),rot=(rx,0,0))
+    eyes(f,1); tip(f,.24*S(a-.9),.28,1)
+clip('sleep',24,12,slp); clip('idle',24,12,idl); clip('wake',16,24,wak,False); clip('walk',12,24,wlk)
+# ---- out: game axes are x forward (-Y here), y up, z = -X
+G=Matrix(((0,-1,0,0),(0,0,1,0),(-1,0,0,0),(0,0,0,1))); Gi=G.inverted(); Gn=np.array(G)[:3,:3]
+me.calc_loop_triangles(); T=np.array([t.vertices[:] for t in me.loop_triangles]); Nn=np.array([v.normal[:] for v in me.vertices]); gp=P@Gn.T; gn=Nn@Gn.T
+col=np.clip(K,0,1)   # the picture's own values (already as he sees them)
+# soft darkening where it closes in on itself (under the body, between the feet, the cracks of the coal)
+from mathutils.bvhtree import BVHTree
+bv=BVHTree.FromPolygons(P.tolist(),T.tolist()); rg=np.random.default_rng(1); dirs=rg.normal(size=(40,3)); dirs/=np.linalg.norm(dirs,axis=1,keepdims=True); ao_=np.ones(len(P))
+for i in range(len(P)):
+    q=Vector(P[i])+Vector(Nn[i])*.004; h=0;c=0
+    for d in dirs:
+        if d@Nn[i]<=.1: continue
+        c+=1; r=bv.ray_cast(q,Vector(d),.12); h+=r[0] is not None
+    ao_[i]=1-.75*h/max(1,c)
+ps=float(np.abs(gp).max()/32000); z=lambda a:base64.b64encode(zlib.compress(a.tobytes(),9)).decode()
+top=np.argsort(-W,1)[:,:4]; w4=np.take_along_axis(W,top,1); w4/=w4.sum(1,keepdims=True); wi=np.floor(w4*255+.5).astype(int); wi[:,0]+=255-wi.sum(1)
+F=dict(pos=np.round(gp/ps).astype(np.int16),nrm=np.round(gn*127).astype(np.int8),col=np.c_[np.round(col*255),np.round(ao_*255)].astype(np.uint8),idx=T.astype(np.uint16),sj=top.astype(np.uint8),sw=wi.astype(np.uint8))
+mesh=dict(n=len(P),q=1,ps=ps,i32=False,z=1); 
+for k,a in F.items(): mesh[k]=z(a); mesh['L_'+k]=a.nbytes
+clips={}
+for nm,(N,fps,a) in CL.items():
+    ao.animation_data.action=a
+    if hasattr(ao.animation_data,'action_slot') and a.slots: ao.animation_data.action_slot=a.slots[0]
+    out=[]
+    for f in range(N):
+        sc.frame_set(f); C.view_layer.update()
+        for b in NB: pb=PB[b]; M=G@pb.matrix@pb.bone.matrix_local.inverted()@Gi; out.append(np.array(M).T.ravel())
+    A=np.array(out,np.float16); clips[nm]=dict(fps=fps,n=N,h=1,m=z(A),L=A.nbytes)
+json.dump(dict(bones=NB,mesh=mesh,clips=clips),open(f'/home/claude/super-fungo/models/bd_{n}.json','w'),separators=(',',':'))
+import os; print(n,'verts',len(P),'tris',len(T),'KB',os.path.getsize(f'/home/claude/super-fungo/models/bd_{n}.json')//1024,'legz',round(legz,3),'eyes',np.round(E_,3).tolist())
+bpy.ops.wm.save_as_mainfile(filepath=f'/home/claude/work/ember/{n}_rig.blend')
+# ---- a look at every clip
+mt=bpy.data.materials.new('v'); mt.use_nodes=True; nt=mt.node_tree; at=nt.nodes.new('ShaderNodeVertexColor'); at.layer_name='col'; v=me.color_attributes['col']; v.data.foreach_set('color',np.c_[np.clip(K,0,1)**2.2,np.ones(len(K))].astype(np.float32).ravel()); nt.links.new(at.outputs[0],nt.nodes['Principled BSDF'].inputs['Base Color']); nt.nodes['Principled BSDF'].inputs['Roughness'].default_value=.6; me.materials.clear(); me.materials.append(mt)
+w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.7,.72,.78,1); L=bpy.data.lights.new('l','SUN'); L.energy=3; l=bpy.data.objects.new('l',L); l.rotation_euler=(.8,.2,-.5); sc.collection.objects.link(l)
+bpy.ops.mesh.primitive_plane_add(size=9); cd=bpy.data.cameras.new('c'); cd.type='ORTHO'; cd.ortho_scale=1.15; co=bpy.data.objects.new('c',cd); sc.collection.objects.link(co); sc.camera=co; ctr=Vector((0,0,.40)); a=.55; co.location=ctr+Vector((S(a)*4,-Co(a)*4,.7)); co.rotation_euler=(ctr-co.location).to_track_quat('-Z','Y').to_euler()
+sc.render.engine='CYCLES'; sc.cycles.samples=10; sc.render.resolution_x=sc.render.resolution_y=240
+for i,(nm,f) in enumerate((('sleep',0),('sleep',6),('wake',2),('wake',5),('wake',8),('wake',12),('idle',4),('walk',0),('walk',3),('walk',6),('walk',9))):
+    ac=CL[nm][2]; ao.animation_data.action=ac
+    if ac.slots: ao.animation_data.action_slot=ac.slots[0]
+    sc.frame_set(f); sc.render.filepath=f'/home/claude/work/ember/r_{n}_{i:02d}.png'; bpy.ops.render.render(write_still=True)
