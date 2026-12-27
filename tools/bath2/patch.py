@@ -201,7 +201,7 @@ R("    /* THE BUBBLES */\n    if(G){ const live=G.bubbles;",r'''    if(T.b2 && G
 R('GZ=new Set(["models/bd_bubble"','GZ=new Set(["models/bth2_set","models/bd_bubble"'); R('const NMS=["bd_bubble",','const NMS=["bth2_set","bd_bubble",')
 i=s.index("  const GROUPS={ oak:["); j=s.index("window.__modelGroups=GROUPS",i); g=s[i:j]; m=re.search(r'\bbath:\[[^\]]*\]',g); print(m.group(0)); g=g.replace(m.group(0),'bath:["bth2_set","bth_lever","bd_bubble"]'); s=s[:i]+g+s[j:]
 for n in('"bth_plant",','"bth_tub",','"bth_faucet",','"bth_towel",'): i=s.index("const NMS=["); j=s.index("]",i); k=s[i:j].replace(n,''); s=s[:i]+k+s[j:]
-R("v1223 · models","v1225 · models")
+R("v1223 · models","v1226 · models")
 
 # ================================================ (v1225) his photo: the pot with real soil, the tub's outside, the caddy
 i=s.index("const LEVEL_BATH = ["); j=s.index("];",i); rows=re.findall(r'"([^"\n]*)"',s[i:j]); assert len(rows)==34; import math
@@ -224,13 +224,19 @@ function bathOutX(y){ const t=Math.max(0,Math.min(1,(y-15.45)/16.55)), f=Math.ma
 /* THE POT: he can hop in and out over its lip, but doesn't walk through it */
 const BPOT={ x:6.5, r:2.42, top:29, dip:0, dv:0, idle:0, was:false, vy:0, step:0, trk:0 }; window.BPOT=BPOT;
 function bathSolid(dt){ if(player.plane!==0 || player.onVine) return; const T=TILE, w=player.w;
-  const y=player.y/T; if(player.x/T<20 && y>14.6){ const lim=Math.min(bathOutX(y+0.12), bathOutX((player.y+player.h)/T-0.05))-0.06; if((player.x+w)/T>lim){ player.x=lim*T-w; if(player.vx>0) player.vx=0; if(player.rolling>0 && player.rollDir>0) endRoll(); } }
-  const cx=(player.x+w/2)/T, foot=(player.y+player.h)/T, inP=player.grounded && Math.abs(foot-BPOT.top)<0.15 && Math.abs(cx-BPOT.x)<BPOT.r+0.5; BPOT.on=inP;
-  if(inP){ const m=BPOT.r-0.62, c2=Math.max(BPOT.x-m, Math.min(BPOT.x+m, cx)); if(c2!==cx){ player.x+=(c2-cx)*T*Math.min(1,dt*18); if((c2-cx)*player.vx<0) player.vx=0; } } }
+  const y=player.y/T, mx=(player.x+w/2)/T, st=bathSlideTop(mx*T), top=mx<12 ? 0 : (st!==null ? st/T : 15);
+  /* (v1226, Eric: "The edge is glitchy on the tub when trying to enter") on the rim or on the slide he is in the tub, not against its outside */
+  if(mx<18 && y>14.6 && (player.y+player.h)/T>top+2){ const lim=Math.min(bathOutX(y+0.12), bathOutX((player.y+player.h)/T-0.05))-0.06; if((player.x+w)/T>lim){ player.x=lim*T-w; if(player.vx>0) player.vx=0; if(player.rolling>0 && player.rollDir>0) endRoll(); } }
+  /* THE POT (v1226, Eric: "The walls of the pot are glitchy and you can walk through"): once he is in the dirt the wall is a wall, at any
+     speed; only a jump takes him over the lip. Landing on the lip he tips in, or off it if he is mostly outside */
+  const P=BPOT, foot=(player.y+player.h)/T, M=P.r-0.98; let d=(player.x+w/2)/T-P.x; const onTop=player.grounded && Math.abs(foot-P.top)<0.15 && Math.abs(d)<P.r+0.75;
+  if(!onTop){ P.on=false;   // beside it on the floor: room for his arm, so it doesn't go into the pot
+    if(foot>P.top+0.3 && Math.abs(d)<P.r+0.70){ const sg=Math.sign(d); player.x=(P.x+sg*(P.r+0.70))*T-w/2; if(player.vx*sg<0) player.vx=0; if(player.rolling>0) endRoll(); } return; }
+  if(P.on || Math.abs(d)<=M){ P.on=true; if(Math.abs(d)>M){ const sg=Math.sign(d); player.x=(P.x+sg*M)*T-w/2; if(player.vx*sg>0) player.vx=0; if(player.rolling>0) endRoll(); } return; }
+  const sg=Math.sign(d), out=Math.abs(d)>P.r+0.1; player.vx=0; if(player.rolling>0) endRoll(); player.x+=(out ? sg : -sg)*Math.min(5*dt, out ? 9 : Math.abs(d)-M+0.001)*T; }
 { const _tick=themedTick;
   themedTick=function(dt){
-    if(BATHY() && BATH.on && state==="play") bathSolid(dt);
-    if(!BATHY() || !BATH.on)""")
+        if(!BATHY() || !BATH.on)""")
 # sinking into the soil: the beach pail's own code, in dirt
 i=s.index("const B2PAIL={"); j=s.index("{ const _sd=window.__studDip;",i); q=s[i:j]
 sp=q[q.index("function b2PailSpray("):q.index("function b2Pail(")]; tk=q[q.index("function b2Pail("):]
@@ -242,9 +248,11 @@ a=tk.index("  const fx="); b=tk.index("\n",a); tk=tk[:a]+"  const fx=(pl.x+pl.w/
 tk=Q(tk,"window.__pailDeep||1.7","1.72"); tk=Q(tk,"Math.hypot(g.x-42, (g.z+0.5)/0.9)<1.9; const floor=inside ? -41.35 : -44.27;","Math.hypot(g.x-BPOT.x, g.z-0.75)<2.15; const floor=inside ? -28.97 : -31.95;"); tk=re.sub(r"  /\* \(v1151, Eric.*?\*/\n","",tk,flags=re.S)
 tk=tk.replace("sand","soil")
 tk=tk.rstrip()+"\nwindow.bathPotTick=bathPotTick;\n"
-s=s[:j]+"/* (v1225) the bathroom's plant pot: the same sinking as the beach pail's, in potting soil */\n"+sp+tk+"{ const _sd=window.__studDip; window.__studDip=function(cx, foot, pl){ if(typeof BATHY===\"function\" && BATHY() && pl===0 && BPOT.dip>0) return BPOT.dip*TL; return _sd ? _sd(cx, foot, pl) : 0; }; }\n"+s[j:]
+s=s[:j]+"/* (v1225) the bathroom's plant pot: the same sinking as the beach pail's, in potting soil */\n"+sp+tk+"{ const _sd=window.__studDip; window.__studDip=function(cx, foot, pl){ if(typeof BATHY===\"function\" && BATHY() && pl===0 && BPOT.on && BPOT.dip>0) return BPOT.dip*TL; return _sd ? _sd(cx, foot, pl) : 0; }; }\n"+s[j:]
 R("    /* THE BUBBLES */\n    if(G){ const live=G.bubbles;","    if(T.b2 && window.__bathScene){ try{ bathPotTick(window.__bathScene, Math.min(0.05,dt)); }catch(e){ window.__potErr=String(e&&e.stack||e); } }\n    /* THE BUBBLES */\n    if(G){ const live=G.bubbles;")
 R('const inBoat = (typeof BATH!=="undefined" && BATH.on && BATH.ride','const inBoat = (typeof BPOT!=="undefined" && typeof BATHY==="function" && BATHY() && BATH.on && player.plane===0 && (BPOT.dip>0.02 || BPOT.on)) || (typeof BATH!=="undefined" && BATH.on && BATH.ride')
+R("    _tick(dt);\n    BATH.t+=dt;","    _tick(dt); bathSolid(dt);\n    BATH.t+=dt;")
+R("SHU.p.value.set(FT ? FT.x : cx, on ? -vis : 0, hgt, on ? Math.max(0, 1-hgt/420) : 0);","SHU.p.value.set(FT ? FT.x : cx, on ? -vis : 0, hgt, on && !(typeof BPOT!==\"undefined\" && (BPOT.on || BATH.sliding) && BATHY()) ? Math.max(0, 1-hgt/420) : 0);   /* (v1226) in the pot's dirt he throws none: it fell on the pot's front as a smudge */")
 open(F,'w').write(s)
 # the old reflection map goes along for the boats, so they stay exactly as they were
 f='/home/claude/super-fungo/models/bth2_set.json'; q=json.load(open(f)); q['extras']['tex']['env0']=json.load(open('/home/claude/super-fungo/models/bth_tub.json'))['extras']['tex']['env']; json.dump(q,open(f,'w'),separators=(',',':'))

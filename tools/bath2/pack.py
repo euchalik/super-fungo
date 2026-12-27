@@ -1,5 +1,8 @@
 exec(open('/home/claude/super-fungo/tools/bath2/lib.py').read()); sys.path.insert(0,'/home/claude/super-fungo/tools/oak'); import glwq,cv2,base64; os.environ['OPENCV_IO_ENABLE_OPENEXR']='1'
 fresh(); A=list(np.load(W+'parts.npy',allow_pickle=True)); RT=dict(b2_leaf=.42,b2_leafu=.16,b2_rib=.36,b2_bark=.45,b2_tub=.55,b2_floor=.25,b2_soil=.6,b2_chips=.8,b2_teak=.12,b2_bristle=.3,b2_ssponge=.35,b2_terry=.42,b2_pot=.5,b2_ceramicG=.3,b2_wood=.6,b2_twine=.3,b2_sheath=.6)
+# (v1226) where the front face meets the rim its corners sit inside the other skin and baked dark: take the light from just beside them
+from scipy.spatial import cKDTree
+_t={p['name']:p for p in A}; _o,_u=_t['b2_out'],_t['b2_tub']; _d=cKDTree(_u['pos']).query(_o['pos'])[0]; _bad=_d<.42; _k=cKDTree(_o['pos'][~_bad]); _q,_i=_k.query(_o['pos'][_bad],8); _w=1/(_q+.05)**2; _c=_o['col'].copy(); _c[_bad]=(_o['col'][~_bad][_i]*_w[...,None]).sum(1)/_w.sum(1)[:,None]; _o['col']=_c; print('rim light mended',_bad.sum(),'of',len(_bad))
 tot=0
 for p in A:
     r=RT.get(p['name'],1)

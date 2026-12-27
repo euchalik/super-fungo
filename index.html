@@ -13148,15 +13148,21 @@ function bathOutX(y){ const t=Math.max(0,Math.min(1,(y-15.45)/16.55)), f=Math.ma
 /* THE POT: he can hop in and out over its lip, but doesn't walk through it */
 const BPOT={ x:6.5, r:2.42, top:29, dip:0, dv:0, idle:0, was:false, vy:0, step:0, trk:0 }; window.BPOT=BPOT;
 function bathSolid(dt){ if(player.plane!==0 || player.onVine) return; const T=TILE, w=player.w;
-  const y=player.y/T; if(player.x/T<20 && y>14.6){ const lim=Math.min(bathOutX(y+0.12), bathOutX((player.y+player.h)/T-0.05))-0.06; if((player.x+w)/T>lim){ player.x=lim*T-w; if(player.vx>0) player.vx=0; if(player.rolling>0 && player.rollDir>0) endRoll(); } }
-  const cx=(player.x+w/2)/T, foot=(player.y+player.h)/T, inP=player.grounded && Math.abs(foot-BPOT.top)<0.15 && Math.abs(cx-BPOT.x)<BPOT.r+0.5; BPOT.on=inP;
-  if(inP){ const m=BPOT.r-0.62, c2=Math.max(BPOT.x-m, Math.min(BPOT.x+m, cx)); if(c2!==cx){ player.x+=(c2-cx)*T*Math.min(1,dt*18); if((c2-cx)*player.vx<0) player.vx=0; } } }
+  const y=player.y/T, mx=(player.x+w/2)/T, st=bathSlideTop(mx*T), top=mx<12 ? 0 : (st!==null ? st/T : 15);
+  /* (v1226, Eric: "The edge is glitchy on the tub when trying to enter") on the rim or on the slide he is in the tub, not against its outside */
+  if(mx<18 && y>14.6 && (player.y+player.h)/T>top+2){ const lim=Math.min(bathOutX(y+0.12), bathOutX((player.y+player.h)/T-0.05))-0.06; if((player.x+w)/T>lim){ player.x=lim*T-w; if(player.vx>0) player.vx=0; if(player.rolling>0 && player.rollDir>0) endRoll(); } }
+  /* THE POT (v1226, Eric: "The walls of the pot are glitchy and you can walk through"): once he is in the dirt the wall is a wall, at any
+     speed; only a jump takes him over the lip. Landing on the lip he tips in, or off it if he is mostly outside */
+  const P=BPOT, foot=(player.y+player.h)/T, M=P.r-0.98; let d=(player.x+w/2)/T-P.x; const onTop=player.grounded && Math.abs(foot-P.top)<0.15 && Math.abs(d)<P.r+0.75;
+  if(!onTop){ P.on=false;   // beside it on the floor: room for his arm, so it doesn't go into the pot
+    if(foot>P.top+0.3 && Math.abs(d)<P.r+0.70){ const sg=Math.sign(d); player.x=(P.x+sg*(P.r+0.70))*T-w/2; if(player.vx*sg<0) player.vx=0; if(player.rolling>0) endRoll(); } return; }
+  if(P.on || Math.abs(d)<=M){ P.on=true; if(Math.abs(d)>M){ const sg=Math.sign(d); player.x=(P.x+sg*M)*T-w/2; if(player.vx*sg>0) player.vx=0; if(player.rolling>0) endRoll(); } return; }
+  const sg=Math.sign(d), out=Math.abs(d)>P.r+0.1; player.vx=0; if(player.rolling>0) endRoll(); player.x+=(out ? sg : -sg)*Math.min(5*dt, out ? 9 : Math.abs(d)-M+0.001)*T; }
 { const _tick=themedTick;
   themedTick=function(dt){
-    if(BATHY() && BATH.on && state==="play") bathSolid(dt);
-    if(!BATHY() || !BATH.on){ if(window.__hideHero && !(typeof BACKDUNK!=="undefined" && BACKDUNK.d)) window.__hideHero=false; _tick(dt); return; }
+        if(!BATHY() || !BATH.on){ if(window.__hideHero && !(typeof BACKDUNK!=="undefined" && BACKDUNK.d)) window.__hideHero=false; _tick(dt); return; }
     if(state!=="play") return;
-    _tick(dt);
+    _tick(dt); bathSolid(dt);
     BATH.t+=dt;
     /* THE BUBBLES well up and rise */
     for(const s of BATH.springs){ s.next-=dt;
@@ -16357,7 +16363,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1225 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1226 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -33113,7 +33119,7 @@ function bathPotTick(root, dt){ const Q=BPOT, pl=(typeof player!=="undefined") ?
   for(const p of Q.puffs){ if(p.t>=p.life){ p.s.visible=false; continue; } p.t+=dt; const u=p.t/p.life; p.y+=p.vy*dt; p.vy*=Math.pow(0.15,dt);
     const z=(0.6+u*1.8)*TL*p.k; p.s.position.set(p.x*TL, p.y*TL, -p.z*TL+4); p.s.scale.set(z, z*0.8, 1); p.s.material.opacity=0.42*Math.sin(Math.PI*Math.min(1,u*1.4))*(1-u); p.s.visible=true; } }
 window.bathPotTick=bathPotTick;
-{ const _sd=window.__studDip; window.__studDip=function(cx, foot, pl){ if(typeof BATHY==="function" && BATHY() && pl===0 && BPOT.dip>0) return BPOT.dip*TL; return _sd ? _sd(cx, foot, pl) : 0; }; }
+{ const _sd=window.__studDip; window.__studDip=function(cx, foot, pl){ if(typeof BATHY==="function" && BATHY() && pl===0 && BPOT.on && BPOT.dip>0) return BPOT.dip*TL; return _sd ? _sd(cx, foot, pl) : 0; }; }
 { const _sd=window.__studDip; window.__studDip=function(cx, foot, pl){ if(typeof B2Y==="function" && B2Y() && pl===0 && B2PAIL.dip>0) return B2PAIL.dip*TL; return _sd ? _sd(cx, foot, pl) : 0; }; }
 function b2Tick(S, t, dt){ const R=S.r, pl=(typeof player!=="undefined") ? player : null, P=B2_PARAMS; try{ b2Wade(S, dt); }catch(e){ window.__wadeErr=String(e); } try{ b2Pail(S, t, dt); }catch(e){ window.__pailErr=String(e&&e.stack||e); } try{ b2Tips(S, dt); }catch(e){} try{ b2Crowns(S, dt); }catch(e){ window.__crErr=String(e); } try{ b2Crabs(S, dt); }catch(e){ window.__hcErr=String(e&&e.stack||e); } try{ b2Sung(S, t, dt); }catch(e){ window.__sungErr=String(e&&e.stack||e); } try{ b2Surf(S, t, dt); }catch(e){ window.__surfErr=String(e&&e.stack||e); }
     const fx = pl ? (pl.x+pl.w/2)/TL-B2OX : -999, foot = pl ? (pl.y+pl.h)/TL : 0;
@@ -51967,7 +51973,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
       const on = state==="play" && !isGal() && !player.onVine && surf!==null;
       const hgt = on ? Math.max(0, vis-(footY+GND.dy+(GND.sd||0))) : 0;
       const FT=(window.__zfOn && window.__zfFeet && performance.now()-window.__zfFeet.t<200 && Math.abs(window.__zfFeet.x-cx)<player.w*1.5) ? window.__zfFeet : null;   /* (v656) under his real feet */
-      SHU.p.value.set(FT ? FT.x : cx, on ? -vis : 0, hgt, on ? Math.max(0, 1-hgt/420) : 0);
+      SHU.p.value.set(FT ? FT.x : cx, on ? -vis : 0, hgt, on && !(typeof BPOT!=="undefined" && (BPOT.on || BATH.sliding) && BATHY()) ? Math.max(0, 1-hgt/420) : 0);   /* (v1226) in the pot's dirt he throws none: it fell on the pot's front as a smudge */
       SHU.r.value.set(player.w*1.05, 17); SHU.z.value = FT ? FT.z : (player.plane===1 ? backZ() : 0) + FNUDGE_Z;
     }
     if(CRU.p.value){ const L=(window.__crs||[]).sort((p,q)=>p[6]-q[6]); for(let k=0;k<6;k++){ const c=L[k]; if(c){ CRU.p.value[k].set(c[0],c[1],c[2],c[3]); CRU.r.value[k].set(c[4],c[5]); } else CRU.p.value[k].w=0; } window.__crs=[]; }
