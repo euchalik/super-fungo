@@ -4,8 +4,8 @@ from mathutils import Matrix,Vector
 n='trash'; WK='/home/claude/work/trash/'; bpy.ops.wm.read_factory_settings(use_empty=True); C=bpy.context; sc=C.scene
 Z=np.load(WK+'lo.npz'); P0,N0,T0,li,uv0=Z['P'],Z['N'],Z['T'],Z['li'],Z['uv']; key_=np.c_[li,np.round(uv0*4095)].astype(int); u_,fi,inv=np.unique(key_,axis=0,return_index=True,return_inverse=True); inv=inv.reshape(-1)
 P=P0[li[fi]]; NN=N0[li[fi]]; UV=uv0[fi]; T=inv.reshape(-1,3); me=bpy.data.meshes.new('trash'); me.from_pydata(P.tolist(),[],T.tolist()); o=bpy.data.objects.new('trash',me); sc.collection.objects.link(o); C.view_layer.objects.active=o; o.select_set(True); print('corners',len(P))
-K=np.ones((len(P),3)); HT=.74; RAW=P.copy(); z0=P[:,2].min(); s=HT/(P[:,2].max()-z0); P=np.c_[P[:,0]+.085,P[:,1]+.02,P[:,2]-z0]*s; me.vertices.foreach_set('co',P.ravel()); me.update()
-raw=[(-.240,.11,.150,.160),(.208,.115,.145,.160)]
+K=np.ones((len(P),3)); HT=.98; RAW=P.copy(); z0=P[:,2].min(); s=HT/(P[:,2].max()-z0); P=np.c_[P[:,0]+.055,P[:,1]+.0,P[:,2]-z0]*s; me.vertices.foreach_set('co',P.ravel()); me.update()
+raw=[(-.295,-.055,.118,.145),(.047,-.045,.124,.145)]
 xs=np.array([v.co[:] for v in me.vertices])
 E_=[((x)*s,(z-z0)*s,a*s,b*s) for x,z,a,b in raw]
 legz=(-.60-z0)*s
@@ -14,7 +14,7 @@ def bone(nm,h,t,par=None):
     b=ar.edit_bones.new(nm); b.head=h; b.tail=t; b.roll=0
     if par: b.parent=ar.edit_bones[par]
     return b
-body=bone('body',(0,0,legz*.9),(0,0,legz*.9+.2)); lx=.29*s
+body=bone('body',(0,0,legz*.9),(0,0,legz*.9+.2)); lx=.19*s
 fr=P[(P[:,2]<legz*.5)]; ly=(fr[:,1].min()+fr[:,1].max())/2
 bone('leg.L',(lx,ly+.02,legz*1.15),(lx,ly+.02,0)); bone('leg.R',(-lx,ly+.02,legz*1.15),(-lx,ly+.02,0))
 bv=[]
@@ -28,7 +28,7 @@ low=1-ss(legz*.80,legz*1.25,P[:,2]); side=P[:,0]>0
 W[:,1]=low*side; W[:,2]=low*~side; W[:,0]=1-low
 for bi,(x,z,a,b) in zip((4,3),E_):
     e=np.hypot((P[:,0]-x)/a,(P[:,2]-z)/b); w=(1-ss(.98,1.22,e))*(P[:,1]<-.02); W[:,bi]=w; W[:,0]*=1-w
-if n=='trash': w=ss(HT*.66,HT*.95,P[:,2]); w=ss(.42,.62,RAW[:,2])*ss(.38,.52,np.abs(RAW[:,0]+.085)); W[:,5]=W[:,0]*w; W[:,0]*=1-w
+if n=='trash': w=ss(HT*.66,HT*.95,P[:,2]); w=ss(.10,.34,RAW[:,2])*ss(.36,.50,np.abs(RAW[:,0]+.055)); W[:,5]=W[:,0]*w; W[:,0]*=1-w
 W/=W.sum(1,keepdims=True)
 for i,b in enumerate(NB):
     g=o.vertex_groups.new(name=b); 
@@ -138,7 +138,7 @@ bpy.ops.wm.save_as_mainfile(filepath=f'/home/claude/work/trash/{n}_rig.blend')
 # ---- a look at every clip
 mt=bpy.data.materials.new('v'); mt.use_nodes=True; nt=mt.node_tree; at=nt.nodes.new('ShaderNodeTexImage'); at.image=bpy.data.images.load(WK+'tex.png'); ul=me.uv_layers.new(name='uv'); lv=np.zeros(len(me.loops),int); me.loops.foreach_get('vertex_index',lv); ul.data.foreach_set('uv',UV[lv].ravel()); nt.links.new(at.outputs[0],nt.nodes['Principled BSDF'].inputs['Base Color']); nt.nodes['Principled BSDF'].inputs['Roughness'].default_value=.7; me.materials.append(mt)
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.7,.72,.78,1); L=bpy.data.lights.new('l','SUN'); L.energy=3; l=bpy.data.objects.new('l',L); l.rotation_euler=(.8,.2,-.5); sc.collection.objects.link(l)
-bpy.ops.mesh.primitive_plane_add(size=9); cd=bpy.data.cameras.new('c'); cd.type='ORTHO'; cd.ortho_scale=1.15; co=bpy.data.objects.new('c',cd); sc.collection.objects.link(co); sc.camera=co; ctr=Vector((0,0,.40)); a=.55; co.location=ctr+Vector((S(a)*4,-Co(a)*4,.7)); co.rotation_euler=(ctr-co.location).to_track_quat('-Z','Y').to_euler()
+bpy.ops.mesh.primitive_plane_add(size=9); cd=bpy.data.cameras.new('c'); cd.type='ORTHO'; cd.ortho_scale=1.6; co=bpy.data.objects.new('c',cd); sc.collection.objects.link(co); sc.camera=co; ctr=Vector((0,0,.40)); a=.55; co.location=ctr+Vector((S(a)*4,-Co(a)*4,.7)); co.rotation_euler=(ctr-co.location).to_track_quat('-Z','Y').to_euler()
 sc.render.engine='CYCLES'; sc.cycles.samples=10; sc.render.resolution_x=sc.render.resolution_y=300
 import os
 for i,(nm,f) in enumerate((('look',10),('look',30),('look',36),('sit',8),('sit',22),('sit',55),('sit',62),('shake',5),('shake',8),('shake',25),('hop',4),('hop',7),('hop',10))):

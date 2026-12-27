@@ -26,7 +26,7 @@ for p in A:
         for nm in ['']+list(LOOSE):
             vm=(own==nm)
             if not vm.any(): continue
-            q=sub(p,vm,(nm or 'stuff')+'-'+ty); q=thin(q,(.42 if not nm else .8) if len(q['pos'])>1500 else 1)
+            q=sub(p,vm,(nm or 'stuff')+'-'+ty); q=thin(q,(.92 if not nm else .9) if len(q['pos'])>1500 else 1)
             if nm: xa,xb,za,zb=LOOSE[nm]; c=np.array([(xa+xb)/2,max(0,round(za)),0]); q['pos']=q['pos']-c; piv[nm]=[float(c[0]),float(c[1])]
             out.append(q)
         continue
