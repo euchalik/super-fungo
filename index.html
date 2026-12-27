@@ -12915,7 +12915,7 @@ const BT={ // per kind: how it tips (max, stiffness, damping), how it sinks (rat
     _items(L);
     BATH.on = !!(L && L.three && L.theme==="bath");
     BATH.tap={on:false, t:0, k:0, flow:0, lever:0, snd:0, ring:0}; BATH.leverHit=null;
-    BATH.toys=[]; BATH.bubbles=[]; BATH.springs=[]; BATH.ride=null; BATH.safe=null; BATH.safeB=null; window.__backStay=!!BATH.on; BATH.splashes=[]; BATH.rings=[]; BATH.t=0; BATH.lastHit=null; BATH.dunk=null; window.__hideHero=false; BATH.skips=0; BATH.rollT=9; BATH.sliding=false; BATH.slideV=0;
+    BATH.toys=[]; BATH.bubbles=[]; BATH.springs=[]; BATH.ride=null; BATH.safe=null; BATH.safeB=null; window.__backStay=!!BATH.on; BATH.splashes=[]; BATH.rings=[]; BATH.t=0; BATH.lastHit=null; BATH.dunk=null; window.__hideHero=false; BATH.skips=0; BATH.rollT=9; DIRT.k=DIRT.y=DIRT.film=0; if(window.ZFGR && ZFGR.uDirt) ZFGR.uDirt.value[0]=0; for(const f of DIRT.face||[]) f[0]=0; BATH.sliding=false; BATH.slideV=0;
     if(!BATH.on || typeof BATH_PARAMS==="undefined") return;
     const P=BATH_PARAMS; BATH.WY=(L.gr||P.GR)*TILE;
     BATH.pools=lavaPools.slice(); lavaPools=[]; lavaY=1e9;            // the water is ours: no lava rules
@@ -16363,7 +16363,23 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1226 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    let sp=d.firstChild; if(!sp){ sp=document.createElement("span"); d.appendChild(sp);
+      /* (v1227, Eric: "add a small refresh button next to version. A tiny refresh icon ... so it force reloads") for the game opened on its own
+         page or from a Home Screen or desktop link: it fetches every file of the game past the saved copies, then reloads. In play it asks for a second tap */
+      let top=false; try{ top=window.top===window; }catch(e){}
+      if(top){ d.style.display="flex"; d.style.alignItems="center"; d.style.right="0"; d.style.bottom="env(safe-area-inset-bottom,0px)"; d.style.zIndex="60"; const b=document.createElement("button"); b.id="buildReload"; b.type="button"; b.setAttribute("aria-label","Reload the latest version");
+        b.style.cssText="pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation;background:none;border:0;margin:0;padding:7px 8px 6px 6px;color:inherit;font:inherit;line-height:0;cursor:pointer;";
+        b.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.8 2.6v5h-5"/></svg>';
+        let arm=0, busy=false; const eat=(e)=>{ e.stopPropagation(); }; for(const k of ["pointerdown","pointerup","touchstart","touchend","mousedown","mouseup"]) b.addEventListener(k, eat, {passive:true});
+        b.addEventListener("click",(e)=>{ e.stopPropagation(); e.preventDefault(); if(busy) return;
+          if(typeof state!=="undefined" && state==="play" && Date.now()-arm>2500){ arm=Date.now(); d.dataset.msg="1"; sp.textContent="tap again to reload"; setTimeout(()=>{ if(!busy){ delete d.dataset.msg; tag(); } },2500); return; }
+          busy=true; d.dataset.msg="1"; sp.textContent="getting the latest"; try{ b.firstChild.animate([{transform:"rotate(0deg)"},{transform:"rotate(360deg)"}],{duration:900,iterations:Infinity}); }catch(_){}
+          const own=[...document.scripts].map(q=>q.src).filter(u=>u && u.indexOf(location.origin)===0), page=location.href.split("#")[0], go=()=>location.reload();
+          const jobs=[fetch(page,{cache:"reload"}).then(r=>r.arrayBuffer()), ...own.map(u=>fetch(u,{cache:"no-cache"}).then(r=>r.arrayBuffer()).catch(()=>{}))];
+          if(window.caches) jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).catch(()=>{}));
+          Promise.all(jobs).then(go, ()=>{ busy=false; sp.textContent="no connection"; try{ b.firstChild.getAnimations().forEach(a=>a.cancel()); }catch(_){} setTimeout(()=>{ delete d.dataset.msg; tag(); },2500); }); });
+        d.appendChild(b); } }
+    if(!d.dataset.msg) sp.textContent="v1227 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -33092,7 +33108,7 @@ function b2Pail(S, t, dt){ const Q=B2PAIL, pl=(typeof player!=="undefined") ? pl
 function bathPotSpray(n, sp, fx){ const Q=BPOT; if(!Q.root) return;
   for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, r=Math.random()*0.9, up=(0.5+Math.random()*0.8)*sp, out=(0.15+Math.random()*0.5)*sp;
     let g=Q.grains.find(o=>o.t>=o.life); if(!g){ if(Q.grains.length>=140) continue; const m=new T3.SpriteMaterial({map:Q.tex, transparent:true, depthWrite:false, color:0x4a3322}); g={s:new T3.Sprite(m)}; Q.root.add(g.s); Q.grains.push(g); }
-    g.x=fx+Math.cos(a)*r*0.8; g.y=-28.95; g.z=0.2+Math.sin(a)*r*0.8; g.vx=Math.cos(a)*out; g.vz=Math.sin(a)*out*0.8; g.vy=up; g.t=0; g.life=0.7+Math.random()*0.6; g.sz=(0.09+Math.random()*0.14)*TL;
+    g.x=fx+Math.cos(a)*r*0.8; g.y=-28.95; g.z=0.2+Math.sin(a)*r*0.8; g.vx=Math.cos(a)*out; g.vz=Math.sin(a)*out*0.8; g.vy=up; g.t=0; g.fl=null; g.life=0.7+Math.random()*0.6; g.sz=(0.09+Math.random()*0.14)*TL;
     const c=0.75+Math.random()*0.55; g.s.material.color.setRGB(0.30*c*c, 0.19*c*c, 0.115*c*c); g.s.visible=true; }
   for(let i=0;i<Math.ceil(n/14);i++){ let p=Q.puffs.find(o=>o.t>=o.life); if(!p){ if(Q.puffs.length>=10) break; const m=new T3.SpriteMaterial({map:Q.tex, transparent:true, depthWrite:false, color:0x6b4e36}); p={s:new T3.Sprite(m)}; Q.root.add(p.s); Q.puffs.push(p); }
     p.x=fx+(Math.random()-0.5)*1.4; p.y=-29.0; p.z=0.2+(Math.random()-0.5)*1.2; p.vy=0.6*sp+Math.random()*0.5; p.t=0; p.life=1.1+Math.random()*0.6; p.k=0.4+0.25*Math.min(1.6, sp/3); p.s.visible=true; } }
@@ -33114,11 +33130,33 @@ function bathPotTick(root, dt){ const Q=BPOT, pl=(typeof player!=="undefined") ?
   Q.dv += ((target-Q.dip)*90 - Q.dv*11)*Math.min(dt,0.05); Q.dip += Q.dv*Math.min(dt,0.05); if(!inP && Q.dip<0.02){ Q.dip=0; Q.dv=0; } if(inP) Q.dip=Math.max(Q.dip, 0.15);
   const G=9.5;
   for(const g of Q.grains){ if(g.t>=g.life){ g.s.visible=false; continue; } g.t+=dt; g.vy-=G*dt; g.x+=g.vx*dt; g.y+=g.vy*dt; g.z+=g.vz*dt;
-    const inside=Math.hypot(g.x-BPOT.x, g.z-0.75)<2.15; const floor=inside ? -28.97 : -31.95; if(g.y<floor){ g.y=floor; g.vy*=-0.18; g.vx*=0.5; g.vz*=0.5; if(Math.abs(g.vy)<0.4) g.life=Math.min(g.life, g.t+0.25); }
+    const inside=Math.hypot(g.x-BPOT.x, g.z-0.75)<2.15; const floor=g.fl!=null ? g.fl : inside ? -28.97 : -31.95; if(g.y<floor){ g.y=floor; g.vy*=-0.18; g.vx*=0.5; g.vz*=0.5; if(Math.abs(g.vy)<0.4) g.life=Math.min(g.life, g.t+0.25); }
     g.s.position.set(g.x*TL, g.y*TL, -g.z*TL); g.s.scale.set(g.sz, g.sz, 1); g.s.material.opacity=Math.min(1, (g.life-g.t)*4); g.s.visible=true; }
   for(const p of Q.puffs){ if(p.t>=p.life){ p.s.visible=false; continue; } p.t+=dt; const u=p.t/p.life; p.y+=p.vy*dt; p.vy*=Math.pow(0.15,dt);
     const z=(0.6+u*1.8)*TL*p.k; p.s.position.set(p.x*TL, p.y*TL, -p.z*TL+4); p.s.scale.set(z, z*0.8, 1); p.s.material.opacity=0.42*Math.sin(Math.PI*Math.min(1,u*1.4))*(1-u); p.s.visible=true; } }
 window.bathPotTick=bathPotTick;
+/* (v1227) DIRTY: k how dirty, y how high it goes (0 soles .. 1 top of his head), cut how far down it has been rinsed, film the water still running off him */
+const DIRT={ k:0, y:0, cut:9, film:0, fresh:0, zf:null, g:true, st:0 }; window.DIRT=DIRT;
+function bathDirtCloud(x, y, z, big){ const Q=BPOT; if(!Q.root) return;
+  for(let i=0;i<Math.round(5+9*big);i++){ let c=DIRT.cl && DIRT.cl.find(o=>o.t>=o.life); if(!c){ if(!DIRT.cl) DIRT.cl=[]; if(DIRT.cl.length>=22) return; c={s:new T3.Sprite(new T3.SpriteMaterial({map:Q.tex, transparent:true, depthWrite:false, color:0x4a3220}))}; c.s.renderOrder=6; c.root=Q.root; Q.root.add(c.s); DIRT.cl.push(c); }
+    const a=Math.random()*6.283; c.x=x+Math.cos(a)*(0.2+Math.random()*0.7); c.y=y-0.2-Math.random()*0.9; c.z=z+Math.sin(a)*0.5; c.vx=Math.cos(a)*(0.3+Math.random()*0.5); c.vy=-0.12-Math.random()*0.30; c.t=0; c.life=2.0+Math.random()*1.6; c.k=(0.6+Math.random()*0.7)*(0.6+0.5*big); } }
+function bathDirt(dt){ const D=DIRT, Z=window.__ZF, pl=(typeof player!=="undefined") ? player : null; if(!pl || !window.ZFGR || !ZFGR.uDirt) return;
+  /* his eyes, lids and glasses stay clean, and his face only gets smudges, so he still reads as himself */
+  if(Z && Z.state==="ready" && D.zf!==Z){ D.zf=Z; D.face=[]; for(const p of Z.parts){ const n=p.name||(p.mesh && p.mesh.name)||"", u=p.mesh && p.mesh.material && p.mesh.material.uniforms; if(!u || !u.uDirt) continue;
+      if(/eye_|_lid|pupil|sun_|goggles/.test(n)) u.uDirt={value:[0,0,9,0]}; else if(/_face/.test(n)){ u.uDirt={value:[0,0,9,1]}; D.face.push(u.uDirt.value); } } }
+  const cx=(pl.x+pl.w/2)/TL, fy=-(pl.y+pl.h)/TL;
+  if(BPOT.on && BPOT.dip>0.12){ D.y=Math.max(D.y, Math.min(1.25, BPOT.dip/1.72*1.2)); D.k=Math.min(1, D.k+dt*5); D.cut=9; D.fresh=6; }
+  /* in the water: it comes off him in a brown cloud, and he comes up clean and dripping */
+  if(BATH.dunk){ if(D.k>0.02){ bathDirtCloud(BATH.dunk.x/TL, -bathWaterY(BATH.dunk.x)/TL, pl.plane===1 ? 21.6 : 0, Math.min(1.2, D.y)); D.k=0; D.y=0; D.fresh=0; } D.film=1; } else D.film=Math.max(0, D.film-dt/1.5);
+  /* under the faucet it is rinsed off from the top down */
+  if(D.k>0.02 && (window.__pourWet||0)>0.4){ D.cut=Math.min(D.cut, 1.25)-dt*0.9; D.st-=dt; if(D.st<=0){ D.st=0.18; bathDirtCloud(cx, -bathWaterY(pl.x+pl.w/2)/TL, 21.0, 0); } if(D.cut<-0.1){ D.k=0; D.y=0; D.fresh=0; } }
+  /* crumbs drop off him for a while: a burst when he lands, a few as he runs */
+  const Q=BPOT, crumb=(n,up)=>{ for(let i=0;i<n;i++){ const g=Q.grains.find(o=>o.t>=o.life); if(!g) return; g.x=cx+(Math.random()-0.5)*0.7; g.y=fy+0.15+Math.random()*0.9*Math.min(1,D.y); g.z=(pl.plane===1 ? 21.4 : -0.2)+(Math.random()-0.5)*0.4; g.vx=(Math.random()-0.5)*1.6; g.vz=(Math.random()-0.5)*0.8; g.vy=up*(0.5+Math.random()); g.t=0; g.life=0.6+Math.random()*0.5; g.fl=fy+0.04; g.sz=(0.06+Math.random()*0.09)*TL; const c=0.8+Math.random()*0.5; g.s.material.color.setRGB(0.27*c,0.17*c,0.10*c); } };
+  if(D.k>0.5 && !BPOT.on){ D.fresh=Math.max(0, D.fresh-dt); if(pl.grounded && !D.g) crumb(Math.round(5+7*Math.min(1,D.y)), 1.6); else if(pl.grounded && D.fresh>0 && Math.abs(pl.vx)>60){ D.st-=dt; if(D.st<=0){ D.st=0.16; crumb(1, 0.6); } } }
+  D.g=!!pl.grounded;
+  for(const c of D.cl||[]){ if(c.root!==Q.root){ c.t=c.life; Q.root.add(c.s); c.root=Q.root; } if(c.t>=c.life){ c.s.visible=false; continue; } c.t+=dt; const u=c.t/c.life; c.x+=c.vx*dt; c.vx*=Math.pow(0.35,dt); c.y+=c.vy*dt; const z=(0.7+u*2.0)*c.k*TL; c.s.position.set(c.x*TL, c.y*TL, -c.z*TL); c.s.scale.set(z, z*0.75, 1); c.s.material.opacity=0.62*Math.min(1,u*6)*(1-u); c.s.visible=true; }
+  const V=ZFGR.uDirt.value; V[0]=D.k; V[1]=D.y; V[2]=D.cut; for(const f of D.face||[]){ f[0]=D.k; f[1]=D.y; f[2]=D.cut; } }
+window.bathDirt=bathDirt;
 { const _sd=window.__studDip; window.__studDip=function(cx, foot, pl){ if(typeof BATHY==="function" && BATHY() && pl===0 && BPOT.on && BPOT.dip>0) return BPOT.dip*TL; return _sd ? _sd(cx, foot, pl) : 0; }; }
 { const _sd=window.__studDip; window.__studDip=function(cx, foot, pl){ if(typeof B2Y==="function" && B2Y() && pl===0 && B2PAIL.dip>0) return B2PAIL.dip*TL; return _sd ? _sd(cx, foot, pl) : 0; }; }
 function b2Tick(S, t, dt){ const R=S.r, pl=(typeof player!=="undefined") ? player : null, P=B2_PARAMS; try{ b2Wade(S, dt); }catch(e){ window.__wadeErr=String(e); } try{ b2Pail(S, t, dt); }catch(e){ window.__pailErr=String(e&&e.stack||e); } try{ b2Tips(S, dt); }catch(e){} try{ b2Crowns(S, dt); }catch(e){ window.__crErr=String(e); } try{ b2Crabs(S, dt); }catch(e){ window.__hcErr=String(e&&e.stack||e); } try{ b2Sung(S, t, dt); }catch(e){ window.__sungErr=String(e&&e.stack||e); } try{ b2Surf(S, t, dt); }catch(e){ window.__surfErr=String(e&&e.stack||e); }
@@ -35834,7 +35872,7 @@ const WEAVE_PARAMS = {"W": 26, "H": 150, "GR": 144, "top": 17, "trunks": [[[147,
       for(let k=0;k<5;k++){ const v=B2TOY.value[k], c=B2TOYC.value[k]; if(!near[k]){ v.w=0; continue; } const q=near[k][1], i=near[k][2], hw=q.hw/TL, hd=q.k==="sponge" ? 1.16 : q.k==="soap" ? 0.84 : q.k==="foam" ? 0.95 : hw*HD[q.k]; v.set(q.x/TL, hw*(q.k==="sponge" || q.k==="soap" ? 1.01 : q.k==="duck" ? 1.14 : 1.16), q.k==="duck" ? 0.42 : 0, hd);
         if(!T.toyC) T.toyC={}; let a=HC[q.k]; if(!a){ const m=T.toys[i]; let u=null; m.body.traverse(o=>{ if(!u && o.material && o.material.uniforms && o.material.uniforms.uCol) u=o.material.uniforms.uCol.value; }); a=u ? [u.x,u.y,u.z] : [1,1,1]; } c.set(a[0],a[1],a[2]); }
       T.toys.forEach((m,i)=>{ if(m.k!=="foam") m.root.visible=Math.abs(G.toys[i].x-px)<26*TL; }); if(T.letters) T.letters.forEach(l=>{ const v=Math.abs(l.base.elements[12]-px)<30*TL; l.m.visible=v; l.sh.visible=v; }); T.suds.forEach(q=>{ q.g.visible=Math.abs(q.x*TL-px)<30*TL; }); }
-    if(T.b2 && window.__bathScene){ try{ bathPotTick(window.__bathScene, Math.min(0.05,dt)); }catch(e){ window.__potErr=String(e&&e.stack||e); } }
+    if(T.b2 && window.__bathScene){ try{ bathPotTick(window.__bathScene, Math.min(0.05,dt)); bathDirt(Math.min(0.05,dt)); }catch(e){ window.__potErr=String(e&&e.stack||e); } }
     /* THE BUBBLES */
     if(G){ const live=G.bubbles;
       T.bub.forEach((m,i)=>{ const b=live[i]; if(!b){ m.visible=false; return; } m.visible=true;
@@ -35878,7 +35916,7 @@ const WEAVE_PARAMS = {"W": 26, "H": 150, "GR": 144, "top": 17, "trunks": [[[147,
           const under = on && F.tail<0.05 && player.plane===1 && (player.shiftT||0)<=0 && Math.abs(pcx-x0)<hw+player.w*0.3 && hu<F.top+0.2 && fu>F.bot-0.5 && fallBy>0;
           F.wet = (F.wet||0) + ((under?1:0)-(F.wet||0))*Math.min(1, dt*(under?10:4));
           if(LO) LO.under = F.wet>0.05; window.__pourWet=F.wet;
-          if(window.ZFGR && ZFGR.uPour){ const P_=ZFGR.uPour.value; P_[0]=F.wet; P_[1]=t; P_[2]=-(player.y)+TL*0.3; }
+          if(window.ZFGR && ZFGR.uPour){ const P_=ZFGR.uPour.value; P_[0]=Math.max(F.wet, DIRT.film); P_[1]=t; P_[2]=-(player.y)+TL*0.3; }
           F.mat.uniforms.uCut.value.set(pcx, -(player.y)+TL*0.25, -(player.y+player.h)-TL*0.05, F.wet);
           F.hCrown.visible=F.wet>0.02; F.hcM.uniforms.uT.value=t; F.hcM.uniforms.uK.value=F.wet;
           if(F.hCrown.visible){ F.hCrown.position.set(pcx, -(player.y)-TL*0.12, -((LEVELS[levelIdx]&&LEVELS[levelIdx].backD)||21.6)*TL); F.hCrown.scale.set(0.27,0.42,0.27); }
@@ -48366,7 +48404,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     /* (v333, Eric: "better lighting… so fungo fits the outdoor vs indoor environments") HIS LIGHT FROM THE WORLD ROUND HIM: an ambient cube
        captured where he stands (probeTick), a key light (moon outside, lamps and fire in), the nearest lights' color on him, a rim */
     uEnvK:{value:0}, uEnvG:{value:1}, uEnvA:{value:new Float32Array(18)}, uKeyD:{value:[-0.55,0.8,0.95]}, uKeyC:{value:[1,0.96,0.88]}, uRimC:{value:[0,0,0,0]},
-    uPLf:{value:new Float32Array(48)}, uPLcf:{value:new Float32Array(36)}, uPour:{value:[0,0,0,0]}, uHurt:{value:0} };   /* plain arrays: three isn't loaded yet here */
+    uPLf:{value:new Float32Array(48)}, uPLcf:{value:new Float32Array(36)}, uPour:{value:[0,0,0,0]}, uDirt:{value:[0,0,9,0]}, uDirtZ:{value:[0,1]}, uHurt:{value:0} };   /* plain arrays: three isn't loaded yet here */
   window.ZFGR=ZFGR;
   let ZF_EMBT=null;
   function zfEmbTex(){   /* his emblem (traced from his drawing, LASSO_EMB) as a soft-edged alpha texture for the chest */
@@ -48398,7 +48436,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     float mN3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
       return mix(mix(mix(mH3(i),mH3(i+vec3(1,0,0)),f.x), mix(mH3(i+vec3(0,1,0)),mH3(i+vec3(1,1,0)),f.x), f.y),
                  mix(mix(mH3(i+vec3(0,0,1)),mH3(i+vec3(1,0,1)),f.x), mix(mH3(i+vec3(0,1,1)),mH3(i+vec3(1,1,1)),f.x), f.y), f.z); }
-    uniform float uTP, uTT;
+    uniform float uTP, uTT; uniform vec4 uDirt; uniform vec2 uDirtZ;
     float tpH(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
     float tpN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(tpH(i),tpH(i+vec2(1.0,0.0)),f.x), mix(tpH(i+vec2(0.0,1.0)),tpH(i+vec2(1.0,1.0)),f.x), f.y); }
     float tpField(vec3 p){ vec2 q=vec2(p.x+p.z*0.73, p.y+p.z*0.31)*40.0; return tpN(q*0.35)*0.6+tpN(q*1.1)*0.4; }
@@ -48779,6 +48817,15 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
         float fr=pow(1.0-max(dot(n,Vs),0.0),3.0);
         vec3 gl=fc*dif*gap + fc*0.35*(1.0-gap) + mix(fc, vec3(1.0), 0.6)*min(sp,2.5)*2.4*gap + fc*fr*0.35;
         col=mix(col, gl, uStar); }
+      if(uDirt.x>0.001 && uShine<0.5){ /* (v1227, Eric: "Make fungos get dirty when they sink into the dirt and falling in bath cleans it off") potting soil
+           caked on him up to where he sank, broken at its edge, crumbs stuck above it; uDirt: amount, line, rinsed down to; uDirtZ: his feet, 1/height */
+        vec3 dq=vP*uDirtZ.y; float dh=(vP.z-uDirtZ.x)*uDirtZ.y, d1=mN3(dq*7.0), d2=mN3(dq*21.0+7.0), d3=mN3(dq*62.0);
+        float de=uDirt.y+(d1-0.5)*0.40+(d2-0.5)*0.14, lo=1.0-smoothstep(de-0.05,de+0.04,dh), cake=smoothstep(0.50,0.64,d1*0.55+d2*0.45+lo*smoothstep(0.50,0.05,dh)*0.30);
+        float crumb=smoothstep(0.73,0.78,d3)*(1.0-smoothstep(de+0.05,de+0.55,dh)), keep=1.0-smoothstep(uDirt.z-0.07,uDirt.z+0.05,dh+(d2-0.5)*0.25);
+        float dk=uDirt.x*keep*max(lo*mix(0.27,1.0,cake), crumb*0.95)*(1.0-hEye)*(1.0-0.55*max(hFace,uDirt.w));
+        float dl=0.50+0.62*max(dot(normalize(n+(vec3(d3,d2,mN3(dq*62.0+19.0))-0.5)*0.9),normalize(uLD)),0.0);
+        vec3 soil=mix(vec3(0.135,0.085,0.053), vec3(0.33,0.215,0.135), d2*0.45+d3*0.55)*dl;
+        col=mix(col, col*vec3(0.66,0.53,0.42)+soil*0.22, min(1.0,dk*2.2)); col=mix(col, soil, smoothstep(0.42,0.80,dk)); }
       if(uHurt>0.001) col=mix(col, vec3(1.0,0.32,0.22), uHurt*0.75)+vec3(uHurt*0.25);   /* (Eric) hit: he flashes hot red-white */
       if(uPour.x>0.001){ /* (v410, Eric: "Fungo should be getting wet / over him") a clear film of water sliding down over him:
            his color goes deeper and glossier, broad soft sheets of light slide down, a bright wet rim, white water where it lands on his head */
@@ -52115,6 +52162,12 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
       if(!DB.other){ const known=new Set(); if(window.__ZF && window.__ZF.tpS) for(const q of window.__ZF.tpS.sp) known.add(q.s); for(const o of sporeObjs) known.add(o.grp.userData.halo);
         if(TH.b2 && TH.b2.fx) for(const q of TH.b2.fx.list) known.add(q.s); if(TH.b2 && TH.b2.puffs) for(const q of TH.b2.puffs) known.add(q.s); if(ACT.crPuffs) for(const q of ACT.crPuffs) known.add(q.s);
         scene.traverse(o=>{ if(o.isSprite && o.visible && !known.has(o)){ o.visible=false; dbHid.push(o); } }); } }
+    /* (v1227, Eric: "Objects on front path should not be visible like this. This is really annoying when on back path on bathtub") the bath's
+       back path is 21.6 tiles behind the front one, so there the camera stands almost in the front path and a toy, an orb or a soap bubble
+       fills the picture. Whatever is that near the lens, and well in front of him, isn't drawn at all: no fading, no window cut in it */
+    if(TH.bath && typeof BATH!=="undefined" && BATH.on){ const hz=zNow(), hg=window.__ZF && window.__ZF.grp, cz=camera.position.z; if(hz<-1.5*TL) for(const o of scene.children){ if(!o.visible || o===fGroup || o===hg || o.isLight || (o.userData && (o.userData.b2 || o.userData.zfV))) continue;
+        const q=o.position; if(q.x===0 && q.y===0 && q.z===0) continue; if(q.z>hz+6*TL && cz-q.z<14.3*TL){ if(o.geometry){ if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const bb=o.geometry.boundingBox; if(bb && (bb.max.x-bb.min.x)*o.scale.x>20*TL) continue; }   /* the water itself stays */
+          o.visible=false; dbHid.push(o); } } }
     try{
       try{ if(TH.lv && window.__lvCamFit) window.__lvCamFit(camera); }catch(e){}   /* (v776) the leaf yard always fills the screen */
       try{ renderer.render(scene, camera); } finally { for(const o of dbHid) o.visible=true; }
