@@ -17,8 +17,12 @@ def side(kind):
     for j in range(1,8): f=math.pi/2+j/7*math.pi/2; out.append((top+r*math.sin(f),off+r+dw-r*math.cos(f)))
     for j in range(1,13): u=top+(ROOMU-top)*j/12; out.append((u,off+2*r+dw+.08*(top-u)))
     return out
-SL,SR,SB=side('L'),side('R'),side('B'); rows=[]; NE,NF,NA=44,260,12
-for (uL,oL),(uR,oR),(uB,oB) in zip(SL,SR,SB):
+def outer(u):   # how far in from the rim's edge, at height u
+    t=(-15.45-u)/16.55; t=max(0,min(1,t)); lean=4.7*(.55*t+.45*t**1.8); f=max(0,(t-.86)/.14); return lean+1.75*(1-math.sqrt(max(0,1-f*f)))
+SL,SR,SB=side('L'),side('R'),side('B'); NI=len(SL)-12
+def OUT(kind): o0=(SL if kind=='L' else SR)[NI-1][1]; return [(u,o0-outer(u)) for u in list(np.linspace(-15.45,-29.6,40))+list(np.linspace(-29.7,-32,16))]
+OL,OR=OUT('L'),OUT('R'); rows=[]; NE,NF,NA=44,260,12
+for (uL,oL),(uR,oR),(uB,oB) in zip(SL[:NI],SR[:NI],SB[:NI]):
     x0,x1,d1,rc=XL-oL,XR+oR,DB+oB,max(.35,RC+oB); p=[]
     def arc(cx,cd,a0,ua,ub):
         for j in range(NA): f=j/NA; a=a0-math.pi/2*f; p.append((cx+math.cos(a)*rc,cd+math.sin(a)*rc,ua+(ub-ua)*f))
@@ -37,7 +41,7 @@ bm.to_mesh(tub.data); bm.free(); smooth(tub); setm(tub,'b2_tub',(.82,.83,.82),.1
 # the cut front: the tub's thickness in section, its edge rolled over like poured, polished stone
 import shapely.geometry as sg
 from shapely.ops import triangulate
-polyL=[(XL-o,u) for u,o in SL]; polyR=[(XR+o,u) for u,o in SR]; outl=polyL+[(polyL[-1][0],ROOMU),(polyR[-1][0],ROOMU)]+polyR[::-1]; S=sg.Polygon(outl).buffer(0)
+polyL=[(XL-o,u) for u,o in SL[:NI]+OL[1:]]; polyR=[(XR+o,u) for u,o in SR[:NI]+OR[1:]]; outl=polyL+polyR[::-1]; S=sg.Polygon(outl).buffer(0)
 from scipy.spatial import Delaunay
 rr=.75; ZP=[]; RW=[]; bound=np.array(S.exterior.coords); pts=[]
 for o in(0,.06,.18,.34,.52,.75):
@@ -48,25 +52,64 @@ inn=S.buffer(-1.15); b=inn.bounds
 for X in np.arange(b[0],b[2],.55):
     for Y in np.arange(b[1],b[3],.55):
         if inn.contains(sg.Point(X,Y)): pts.append((X,Y,9))
+LO=[sg.LineString([(XL-o,u) for u,o in OL]),sg.LineString([(XR+o,u) for u,o in OR])]; far=lambda x,y:min(l.distance(sg.Point(x,y)) for l in LO)
+cc=[tuple(c) for c in S.exterior.coords]; oc={(round(XL-o,4),round(u,4)) for u,o in OL}|{(round(XR+o,4),round(u,4)) for u,o in OR}; REST=sg.MultiLineString([[a,b] for a,b in zip(cc,cc[1:]) if not((round(a[0],4),round(a[1],4)) in oc and (round(b[0],4),round(b[1],4)) in oc and abs(a[0]-b[0])<3)])   # the edge that is not the tub's outside: the rim's top and the water's side
+pts=[p for p in pts if not(far(p[0],p[1])<(.02 if p[2]==0 else 3.3) and (p[2]==0 or REST.distance(sg.Point(p[0],p[1]))>.8))]
+for Oq,x_,sg_ in((OL,XL,-1),(OR,XR,1)):   # rows that follow the outside, close together where it turns
+    Pq=[V((x_+sg_*o,u,0)) for u,o in Oq]
+    for k,p in enumerate(Pq):
+        t=(Pq[min(k+1,len(Pq)-1)]-Pq[max(k-1,0)]).normalized(); nn=V((-t.y,t.x,0)); nn=nn if nn.x*sg_<0 else -nn
+        for d in(0,.03,.09,.19,.33,.52,.78,1.1,1.5,2.0,2.6,3.2):
+            q=p+nn*d
+            if d==0 or (S.contains(sg.Point(q.x,q.y)) and REST.distance(sg.Point(q.x,q.y))>(.10 if d<.8 else .85)): pts.append((q.x,q.y,0 if d==0 else 5))
 A=np.array(pts); D=Delaunay(A[:,:2]); tri=[t for t in D.simplices if S.buffer(.004).contains(sg.Point(*A[t,:2].mean(0)))]
-pts=None; ed=np.array([S.exterior.distance(sg.Point(x,y)) for x,y,_ in A]); h=rr*np.sqrt(np.clip(1-(1-np.clip(ed/rr,0,1))**2,0,1)); vs=[(x,DF-.0-hh+.06,y) for (x,y,_),hh in zip(A,h)]
+eo=np.array([far(x,y) for x,y,_ in A]); di=np.array([REST.distance(sg.Point(x,y)) for x,y,_ in A]); arc=lambda x:np.sqrt(np.clip(1-(1-np.clip(x,0,1))**2,0,1)); sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))
+h=arc(eo/3.2)*(.75*arc(di/.75)+1.25*sm(di/3.2)*sm((11-eo)/8)); vs=[(x,DF-hh+.06,y) for (x,y,_),hh in zip(A,h)]
 cut=mesh('cut',vs,[tuple(int(i) for i in t) for t in tri]); bm=bmesh.new(); bm.from_mesh(cut.data); bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
 if sum(f.normal.y*f.calc_area() for f in bm.faces)>0: bmesh.ops.reverse_faces(bm,faces=bm.faces)
-bm.to_mesh(cut.data); bm.free(); smooth(cut); setm(cut,'b2_cut',(.80,.81,.80),.12); OBJ.append(cut)
+bm.to_mesh(cut.data); bm.free(); SHELL=[cut]
+# the sides behind the front: the same curve run back to the wall end, turning round the back corner
+for kind,O,sg_ in(('L',OL,-1),('R',OR,1)):
+    rw=[]
+    for u,o in O:
+        x0=(XL-o) if kind=='L' else (XR+o); rc=4.0; d1=25.2-outer(u)*.55; p=[(x0,y,u) for y in [DF+.06]+list(DF+.06+(d1-rc-DF-.06)*np.linspace(0,1,40)[1:]**1.35)]+[(x0-sg_*(rc-rc*math.cos(a)),d1-rc+rc*math.sin(a),u) for a in np.linspace(.12,math.pi/2,12)]+[(x0-sg_*(rc+k),d1,u) for k in(1.5,4,8,14,20)]; rw.append(p)
+    q=grid('out'+kind,rw); bm=bmesh.new(); bm.from_mesh(q.data); f=bm.faces[:][len(bm.faces)//3]; 
+    if f.normal.x*sg_<0: bmesh.ops.reverse_faces(bm,faces=bm.faces)
+    bm.to_mesh(q.data); bm.free(); SHELL.append(q)
+o=join(SHELL,'shell'); bm=bmesh.new(); bm.from_mesh(o.data); n0=len(bm.verts); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=.004); print('welded',n0-len(bm.verts)); bm.to_mesh(o.data); bm.free(); o.data.materials.clear(); smooth(o); setm(o,'b2_out',(.80,.79,.77),.12); OBJ.append(o)
 # ---- the room
-wall=grid('wall',[[V((x,WALLD,z)) for x in np.linspace(-44,212,60)] for z in np.linspace(-32,32,16)],uv=[(i/59,j/15) for j in range(16) for i in range(60)]); setm(wall,'b2_wall',(.80,.80,.78),.3)
+wall=grid('wall',[[V((x,WALLD,z)) for x in np.linspace(-44,212,60)] for z in np.linspace(-32,32,16)],uv=[(i/59,j/15) for j in range(16) for i in range(60)]); setm(wall,'b2_wall',(.82,.80,.735),.6)
 if wall.data.polygons[0].normal.y>0: wall.data.flip_normals()
-flo=grid('floor',[[V((x,y,ROOMU)) for x in np.arange(-44,212,1.6)] for y in np.arange(-30,30.5,1.5)]); setm(flo,'b2_floor',(.20,.19,.175),.4); OBJ.append(flo)
+flo=grid('floor',[[V((x,y,ROOMU)) for x in np.arange(-44,212,1.6)] for y in np.arange(-30,30.5,1.5)]); setm(flo,'b2_floor',(.075,.066,.056),.4); OBJ.append(flo)
 if flo.data.polygons[0].normal.z<0: flo.data.flip_normals()
-bb=box('base',(84,WALLD-.22,ROOMU+.9),(128,.22,.9),.08,3); setm(bb,'b2_plaster',(.80,.79,.76),.5); OBJ.append(bb)
+for z_,h_,t_ in((ROOMU+2.0,2.0,.42),(ROOMU+4.12,.13,.30)): bb=box('base',(84,WALLD-t_,z_),(128,t_,h_),.07,3); mod(bb,'SUBSURF',levels=0) if False else None; setm(bb,'b2_plaster',(.82,.81,.78),.4); OBJ.append(bb)
 ox,ou=132,GY+4.3; od=wallD(ou)
 for prof,m,c,r_,me in(([(0,.30,0),(.9,.30,.1),(1.28,.20,.12),(1.42,.0,0)],'b2_chrome',(.8,.8,.82),.1,1),([(0,.42,0),(.45,.42,.12),(.62,.30,0)],'b2_chrome',(.8,.8,.82),.1,1)):
     o=lathe('ov',(0,0,0),rprof(prof,6),56); o.data.transform(Matrix.Translation((ox,od,ou))@Matrix.Rotation(math.pi/2,4,'X')); setm(o,m,c,r_,me); OBJ.append(o)
 # pots
-for px,py,h0,R0,zt in((6.5,1.0,ROOMU,3.0,-29.3),(153,26.5,ROOMU,3.6,-25.4)):
-    H=zt-h0; p=lathe('pot',(px,py,h0),rprof([(0,.35,0),(R0*.74,.35,.2),(R0*.98,H*.86,.25),(R0*1.10,H*.88,.12),(R0*1.12,H,.10),(R0*.98,H,.08),(R0*.94,H*.80,0)],7),64,wob=.03); setm(p,'b2_pot',(.55,.30,.19),.7); paint(p,lambda c,n:tuple(np.array((.50,.235,.135))*(1+.30*fb(c,4,.9))+np.array((.10,.09,.08))*max(0,fb(c,3,.5)))); OBJ.append(p)
-    s=lathe('soil',(px,py,zt),[(R0*.96,-.32),(R0*.6,-.22),(R0*.3,-.18),(0,-.16)],48,wob=.10); setm(s,'b2_soil',(.06,.04,.028),.95); OBJ.append(s); q=lathe('sau',(px,py,h0),rprof([(0,.05,0),(R0*1.08,.05,.1),(R0*1.24,.42,.06),(R0*1.14,.42,.05),(R0*1.0,.16,0)],5),56); setm(q,'b2_pot',(.55,.30,.19),.7); paint(q,lambda c,n:(.48,.225,.13)); OBJ.append(q)
-G1=colors(build()); OBJ+=list(G1.values()); G2=colors(build(153,26.5,False,9)); OBJ+=list(G2.values())
+def potsoil(px,py,R0,H,soil,seed):
+    p=lathe('pot',(px,py,ROOMU),rprof([(0,.10,0),(R0-.62,.10,.05),(R0-.34,0,.05),(R0-.02,.50,.42),(R0,H-.05,0),(R0-.03,H,.04),(R0-.20,H,.04),(R0-.23,H-.08,.04),(R0-.25,.8,0)],9),96,wob=.004); setm(p,'b2_pot',(.80,.775,.74),.6); OBJ.append(p)
+    r=random.Random(seed); z0=ROOMU+soil; Rs=R0-.22; rows=[]; NR,NK=34,96
+    hf=lambda x,y:z0-.02+.10*fb((x*.9+seed,y*.9,0),3)+.055*fb((x*3.1,y*3.1,seed),3)-.03*abs(fb((x*7,y*7,seed+3),2))
+    rows=[[V((px+Rs*t*math.cos(a),py+Rs*t*math.sin(a),min(z0+.16,.13*max(0,1-t*t)+hf(Rs*t*math.cos(a),Rs*t*math.sin(a))) if t<.999 else z0-.12)) for a in [k/NK*2*math.pi for k in range(NK)]] for t in [(i/NR)**.8 for i in range(NR+1)]]
+    q=grid('soil',rows,True); bm=bmesh.new(); bm.from_mesh(q.data); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-3)
+    if sum(f.normal.z for f in bm.faces)<0: bmesh.ops.reverse_faces(bm,faces=bm.faces)
+    bm.to_mesh(q.data); bm.free(); smooth(q); setm(q,'b2_soil',(.05,.034,.022),.95); paint(q,lambda c,n:tuple(np.array((.060,.038,.023))*max(.25,1+.7*fb((c.x*2.2,c.y*2.2,c.z*2.2),4)))); OBJ.append(q)
+    bits=[]; pal=[(.085,.048,.026),(.045,.026,.015),(.13,.080,.045),(.030,.019,.012)]
+    for i in range(420):   # bark crumbs, splinters and clods; a little perlite
+        a=r.uniform(0,6.283); t=math.sqrt(r.random())*.97; x,y=Rs*t*math.cos(a),Rs*t*math.sin(a); z=min(z0+.16,hf(x,y)+.13*(1-(x*x+y*y)/Rs**2)); k=r.random()
+        if k<.50: c=ell_((px+x,py+y,z+.01),(r.uniform(.05,.13),r.uniform(.03,.07),r.uniform(.02,.05)),(r.uniform(-.6,.6),r.uniform(-.6,.6),r.uniform(0,6.3)),1,.35,r)
+        elif k<.93: L=r.uniform(.12,.34); d=V((math.cos(a*7),math.sin(a*7),r.uniform(-.1,.5))).normalized(); c=tube('st',[V((px+x,py+y,z+.02))-d*L/2,V((px+x,py+y,z+.045+r.uniform(0,.03))),V((px+x,py+y,z+.02))+d*L/2+V((0,0,r.uniform(-.03,.05)))],lambda t:r.uniform(.012,.024),5)
+        else: c=ell_((px+x,py+y,z+.02),(r.uniform(.03,.055),)*3,(0,0,0),1,.3,r)
+        col=(.62,.60,.55) if k>=.93 else pal[r.randrange(4)]; setm(c,'b2_chips',col,.95); bits.append(c)
+    # a mound round each stem's foot
+    b=join(bits,'chips'); OBJ.append(b)
+def ell_(c,rr_,rot,sub,jit,r):
+    from mathutils import Euler; bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=sub,radius=1)
+    for v in bm.verts: v.co*=1+r.uniform(-jit,jit)
+    me=bpy.data.meshes.new('c'); bm.to_mesh(me); bm.free(); me.transform(Matrix.Translation(c)@Euler(rot).to_matrix().to_4x4()@Matrix.Diagonal((*rr_,1))); return link(me,'c')
+potsoil(6.5,.75,2.42,3.22,3.0,1); potsoil(153,26.6,2.42,3.6,3.4,2)
+G1=colors(build()); OBJ+=list(G1.values()); G2=colors(build(153,26.6,False,9)); OBJ+=list(G2.values())
 # ---- on the rim
 bottle(46.4,.98,4.5,'b2_ceramicG',(.19,.34,.27),'b2_ink',(.05,.05,.05),1); bottle(49.3,.80,3.3,'b2_ceramicW',(.74,.66,.54),'b2_brass',(.62,.42,.17),2)
 for x,y,z,c,s in((57.0,RD,RU,(.62,.30,.23),3),(59.3,RD+.05,RU,(.70,.60,.46),4),(58.15,RD,RU+1.92,(.36,.46,.44),5)): rolled(x,y,z,1.12,2.0,c,s,.12*(s-4))
@@ -116,12 +159,12 @@ def lamp(t,loc,rot,E,col,size=None,sy=None,ang=None):
     if ang: L.angle=ang
     o=link(L,'L'); o.location=loc; o.rotation_euler=rot; return o
 sd=V((.46,.74,-.52)).normalized(); lamp('SUN',(0,-60,40),sd.to_track_quat('-Z','Y').to_euler(),5.4,(1.0,.74,.44),ang=.011)
-lamp('AREA',(84,-34,14),V((0,.93,-.36)).to_track_quat('-Z','Y').to_euler(),30000,(.84,.92,1.0),250,34); lamp('AREA',(84,6,40),(0,0,0),19000,(1.0,.95,.88),250,40)
+lamp('AREA',(84,-34,14),V((0,.93,-.36)).to_track_quat('-Z','Y').to_euler(),36000,(.93,.95,.98),250,34); lamp('AREA',(84,6,40),(0,0,0),26000,(1.0,.95,.87),250,40)
 # the window wall that shapes the sun: open panes, glazing bars, leaves outside. It blocks only the sun (it stands behind the sky lights)
 yw=-46; panes=[]; bl=[]
 def back(x,z,y=30): k=(y-yw)/sd.y; return x-sd.x*k, z-sd.z*k      # where the ray that lands at (x,z) on the wall comes through
 holes=[]
-for cx,cz,w,h in((25,-9,17,27),(70,-9,20,27),(118,-11,20,29),(158,-8,16,24)):
+for cx,cz,w,h in((3,-15,15,26),(26,-9,15,27),(70,-9,20,27),(118,-11,20,29),(158,-8,16,24)):
     a,b_=back(cx,cz); holes.append((a-w/2,a+w/2,b_-h/2,b_+h/2))
 xs=sorted({-400,400,*[q for h in holes for q in h[:2]]}); zs=sorted({-200,300,*[q for h in holes for q in h[2:]]}); vs=[];fs=[]
 for i in range(len(xs)-1):
@@ -141,7 +184,12 @@ MASK=join(mk,'mask'); setm(MASK,'mask',(.5,.5,.5)); MASK.visible_camera=False; M
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.80,.88,1,1); w.node_tree.nodes['Background'].inputs[1].default_value=.18
 sc.render.engine='CYCLES'; sc.cycles.use_denoising=True; sc.view_settings.view_transform='Standard'; sc.cycles.max_bounces=5; sc.cycles.sample_clamp_indirect=6
 print('verts',sum(len(o.data.vertices) for o in OBJ)); bpy.ops.wm.save_as_mainfile(filepath=W+'scene.blend')
+if 'corner' in sys.argv:   # the pot and the tub's outside, and the far end
+    cam=bpy.data.cameras.new('c'); cam.lens_unit='FOV'; cam.angle=math.radians(44); co=link(cam,'c'); sc.camera=co; sc.render.resolution_x=390; sc.render.resolution_y=700; sc.cycles.samples=28
+    for i,(x,z,dz,R_) in enumerate(((6.5,-28,4.2,13),(12.5,-29,2.5,22),(13.5,-22,1.5,24),(152.5,-20,1.5,24))):
+        co.location=(x,-R_,z+dz); co.rotation_euler=(V((x,0,z))-V(co.location)).to_track_quat('-Z','Y').to_euler(); sc.render.filepath=W+f'c{i}.png'; bpy.ops.render.render(write_still=True)
+    sys.exit()
 if QUICK:
     cd=bpy.data.cameras.new('c'); cd.lens=50; co=link(cd,'c'); sc.camera=co; sc.cycles.samples=20; sc.render.resolution_x=390; sc.render.resolution_y=700
-    for i,(x,z) in enumerate(((6,-9),(29,-22),(66,-22),(97,-19),(120,-21),(146,-19))):
+    for i,(x,z) in enumerate(((6,-9),(9,-22),(13,-27),(20,-22),(66,-22),(149,-20))):
         p=V((x,-34,z+5.5)); q=V((x,0,z+2.2)); co.location=p; co.rotation_euler=(q-p).to_track_quat('-Z','Y').to_euler(); sc.render.filepath=W+f'q{i}.png'; bpy.ops.render.render(write_still=True)

@@ -113,7 +113,7 @@ SH=r'''
       gl_FragColor=vec4(col, clamp(0.40+0.42*q+ray*fall*0.22+skin*0.5+under*0.18+bb*0.4,0.0,0.94)); }`;
   let B2C=null;
   function b2Load(){ const MJ=(window.__models||{}).bth2_set; if(!MJ) { xmModel("bth2_set",{}); return null; } if(B2C) return B2C; for(let i=0;i<5;i++){ B2TOY.value.push(new T3.Vector4(0,0,0,0)); B2TOYC.value.push(new T3.Vector3(1,1,1)); } const g=xmModel("bth2_set",{default:new T3.MeshBasicMaterial()}); if(!g) return null; const G={}; g.children.forEach(m=>{ G[m.userData.mat]=m.geometry; if(!m.geometry.boundingBox) m.geometry.computeBoundingBox(); for(const k of ["position"]) { const a=m.geometry.attributes[k].array; for(let i=0;i<a.length;i++) a[i]*=TL; } m.geometry.computeBoundingBox(); m.geometry.computeBoundingSphere(); });
-    const TX=MJ.json.extras.tex, T={}; for(const k in TX){ const sz={env:[512,768],env0:[512,768],lm:[2048,512],tile:[1024,1024],leaf:[1024,512]}[k]||[512,512], cv=document.createElement("canvas"); cv.width=sz[0]; cv.height=sz[1]; const x=cv.getContext("2d"); x.fillStyle=k==="env"||k==="env0" ? "#b9c0c2" : k==="lm" ? "#b4b8b6" : "rgb(128,128,235)"; x.fillRect(0,0,sz[0],sz[1]);
+    const TX=MJ.json.extras.tex, T={}; for(const k in TX){ const sz={env:[512,768],env0:[512,768],lm:[2048,512],tile:[1024,1024],leaf:[1024,512],slate:[1024,1024]}[k]||[512,512], cv=document.createElement("canvas"); cv.width=sz[0]; cv.height=sz[1]; const x=cv.getContext("2d"); x.fillStyle=k==="env"||k==="env0" ? "#b9c0c2" : k==="lm" ? "#b4b8b6" : "rgb(128,128,235)"; x.fillRect(0,0,sz[0],sz[1]);
       const t=cvTex(cv); if(k==="env"||k==="env0"||k==="lm"){ t.wrapS=k==="lm" ? T3.ClampToEdgeWrapping : T3.RepeatWrapping; t.wrapT=T3.ClampToEdgeWrapping; t.generateMipmaps=false; t.minFilter=t.magFilter=T3.LinearFilter; } else { t.wrapS=t.wrapT=T3.RepeatWrapping; try{ t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(e){} }
       const im=new Image(); im.onload=()=>{ x.drawImage(im,0,0,sz[0],sz[1]); t.needsUpdate=true; }; im.src=TX[k]; T[k]=t; }
     return (B2C={G,T}); }
@@ -130,16 +130,16 @@ R("    const M={\n      porc:", r'''    const B2=b2Load(); if(B2){ B2ENVU.value=
       porc:''', L)
 R("    const UT={value:0}, UWY={value:-WYpx};","    const UT={value:0}, UWY={value:-WYpx}, UWYP={value:WYpx};",L)
 R("    const B={}; const bat=(k)=>(B[k]||(B[k]=new Batch()));\n", r'''    const B={}; const bat=(k)=>(B[k]||(B[k]=new Batch()));
-    if(B2){ const T=B2.T, S={ b2_tub:{rough:0.10, spec:0.95, caus:1, gain:1.20, col:[1.0,0.985,0.96]}, b2_cut:{rough:0.10, spec:2.6, gain:1.30, col:[1.0,0.985,0.96]}, b2_plaster:{rough:0.5, spec:0.3}, b2_chrome:{metal:1, rough:0.04}, b2_chrome2:{metal:1, rough:0.12}, b2_brass:{metal:1, rough:0.18, col:[1.0,0.78,0.42]},
-        b2_pot:{rough:0.75, spec:0.35, tex:T.foam, tri:3, nk:0.5, sk:0.6}, b2_soil:{rough:0.95, spec:0.1, tex:T.sponge, tri:2}, b2_bark:{rough:0.8, spec:0.35, tex:T.bark, uv:[1,14], nk:0.7, gain:1.25}, b2_sheath:{rough:0.30, spec:0.9, gain:1.2},
-        b2_leaf:{rough:0.16, spec:1.15, tex:T.leaf, uv:[1,1], nk:0.55, sk:1, gain:1.42, leaf:1}, b2_leafu:{rough:0.5, spec:0.5, tex:T.leaf, uv:[1,1], nk:0.5, sk:1, gain:1.38, leaf:1}, b2_rib:{rough:0.35, spec:0.7, gain:1.30},
+    if(B2){ const T=B2.T, S={ b2_tub:{rough:0.10, spec:0.95, caus:1, gain:1.06, col:[1.0,0.985,0.96]}, b2_out:{rough:0.30, spec:0.85, gain:1.20, col:[1.0,0.985,0.96]}, b2_chips:{rough:0.95, spec:0.08, gain:1.3}, b2_plaster:{rough:0.4, spec:0.4, gain:1.35}, b2_chrome:{metal:1, rough:0.04}, b2_chrome2:{metal:1, rough:0.12}, b2_brass:{metal:1, rough:0.18, col:[1.0,0.78,0.42]},
+        b2_pot:{rough:0.75, spec:0.35, tex:T.foam, tri:3, nk:0.25, sk:0.3, gain:1.45}, b2_soil:{rough:0.95, spec:0.08, tex:T.sponge, tri:1.6, nk:0.6, sk:0.5, gain:1.35}, b2_bark:{rough:0.8, spec:0.35, tex:T.bark, uv:[1,14], nk:0.7, gain:1.25}, b2_sheath:{rough:0.30, spec:0.9, gain:1.2},
+        b2_leaf:{rough:0.16, spec:1.15, tex:T.leaf, uv:[1,1], nk:0.32, sk:1, gain:1.42, leaf:1}, b2_leafu:{rough:0.5, spec:0.5, tex:T.leaf, uv:[1,1], nk:0.5, sk:1, gain:1.38, leaf:1}, b2_rib:{rough:0.35, spec:0.7, gain:1.30},
         b2_ceramicG:{rough:0.10, spec:1.0, gain:1.12}, b2_ceramicW:{rough:0.14, spec:1.0}, b2_ceramicB:{rough:0.10, spec:1.0, gain:1.12}, b2_ceramicC:{rough:0.5, spec:0.5}, b2_amber:{rough:0.05, spec:1.3, gain:1.25, leaf:0}, b2_glass:{rough:0.04, spec:1.5}, b2_cork:{rough:0.9, spec:0.1, tex:T.sponge, tri:0.8, nk:0.5}, b2_twine:{rough:0.9, spec:0.1}, b2_wax:{rough:0.45, spec:0.5, gain:1.15},
         b2_ink:{rough:0.35, spec:0.6}, b2_paper:{rough:0.85, spec:0.1}, b2_wood:{rough:0.38, spec:0.6, gain:1.1}, b2_teak:{rough:0.45, spec:0.5}, b2_bristle:{rough:0.9, spec:0.15}, b2_ssponge:{rough:0.95, spec:0.1, tex:T.sponge, tri:0.9, nk:0.8, sk:0.7, gain:1.25}, b2_rubber:{rough:0.3, spec:0.8, gain:1.2},
         b2_terry:{rough:0.95, spec:0.12, tex:T.terry, tri:2.2, nk:0.45, sk:0.55, gain:1.25} };
       for(const k in S){ if(!B2.G[k]) continue; const m=new T3.Mesh(B2.G[k], b2m(S[k])); m.userData.noGround=true; m.userData.b2=k; scene.add(m); }
       { const g=new T3.PlaneGeometry(420*TL, 122*TL); g.translate(84*TL, (ROOMU+61)*TL, -WALLD*TL); const n=g.attributes.position.count; g.setAttribute("acol", new T3.Float32BufferAttribute(new Array(n*3).fill(1),3)); g.setAttribute("aao", new T3.Float32BufferAttribute(new Array(n).fill(1),1)); g.setAttribute("auv", new T3.Float32BufferAttribute(new Array(n*2).fill(0),2));
-        const m=new T3.Mesh(g, b2m({tex:T.tile, tri:20, nk:0.40, sk:1, rough:0.16, spec:0.50, lm:T.lm, gain:1.0})); m.userData.noGround=true; m.frustumCulled=false; scene.add(m); }
-      if(B2.G.b2_floor){ const f=b2m({rough:0.35, spec:0.5}); f.fragmentShader=f.fragmentShader.replace("vec3 base=uCol*vC*mix(1.0,sh,uSK);","vec2 fq=vec2(vW.x,-vW.z)/(32.0*18.0); vec2 fe=min(fract(fq),1.0-fract(fq))*576.0; vec3 base=mix(texture2D(uLM, fract(fq)).rgb, vec3(0.70,0.69,0.66), 1.0-smoothstep(1.2,2.6,min(fe.x,fe.y)))*(0.35+vC*2.3);"); f.uniforms.uLM.value=T_SLATE; const m=new T3.Mesh(B2.G.b2_floor, f); m.userData.noGround=true; scene.add(m); }
+        const m=new T3.Mesh(g, b2m({tex:T.foam, tri:2.6, nk:0.10, sk:0.10, rough:0.8, spec:0.12, lm:T.lm, gain:0.95})); m.userData.noGround=true; m.frustumCulled=false; scene.add(m); }
+      if(B2.G.b2_floor){ const f=b2m({rough:0.35, spec:0.5}); f.fragmentShader=f.fragmentShader.replace("vec3 base=uCol*vC*mix(1.0,sh,uSK);","vec2 fq=vec2(vW.x+90.0,-vW.z-40.0)/(32.0*vec2(9.5,9.5)); fq.x+=floor(fq.y)*0.42; vec2 fi=floor(fq), fu=fract(fq), fe=min(fu,1.0-fu)*304.0; float fh=fract(sin(dot(fi,vec2(12.9,78.2)))*43758.5); vec2 fg=fh>0.5 ? fu : vec2(1.0-fu.x,fu.y); if(fract(fh*7.0)>0.5) fg.y=1.0-fg.y; vec3 st=texture2D(uLM, fg.yx*0.96+0.02).rgb; st=mix(vec3(dot(st,vec3(0.333))), st, 0.62); st=max(vec3(0.0), (st-0.245)*1.35+0.255); float lu=dot(st,vec2(0.333,0.334).xyy); vec3 base=mix(st*(0.90+0.20*fract(fh*3.0)), vec3(0.47,0.45,0.41), 1.0-smoothstep(0.7,1.8,min(fe.x,fe.y)))*(vC/vec3(0.30,0.295,0.285)); sh=lu*3.0;"); f.uniforms.uLM.value=T.slate; const m=new T3.Mesh(B2.G.b2_floor, f); m.userData.noGround=true; scene.add(m); }
       const lit=(o)=>b2m(Object.assign({lit:1, caus:0.8, wet:1},o));
       M.duck=lit({col:[1.0,0.80,0.06], rough:0.20, spec:0.85, sss:0.9}); M.bill=lit({col:[1.0,0.42,0.05], rough:0.24, spec:0.8, sss:0.6}); M.eye2=lit({col:[0.02,0.02,0.025], rough:0.03, spec:1.6, wet:0});
       const sp=(c)=>lit({col:c, tex:T.sponge, tri:1.5, obj:1, nk:0.95, sk:0.85, rough:0.92, spec:0.12, sss:0.7, dent:1.6*TL}); M.sponge=[sp([1.0,0.80,0.24]), sp([1.0,0.52,0.42]), sp([0.40,0.86,0.66])]; M.spongeMk=()=>lit({col:[0.10,0.42,1.0], tex:T.sponge, tri:1.5, obj:1, nk:0.95, sk:0.85, rough:0.9, spec:0.14, sss:0.5, dent:1.6*TL, spiK:0.95, spiC:[0.80,0.93,1.05]});
@@ -173,9 +173,10 @@ R("const mat=new T3.ShaderMaterial({ transparent:true, depthWrite:false, vertexS
 R("uPour:{value:new T3.Vector4(0,0,0,0)}, uEnv:BTH_ENVU, uEnvOn:BTH_ENVON } });\n      const m=new T3.Mesh(g, mat); m.position.set((x0+x1)/2*TL","uPour:{value:new T3.Vector4(0,0,0,0)}, uToy:B2TOY, uToyC:B2TOYC, uEnv:B2 ? B2ENVU : BTH_ENVU, uEnvOn:B2 ? B2ENVON : BTH_ENVON } });\n      const m=new T3.Mesh(g, mat); m.position.set((x0+x1)/2*TL",L)
 # toys
 R("    const duckG={}, boatG={}, padG={};","    const duckG={}, boatG={}, padG={}; TH.bath.b2=!!B2; const b2g=(n)=>B2 && B2.G[n];\n    if(B2) M.eye1=M.eye2; window.__bathScene=scene;",L)
-R("const key=hw.toFixed(2); const g=duckG[key]||(duckG[key]=bthDuckS(hw));","const key=hw.toFixed(2); const g=duckG[key]||(duckG[key]=bthDuckS(hw)); if(b2g(\"duck_\"+key)){ g.body=b2g(\"duck_\"+key); g.bill=b2g(\"bill_\"+key); }",L)
-R("{ const g=bthDuckS(2.1);\n","{ const g=bthDuckS(2.1); if(b2g(\"duck_2.10\")){ g.body=b2g(\"duck_2.10\"); g.bill=b2g(\"bill_2.10\"); }\n",L)
-R("{ const g=bthDuckS(2.1), root=","{ const g=bthDuckS(2.1); if(b2g(\"duck_2.10\")){ g.body=b2g(\"duck_2.10\"); g.bill=b2g(\"bill_2.10\"); } const root=",L)
+R("const key=hw.toFixed(2); const g=duckG[key]||(duckG[key]=bthDuckS(hw));","const key=hw.toFixed(2); const g=duckG[key]||(duckG[key]=bthDuckS(hw)); if(b2g(\"duck_\"+key)){ g.body=b2g(\"duck_\"+key); g.bill=b2g(\"bill_\"+key); g.eye=b2g(\"eyes_\"+key)||g.eye; }",L)
+R("{ const g=bthDuckS(2.1);\n","{ const g=bthDuckS(2.1); if(b2g(\"duck_2.10\")){ g.body=b2g(\"duck_2.10\"); g.bill=b2g(\"bill_2.10\"); g.eye=b2g(\"eyes_2.10\")||g.eye; }\n",L)
+R("{ const g=bthDuckS(2.1), root=","{ const g=bthDuckS(2.1); if(b2g(\"duck_2.10\")){ g.body=b2g(\"duck_2.10\"); g.bill=b2g(\"bill_2.10\"); g.eye=b2g(\"eyes_2.10\")||g.eye; } const root=",L)
+R("mk(g.gleam, M.gleam,","if(!B2) mk(g.gleam, M.gleam,",L,0)
 R("mk(g.eye, M.eye, body);","mk(g.eye, M.eye1||M.eye, body);",L); R("mk(g.eye, M.eye, root);","mk(g.eye, M.eye1||M.eye, root);",L,0)
 R("const sm = T.pad ? bm({","const sm = B2 ? (T.pad ? M.spongeMk() : (()=>{ const q=M.sponge[nS++%3], c=b2m({}); c.uniforms=Object.assign({}, q.uniforms, {uDent:{value:new T3.Vector4(0,0,0,1.1*TL)}}); return c; })()) : T.pad ? bm({",L)
 R("const sMesh=mk(geoOf(Bq=>sqBox(Bq, V3(0,0,-H), hw, 1.15, H, 0.32)), sm, body);","const sMesh=mk(b2g(\"sponge_\"+hw.toFixed(2)) || geoOf(Bq=>sqBox(Bq, V3(0,0,-H), hw, 1.15, H, 0.32)), sm, body); if(B2){ sm.uniforms.uDent.value.w=(hw<1 ? 0.9 : 1.05)*TL; rec.dent=sm.uniforms.uDent.value; }",L)
@@ -200,7 +201,50 @@ R("    /* THE BUBBLES */\n    if(G){ const live=G.bubbles;",r'''    if(T.b2 && G
 R('GZ=new Set(["models/bd_bubble"','GZ=new Set(["models/bth2_set","models/bd_bubble"'); R('const NMS=["bd_bubble",','const NMS=["bth2_set","bd_bubble",')
 i=s.index("  const GROUPS={ oak:["); j=s.index("window.__modelGroups=GROUPS",i); g=s[i:j]; m=re.search(r'\bbath:\[[^\]]*\]',g); print(m.group(0)); g=g.replace(m.group(0),'bath:["bth2_set","bth_lever","bd_bubble"]'); s=s[:i]+g+s[j:]
 for n in('"bth_plant",','"bth_tub",','"bth_faucet",','"bth_towel",'): i=s.index("const NMS=["); j=s.index("]",i); k=s[i:j].replace(n,''); s=s[:i]+k+s[j:]
-R("v1223 · models","v1224 · models")
+R("v1223 · models","v1225 · models")
+
+# ================================================ (v1225) his photo: the pot with real soil, the tub's outside, the caddy
+i=s.index("const LEVEL_BATH = ["); j=s.index("];",i); rows=re.findall(r'"([^"\n]*)"',s[i:j]); assert len(rows)==34; import math
+def outx(u): t=max(0,min(1,(-15.45-u)/16.55)); f=max(0,(t-.86)/.14); return 11.8+4.7*(.55*t+.45*t**1.8)+1.75*(1-math.sqrt(max(0,1-f*f)))
+for r in range(17,32):
+    q=list(rows[r]); c0=math.ceil(outx(-(r+1))-1e-6)
+    for c in range(12,24):
+        if q[c]=='#' and c<c0: q[c]='.'
+    if r>=29: q[3]='.'
+    rows[r]=''.join(q)
+s=s[:i]+"const LEVEL_BATH = [\n"+",\n".join('"'+r+'"' for r in rows)+"\n"+s[j:]
+i=s.index("const LEVEL_BATH_BACK = ["); j=s.index("];",i); b=s[i:j]; k=re.findall(r'"([^"\n]*)"',b)[21]; assert k[26:32]=='######'; b=b.replace('"'+k+'"','"'+k[:26]+'......'+k[32:]+'"'); s=s[:i]+b+s[j:]
+# the caddy is one walking surface with the letters: level wire, easing over its last bit into the top of the R as that gives under him
+R("  if(x<Ls[0].x0-1e-6 || x>Ls[Ls.length-1].x1+1e-6) return null;","""  /* (v1225, Eric: "Walking onto this is glitchy") the wire caddy was a solid block beside the squashy R: pressed down a hair he ran into its side */
+  if(x>=25.7 && x<Ls[0].x0){ const k=Math.max(0, Math.min(1, (x-(Ls[0].x0-0.6))/0.6)); return (21*(1-k)-letTopU(Ls[0], Ls[0].x0)*k)*TILE; }
+  if(x<Ls[0].x0-1e-6 || x>Ls[Ls.length-1].x1+1e-6) return null;""")
+R("{ const _tick=themedTick;\n  themedTick=function(dt){\n    if(!BATHY() || !BATH.on)",r"""/* (v1225, Eric: "The pot should have dirt. Similar to the sand bucket Fungo should be able to sink into it and not float. The side of the
+   tub is blue and walkthrough able.") THE TUB'S OUTSIDE leans in toward its foot, and it is solid exactly where it is drawn */
+function bathOutX(y){ const t=Math.max(0,Math.min(1,(y-15.45)/16.55)), f=Math.max(0,(t-0.86)/0.14); return 11.8+4.7*(0.55*t+0.45*Math.pow(t,1.8))+1.75*(1-Math.sqrt(Math.max(0,1-f*f))); }
+/* THE POT: he can hop in and out over its lip, but doesn't walk through it */
+const BPOT={ x:6.5, r:2.42, top:29, dip:0, dv:0, idle:0, was:false, vy:0, step:0, trk:0 }; window.BPOT=BPOT;
+function bathSolid(dt){ if(player.plane!==0 || player.onVine) return; const T=TILE, w=player.w;
+  const y=player.y/T; if(player.x/T<20 && y>14.6){ const lim=Math.min(bathOutX(y+0.12), bathOutX((player.y+player.h)/T-0.05))-0.06; if((player.x+w)/T>lim){ player.x=lim*T-w; if(player.vx>0) player.vx=0; if(player.rolling>0 && player.rollDir>0) endRoll(); } }
+  const cx=(player.x+w/2)/T, foot=(player.y+player.h)/T, inP=player.grounded && Math.abs(foot-BPOT.top)<0.15 && Math.abs(cx-BPOT.x)<BPOT.r+0.5; BPOT.on=inP;
+  if(inP){ const m=BPOT.r-0.62, c2=Math.max(BPOT.x-m, Math.min(BPOT.x+m, cx)); if(c2!==cx){ player.x+=(c2-cx)*T*Math.min(1,dt*18); if((c2-cx)*player.vx<0) player.vx=0; } } }
+{ const _tick=themedTick;
+  themedTick=function(dt){
+    if(BATHY() && BATH.on && state==="play") bathSolid(dt);
+    if(!BATHY() || !BATH.on)""")
+# sinking into the soil: the beach pail's own code, in dirt
+i=s.index("const B2PAIL={"); j=s.index("{ const _sd=window.__studDip;",i); q=s[i:j]
+sp=q[q.index("function b2PailSpray("):q.index("function b2Pail(")]; tk=q[q.index("function b2Pail("):]
+sp=sp.replace("b2PailSpray","bathPotSpray").replace("B2PAIL","BPOT"); tk=tk.replace("b2PailSpray","bathPotSpray").replace("b2Pail(S, t, dt)","bathPotTick(root, dt)").replace("B2PAIL","BPOT")
+def Q(x,a,b): assert a in x,a; return x.replace(a,b)
+sp=Q(sp,"g.y=-41.2; g.z=-0.5+Math.sin(a)*r*0.8;","g.y=-28.95; g.z=0.2+Math.sin(a)*r*0.8;"); sp=Q(sp,"color:0xe8cfa0","color:0x4a3322"); sp=Q(sp,"0.95*c, 0.83*c, 0.62*c","0.30*c*c, 0.19*c*c, 0.115*c*c"); sp=Q(sp,"color:0xe9d6ae","color:0x6b4e36"); sp=Q(sp,"p.y=-41.3; p.z=-0.3+","p.y=-29.0; p.z=0.2+"); sp=Q(sp,"p.k=0.5+0.35","p.k=0.4+0.25"); sp=Q(sp,"const c=0.82+Math.random()*0.18;","const c=0.75+Math.random()*0.55;")
+a=tk.index("  if(!Q.root){"); b=tk.index("const cv=document",a); tk=tk[:a]+"  if(Q.scn!==root){ Q.scn=root; Q.grains=[]; Q.puffs=[]; Q.root=root; Q.dip=Q.dv=Q.idle=0; Q.was=false;\n    "+tk[b:]
+a=tk.index("  const fx="); b=tk.index("\n",a); tk=tk[:a]+"  const fx=(pl.x+pl.w/2)/TL, foot=(pl.y+pl.h)/TL, inP = pl.plane===0 && !pl.onVine && !!Q.on && pl.grounded;"+tk[b:]
+tk=Q(tk,"window.__pailDeep||1.7","1.72"); tk=Q(tk,"Math.hypot(g.x-42, (g.z+0.5)/0.9)<1.9; const floor=inside ? -41.35 : -44.27;","Math.hypot(g.x-BPOT.x, g.z-0.75)<2.15; const floor=inside ? -28.97 : -31.95;"); tk=re.sub(r"  /\* \(v1151, Eric.*?\*/\n","",tk,flags=re.S)
+tk=tk.replace("sand","soil")
+tk=tk.rstrip()+"\nwindow.bathPotTick=bathPotTick;\n"
+s=s[:j]+"/* (v1225) the bathroom's plant pot: the same sinking as the beach pail's, in potting soil */\n"+sp+tk+"{ const _sd=window.__studDip; window.__studDip=function(cx, foot, pl){ if(typeof BATHY===\"function\" && BATHY() && pl===0 && BPOT.dip>0) return BPOT.dip*TL; return _sd ? _sd(cx, foot, pl) : 0; }; }\n"+s[j:]
+R("    /* THE BUBBLES */\n    if(G){ const live=G.bubbles;","    if(T.b2 && window.__bathScene){ try{ bathPotTick(window.__bathScene, Math.min(0.05,dt)); }catch(e){ window.__potErr=String(e&&e.stack||e); } }\n    /* THE BUBBLES */\n    if(G){ const live=G.bubbles;")
+R('const inBoat = (typeof BATH!=="undefined" && BATH.on && BATH.ride','const inBoat = (typeof BPOT!=="undefined" && typeof BATHY==="function" && BATHY() && BATH.on && player.plane===0 && (BPOT.dip>0.02 || BPOT.on)) || (typeof BATH!=="undefined" && BATH.on && BATH.ride')
 open(F,'w').write(s)
 # the old reflection map goes along for the boats, so they stay exactly as they were
 f='/home/claude/super-fungo/models/bth2_set.json'; q=json.load(open(f)); q['extras']['tex']['env0']=json.load(open('/home/claude/super-fungo/models/bth_tub.json'))['extras']['tex']['env']; json.dump(q,open(f,'w'),separators=(',',':'))

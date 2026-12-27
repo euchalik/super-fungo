@@ -32,7 +32,7 @@ def leaf(pre,base,node,dirv,L,Wd,seed,flat=False,droop=.18,roll=0.,front=.55):
     un.data.flip_normals()
     # stalk and midrib: one tube
     node=V(node); out=V((d.x,d.y,0)).normalized(); P=spline([node,node+out*.30+V((0,0,.05)),node.lerp(base,.62)+V((0,0,-.10)),base+d*.02-up*.055],14)+[c-up*.045 for c in cen[1:-1]]
-    n0=15/len(P); rib=tube(pre+'_r',P,lambda t:(.155-.06*min(1,t/n0*1.0)+.05*math.exp(-(t/.03)**2)) if t<n0 else .095*(1-(t-n0)/(1-n0))**.8+.014,10)
+    n0=15/len(P); rib=tube(pre+'_r',P,lambda t:(.118-.040*min(1,t/n0*1.0)+.045*math.exp(-(t/.03)**2)) if t<n0 else .078*(1-(t-n0)/(1-n0))**.8+.014,10)
     ridge=tube(pre+'_m',[c+up*.012 for c in cen[:-1]],lambda t:.034*(1-t)**.7+.008,8)
     return dict(t=[bl],u=[un],r=[rib,ridge])
 def build(ox=0,oy=0,main=True,seed=1):
@@ -44,30 +44,42 @@ def build(ox=0,oy=0,main=True,seed=1):
     def tipbud(C,l,rad):   # the new leaf, still rolled in its red sheath, growing straight out of the stem's end
         d=(C[-1]-C[-4]).normalized(); P=spline([C[-7],C[-1],C[-1]+d*l*.35+V((.05,-.03,0)),C[-1]+d*l*.75+V((.16,-.05,0)),C[-1]+d*l+V((.30,-.05,-.02))],26); Sh.append(tube('bud',P,lambda t:rad*(1.13+.10*math.sin(min(1,t/.45)*math.pi) if t<.30 else 1.20*(1-((t-.30)/.70)**1.5)+.012),14))
     def add(L): T.extend(L['t']); U.extend(L['u']); Rb.extend(L['r'])
-    if main:
-        C=stem([(6.35,.95,-30),(6.62,.80,-25),(6.42,.72,-19.5),(6.58,.66,-14),(6.46,.62,-9.5),(6.55,.60,-6.6),(6.50,.62,-4.9)],.40,.20,'s0'); at=lambda z:min(C,key=lambda p:abs(p.z-z)); tipbud(C,2.3,.17)
-        for i,(row,x0,x1,s) in enumerate([(9,5.75,.35,-1),(6,7.05,12.0,1),(12,7.05,12.0,1)]):   # the three he walks on: level along the midrib at the tile's top
-            z=-row-.03; n=at(z-.95); add(leaf(f'w{i}',(x0,0,z),n,(s,0,0),abs(x1-x0),1.95,11+i,flat=True))
-        C2=stem([(6.1,1.4,-30),(5.0,2.4,-25),(3.9,3.2,-20),(3.4,3.5,-15.5),(2.7,3.7,-12.6)],.30,.17,'s1'); tipbud(C2,1.7,.14)
-        C3=stem([(6.8,1.5,-30),(8.0,2.8,-26),(9.3,3.6,-22),(9.7,4.0,-18.8),(10.4,4.2,-16.4)],.28,.16,'s2'); tipbud(C3,1.6,.13)
-        sets=[(C,-28,-7.4,15,3.6),(C2,-26,-13,12,3.5),(C3,-26,-17,10,3.4)]
+    from scipy.spatial import cKDTree
+    if main:   # two brown canes out of the soil, as his grows; the front one is the climb
+        C=stem([(6.42,.62,-29.4),(6.56,.60,-24),(6.44,.60,-19.5),(6.56,.60,-14),(6.46,.60,-9.5),(6.54,.60,-6.6),(6.50,.62,-4.9)],.27,.15,'s0'); at=lambda z:min(C,key=lambda p:abs(p.z-z)); tipbud(C,2.0,.135)
+        for i,(row,x0,x1,s) in enumerate([(9,5.75,.35,-1),(6,7.05,12.0,1),(12,7.05,12.0,1)]): z=-row-.03; n=at(z-.95); add(leaf(f'w{i}',(x0,0,z),n,(s,0,0),abs(x1-x0),1.95,11+i,flat=True))
+        C2=stem([(5.35,1.75,-29.4),(4.9,2.3,-24.5),(4.0,2.9,-20),(3.5,3.2,-15.5),(2.8,3.4,-12.2)],.23,.13,'s1'); tipbud(C2,1.5,.115)
+        sets=[(C,-23.6,-7.6,15,3.3),(C2,-24.2,-12.8,13,3.2)]; CS=[C,C2]
     else:
-        C=stem([(ox,oy,-26),(ox+.4,oy,-20),(ox-.2,oy,-13),(ox+.5,oy,-6),(ox+.3,oy,-2)],.36,.18,'s0'); tipbud(C,2.0,.15); C2=stem([(ox-.3,oy-.4,-26),(ox-2.2,oy-.8,-19),(ox-2.9,oy-1,-12.5)],.28,.15,'s1'); tipbud(C2,1.6,.13); sets=[(C,-22,-3.4,16,4.3),(C2,-21,-13.5,9,4.0)]
-    k=0
+        C=stem([(ox,oy,-29.0),(ox+.4,oy,-20),(ox-.2,oy,-13),(ox+.5,oy,-6),(ox+.3,oy,-2)],.27,.15,'s0'); tipbud(C,1.8,.135); C2=stem([(ox-.6,oy-.4,-29.0),(ox-2.0,oy-.8,-19),(ox-2.7,oy-1,-12.5)],.22,.13,'s1'); tipbud(C2,1.5,.115); sets=[(C,-22,-3.4,15,4.0),(C2,-21,-13.5,9,3.7)]; CS=[C,C2]
+    k=0; TR=[cKDTree(np.array([p[:] for p in c])) for c in CS]; done=[np.array([v.co[:] for v in o.data.vertices]) for o in T]
     for si,(Cx,z0,z1,n,L0) in enumerate(sets):
         for i in range(n):
-            z=z0+(z1-z0)*i/(n-1); p=min(Cx,key=lambda q:abs(q.z-z)); a=k*2.4+si*1.1; k+=1; dv=V((math.cos(a),math.sin(a)*.75,0))
-            if main and dv.y<-.15: dv.y=abs(dv.y)*(.35 if si else .5)     # none across his way
-            if main and si==0 and any(abs(z+rw)<1.9 and dv.x*s>0 for rw,s in((9,-1),(6,1),(12,1))): dv.y=abs(dv.y)+.9
-            dv.normalize(); dv.z=r.uniform(.25,.75); L=L0*1.22*r.uniform(.85,1.12)*(1-.14*i/n); b=p+V((dv.x,dv.y,0)).normalized()*r.uniform(.55,.85)+V((0,0,r.uniform(.45,.75)))
-            if main: b.y=max(b.y,1.15)
-            add(leaf(f'l{si}_{i}',b,p,dv,L,L*r.uniform(.25,.29),100*si+i+seed*7,droop=r.uniform(.25,.50),roll=r.uniform(.45,1.05)*(1 if dv.x>0 else -1)))
+            z=z0+(z1-z0)*i/(n-1); p=min(Cx,key=lambda q:abs(q.z-z)); best=None
+            for tr in range(60):
+                a=k*2.4+si*1.1+(0 if tr==0 else r.uniform(-1.9,1.9)); dv=V((math.cos(a),math.sin(a)*.75,0))
+                if main and dv.y<-.10: dv.y=abs(dv.y)*.5
+                dv.normalize(); dv.z=r.uniform(-.75,.30); L=L0*r.uniform(.85,1.12)*(1-.12*i/n); b=p+V((dv.x,dv.y,0)).normalized()*r.uniform(.45,.75)+V((0,0,r.uniform(.25,.50)))
+                if main: b.y=max(b.y,1.05)
+                Lf=leaf('t',b,p,dv,L,L*r.uniform(.25,.285),100*si+i+seed*7+tr*13,droop=r.uniform(.25,.60),roll=r.uniform(.50,1.20)*(1 if dv.x>0 else -1)); Q=np.array([v.co[:] for v in Lf['t'][0].data.vertices]); bad=0
+                for ci,t_ in enumerate(TR): dd=t_.query(Q)[0]; bad+=max(0,.34-dd.min())*8     # no cane through a leaf
+                for q_ in done: bad+=max(0,.22-cKDTree(q_).query(Q[::3])[0].min())*2         # nor leaf through leaf
+                if main: xe=np.array([11.75+4.7*(.55*max(0,(-15.45-zz)/16.55)+.45*max(0,(-15.45-zz)/16.55)**1.8) if zz<-14.8 else 99 for zz in Q[:,2]]); bad+=max(0,(Q[:,0]-xe+.25).max())*3; bad+=max(0,(-27.0-Q[:,2]).max())*3; bad+=max(0,(.42-Q[:,1]).max())*2
+                if best is None or bad<best[0]:
+                    if best: [bpy.data.objects.remove(o) for g in best[1].values() for o in g]
+                    best=(bad,Lf,Q)
+                else: [bpy.data.objects.remove(o) for g in Lf.values() for o in g]
+                if best[0]<=0: break
+            if best[0]<1.2: add(best[1]); done.append(best[2])
+            else: [bpy.data.objects.remove(o) for g in best[1].values() for o in g]
+            k+=1
+    print('leaves',len(T),flush=True)
     return dict(leafT=join(T,'leafT'),leafU=join(U,'leafU'),rib=join(Rb,'rib'),stem=join(St,'stem'),sheath=join(Sh,'sheath'))
 def colors(G):
     setm(G['leafT'],'b2_leaf',rough=.25); uv=np.zeros(len(G['leafT'].data.loops)*2); G['leafT'].data.uv_layers[0].data.foreach_get('uv',uv)
-    paint(G['leafT'],lambda c,n:tuple(np.array((.022,.070,.024))*(1+.45*fb(c,2,.35))+np.array((.05,.004,.004))*max(0,fb(c,2,.2))))
-    setm(G['leafU'],'b2_leafu',rough=.5); paint(G['leafU'],lambda c,n:tuple(np.array((.085,.135,.050))*(1+.35*fb(c,2,.4))))
-    setm(G['rib'],'b2_rib',rough=.4); paint(G['rib'],lambda c,n:tuple(np.array((.24,.20,.07))*(1+.3*fb(c,2,1))+np.array((.10,-.03,.0))*max(0,fb(c,2,.5))))
+    paint(G['leafT'],lambda c,n:tuple(np.array((.040,.066,.026))*(1+.45*fb(c,2,.35))+np.array((.05,.004,.004))*max(0,fb(c,2,.2))))
+    setm(G['leafU'],'b2_leafu',rough=.5); paint(G['leafU'],lambda c,n:tuple(np.array((.070,.048,.020))*(1+.35*fb(c,2,.4))))
+    setm(G['rib'],'b2_rib',rough=.4); paint(G['rib'],lambda c,n:tuple(np.array((.20,.17,.06))*(1+.3*fb(c,2,1))+np.array((.10,-.03,.0))*max(0,fb(c,2,.5))))
     setm(G['stem'],'b2_bark',rough=.8)
-    def bark(c,n): t=min(1,max(0,(c.z+15)/8)); g=1+.55*fb((c.x*6,c.y*6,c.z*1.6),4); return tuple((np.array((.135,.085,.05))*(1-t)+np.array((.17,.17,.065))*t)*max(.35,g))
+    def bark(c,n): t=min(1,max(0,(c.z+15)/8)); g=1+.55*fb((c.x*6,c.y*6,c.z*1.6),4); return tuple((np.array((.105,.062,.038))*(1-t)+np.array((.125,.105,.045))*t)*max(.35,g))
     paint(G['stem'],bark); setm(G['sheath'],'b2_sheath',rough=.35); paint(G['sheath'],lambda c,n:tuple(np.array((.50,.085,.075))*(1+.25*fb(c,2,1.4))+np.array((.05,.10,.02))*max(0,-fb(c,2,.8)))); return G

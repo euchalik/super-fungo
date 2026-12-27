@@ -29,7 +29,7 @@ if ONLY in(None,'duck'):
     for sg in(-1,1):   # folded wings, three feathers stepping back to a point that lifts clear of the side
         for j,(dx,dz,L,h) in enumerate(((.10,-.78,1.15,.50),(-.32,-.70,1.02,.40),(-.72,-.60,.86,.31))): ex.append(ell((dx*s,ymid+sg*(bw*.90-.02*j),dz-.06*j*0),(L*s,.21+.025*j,h*s**.5),(0,.20+.09*j,sg*(.10+.05*j))))
     for j in range(3): ex.append(ell((xm+(.42-.10*abs(j-1))*s,ymid+(j-1)*.26*s,-.36+.06*(j==1)),(.62*s,.17*s,.15*s),(0,.62+.12*(j==1),(j-1)*-.30)))   # tail feathers
-    for sg in(-1,1): ex.append(ell(hc+fw*rh*.62+fw.cross(V((0,0,1)))*sg*rh*.44+V((0,0,-rh*.26)),(rh*.34,rh*.34,rh*.29)))   # cheeks
+    ex.append(ell(hc+fw*rh*.62+V((0,0,-rh*.14)),(rh*.52,rh*.52,rh*.44)))   # one soft muzzle for the beak to sit on
     for j,(a,l) in enumerate(((.0,.34),(.5,.24),(-.45,.22))): ex.append(tube('h',spline([hc+V((0,0,rh*.93)),hc+V((0,0,rh*(1.0+l*.5)))-fw*rh*.04,hc+V((0,0,rh*(1.0+l)))-fw*rh*(.20+l*.4)+V((0,a*rh*.4,0))],10),lambda t:rh*(.105*(1-t)**.6+.025),12))   # a tuft on its head
     o=fuse(ex,.055*s,5); 
     for v in o.data.vertices:   # his path along its back stays the game's own line
@@ -38,23 +38,24 @@ if ONLY in(None,'duck'):
         elif abs(x)<=hw+.05 and y<-.55 and -.30*(x/hw)**2-.005<z<.1: v.co.z=-.30*(x/hw)**2-.005
         if z>.06 and y<.60: v.co.y=.60-(.60-y)*.45
     mod(o,'SMOOTH',factor=.25,iterations=1); dec(o,15000); A=vao(o,1.1*s); P=np.array([v.co[:] for v in o.data.vertices]); C=np.ones((len(P),3))
-    for sg in(-1,1):   # a breath of orange on its cheeks
-        c=np.array(hc+fw*rh*.80+fw.cross(V((0,0,1)))*sg*rh*.64+V((0,0,-rh*.30))); d=np.linalg.norm(P-c,axis=1)/(rh*.36); C-=np.clip(1-d*d,0,1)[:,None]*np.array([0,.34,.42])
     out(o,f'duck_{hw:.2f}',C,A)
-    # the bill: two lips, the upper one broad and turned up at its end, nostrils pressed in, a dark seam of a smile
-    u=V((0,0,1)); sdv=fw.cross(u); c0=hc+fw*rh*.80+u*(-rh*.16); 
-    def lip(up):
-        rows=[]; n=22; K=28
-        for i in range(n+1):
-            t=i/n; w=rh*(.40+.20*math.sin(min(1,t*1.15)*math.pi*.62))*(1 if t<.72 else math.sqrt(max(0,1-((t-.72)/.28)**2))); h=rh*(.25 if up else .14)*(1-.62*t)*(1 if t<.80 else math.sqrt(max(0,1-((t-.80)/.20)**2)))+.004; cz=(u*rh*((.05*(1-t)+.22*max(0,t-.45)**1.6) if up else (-.17-.02*t+.05*t*t))); p=c0+fw*rh*(.98 if up else .80)*t+cz
-            rows.append([p+sdv*w*math.copysign(abs(math.cos(a))**.8,math.cos(a))+u*h*(math.sin(a) if (math.sin(a)>0)==up else .22*math.sin(a))-u*(.10*rh*(abs(math.cos(a))**3)*(1-t)*(1 if up else .4)) for a in [k/K*2*math.pi for k in range(K)]])
-        return grid('lip',rows,True,None,True)
-    b=join([lip(True),lip(False)],'bill'); mod(b,'SUBSURF',levels=1); bm=bmesh.new(); bm.from_mesh(b.data); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(b.data); bm.free()
-    for v in b.data.vertices:
-        for sg in(-1,1):
-            q=c0+fw*rh*.30+sdv*sg*rh*.17+u*rh*.27; d=((v.co-q).dot(fw)/(rh*.10))**2+((v.co-q).dot(sdv)/(rh*.055))**2
-            if d<1 and v.normal.z>.3: v.co-=u*rh*.07*(1-d)
-    smooth(b); out(b,f'bill_{hw:.2f}',None,vao(b,.5*rh))
+    # the beak: one smooth piece (his real duck's): broad where it sits on the face, short, rounded, lifting a touch at the end
+    u=V((0,0,1)); sdv=fw.cross(u); c0=hc+fw*rh*.86+u*(-rh*.10); rows=[]; n=40; K=48
+    for i in range(n+1):
+        f=i/n; ang=f*math.pi/2; t=math.sin(ang); e=max(0,math.cos(ang)); w=rh*.50*e**.62; h=rh*.255*e**.72*(1-.10*t); p=c0+fw*rh*.66*t+u*rh*(.02+.11*t*t); rows.append([p+sdv*w*math.copysign(abs(math.cos(a))**.92,math.cos(a))+u*(h*math.sin(a)*(1 if math.sin(a)>0 else .82)-rh*.05*abs(math.cos(a))**2*(1-t)) for a in [k/K*2*math.pi for k in range(K)]])
+    b=grid('bill',[[q-fw*rh*.30 for q in rows[0]]]+rows,True); bm=bmesh.new(); bm.from_mesh(b.data); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-3); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(b.data); bm.free(); smooth(b); out(b,f'bill_{hw:.2f}')
+    # the eyes: plain black ovals, laid on the head
+    S=BVHTree.FromPolygons([v.co.copy() for v in o.data.vertices],[tuple(p.vertices) for p in o.data.polygons]); ey=[]
+    for sg in(-1,1):
+        d=(fw*.80+sdv*sg*.50+u*.36).normalized(); hit=S.ray_cast(hc+d*rh*3,-d); c,nn=hit[0],hit[1]; up=(u-nn*u.dot(nn)).normalized(); sd=nn.cross(up); vs=[]; fs=[]; NR,NK=8,32
+        for r_ in range(NR+1):
+            for k in range(NK): q=r_/NR; a=k/NK*2*math.pi; p=c+sd*rh*.135*q*math.cos(a)+up*rh*.185*q*math.sin(a); g_=S.find_nearest(p); vs.append(g_[0]+g_[1]*(rh*.012+rh*.030*math.sqrt(max(0,1-q*q))))
+        for r_ in range(NR):
+            for k in range(NK): A_=r_*NK+k; B_=r_*NK+(k+1)%NK; fs.append((A_,B_,B_+NK,A_+NK))
+        m=mesh('ey',vs,fs); bm=bmesh.new(); bm.from_mesh(m.data); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-4); 
+        if sum((f.normal.dot(nn) for f in bm.faces))<0: bmesh.ops.reverse_faces(bm,faces=bm.faces)
+        bm.to_mesh(m.data); bm.free(); ey.append(smooth(m))
+    out(join(ey,'eyes'),f'eyes_{hw:.2f}')
 if ONLY in(None,'sponge'):
   for hw,sd in((2.6,1),(1.6,2),(1.5,3),(.75,4)):
     H=.80; r=random.Random(sd); st=.052 if hw>2 else .048; o=box('s',(0,0,-H),(hw,1.15,H),.0,1,0); mod(o,'REMESH',mode='VOXEL',voxel_size=st); mod(o,'SMOOTH',factor=.5,iterations=34); smooth(o); pits=[]

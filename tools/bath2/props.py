@@ -55,9 +55,8 @@ def caddy(x0,x1,top):   # a chrome wire rack hung over the rim: one bent wire ea
     for x in(x0,x1): wire([(x,y0,z),(x,y1,z)],.085)
     n=int((x1-x0)/.42)
     for i in range(1,n): X=x0+(x1-x0)*i/n; wire([(X,y0,z),(X,y1,z)],.05,K=8)
-    zr=top+1.05
-    for a,b in(((x0,y1,zr),(x1,y1,zr)),((x0,y0,zr*0+top+.42),(x0,y1,zr)),((x1,y0,top+.42),(x1,y1,zr))): wire([a,b],.075)
-    for x in(x0,x1): wire([(x,y0,z),(x,y0,top+.42)],.075); wire([(x,y1,z),(x,y1,zr)],.075)
+    zr=top+.95   # one rail, along the back only: its ends bend down into the tray, so nothing stands in his way at the sides
+    wire([(x0+.04,y1,z),(x0+.04,y1,top+.45),(x0+.14,y1,zr-.16),(x0+.42,y1,zr),((x0+x1)/2,y1,zr),(x1-.42,y1,zr),(x1-.14,y1,zr-.16),(x1-.04,y1,top+.45),(x1-.04,y1,z)],.075,n=80)
     for x in(x0+1.2,x1-1.2):
         w=lambda q:wallD(q)-.16; P=[(x,y1,z)]+[(x,min(y1+.02,w(top+.6)),top+.6)]+[(x,w(q),q) for q in np.linspace(top+1.6,-16.2,6)]+[(x,wallD(-15.6)+.02,-15.25),(x,wallD(-15)+.55,-14.86),(x,wallD(-15)+1.3,-14.88),(x,wallD(-15)+1.85,-15.2),(x,wallD(-15)+1.95,-16.4)]; wire(P,.09,n=70)
 def dish(x0,x1,top):   # a glazed soap dish: a shallow tray with a rolled lip, ribs in its floor, on two rubber suction cups

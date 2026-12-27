@@ -4103,21 +4103,21 @@ const LEVEL_BATH = [
 "......|.............................................................................................................................................oo.F..",
 "......|.....####..................................................................o.........o.....................................................########",
 "......|.....####..o....................................................................................................5.........................|########",
-"......|.....#####................................................................................................................................|########",
-"......|.....#####...............................................................................................................................o|########",
-"......|.....######..o.........o.....o.....o....o....o.....o.......................o.........o.......o.....o....o....o.....o......................|########",
-"......|.....######...............o................2....o.........................................o.....................o.........................|########",
-"......|.....#######.........o..........o.....o...o............o..............o.........o...............o....o....o............o................oo|########",
-"......|.....#######...o..........................................................................................................................|########",
-"......|.....########.............................................................................................................................|########",
-"......|.....#########~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~########",
-"......|.....##########~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~########",
-"......|.....##############################################################################################################################################",
-"......|.....##############################################################################################################################################",
-"......|.....##############################################################################################################################################",
-"...######...##############################################################################################################################################",
-"...######...##############################################################################################################################################",
-"...######...##############################################################################################################################################",
+"......|......####................................................................................................................................|########",
+"......|......####...............................................................................................................................o|########",
+"......|......#####..o.........o.....o.....o....o....o.....o.......................o.........o.......o.....o....o....o.....o......................|########",
+"......|......#####...............o................2....o.........................................o.....................o.........................|########",
+"......|.......#####.........o..........o.....o...o............o..............o.........o...............o....o....o............o................oo|########",
+"......|.......#####...o..........................................................................................................................|########",
+"......|.......######.............................................................................................................................|########",
+"......|........######~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~########",
+"......|........#######~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~########",
+"......|........###########################################################################################################################################",
+"......|.........##########################################################################################################################################",
+"......|.........##########################################################################################################################################",
+"....#####.......##########################################################################################################################################",
+"....#####........#########################################################################################################################################",
+"....#####..........#######################################################################################################################################",
 "##########################################################################################################################################################",
 "##########################################################################################################################################################"
 ];
@@ -4143,7 +4143,7 @@ const LEVEL_BATH_BACK = [
 "...............................................................................................#####.................######...............................",
 "..........................................................................................................................................................",
 "...........................o3.o....o......o.......o.....o.....o......o....o.....o......o......o.....o......o......o......o.....o.....o.......o............",
-"..........................######..........................................................................................................................",
+"..........................................................................................................................................................",
 "..........................................................................................................................................................",
 "..........................................................................................................................................................",
 "..........................................................................................................................................................",
@@ -13032,6 +13032,8 @@ function letTopU(L, x){ if(x<L.x0-1e-6 || x>L.x1+1e-6) return null;
   return L.u[i]*(1-k)+L.u[i+1]*k - L.off - L.sub - L.dip; }
 /* the lane's top under x (px), game y (px), or null over a real gap */
 function bathLaneY(xp){ const Ls=BATH.letters; if(!BATHY() || !Ls || !Ls.length) return null; const x=xp/TILE;
+  /* (v1225, Eric: "Walking onto this is glitchy") the wire caddy was a solid block beside the squashy R: pressed down a hair he ran into its side */
+  if(x>=25.7 && x<Ls[0].x0){ const k=Math.max(0, Math.min(1, (x-(Ls[0].x0-0.6))/0.6)); return (21*(1-k)-letTopU(Ls[0], Ls[0].x0)*k)*TILE; }
   if(x<Ls[0].x0-1e-6 || x>Ls[Ls.length-1].x1+1e-6) return null;
   let lo=0, hi=Ls.length-1; while(lo<hi){ const m=(lo+hi+1)>>1; if(Ls[m].x0<=x) lo=m; else hi=m-1; }
   const A=Ls[lo]; if(x<=A.x1+1e-6) return -letTopU(A, Math.min(x, A.x1))*TILE;
@@ -13140,8 +13142,18 @@ function bathLaneStep(dt){
     if(best && (!hit || best.d<hit.dist)){ BATH.lastHit={b:best.b, ax:best.b.x, ay:best.b.y}; return {ax:best.b.x, ay:best.b.y, dist:best.d}; }
     BATH.lastHit=null; return hit; };
 }
+/* (v1225, Eric: "The pot should have dirt. Similar to the sand bucket Fungo should be able to sink into it and not float. The side of the
+   tub is blue and walkthrough able.") THE TUB'S OUTSIDE leans in toward its foot, and it is solid exactly where it is drawn */
+function bathOutX(y){ const t=Math.max(0,Math.min(1,(y-15.45)/16.55)), f=Math.max(0,(t-0.86)/0.14); return 11.8+4.7*(0.55*t+0.45*Math.pow(t,1.8))+1.75*(1-Math.sqrt(Math.max(0,1-f*f))); }
+/* THE POT: he can hop in and out over its lip, but doesn't walk through it */
+const BPOT={ x:6.5, r:2.42, top:29, dip:0, dv:0, idle:0, was:false, vy:0, step:0, trk:0 }; window.BPOT=BPOT;
+function bathSolid(dt){ if(player.plane!==0 || player.onVine) return; const T=TILE, w=player.w;
+  const y=player.y/T; if(player.x/T<20 && y>14.6){ const lim=Math.min(bathOutX(y+0.12), bathOutX((player.y+player.h)/T-0.05))-0.06; if((player.x+w)/T>lim){ player.x=lim*T-w; if(player.vx>0) player.vx=0; if(player.rolling>0 && player.rollDir>0) endRoll(); } }
+  const cx=(player.x+w/2)/T, foot=(player.y+player.h)/T, inP=player.grounded && Math.abs(foot-BPOT.top)<0.15 && Math.abs(cx-BPOT.x)<BPOT.r+0.5; BPOT.on=inP;
+  if(inP){ const m=BPOT.r-0.62, c2=Math.max(BPOT.x-m, Math.min(BPOT.x+m, cx)); if(c2!==cx){ player.x+=(c2-cx)*T*Math.min(1,dt*18); if((c2-cx)*player.vx<0) player.vx=0; } } }
 { const _tick=themedTick;
   themedTick=function(dt){
+    if(BATHY() && BATH.on && state==="play") bathSolid(dt);
     if(!BATHY() || !BATH.on){ if(window.__hideHero && !(typeof BACKDUNK!=="undefined" && BACKDUNK.d)) window.__hideHero=false; _tick(dt); return; }
     if(state!=="play") return;
     _tick(dt);
@@ -16345,7 +16357,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1224 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1225 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -33070,6 +33082,38 @@ function b2Pail(S, t, dt){ const Q=B2PAIL, pl=(typeof player!=="undefined") ? pl
     g.s.position.set(g.x*TL, g.y*TL, -g.z*TL); g.s.scale.set(g.sz, g.sz, 1); g.s.material.opacity=Math.min(1, (g.life-g.t)*4); g.s.visible=true; }
   for(const p of Q.puffs){ if(p.t>=p.life){ p.s.visible=false; continue; } p.t+=dt; const u=p.t/p.life; p.y+=p.vy*dt; p.vy*=Math.pow(0.15,dt);
     const z=(0.6+u*1.8)*TL*p.k; p.s.position.set(p.x*TL, p.y*TL, -p.z*TL+4); p.s.scale.set(z, z*0.8, 1); p.s.material.opacity=0.42*Math.sin(Math.PI*Math.min(1,u*1.4))*(1-u); p.s.visible=true; } }
+/* (v1225) the bathroom's plant pot: the same sinking as the beach pail's, in potting soil */
+function bathPotSpray(n, sp, fx){ const Q=BPOT; if(!Q.root) return;
+  for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, r=Math.random()*0.9, up=(0.5+Math.random()*0.8)*sp, out=(0.15+Math.random()*0.5)*sp;
+    let g=Q.grains.find(o=>o.t>=o.life); if(!g){ if(Q.grains.length>=140) continue; const m=new T3.SpriteMaterial({map:Q.tex, transparent:true, depthWrite:false, color:0x4a3322}); g={s:new T3.Sprite(m)}; Q.root.add(g.s); Q.grains.push(g); }
+    g.x=fx+Math.cos(a)*r*0.8; g.y=-28.95; g.z=0.2+Math.sin(a)*r*0.8; g.vx=Math.cos(a)*out; g.vz=Math.sin(a)*out*0.8; g.vy=up; g.t=0; g.life=0.7+Math.random()*0.6; g.sz=(0.09+Math.random()*0.14)*TL;
+    const c=0.75+Math.random()*0.55; g.s.material.color.setRGB(0.30*c*c, 0.19*c*c, 0.115*c*c); g.s.visible=true; }
+  for(let i=0;i<Math.ceil(n/14);i++){ let p=Q.puffs.find(o=>o.t>=o.life); if(!p){ if(Q.puffs.length>=10) break; const m=new T3.SpriteMaterial({map:Q.tex, transparent:true, depthWrite:false, color:0x6b4e36}); p={s:new T3.Sprite(m)}; Q.root.add(p.s); Q.puffs.push(p); }
+    p.x=fx+(Math.random()-0.5)*1.4; p.y=-29.0; p.z=0.2+(Math.random()-0.5)*1.2; p.vy=0.6*sp+Math.random()*0.5; p.t=0; p.life=1.1+Math.random()*0.6; p.k=0.4+0.25*Math.min(1.6, sp/3); p.s.visible=true; } }
+function bathPotTick(root, dt){ const Q=BPOT, pl=(typeof player!=="undefined") ? player : null; if(!pl) return;
+  if(Q.scn!==root){ Q.scn=root; Q.grains=[]; Q.puffs=[]; Q.root=root; Q.dip=Q.dv=Q.idle=0; Q.was=false;
+    const cv=document.createElement("canvas"); cv.width=cv.height=32; const x=cv.getContext("2d"), gr=x.createRadialGradient(16,16,0,16,16,16); gr.addColorStop(0,"rgba(255,255,255,1)"); gr.addColorStop(0.45,"rgba(255,255,255,0.85)"); gr.addColorStop(1,"rgba(255,255,255,0)"); x.fillStyle=gr; x.fillRect(0,0,32,32); Q.tex=new T3.CanvasTexture(cv); }
+  const fx=(pl.x+pl.w/2)/TL, foot=(pl.y+pl.h)/TL, inP = pl.plane===0 && !pl.onVine && !!Q.on && pl.grounded;
+  if(!pl.grounded) Q.vy=pl.vy;
+  if(inP && !Q.was){ const sp=Math.min(5.5, 1.6+Math.max(0,Q.vy)/220); bathPotSpray(Math.round(40+sp*14), sp, fx); Q.dv=Math.max(Q.dv, Math.max(0,Q.vy)/900); try{ sfx("land",0,0.1); }catch(e){} }
+  if(!inP && Q.was && !pl.grounded && pl.vy<0) bathPotSpray(18, 1.6, fx);                       // jumping out kicks soil away
+  if(inP && Math.abs(pl.vx)>30){ Q.step+=dt*Math.abs(pl.vx)/120; if(Q.step>1){ Q.step=0; bathPotSpray(5, 0.9, fx); } }
+  const still = inP && Math.abs(pl.vx)<12;
+  if(still) Q.idle+=dt; else { if(Q.idle>1.5 && inP) bathPotSpray(Math.round(20+Q.dip*30), 1.4+Q.dip, fx); Q.idle=0; }
+  if(still && Q.idle>1.2){ Q.trk+=dt; if(Q.trk>0.22){ Q.trk=0; bathPotSpray(2, 0.35, fx); } }
+  Q.was=inP;
+  const DEEP=1.72;                                                            // all of him under the soil
+  const target = inP ? 0.36 + Math.min(DEEP-0.36, Math.max(0, Q.idle-1.2)*0.22) : 0;
+  if(inP && Q.dip>DEEP-0.06){ window.__zfThumbs=(window.__zfThumbs==null ? 0 : window.__zfThumbs+dt); } else window.__zfThumbs=null;                                                                 // feet down in the soil
+  Q.dv += ((target-Q.dip)*90 - Q.dv*11)*Math.min(dt,0.05); Q.dip += Q.dv*Math.min(dt,0.05); if(!inP && Q.dip<0.02){ Q.dip=0; Q.dv=0; } if(inP) Q.dip=Math.max(Q.dip, 0.15);
+  const G=9.5;
+  for(const g of Q.grains){ if(g.t>=g.life){ g.s.visible=false; continue; } g.t+=dt; g.vy-=G*dt; g.x+=g.vx*dt; g.y+=g.vy*dt; g.z+=g.vz*dt;
+    const inside=Math.hypot(g.x-BPOT.x, g.z-0.75)<2.15; const floor=inside ? -28.97 : -31.95; if(g.y<floor){ g.y=floor; g.vy*=-0.18; g.vx*=0.5; g.vz*=0.5; if(Math.abs(g.vy)<0.4) g.life=Math.min(g.life, g.t+0.25); }
+    g.s.position.set(g.x*TL, g.y*TL, -g.z*TL); g.s.scale.set(g.sz, g.sz, 1); g.s.material.opacity=Math.min(1, (g.life-g.t)*4); g.s.visible=true; }
+  for(const p of Q.puffs){ if(p.t>=p.life){ p.s.visible=false; continue; } p.t+=dt; const u=p.t/p.life; p.y+=p.vy*dt; p.vy*=Math.pow(0.15,dt);
+    const z=(0.6+u*1.8)*TL*p.k; p.s.position.set(p.x*TL, p.y*TL, -p.z*TL+4); p.s.scale.set(z, z*0.8, 1); p.s.material.opacity=0.42*Math.sin(Math.PI*Math.min(1,u*1.4))*(1-u); p.s.visible=true; } }
+window.bathPotTick=bathPotTick;
+{ const _sd=window.__studDip; window.__studDip=function(cx, foot, pl){ if(typeof BATHY==="function" && BATHY() && pl===0 && BPOT.dip>0) return BPOT.dip*TL; return _sd ? _sd(cx, foot, pl) : 0; }; }
 { const _sd=window.__studDip; window.__studDip=function(cx, foot, pl){ if(typeof B2Y==="function" && B2Y() && pl===0 && B2PAIL.dip>0) return B2PAIL.dip*TL; return _sd ? _sd(cx, foot, pl) : 0; }; }
 function b2Tick(S, t, dt){ const R=S.r, pl=(typeof player!=="undefined") ? player : null, P=B2_PARAMS; try{ b2Wade(S, dt); }catch(e){ window.__wadeErr=String(e); } try{ b2Pail(S, t, dt); }catch(e){ window.__pailErr=String(e&&e.stack||e); } try{ b2Tips(S, dt); }catch(e){} try{ b2Crowns(S, dt); }catch(e){ window.__crErr=String(e); } try{ b2Crabs(S, dt); }catch(e){ window.__hcErr=String(e&&e.stack||e); } try{ b2Sung(S, t, dt); }catch(e){ window.__sungErr=String(e&&e.stack||e); } try{ b2Surf(S, t, dt); }catch(e){ window.__surfErr=String(e&&e.stack||e); }
     const fx = pl ? (pl.x+pl.w/2)/TL-B2OX : -999, foot = pl ? (pl.y+pl.h)/TL : 0;
@@ -35032,7 +35076,7 @@ const WEAVE_PARAMS = {"W": 26, "H": 150, "GR": 144, "top": 17, "trunks": [[[147,
       gl_FragColor=vec4(col, clamp(0.40+0.42*q+ray*fall*0.22+skin*0.5+under*0.18+bb*0.4,0.0,0.94)); }`;
   let B2C=null;
   function b2Load(){ const MJ=(window.__models||{}).bth2_set; if(!MJ) { xmModel("bth2_set",{}); return null; } if(B2C) return B2C; for(let i=0;i<5;i++){ B2TOY.value.push(new T3.Vector4(0,0,0,0)); B2TOYC.value.push(new T3.Vector3(1,1,1)); } const g=xmModel("bth2_set",{default:new T3.MeshBasicMaterial()}); if(!g) return null; const G={}; g.children.forEach(m=>{ G[m.userData.mat]=m.geometry; if(!m.geometry.boundingBox) m.geometry.computeBoundingBox(); for(const k of ["position"]) { const a=m.geometry.attributes[k].array; for(let i=0;i<a.length;i++) a[i]*=TL; } m.geometry.computeBoundingBox(); m.geometry.computeBoundingSphere(); });
-    const TX=MJ.json.extras.tex, T={}; for(const k in TX){ const sz={env:[512,768],env0:[512,768],lm:[2048,512],tile:[1024,1024],leaf:[1024,512]}[k]||[512,512], cv=document.createElement("canvas"); cv.width=sz[0]; cv.height=sz[1]; const x=cv.getContext("2d"); x.fillStyle=k==="env"||k==="env0" ? "#b9c0c2" : k==="lm" ? "#b4b8b6" : "rgb(128,128,235)"; x.fillRect(0,0,sz[0],sz[1]);
+    const TX=MJ.json.extras.tex, T={}; for(const k in TX){ const sz={env:[512,768],env0:[512,768],lm:[2048,512],tile:[1024,1024],leaf:[1024,512],slate:[1024,1024]}[k]||[512,512], cv=document.createElement("canvas"); cv.width=sz[0]; cv.height=sz[1]; const x=cv.getContext("2d"); x.fillStyle=k==="env"||k==="env0" ? "#b9c0c2" : k==="lm" ? "#b4b8b6" : "rgb(128,128,235)"; x.fillRect(0,0,sz[0],sz[1]);
       const t=cvTex(cv); if(k==="env"||k==="env0"||k==="lm"){ t.wrapS=k==="lm" ? T3.ClampToEdgeWrapping : T3.RepeatWrapping; t.wrapT=T3.ClampToEdgeWrapping; t.generateMipmaps=false; t.minFilter=t.magFilter=T3.LinearFilter; } else { t.wrapS=t.wrapT=T3.RepeatWrapping; try{ t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(e){} }
       const im=new Image(); im.onload=()=>{ x.drawImage(im,0,0,sz[0],sz[1]); t.needsUpdate=true; }; im.src=TX[k]; T[k]=t; }
     return (B2C={G,T}); }
@@ -35174,16 +35218,16 @@ const WEAVE_PARAMS = {"W": 26, "H": 150, "GR": 144, "top": 17, "trunks": [[[147,
       photos: bm({col:[1,1,1], tex:T_PHOTOS, uv:true, rough:0.6, spec:0.15}),
     };
     const B={}; const bat=(k)=>(B[k]||(B[k]=new Batch()));
-    if(B2){ const T=B2.T, S={ b2_tub:{rough:0.10, spec:0.95, caus:1, gain:1.20, col:[1.0,0.985,0.96]}, b2_cut:{rough:0.10, spec:2.6, gain:1.30, col:[1.0,0.985,0.96]}, b2_plaster:{rough:0.5, spec:0.3}, b2_chrome:{metal:1, rough:0.04}, b2_chrome2:{metal:1, rough:0.12}, b2_brass:{metal:1, rough:0.18, col:[1.0,0.78,0.42]},
-        b2_pot:{rough:0.75, spec:0.35, tex:T.foam, tri:3, nk:0.5, sk:0.6}, b2_soil:{rough:0.95, spec:0.1, tex:T.sponge, tri:2}, b2_bark:{rough:0.8, spec:0.35, tex:T.bark, uv:[1,14], nk:0.7, gain:1.25}, b2_sheath:{rough:0.30, spec:0.9, gain:1.2},
-        b2_leaf:{rough:0.16, spec:1.15, tex:T.leaf, uv:[1,1], nk:0.55, sk:1, gain:1.42, leaf:1}, b2_leafu:{rough:0.5, spec:0.5, tex:T.leaf, uv:[1,1], nk:0.5, sk:1, gain:1.38, leaf:1}, b2_rib:{rough:0.35, spec:0.7, gain:1.30},
+    if(B2){ const T=B2.T, S={ b2_tub:{rough:0.10, spec:0.95, caus:1, gain:1.06, col:[1.0,0.985,0.96]}, b2_out:{rough:0.30, spec:0.85, gain:1.20, col:[1.0,0.985,0.96]}, b2_chips:{rough:0.95, spec:0.08, gain:1.3}, b2_plaster:{rough:0.4, spec:0.4, gain:1.35}, b2_chrome:{metal:1, rough:0.04}, b2_chrome2:{metal:1, rough:0.12}, b2_brass:{metal:1, rough:0.18, col:[1.0,0.78,0.42]},
+        b2_pot:{rough:0.75, spec:0.35, tex:T.foam, tri:3, nk:0.25, sk:0.3, gain:1.45}, b2_soil:{rough:0.95, spec:0.08, tex:T.sponge, tri:1.6, nk:0.6, sk:0.5, gain:1.35}, b2_bark:{rough:0.8, spec:0.35, tex:T.bark, uv:[1,14], nk:0.7, gain:1.25}, b2_sheath:{rough:0.30, spec:0.9, gain:1.2},
+        b2_leaf:{rough:0.16, spec:1.15, tex:T.leaf, uv:[1,1], nk:0.32, sk:1, gain:1.42, leaf:1}, b2_leafu:{rough:0.5, spec:0.5, tex:T.leaf, uv:[1,1], nk:0.5, sk:1, gain:1.38, leaf:1}, b2_rib:{rough:0.35, spec:0.7, gain:1.30},
         b2_ceramicG:{rough:0.10, spec:1.0, gain:1.12}, b2_ceramicW:{rough:0.14, spec:1.0}, b2_ceramicB:{rough:0.10, spec:1.0, gain:1.12}, b2_ceramicC:{rough:0.5, spec:0.5}, b2_amber:{rough:0.05, spec:1.3, gain:1.25, leaf:0}, b2_glass:{rough:0.04, spec:1.5}, b2_cork:{rough:0.9, spec:0.1, tex:T.sponge, tri:0.8, nk:0.5}, b2_twine:{rough:0.9, spec:0.1}, b2_wax:{rough:0.45, spec:0.5, gain:1.15},
         b2_ink:{rough:0.35, spec:0.6}, b2_paper:{rough:0.85, spec:0.1}, b2_wood:{rough:0.38, spec:0.6, gain:1.1}, b2_teak:{rough:0.45, spec:0.5}, b2_bristle:{rough:0.9, spec:0.15}, b2_ssponge:{rough:0.95, spec:0.1, tex:T.sponge, tri:0.9, nk:0.8, sk:0.7, gain:1.25}, b2_rubber:{rough:0.3, spec:0.8, gain:1.2},
         b2_terry:{rough:0.95, spec:0.12, tex:T.terry, tri:2.2, nk:0.45, sk:0.55, gain:1.25} };
       for(const k in S){ if(!B2.G[k]) continue; const m=new T3.Mesh(B2.G[k], b2m(S[k])); m.userData.noGround=true; m.userData.b2=k; scene.add(m); }
       { const g=new T3.PlaneGeometry(420*TL, 122*TL); g.translate(84*TL, (ROOMU+61)*TL, -WALLD*TL); const n=g.attributes.position.count; g.setAttribute("acol", new T3.Float32BufferAttribute(new Array(n*3).fill(1),3)); g.setAttribute("aao", new T3.Float32BufferAttribute(new Array(n).fill(1),1)); g.setAttribute("auv", new T3.Float32BufferAttribute(new Array(n*2).fill(0),2));
-        const m=new T3.Mesh(g, b2m({tex:T.tile, tri:20, nk:0.40, sk:1, rough:0.16, spec:0.50, lm:T.lm, gain:1.0})); m.userData.noGround=true; m.frustumCulled=false; scene.add(m); }
-      if(B2.G.b2_floor){ const f=b2m({rough:0.35, spec:0.5}); f.fragmentShader=f.fragmentShader.replace("vec3 base=uCol*vC*mix(1.0,sh,uSK);","vec2 fq=vec2(vW.x,-vW.z)/(32.0*18.0); vec2 fe=min(fract(fq),1.0-fract(fq))*576.0; vec3 base=mix(texture2D(uLM, fract(fq)).rgb, vec3(0.70,0.69,0.66), 1.0-smoothstep(1.2,2.6,min(fe.x,fe.y)))*(0.35+vC*2.3);"); f.uniforms.uLM.value=T_SLATE; const m=new T3.Mesh(B2.G.b2_floor, f); m.userData.noGround=true; scene.add(m); }
+        const m=new T3.Mesh(g, b2m({tex:T.foam, tri:2.6, nk:0.10, sk:0.10, rough:0.8, spec:0.12, lm:T.lm, gain:0.95})); m.userData.noGround=true; m.frustumCulled=false; scene.add(m); }
+      if(B2.G.b2_floor){ const f=b2m({rough:0.35, spec:0.5}); f.fragmentShader=f.fragmentShader.replace("vec3 base=uCol*vC*mix(1.0,sh,uSK);","vec2 fq=vec2(vW.x+90.0,-vW.z-40.0)/(32.0*vec2(9.5,9.5)); fq.x+=floor(fq.y)*0.42; vec2 fi=floor(fq), fu=fract(fq), fe=min(fu,1.0-fu)*304.0; float fh=fract(sin(dot(fi,vec2(12.9,78.2)))*43758.5); vec2 fg=fh>0.5 ? fu : vec2(1.0-fu.x,fu.y); if(fract(fh*7.0)>0.5) fg.y=1.0-fg.y; vec3 st=texture2D(uLM, fg.yx*0.96+0.02).rgb; st=mix(vec3(dot(st,vec3(0.333))), st, 0.62); st=max(vec3(0.0), (st-0.245)*1.35+0.255); float lu=dot(st,vec2(0.333,0.334).xyy); vec3 base=mix(st*(0.90+0.20*fract(fh*3.0)), vec3(0.47,0.45,0.41), 1.0-smoothstep(0.7,1.8,min(fe.x,fe.y)))*(vC/vec3(0.30,0.295,0.285)); sh=lu*3.0;"); f.uniforms.uLM.value=T.slate; const m=new T3.Mesh(B2.G.b2_floor, f); m.userData.noGround=true; scene.add(m); }
       const lit=(o)=>b2m(Object.assign({lit:1, caus:0.8, wet:1},o));
       M.duck=lit({col:[1.0,0.80,0.06], rough:0.20, spec:0.85, sss:0.9}); M.bill=lit({col:[1.0,0.42,0.05], rough:0.24, spec:0.8, sss:0.6}); M.eye2=lit({col:[0.02,0.02,0.025], rough:0.03, spec:1.6, wet:0});
       const sp=(c)=>lit({col:c, tex:T.sponge, tri:1.5, obj:1, nk:0.95, sk:0.85, rough:0.92, spec:0.12, sss:0.7, dent:1.6*TL}); M.sponge=[sp([1.0,0.80,0.24]), sp([1.0,0.52,0.42]), sp([0.40,0.86,0.66])]; M.spongeMk=()=>lit({col:[0.10,0.42,1.0], tex:T.sponge, tri:1.5, obj:1, nk:0.95, sk:0.85, rough:0.9, spec:0.14, sss:0.5, dent:1.6*TL, spiK:0.95, spiC:[0.80,0.93,1.05]});
@@ -35645,8 +35689,8 @@ const WEAVE_PARAMS = {"W": 26, "H": 150, "GR": 144, "top": 17, "trunks": [[[147,
     P.toys.forEach((T,i)=>{ const root=new T3.Group(); root.userData.noGround=true; scene.add(root);
       const body=new T3.Group(); root.add(body); const rec={ i, k:T.k, root, body, hw:T.hw, wheels:[], bear:null, phase:i*1.3 };
       const hw=T.hw;
-      if(T.k==="duck"){ const key=hw.toFixed(2); const g=duckG[key]||(duckG[key]=bthDuckS(hw)); if(b2g("duck_"+key)){ g.body=b2g("duck_"+key); g.bill=b2g("bill_"+key); }
-        mk(g.body, M.duck, body); mk(g.bill, M.bill, body); mk(g.eye, M.eye1||M.eye, body); mk(g.gleam, M.gleam, body);
+      if(T.k==="duck"){ const key=hw.toFixed(2); const g=duckG[key]||(duckG[key]=bthDuckS(hw)); if(b2g("duck_"+key)){ g.body=b2g("duck_"+key); g.bill=b2g("bill_"+key); g.eye=b2g("eyes_"+key)||g.eye; }
+        mk(g.body, M.duck, body); mk(g.bill, M.bill, body); mk(g.eye, M.eye1||M.eye, body); if(!B2) mk(g.gleam, M.gleam, body);
         if(i%2) body.scale.x=-1; }
       else if(T.k==="boat"){ mk(bthToyGeo(BATH_TOYS["tug_2.20"].hull), (nB++)%2 ? M.boat2 : M.boat, body); if(Math.abs(hw-2.2)>0.01) body.scale.setScalar(hw/2.2); }
       else if(T.k==="paddle"){ const PB=BATH_TOYS["paddle_2.40"], BR=BATH_TOYS.bear;
@@ -35675,12 +35719,12 @@ const WEAVE_PARAMS = {"W": 26, "H": 150, "GR": 144, "top": 17, "trunks": [[[147,
             sphere(Bq, x*TL, u*TL, -d*TL, rr*TL, rr*TL*0.92, rr*TL, true); } }), M.foam, body); }
       TH.bath.toys.push(rec); });
     /* little ducks floating far back, out of the way */
-    { const g=bthDuckS(2.1); if(b2g("duck_2.10")){ g.body=b2g("duck_2.10"); g.bill=b2g("bill_2.10"); }
+    { const g=bthDuckS(2.1); if(b2g("duck_2.10")){ g.body=b2g("duck_2.10"); g.bill=b2g("bill_2.10"); g.eye=b2g("eyes_2.10")||g.eye; }
       [[45,15],[79,12],[138,16.5],[115,18]].forEach(([x,d],i)=>{ const root=new T3.Group(); root.userData.noGround=true; scene.add(root);
-        mk(g.body, M.duck, root); mk(g.bill, M.bill, root); mk(g.eye, M.eye1||M.eye, root); mk(g.gleam, M.gleam, root); const z=0.62*1.15/2.1; root.scale.set(i%2?-z:z, z, z);
+        mk(g.body, M.duck, root); mk(g.bill, M.bill, root); mk(g.eye, M.eye1||M.eye, root); if(!B2) mk(g.gleam, M.gleam, root); const z=0.62*1.15/2.1; root.scale.set(i%2?-z:z, z, z);
         TH.bath.decor.push({root, x, d, ph:i*1.9, sp:0.15+0.05*i}); }); }
-    { const g=bthDuckS(2.1); if(b2g("duck_2.10")){ g.body=b2g("duck_2.10"); g.bill=b2g("bill_2.10"); } const root=new T3.Group(); root.userData.noGround=true; scene.add(root);
-      mk(g.body, M.duck, root); mk(g.bill, M.bill, root); mk(g.eye, M.eye1||M.eye, root); mk(g.gleam, M.gleam, root);
+    { const g=bthDuckS(2.1); if(b2g("duck_2.10")){ g.body=b2g("duck_2.10"); g.bill=b2g("bill_2.10"); g.eye=b2g("eyes_2.10")||g.eye; } const root=new T3.Group(); root.userData.noGround=true; scene.add(root);
+      mk(g.body, M.duck, root); mk(g.bill, M.bill, root); mk(g.eye, M.eye1||M.eye, root); if(!B2) mk(g.gleam, M.gleam, root);
       const s=0.26*1.15/2.1; root.scale.set(-s,s,s); root.position.set(TH.shelfDuck.x*TL, (TH.shelfDuck.u+2.3*s)*TL, -TH.shelfDuck.d*TL); root.rotation.y=0.5; }
     /* suds floating along the back, clusters of little bubbles */
     { const r=rng(77);
@@ -35784,6 +35828,7 @@ const WEAVE_PARAMS = {"W": 26, "H": 150, "GR": 144, "top": 17, "trunks": [[[147,
       for(let k=0;k<5;k++){ const v=B2TOY.value[k], c=B2TOYC.value[k]; if(!near[k]){ v.w=0; continue; } const q=near[k][1], i=near[k][2], hw=q.hw/TL, hd=q.k==="sponge" ? 1.16 : q.k==="soap" ? 0.84 : q.k==="foam" ? 0.95 : hw*HD[q.k]; v.set(q.x/TL, hw*(q.k==="sponge" || q.k==="soap" ? 1.01 : q.k==="duck" ? 1.14 : 1.16), q.k==="duck" ? 0.42 : 0, hd);
         if(!T.toyC) T.toyC={}; let a=HC[q.k]; if(!a){ const m=T.toys[i]; let u=null; m.body.traverse(o=>{ if(!u && o.material && o.material.uniforms && o.material.uniforms.uCol) u=o.material.uniforms.uCol.value; }); a=u ? [u.x,u.y,u.z] : [1,1,1]; } c.set(a[0],a[1],a[2]); }
       T.toys.forEach((m,i)=>{ if(m.k!=="foam") m.root.visible=Math.abs(G.toys[i].x-px)<26*TL; }); if(T.letters) T.letters.forEach(l=>{ const v=Math.abs(l.base.elements[12]-px)<30*TL; l.m.visible=v; l.sh.visible=v; }); T.suds.forEach(q=>{ q.g.visible=Math.abs(q.x*TL-px)<30*TL; }); }
+    if(T.b2 && window.__bathScene){ try{ bathPotTick(window.__bathScene, Math.min(0.05,dt)); }catch(e){ window.__potErr=String(e&&e.stack||e); } }
     /* THE BUBBLES */
     if(G){ const live=G.bubbles;
       T.bub.forEach((m,i)=>{ const b=live[i]; if(!b){ m.visible=false; return; } m.visible=true;
@@ -52185,7 +52230,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
           SPL.pour.quaternion.copy(camera.quaternion); SPL.pour.scale.set(Wd, H, 1);
           SPL.pour.position.copy(fGroup.position).add(up.multiplyScalar(H*0.42)); } }
       /* standing in a bath boat he belongs inside it: its near rim is drawn in front of him */
-      const inBoat = (typeof BATH!=="undefined" && BATH.on && BATH.ride && (BATH.ride.k==="boat" || BATH.ride.k==="paddle"))
+      const inBoat = (typeof BPOT!=="undefined" && typeof BATHY==="function" && BATHY() && BATH.on && player.plane===0 && (BPOT.dip>0.02 || BPOT.on)) || (typeof BATH!=="undefined" && BATH.on && BATH.ride && (BATH.ride.k==="boat" || BATH.ride.k==="paddle"))
         /* (v170) riding a stork he sits ON it: when it turns, its neck and head
            swing in front of him and must cover him, as anything nearer would */
         || (typeof STORK!=="undefined" && STORK.on && !!STORK.ride);
