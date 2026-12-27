@@ -3,15 +3,16 @@
 import math
 GR=48; H=52; W=350            # first floor row, rows, columns
 # x runs across the plane from the left wall to the right one; the row faces us; y goes back toward the tail; z up
-B=[10,68,126]; P=14; BW=44; SEATS=[b+P*k for b in B for k in range(3)]   # three blocks of three seats, two aisles
+B=[2,60,118]; P=14; BW=44; SEATS=[b+P*k for b in B for k in range(3)]   # three blocks of three seats, two aisles; the outer blocks stand right against the window walls
 def sc(i): return SEATS[i]+7.7          # a seat's middle; its left divider (armrest) stands on columns SEATS[i], +1
-CUSH=12; ARM=15; TOP=28; WL=2; WR=171   # cushion, armrest and seat-top heights; the walls
+CUSH=12; ARM=15; TOP=28; WL=2; WR=162   # cushion, armrest and seat-top heights; the walls
 VINES={1:'scarf',3:'hoodie',5:'plaid',7:'cord',8:'cord'}   # hung over these seats' fronts: the way up to the tops
-BELTS=[B[0]-1,B[0]+BW,B[1]-1,B[1]+BW,B[2]-1,B[2]+BW]       # belts hanging off the outer sides: the way up from the floor
+BELTS=[B[0]+BW,B[1]-1,B[1]+BW,B[2]-1]       # belts hanging off the aisle sides: the way up from the floor
+BELT0=15                                # and one off the front of the very first seat, by the window, where he starts
 STEP={0:'duffel',2:'bottle',4:'pillow',5:'books',6:'laptop',8:'pack'}
 FEET=[1,2,4,5,6,8]                      # seats that feet come in under, from the row behind
-CASE=(58,64,14); CART=(113,125,25)      # a carry-on in the first aisle, the drinks cart in the second
-WINZ=(21.5,31); WINY=4.5; WINP=13; PORT=(169.5,28.5)
+CASE=(50,56,14); CART=(105,117,25)      # a carry-on in the first aisle, the drinks cart in the second
+WINZ=(21.5,31); WINY=4.5; WINP=13; PORT=(160.5,28.5)
 def xcs(z): return 3.45-2.0*(z-11)/17   # the back's lean, in the seat's own frame
 # ---- the wing: the lane runs along the chord near the root; trailing edge on the left
 WTE=206; WCH=110; WZ=12       # trailing edge x, chord, height of the trailing edge

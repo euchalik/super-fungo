@@ -11,7 +11,7 @@ def thin(p,r,name=None):
     return dict(name=n,mat=n,pos=f(P),nrm=f(Q),col=C.reshape(-1,4),idx=T.reshape(-1,3),uv=None,double=False)
 def sub(p,vm,name):      # the piece of a part whose corners are in vm
     t=vm[p['idx']].all(1); I=p['idx'][t]; u,inv=np.unique(I,return_inverse=True); return dict(p,name=name,mat=name,pos=p['pos'][u],nrm=p['nrm'][u],col=p['col'][u],idx=inv.reshape(-1,3))
-s0=S.SEATS; LOOSE=dict(duffel=(s0[0]+2,s0[0]+14,12,18),bottle=(s0[2]+2,s0[2]+13.5,11.9,15),pillow=(s0[4]+2,s0[4]+13.5,11.9,16),books=(s0[5]+2,s0[5]+13.5,11.95,15.2),laptop=(s0[6]+2,s0[6]+13.6,11.95,14),pack=(s0[8]+2,s0[8]+13.5,11.9,17),fpack=(s0[0]+1.6,s0[0]+13,-.1,5),fbottle=(s0[7]+2,s0[7]+13,-.1,4),cups=(S.CART[0],S.CART[1],S.CART[2]-.1,40),case=(S.CASE[0]-1,S.CASE[1]+1,-.2,26))
+A=[p for p in A if not p['name'].startswith('cab-belt') and not p['name'].startswith('shoe')]; s0=S.SEATS; LOOSE=dict(duffel=(s0[0]+2,s0[0]+14,12,18),bottle=(s0[2]+2,s0[2]+13.5,11.9,15),pillow=(s0[4]+2,s0[4]+13.5,11.9,16),books=(s0[5]+2,s0[5]+13.5,11.95,15.2),laptop=(s0[6]+2,s0[6]+13.6,11.95,14),pack=(s0[8]+2,s0[8]+13.5,11.9,17),fpack=(s0[3]+1.6,s0[3]+13,-.1,5),fbottle=(s0[7]+2,s0[7]+13,-.1,4),cups=(S.CART[0],S.CART[1],S.CART[2]-.1,40),case=(S.CASE[0]-1,S.CASE[1]+1,-.2,26))
 RT={'cab-cab_p':.30,'cab-cab_k':.30,'cab-cab_e':.6,'seat-seat_l':.42,'seat-seat_p':.55,'seat-seat_c':.4,'arm-arm_p':.6,'wing-wing_s':.42,'wing-wing_p':.55,'shoe-shoe_c':1}
 out=[]; piv={}
 for p in A:      # the blinds' edges sat in their slots and baked black: out they go
@@ -35,4 +35,4 @@ for p in A:
 for p in out: print(p['name'],len(p['pos']),len(p['idx']))
 C=cv2.imread(W+'clouds.png',cv2.IMREAD_UNCHANGED); h,w=C.shape[:2]; C[:86,w//2:,3]=0; C[86:106,w//2:,3]=(C[86:106,w//2:,3]*np.linspace(0,1,20)[:,None]).astype(np.uint8)
 r=cv2.resize(C,(1024,596),interpolation=cv2.INTER_AREA); cv2.imwrite(W+'clouds.webp',r,[cv2.IMWRITE_WEBP_QUALITY,84])
-J=json.load(open(W+'goff.json')); f=MOD+'pl_set.json'; glwq.write(f,out); j=json.load(open(f)); j['extras']=dict(place=J['place'],shoe=J['goff']['shoe'],piv=piv,clouds='data:image/webp;base64,'+base64.b64encode(open(W+'clouds.webp','rb').read()).decode()); json.dump(j,open(f,'w'),separators=(',',':')); d=open(f,'rb').read(); print('KB',len(d)//1024,'gz',len(gzip.compress(d,9))//1024)
+J=json.load(open(W+'goff.json')); f=MOD+'pl_set.json'; glwq.write(f,out); j=json.load(open(f)); j['extras']=dict(place=J['place'],piv=piv,clouds='data:image/webp;base64,'+base64.b64encode(open(W+'clouds.webp','rb').read()).decode()); json.dump(j,open(f,'w'),separators=(',',':')); d=open(f,'rb').read(); print('KB',len(d)//1024,'gz',len(gzip.compress(d,9))//1024)

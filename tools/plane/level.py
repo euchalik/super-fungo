@@ -19,6 +19,8 @@ for b in B:
     for k in range(4): rect(b+P*k,b+P*k+2,CUSH,ARM)
 for x in BELTS:
     for z in range(1,ARM): put(x,z,'|')
+for z in range(1,CUSH-1): put(BELT0,z,'|')
+put(BELT0,CUSH-1,'=')
 for i,x0 in enumerate(SEATS):
     rect(x0+1,x0+P,TOP-1,TOP,'=')
     if i in VINES:
@@ -27,16 +29,16 @@ for i,x0 in enumerate(SEATS):
     if i in STEP:
         t=dict(duffel=(4,11,3),bottle=(4,10,2),pillow=(5,11,3),books=(4,11,3),laptop=(4,12,1),pack=(4,11,3))[STEP[i]]; rect(x0+t[0],x0+t[1],CUSH,CUSH+t[2])
 rect(CASE[0],CASE[1],0,CASE[2]); rect(CART[0],CART[1],0,CART[2])
-rect(B[0]+4,B[0]+10,0,3)                 # a backpack on the floor under seat 0
+rect(B[1]+4,B[1]+10,0,3)                 # a backpack on the floor under seat 3
 rect(B[2]+18,B[2]+24,0,2)                # a bottle lying under seat 7
 put(4,1,'P')
 for i,x0 in enumerate(SEATS):
-    for k in (4,8,12): orb(x0+k,1 if i not in (0,7) else 4)
+    for k in (4,8,12): orb(x0+k,1 if i not in (3,7) else 4)
     for k in (4,7,10): orb(x0+k,CUSH+(1 if i not in STEP else 4))
     for k in (4,8,12): orb(x0+k,TOP+(1 if k!=12 else 2))
-for x in (59,61,63): orb(x,CASE[2]+1)
-for x in (116,119,122): orb(x,CART[2]+1)
-put(int(sc(2)),TOP+3,'1'); put(61,CASE[2]+3,'2'); put(int(sc(4)),5,'3'); put(120,CART[2]+3,'4')
+for x in (51,53,55): orb(x,CASE[2]+1)
+for x in (108,111,114): orb(x,CART[2]+1)
+put(int(sc(2)),TOP+3,'1'); put(53,CASE[2]+3,'2'); put(int(sc(4)),5,'3'); put(112,CART[2]+3,'4')
 # ---- the wing
 arr=WARR[0]
 for x in range(WTE,WTE+WCH):
@@ -59,7 +61,7 @@ for x in range(PYL[1]+2,GATE-2,3): orb(x,int(round(nac_top(x+.5)))+1)
 put(WTE+4,int(round(wing_top(WTE+4.5)))+2,'5')
 put(GATE,int(round(nac_top(GATE+.5)))+1,'F')
 rows=[''.join(r) for r in G]
-par=dict(GR=GR,P=P,B=B,BW=BW,seats=SEATS,sc=[sc(i) for i in range(9)],cush=CUSH,belts=BELTS,arm=ARM,top=TOP,wl=WL,wr=WR,vines={str(k):v for k,v in VINES.items()},feet=[sc(i) for i in FEET],case=CASE,cart=CART,port=list(PORT),arr=[arr,wing_top(arr+.5)],split=188,winy=WINY,winp=WINP,winz=WINZ,
+par=dict(GR=GR,P=P,B=B,BW=BW,seats=SEATS,sc=[sc(i) for i in range(9)],cush=CUSH,belts=BELTS,arm=ARM,top=TOP,wl=WL,wr=WR,vines={str(k):v for k,v in VINES.items()},belt0=BELT0,feet=[[sc(i)+(3.0 if j%2==0 else -1.2), 1 if j%2==0 else -1] for j,i in enumerate(FEET)],case=CASE,cart=CART,port=list(PORT),arr=[arr,wing_top(arr+.5)],split=188,winy=WINY,winp=WINP,winz=WINZ,
   wte=WTE,wch=WCH,spoil=SPOIL,nac=NAC,gate=GATE,
   wtop=[round(wing_top(x+.5),3) for x in range(WTE,WTE+WCH)])
 json.dump(dict(rows=rows,par=par),open('/home/claude/work/pl/level.json','w'))

@@ -13,7 +13,7 @@ function PLY(){ const L=LEVELS[levelIdx]; return !!(L && L.three && L.theme==="p
     if(!PLN.on){ if(was){ window.__plMixAdd=0; } PLN.yaw=PLN.pit=PLN.dz=PLN.roll=0; return; }
     const P=PLANE_PARAMS;
     Object.assign(PLN, { t:0, wing:false, wy:0, lane:0, roll:0, turb:0, tw:9, sl:0, slv:0, port:0, pt:0, white:0, gustT:2.5, push:0, bump:0, arrived:0 });
-    PLN.feet=P.feet.map((x,i)=>({ x, t:i*1.37, per:4.6+(i%3)*0.7, y:4, tw:0 }));
+    PLN.feet=P.feet.map(([x,sd],i)=>({ x, sd, i, t:i*1.37, per:4.6+(i%3)*0.7, y:4, tw:0 }));
     PLN.cl=[]; }; }
 /* the wing's top (in rows) under x (px): what he walks on is the skin itself */
 function plnTop(xp){ const P=PLANE_PARAMS, x=xp/TILE; const tab=P.surf, i=Math.floor(x-P.sx0-0.5), f=x-P.sx0-0.5-i;
@@ -48,13 +48,16 @@ function plnArrive(){ const P=PLANE_PARAMS, ox=player.x, oy=player.y; player.x=P
     /* long climbs up the seats: he goes up (and down) them quicker than a vine, stopped by anything over him */
     if(player.onVine && !entry && PLN.vy0!=null){ const d=player.y-PLN.vy0; if(Math.abs(d)>0.2 && Math.abs(d)<8){ const ny=player.y+Math.sign(d)*150*dt, c=Math.floor(cx/TILE), r=Math.floor((d<0 ? ny : ny+player.h)/TILE); if(grid[r] && grid[r][c]!=="#" && (d<0 || grid[r][c]==="|")) { player.y=ny; player.handY=player.y+player.h*0.5; } } }
     PLN.vy0=player.onVine ? player.y : null;
+    /* the strap off the very first seat, by the window: up over the front of the cushion */
+    if(player.onVine && !entry && PLN.up && PLN.b0 && z>P.cush-3.3){ player.onVine=false; player.vineLock=0.6; player.grounded=false; player.cuttable=false; player.vx=0; player.vy=-690; PLN.vy0=null; PLN.b0t=0; }
     /* at the end of a climb he swings himself up onto what is there */
     if(player.onVine && !entry && PLN.up){ const seat=z>P.top-2.5, belt=!seat && z>P.arm-2.2 && x<P.B[2]+P.BW+2 && P.belts.some(b=>Math.abs(x-b-0.5)<1.2);
       if(seat || belt){ player.onVine=false; player.vineLock=0.5; player.grounded=false; player.cuttable=false; player.vy=seat ? -610 : -560; if(belt){ const b=P.belts.find(b=>Math.abs(x-b-0.5)<1.2), sd=P.B.includes(b+1) ? 1 : -1; player.vx=sd*190; player.dir=sd; PLN.swing=0.32; PLN.sd=sd; } else player.vx=0; PLN.vy0=null; } }
     if(PLN.swing>0){ PLN.swing-=dt; player.vx=PLN.sd*190; }
     PLN.wing = x>P.split; PLN.white=Math.max(0, PLN.white-dt*1.1); PLN.bump=Math.max(0, PLN.bump-dt);
     /* where his path lies in depth: on the seats' cushions; back against the seat to climb; on along the top */
-    const want = PLN.wing ? 0 : z>P.top-1.2 ? 5 : player.onVine && z>P.cush+0.4 ? 2.1 : z>P.top-6 ? 2.6 : 0;
+    if(PLN.b0 && (z>P.cush+0.05 || player.grounded && z<1 || PLN.b0t>1.2)) PLN.b0=0; if(player.onVine && Math.abs(x-P.belt0-0.5)<1 && z<P.cush-0.5){ PLN.b0=1; PLN.b0t=0; } else PLN.b0t=(PLN.b0t||0)+dt;
+    const want = PLN.wing ? 0 : PLN.b0 ? -9 : z>P.top-1.2 ? 5 : player.onVine && z>P.cush+0.4 ? 2.1 : z>P.top-6 ? 2.6 : 0;
     PLN.lane += (want-PLN.lane)*Math.min(1, dt*(player.onVine?7:9)); if(Math.abs(want-PLN.lane)<0.01) PLN.lane=want;
     window.__plMixAdd = PLN.lane/LEVELS[levelIdx].backD;
     /* the camera: a touch above; by the last seat it swings round to the window; out on the wing it looks down along it */

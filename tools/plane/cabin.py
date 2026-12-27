@@ -57,7 +57,7 @@ for i,b in enumerate(S.B):
     o=box('fdiv',(b+22,80,24),(22,.8,24),.3,3); sm(o,'cab_p',(56,82,158),.5); dice(o,3)
     o=box('ftrim',(b+22,79.1,47.6),(22.2,.2,.6),.1,2); sm(o,'cab_p',(200,204,212),.3)
     for q in range(3): o=box('fscr',(b+8+14*q,79.0,33),(4.6,.2,3.1),.12,2); sm(o,'cab_p',(30,34,48),.2)
-for x in (61,119,3.5):
+for x in (53,111):
     for k in range(9): o=cyl('curt',(x-6+1.5*k,82,0),(x-6+1.5*k,82,50),1.0,10); sm(o,'cab_p',(96,124,190),.9); dice(o,3,'z')
 # ---------- the seats
 o=tocab(seat()+tray_up(),0); tag(o,'seat'); SEAT=o

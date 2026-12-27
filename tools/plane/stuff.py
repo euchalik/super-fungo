@@ -55,7 +55,7 @@ x=S.SEATS[6]+8; q=box('lap',(0,.2,.35),(4,2.7,.32),.14,3); sm(q,'stuff_p',(176,1
 x=S.SEATS[8]+7.5
 for (pr,ya,yb,r,c) in ((rrect(0,1.5,3.4,1.5,.8,5),-1.9,3.6,.8,(124,88,170)),(rrect(0,1.2,2.2,.8,.4,4),-2.5,-1.7,.35,(98,66,140))): q=pillow('dp',pr,ya,yb,r,5,4,.04); sm(q,'stuff_c',c,.85); O.append(at(q,x,0,12))
 # ---------- on the floor
-x=S.B[0]+7
+x=S.B[1]+7
 for (pr,ya,yb,r,c) in ((rrect(0,1.5,3,1.5,.9,5),-1.9,4.2,.9,(214,84,48)),(rrect(0,1.2,1.9,.85,.45,4),-2.5,-1.7,.35,(170,60,36))): q=pillow('bp',pr,ya,yb,r,5,4,.04); sm(q,'stuff_c',c,.85); O.append(at(q,x,0,0))
 # ---------- the carry-on standing in the first aisle
 x=(S.CASE[0]+S.CASE[1])/2; h=S.CASE[2]; w=(S.CASE[1]-S.CASE[0])/2+.1
@@ -82,15 +82,7 @@ for o in O:
 # ---------- belts off the outer sides, down to the floor (he climbs these)
 bl=[]
 for k,xb in enumerate(S.BELTS):
-    q=strap('web',[(-.9,15.12),(0,15.1),(.35,14.9),(.5,14.4),(.5,9),(.5,5),(.5,1.6)],-.55,.55,.12); sg=1 if k%2 else -1; xf(q,(xb+(.0 if sg>0 else 1.0),0,0),(0,0,0),(sg,1,1)); flat(q); sm(q,'stuff_c',WEB,.8); dice(q,.9,'z'); bl.append(q)
+    q=strap('web',[(-.9,15.12),(0,15.1),(.35,14.9),(.5,14.4),(.5,9),(.5,5),(.5,1.6)],-.55,.55,.12); sg=-1 if (xb+1) in S.B else 1; xf(q,(xb+(.0 if sg>0 else 1.0),0,0),(0,0,0),(sg,1,1)); flat(q); sm(q,'stuff_c',WEB,.8); dice(q,.9,'z'); bl.append(q)
     q=prism('tng',[(.36,.7),(.64,.7),(.64,2.1),(.36,2.1)],-.55,.55,.1,2); xf(q,(xb+(.0 if sg>0 else 1.0),0,0),(0,0,0),(sg,1,1)); flat(q); sm(q,'stuff_m',(210,212,216),.2,1); bl.append(q)
+bz=belt(); [bpy.data.objects.remove(q) for q in bz[2:]]; bz=bz[:2]; tocab(bz,S.BELT0+.5+3.9*1.14); sm(bz[0],'stuff_c',WEB,.8); sm(bz[1],'stuff_m',(210,212,216),.2,1); bl+=bz
 tag(bl,'stuff')
-# ---------- a big sneaker with its shin, toe toward us, from the row behind (the game slides it in and out)
-F=shoe('shoe_c',(206,44,48)); q=tube('shin',[V((1.35,0,3.0)),V((.9,0,6)),V((-1.6,0,13))],lambda t:1.12+.4*t,18); sm(q,'shoe_c',(70,98,152),.9); F.append(q)
-for o in F: o.data.transform(Matrix.Rotation(-math.pi/2,4,'Z')@Matrix.Translation((-7.5,0,0))@Matrix.Diagonal((1,1.12,1,1))); o.data.update()   # toe at y=0
-fx=S.sc(S.FEET[2]); 
-for o in F: o.location=(fx,2.5,0)
-tag(F,'shoe'); GOFF['shoe']=[fx,2.5,0]
-for i in S.FEET:
-    for dx in (-2.6,2.6):
-        pass
