@@ -1,0 +1,14 @@
+/* the select screen's pictures: each 64 character's real model in the game, idle, turned round in 16 steps */
+const { chromium } = require('/opt/node22/lib/node_modules/playwright'); const fs=require('fs');
+(async()=>{ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ for(const id of ['f64','h64']){ const p=await b.newPage({viewport:{width:390,height:844}}); p.setDefaultTimeout(150000); p.on('pageerror',e=>console.log('ERR',String(e).slice(0,300))); p.on('console',m=>{ if(m.type()==='error'&&/shader|THREE|program/i.test(m.text())) console.log(m.text().slice(0,500)); });
+ await p.addInitScript(id=>{ try{ localStorage.setItem('fungoRetroView','full'); localStorage.setItem('fungo64Char',id); }catch(e){} },id);
+ await p.goto('http://localhost:8798/index.html?v='+Date.now(),{waitUntil:'domcontentloaded'}); await p.waitForTimeout(3000);
+ await p.evaluate(()=>{ RSTORY.mode="free"; levelIdx=LEVELS.findIndex(L=>L.name==="Fungo 64"); startGame(); });
+ await p.waitForFunction(()=>R64S.on,null,{timeout:200000}); await p.waitForTimeout(1500); await p.screenshot({path:'sel_'+id+'.png'}); await p.evaluate(id=>r64Pick(id==='h64'?1:0),id);
+ await p.waitForFunction(()=>state==="play" && R64.on && window.__ZF && window.__ZF.state==="ready" && !r64Held(),null,{timeout:200000}); await p.waitForTimeout(16000); await p.screenshot({path:'play_'+id+'.png'});
+ const u=await p.evaluate(()=>{ const T3=window.__T3, R=window.__R3, G=window.__ZF.grp, U=R64_U, W=208, H=256, rt=new T3.WebGLRenderTarget(W,H,{samples:4}), cam=new T3.PerspectiveCamera(20,W/H,1,9000), S=new T3.Scene(), out=document.createElement('canvas'); out.width=W*16; out.height=H; const q=out.getContext('2d'), par=G.parent, y=G.position.y; const hold=R64.on; const save={rx:G.rotation.y,px:G.position.x,pz:G.position.z};
+   for(const pt of (window.__ZF.parts||[])){ const m=/^f64_eye([BHC])_/.exec(pt.name||""); if(m) pt.mesh.visible=m[1]==='B'; }
+   S.add(G); G.position.set(0,0,0); const info=[]; const HH=1.86*U; for(let k=0;k<16;k++){ G.rotation.set(0,-Math.PI/2+0.35+k/16*Math.PI*2,0,"YXZ"); G.updateMatrixWorld(true); cam.position.set(0,HH*0.50+U*1.0,HH/2/Math.tan(10*Math.PI/180)*1.0); cam.lookAt(0,HH*0.445,0); cam.updateMatrixWorld(true); window.ZFGR.uLD.value=[-0.45,0.78,0.75]; R.setClearColor(0x000000,0); R.setRenderTarget(rt); R.clear(); (R.__orig||R.render).call(R,S,cam); const px=new Uint8Array(W*H*4); R.readRenderTargetPixels(rt,0,0,W,H,px); const I=q.createImageData(W,H); for(let yy=0;yy<H;yy++) I.data.set(px.subarray((H-1-yy)*W*4,(H-yy)*W*4),yy*W*4); q.putImageData(I,k*W,0); }
+   R.setRenderTarget(null); par.add(G); return out.toDataURL(); });
+ fs.writeFileSync('strip_'+id+'.png',Buffer.from(u.split(',')[1],'base64')); console.log(id,await p.evaluate(()=>[window.__charId,window.__r64Err||'ok',window.__r8Err||''].join(' '))); await p.close(); } await b.close(); })();

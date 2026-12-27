@@ -8306,10 +8306,10 @@ function retroChar(){
   { const Lk=LEVELS[levelIdx]; if(Lk && Lk.kart) window.__fkRun=(window.__fkRun||0)+1; }
   { const L8=LEVELS[levelIdx]; R8.title=(L8 && L8.pix8) ? { sel:R8.diff||0, t0:performance.now() } : null; R8.fw=null; R8.tvx=R8.tvy=null; if(L8 && L8.pix8){ try{ r8Reset(); }catch(e){ window.__r8Err=String(e&&e.stack||e); } } }   /* (v908) the 8-bit game opens on its title screen */
   const L=LEVELS[levelIdx], want=!!(L && L.retro==="64");
-  if(want && window.__charId!=="f64" && window.__zfSwitch){ let prev=null; try{ prev=localStorage.getItem("fungoChar"); }catch(e){}
-    R8.prevChar=window.__charId; window.__zfSwitch("f64");
+  if(want && !window.__is64() && window.__zfSwitch){ let prev=null; try{ prev=localStorage.getItem("fungoChar"); }catch(e){}
+    R8.prevChar=window.__charId; window.__zfSwitch(r64Who());
     try{ if(prev===null) localStorage.removeItem("fungoChar"); else localStorage.setItem("fungoChar", prev); }catch(e){} }
-  else if(!want && window.__charId==="f64" && window.__zfSwitch){ window.__zfSwitch(R8.prevChar||"fungo"); }
+  else if(!want && window.__is64() && window.__zfSwitch){ window.__zfSwitch(R8.prevChar||"fungo"); }
 }
 /* (v1018) FUNGO WORLD, the second game on the 8-bit console (MAP TEST on its title screen), lives in fw_game.js (source s3/fw2.js): fwStart, fwTick, fwRender, fwRetry, state in R8.fw */
 /*R8W-BEGIN*/
@@ -16244,7 +16244,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1218 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1219 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -47697,7 +47697,8 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
   const zfB64=(s,T)=>{ const b=atob(s), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new T(u.buffer); };
   /* SF6: start downloading him the moment the page opens (it is about 7 MB), not when the first level starts */
   /* (v380, Eric) WHO YOU PLAY: picked on the level screen (Fungo or the Hooded Toy), kept between visits */
-  const ZF_CHARS={ fungo:{file:"fungo_zb.json", name:"Fungo"}, hood:{file:"jawa_zb.json", name:"Classic"}, jawa3:{file:"jawa3_zb.json", name:"Colorful"}, scout:{file:"hood_zb.json", name:"Hood"}, sword:{file:"fungo_zb.json", add:"fsword_add.json", name:"Sword"}, f64:{file:"fungo_zb.json", add:"fungo64_add.json", name:"Fungo 64", hidden:true} };   /* (v847, Eric: "take the hood and the horns from Sword ... fits on top of the Fungo face ... the face is dark") Sword is now Fungo in Sword's hood and horns (refit in Blender, fsword_add.json laid over fungo_zb.json); the old Sword stays in sword_zb.json */
+  const ZF_CHARS={ fungo:{file:"fungo_zb.json", name:"Fungo"}, hood:{file:"jawa_zb.json", name:"Classic"}, jawa3:{file:"jawa3_zb.json", name:"Colorful"}, scout:{file:"hood_zb.json", name:"Hood"}, sword:{file:"fungo_zb.json", add:"fsword_add.json", name:"Sword"}, f64:{file:"fungo_zb.json", add:"fungo64_add.json", name:"Fungo 64", hidden:true}, h64:{file:"hood_zb.json", add:"hood64_add.json", name:"Hood 64", hidden:true} };   /* (v1219) h64: Hood re-modeled at an N64 triangle count (tools/fungo64/hood64.py), on his own bones and clips */
+  window.__isHd=()=>window.__charId==="scout" || window.__charId==="h64"; window.__is64=()=>window.__charId==="f64" || window.__charId==="h64";   /* (v847, Eric: "take the hood and the horns from Sword ... fits on top of the Fungo face ... the face is dark") Sword is now Fungo in Sword's hood and horns (refit in Blender, fsword_add.json laid over fungo_zb.json); the old Sword stays in sword_zb.json */
   window.__charId = (()=>{ let c="fungo"; try{ c=localStorage.getItem("fungoChar")||"fungo"; }catch(e){} return ZF_CHARS[c] ? c : "fungo"; })();
   window.__charName = (c)=>(ZF_CHARS[c||window.__charId]||ZF_CHARS.fungo).name;
   const zfInline=(c)=> c==="jawa3" ? (typeof JAWA3_DATA!=="undefined" ? JAWA3_DATA : null) : c==="hood" ? (typeof JAWA_DATA!=="undefined" ? JAWA_DATA : null) : c==="scout" ? (typeof HOOD_DATA!=="undefined" ? HOOD_DATA : null) : c==="sword" ? (typeof SWORD_DATA!=="undefined" ? SWORD_DATA : null) : (typeof ZF_DATA!=="undefined" ? ZF_DATA : null);
@@ -47728,7 +47729,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
       if(window.ZFGR){ const ey=meta.eyes; window.ZFGR.uEyL.value=ey?ey.L:[0,0,0,0]; window.ZFGR.uEyR.value=ey?ey.R:[0,0,0,0]; window.ZFGR.uEyF.value=(ey && ey.y!=null)?ey.y:-0.06; window.ZFGR.uEyW.value=(ey && ey.wipe)?1:0; window.ZFGR.uChestFX.value=meta.chestFX?1:0; window.ZFGR.uLegG.value=meta.legGrad?1:0; if(ey && ey.col) window.ZFGR.uEyC.value=ey.col; }
       if(window.ZFGR){ const he=meta.heyes; window.ZFGR.uHoodE.value=he?1:0;
         if(he){ window.ZFGR.uHEL.value=he.L.slice(0,4); window.ZFGR.uHER.value=he.R.slice(0,4); window.__hoodEyeA=[he.L[4],he.R[4]]; if(window.__hoodEyeCol) window.ZFGR.uEyC.value=window.__hoodEyeCol; else window.ZFGR.uEyC.value=he.col; } }
-      if(window.__tuneSwap) window.__tuneSwap(meta.hoodFungo ? "fsword" : me.ch, meta.tune||null); else if(meta.tune && window.ZF3D) Object.assign(window.ZF3D, meta.tune);
+      if(window.__tuneSwap) window.__tuneSwap(meta.hoodFungo ? "fsword" : me.ch==="h64" ? "scout" : me.ch, meta.tune||null); else if(meta.tune && window.ZF3D) Object.assign(window.ZF3D, meta.tune);
       const M=meta.bones.map(b=>b.m), Minv=M.map(m=>inv4(m));
       const L=meta.bones.map((b,i)=>b.p<0 ? M[i].slice() : mul4(Minv[b.p], M[i]));
       const RQ=M.map(m=>matQuat(m));                         // each bone's rest rotation, armature space
@@ -48896,7 +48897,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
   window.JUMP_KEYS=["Takeoff","Rise","Apex","Fall","Land"];
   window.GAIT_LIMB=["fwd","up","point","turn","roll","knee","aSwing","aOut","aElbow","aStretch","aGrow"];
   window.GAIT_FS=null;   /* every sampled field: the shared ones plus the right side's own (F_...) */
-  try{ Object.defineProperty(window,"__zfHornRig",{configurable:true, get(){ return window.__charId==="scout" || !!window.__zfHornRigM; }}); }catch(e){}
+  try{ Object.defineProperty(window,"__zfHornRig",{configurable:true, get(){ return window.__isHd() || !!window.__zfHornRigM; }}); }catch(e){}
   window.GAIT_F=["fwd","up","point","turn","roll","knee","hip","aSwing","aOut","aElbow","aStretch","aGrow","hNod","hTilt","hTurn","hrBack","hrSpread","hrTip","hrTwist"];
   window.GLAB = window.GLAB || (()=>{ const blank=()=>window.GAIT_KEYS.map(()=>{ const o={}; for(const f of window.GAIT_F) o[f]=0; return o; });
     const o={}; for(const c of ["fungo","hood","scout","sword","jawa3"]) o[c]={ kneeFwd: c==="scout"?1:0, lock: 0, at:{Walk:null,Run:null}, Walk:blank(), Run:blank() };
@@ -48925,10 +48926,10 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     o.sword=o.fungo;   /* (v847) the hooded Fungo walks like Fungo */
     o.__blank=blank; return o; })();
   /* (v799, Eric: "add speed of entire animation sequence on the legs. and movement distance speed") per character, per clip */
-  window.gaitSpd=(cl)=>{ const g=window.GLAB && GLAB[window.__charId||"fungo"], v=g && g.spd && g.spd[cl]; return v>0 ? v : 1; };
-  window.gaitMv=(cl)=>{ const g=window.GLAB && GLAB[window.__charId||"fungo"], v=g && g.mv && g.mv[cl]; return v>0 ? v : 1; };
+  window.gaitSpd=(cl)=>{ const g=window.GLAB && GLAB[window.__charId==="h64" ? "scout" : window.__charId||"fungo"], v=g && g.spd && g.spd[cl]; return v>0 ? v : 1; };
+  window.gaitMv=(cl)=>{ const g=window.GLAB && GLAB[window.__charId==="h64" ? "scout" : window.__charId||"fungo"], v=g && g.mv && g.mv[cl]; return v>0 ? v : 1; };
   window.gaitSave=()=>{ try{ const o={}; for(const c in GLAB) if(c!=="__blank") o[c]=GLAB[c]; localStorage.setItem("sfGait", JSON.stringify(o)); }catch(e){} };
-  window.gaitCh=()=>{ const c=window.__charId||"fungo"; if(!GLAB[c]) GLAB[c]={kneeFwd:0,at:{Walk:null,Run:null},Walk:GLAB.__blank(),Run:GLAB.__blank()};
+  window.gaitCh=()=>{ const c=window.__charId==="h64" ? "scout" : window.__charId||"fungo"; if(!GLAB[c]) GLAB[c]={kneeFwd:0,at:{Walk:null,Run:null},Walk:GLAB.__blank(),Run:GLAB.__blank()};
     const g=GLAB[c]; if(!g.Jump || Array.isArray(g.Jump)) g.Jump={}; for(const ph of window.JUMP_KEYS) if(!g.Jump[ph]) g.Jump[ph]={};
     for(const cl of ["Walk","Run"]) for(const k of g[cl]) for(const f of window.GAIT_LIMB){ if(k[f]===undefined) k[f]=0; if(k["F_"+f]===undefined) k["F_"+f]=k[f]||0; }   /* (Eric: left and right) each side its own; the right starts as a copy */
     return g; };
@@ -48993,7 +48994,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     const C=Z.meta.clips.Walk; let s=0; for(const fr of C.f){ s+=mul4(M[B["hips"]], trs(fr[B["hips"]]))[11]; } Z3.meanZ=s/C.f.length;
     let lo=1e9, hi=-1e9; for(const fr of C.f){ const y=mul4(M[B["foot.L"]], trs(fr[B["foot.L"]]))[7]; lo=Math.min(lo,y); hi=Math.max(hi,y); } Z3.slide=Math.max(0.02,hi-lo);
     Z3.hd=B["head"]; Z3.frondIdx=names.map((n,i)=>n.startsWith("frond")?i:-1).filter(i=>i>=0);
-    Z3.mir = names.map(n=>{ if(window.__charId==="scout" && n.startsWith("frond")) return B[n];
+    Z3.mir = names.map(n=>{ if(window.__isHd() && n.startsWith("frond")) return B[n];
       const t=n.split(".").map(x=>x==="L"?"R":x==="R"?"L":x).join("."); return B[t]!=null ? B[t] : B[n]; });
     /* (v384, Eric: "less arm movement... less arm curving") the arm's middle line in each locomotion clip (the average
        direction of the upper arm, in the chest's own frame): Arm swing x scales the swing about it */
@@ -49024,7 +49025,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     const ww=Z.w||{}, af=Z.airF||0, air=ww.air||0;
     const PW={ Takeoff:air*Math.max(0,1-Math.abs(af))+(ww.dive||0)*(1-(Z.diveK==null?1:Z.diveK)), Rise:air*Math.max(0,1-Math.abs(af-1)), Apex:air*Math.max(0,1-Math.abs(af-2)),
       Fall:air*Math.max(0,Math.min(1,af-2))*(1-(Z.jfvK||0)), Dive:(ww.dive||0)*(Z.diveK==null?1:Z.diveK), FallA:((ww.fallv||0)+(Z.jfv||0))*((Z.fallIdx||0)===0?1:0), FallB:((ww.fallv||0)+(Z.jfv||0))*(Z.fallIdx===1?1:0), FallC:((ww.fallv||0)+(Z.jfv||0))*(Z.fallIdx===2?1:0), FallD:((ww.fallv||0)+(Z.jfv||0))*(Z.fallIdx===3?1:0), Land:ww.land||0, Crouch:ww.crouch||0, Walk:wkP*(1-(ww.run||0)), Run:wkP*(ww.run||0)*(1-(ww.sprint||0)), Sprint:wkP*(ww.run||0)*(ww.sprint||0) };
-    if(window.__charId==="scout"){ PW.Fall+=PW.FallA+PW.FallB+PW.FallC+PW.FallD; PW.FallA=PW.FallB=PW.FallC=PW.FallD=0; }   /* (Eric) Hood has one fall pose: every fall uses Fall, the one you edit */
+    if(window.__isHd()){ PW.Fall+=PW.FallA+PW.FallB+PW.FallC+PW.FallD; PW.FallA=PW.FallB=PW.FallC=PW.FallD=0; }   /* (Eric) Hood has one fall pose: every fall uses Fall, the one you edit */
     { const CN=["Charge","ChargeLow","ChargeFacing","ChargeLeaper","Charge3pt"], hn=window.__zfHold, nm=(hn && CN.includes(hn)) ? hn : CN[Math.max(0,Math.min(4,Math.round(window.ZF3D.chargePose||0)))];
       const ck=PW.Crouch||0; if(nm!=="Charge"){ PW.Crouch=0; } PW[nm]=ck; }   /* (Eric) each charge pose takes its own Pose 3D values (the old one keeps Crouch's too) */
     PW.Wave=ww.wave||0;   /* (Eric) the wave can be adjusted in Pose 3D */
@@ -49182,7 +49183,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
       for(let n=0;n<4;n++){ const a=-k*Z3.fr[0]-c*Z3.fr[1]-Math.max(-40,Math.min(40,acc))*60*T.frond; Z3.fr[1]+=a*dt/4; Z3.fr[0]+=Z3.fr[1]*dt/4; }
       Z3.fr[0]=Math.max(-35,Math.min(35,Z3.fr[0])); }
     { const fr=Z.fcFr; if(fr && (Math.abs(fr[0])+Math.abs(fr[1])+Math.abs(fr[2]))>0.05) Z3.chains.forEach((ch,ci)=>{   /* face clip: the fronds trail the head and land after it */
-      ch.forEach((b,j)=>{ if(j>(window.__charId==="scout"?0:1)) return; const k=j?0.5:1, Gf=about(mHead(W[b]), mul4(mR([0,0,1], fr[2]*k), mul4(mR([0,1,0], fr[1]*k), mR([1,0,0], fr[0]*k)))); for(let q=j;q<ch.length;q++) W[ch[q]]=mul4(Gf,W[ch[q]]); }); }); }
+      ch.forEach((b,j)=>{ if(j>(window.__isHd()?0:1)) return; const k=j?0.5:1, Gf=about(mHead(W[b]), mul4(mR([0,0,1], fr[2]*k), mul4(mR([0,1,0], fr[1]*k), mR([1,0,0], fr[0]*k)))); for(let q=j;q<ch.length;q++) W[ch[q]]=mul4(Gf,W[ch[q]]); }); }); }
     Z3.chains.forEach((ch,ci)=>{ const amt=Z3.fr[0]*(0.7+0.15*(ci%3))*wk;
       const rig=window.__zfHornRig;   /* (Eric) Hood's horns are solid: the bounce swings each horn whole from its root, the curl never folds */
       ch.forEach((b,j)=>{ if(rig && j>0) return; const Gf=about(mHead(W[b]), mR([1,0,0], rig? amt*0.5 : amt*(0.35+0.25*j))); for(let q=j;q<ch.length;q++) W[ch[q]]=mul4(Gf,W[ch[q]]); }); });
@@ -49199,7 +49200,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
         const sn=Math.hypot(qx,qy,qz); if(sn<1e-6) continue; const th=2*Math.atan2(sn,qw), th2=MAX*Math.tanh(th/MAX);
         const p=mHead(M[i]), q=mApply(A,p), A2=mul4(mT(q), mul4(mR([qx,qy,qz], th2*180/Math.PI), mT([-p[0],-p[1],-p[2]])));
         W[i]=mul4(Hd, mul4(A2, M[i])); } }
-    if(window.__charId==="scout" && Z.M && Z3.hd!=null){   /* (Eric) a hat on Hood: his horns tuck down under it, so the hat sits clean on his head */
+    if(window.__isHd() && Z.M && Z3.hd!=null){   /* (Eric) a hat on Hood: his horns tuck down under it, so the hat sits clean on his head */
       const on=!!((window.__acc && window.__acc.santa_hat) || (Z.hat && Z.hat.on)); Z3.hornTuck=(Z3.hornTuck||0)+((on?1:0)-(Z3.hornTuck||0))*Math.min(1,(dt||0.016)*8);
       const k=Z3.hornTuck; if(k>0.001){ const M=Z.M, Hd=mul4(W[Z3.hd], inv4(M[Z3.hd])), sc=1-0.8*k;
         for(const ch of Z3.chains){ const r=mApply(Hd, mHead(M[ch[0]])), S=[sc,0,0,r[0]*(1-sc), 0,sc,0,r[1]*(1-sc), 0,0,sc,r[2]*(1-sc), 0,0,0,1]; for(const i of ch) W[i]=mul4(S, W[i]); } } }
@@ -50040,12 +50041,12 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
       /* EVERY JUMP comes down in one of the four falling poses (A-D), taking turns, so no two jumps in a row look alike */
       /* comes in at the top of the arc (Tune: Starts at fall speed / Blend into it) and holds all the way down, like the charged leap */
       Z.jfvE=zfEase(Z.jfvE||0, (vy>window.ZF3D.fallAt && (Z.airT||0)>0.05) ? 1 : 0, window.ZF3D.fallIn, dt);
-      { const k=(Z.holdF!=null ? 0 : Z.jfvE)*window.ZF3D.jumpFallVar;   /* Hold on Fall shows the Fall pose itself (its own Tune); FallA-D have their own Holds */ Z.jfv=w.air*k; Z.jfvK=k; const fc=window.__charId==="scout" ? "Fall" : "Fall"+"ABCD"[Z.fallIdx||0];
+      { const k=(Z.holdF!=null ? 0 : Z.jfvE)*window.ZF3D.jumpFallVar;   /* Hold on Fall shows the Fall pose itself (its own Tune); FallA-D have their own Holds */ Z.jfv=w.air*k; Z.jfvK=k; const fc=window.__isHd() ? "Fall" : "Fall"+"ABCD"[Z.fallIdx||0];
         if(Z.jfv>0.001 && Z.meta.clips[fc]) zfMix(pose, zfClip(fc,0), Z.jfv); }
     }
     /* the release goes up like a jump first (stretched, arms thrown up, toes pointed), then lays out into the dive */
     Z.diveK = window.__zfHold==="Dive" ? 1 : zfSm(window.ZF3D.diveJump, window.ZF3D.diveJump+0.3, Z.airT||0);
-    if((w.fallv||0)>0.001){ const fc=window.__charId==="scout" ? "Fall" : "Fall"+"ABCD"[Z.fallIdx||0]; if(Z.meta.clips[fc]) zfMix(pose, zfClip(fc,0), w.fallv); }
+    if((w.fallv||0)>0.001){ const fc=window.__isHd() ? "Fall" : "Fall"+"ABCD"[Z.fallIdx||0]; if(Z.meta.clips[fc]) zfMix(pose, zfClip(fc,0), w.fallv); }
     if((w.dive||0)>0.001 && Z.meta.clips.Dive){ zfMix(pose, zfClip("Air", Math.min(1,(Z.airT||0)/0.14)), w.dive*(1-Z.diveK));   /* takeoff into the rise, arms up, like a jump */ zfMix(pose, zfClip("Dive",0), w.dive*Z.diveK); }
     if(w.land>0.001) zfMix(pose, zfClip("Land", Z.holdLand ? 1.5 : Math.min(13, Z.landT*24)), w.land);
     if(w.vine>0.001){
@@ -50152,7 +50153,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
         amt(["thigh.L","shin.L","foot.L","toe.L","foot_ik.L","thigh.R","shin.R","foot.R","toe.R","foot_ik.R"], T_.dLegs);
         amt(["spine"], T_.dBody); amt(["head"], T_.dHead);
         if(B["hips"]!=null && dp[B["hips"]]){ const h=dp[B["hips"]]; const k=T_.dBody==null?1:T_.dBody; amt(["hips"], k); const kb=T_.dBounce==null?1:T_.dBounce; for(let j=4;j<7;j++) h[j]*=kb; }
-        if(window.__charId==="scout" && Z.M) zfHoodKeepHead(Z, B, dp);   /* (Eric) "head spins different than body": Hood's head is part of one body, so in the dances it turns with him */
+        if(window.__isHd() && Z.M) zfHoodKeepHead(Z, B, dp);   /* (Eric) "head spins different than body": Hood's head is part of one body, so in the dances it turns with him */
         zfMix(pose, dp, w.dance);
         if(T_.dNod) zfRot(pose, B["head"], ZF_X, -T_.dNod*w.dance);
         if(T_.dLean) zfRot(pose, B["spine"], ZF_X, -T_.dLean*w.dance); }
@@ -50251,8 +50252,8 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     for(let i=0;i<Z.nb;i++){ const s=mul4(W[i], Z.Minv[i]); for(let j=0;j<16;j++) SK[i*16+j]=s[j]; }
     const artT=window.__lvlTest ? window.__lvlTest==="Art Table" : (typeof LEVELS!=="undefined" && LEVELS[levelIdx] && LEVELS[levelIdx].name==="Art Table"), shoeSel=Math.round(window.ZF3D.shoes||0);
     /* (v834, Eric) shoe 0 is the rainbow-sole sneaker (sf_snkR_*); 1-5 are the emblem shoe's colorways */
-    const newShoe = window.__charId!=="scout" && (artT || shoeSel===0);   /* (v838) the Art Table puts him in its white-and-gray pair */
-    const shoeK = (window.__charId==="scout" && (window.__hoodSnk||0)>0) ? window.__hoodSnk-1 : artT ? 5 : Math.max(0, shoeSel-1);   /* (v614) Hood in Fungo's sneakers: his own pick */   /* Tune > Walk 3D > Shoes: 0 the boots, 1-5 sneakers A-E (E = Eric's emblem court shoe) */
+    const newShoe = !window.__isHd() && (artT || shoeSel===0);   /* (v838) the Art Table puts him in its white-and-gray pair */
+    const shoeK = (window.__isHd() && (window.__hoodSnk||0)>0) ? window.__hoodSnk-1 : artT ? 5 : Math.max(0, shoeSel-1);   /* (v614) Hood in Fungo's sneakers: his own pick */   /* Tune > Walk 3D > Shoes: 0 the boots, 1-5 sneakers A-E (E = Eric's emblem court shoe) */
     for(const pt of Z.parts){
       if(pt.hat){ const HT=zfHat(Z, SK, t, dt, fwdA, upA); pt.mesh.visible=HT.on; if(pt.hull) pt.hull.visible=HT.on; if(!HT.on) continue;
         const m=HT.m, w=HT.w, P=pt.P, N=pt.N, PW=pt.hat, op=pt.pos.array, on=pt.nor.array;
@@ -50307,7 +50308,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
       roll=-(planetUp+Math.PI/2);
     }
     const sR=Z.soc?Z.soc.ready:0, fdir=(sR>0.3 && Z.soc.foeDir) ? Z.soc.foeDir : (player.dir>=0?1:-1);   /* braced for a bug: side on, facing it */
-    const prof = fdir>=0 ? -0.62 : Math.PI+0.62-(window.__charId==="scout" ? (window.ZF3D.hoodL||0)*Math.PI/180 : 0), fz=(1-sR)*((window.__zfHold && window.__zfHold!=="Idle" && window.__zfHold!=="Wave") ? 0 : Math.max(0,Math.min(1,player.front||0))*(1-w.walk)*(1-(w.teeter||0)));   /* a held pose shows from the side, the way it plays; on the edge he faces the drop */
+    const prof = fdir>=0 ? -0.62 : Math.PI+0.62-(window.__isHd() ? (window.ZF3D.hoodL||0)*Math.PI/180 : 0), fz=(1-sR)*((window.__zfHold && window.__zfHold!=="Idle" && window.__zfHold!=="Wave") ? 0 : Math.max(0,Math.min(1,player.front||0))*(1-w.walk)*(1-(w.teeter||0)));   /* a held pose shows from the side, the way it plays; on the edge he faces the drop */
     let dpf=-Math.PI/2-prof; while(dpf>Math.PI) dpf-=2*Math.PI; while(dpf<-Math.PI) dpf+=2*Math.PI;
     const TS=window.ZF3D, stepOn=TS.turnStep>0;
     let want = prof + dpf*(stepOn ? (fz>0.5?1:0) : fz);
@@ -53170,7 +53171,7 @@ const MENU_LAST=["Carousel"];   /* (v1080, Eric: "Move carousel level to a later
 function menuOrder(){ const f=MENU_FIRST.map(n=>LEVELS.findIndex(L=>L.name===n)).filter(i=>i>=0), z=MENU_LAST.map(n=>LEVELS.findIndex(L=>L.name===n)).filter(i=>i>=0);
   return [...f, ...LEVELS.map((L,i)=>i).filter(i=>!f.includes(i) && !z.includes(i)), ...z]; }
 function buildLevelRow(){
-  try{ if(window.__charId==="f64" && window.__zfSwitch) window.__zfSwitch((typeof R8!=="undefined" && R8.prevChar)||"fungo"); }catch(e){}   /* (v895) the low-poly Fungo belongs to Fungo 64 only */
+  try{ if(window.__is64() && window.__zfSwitch) window.__zfSwitch((typeof R8!=="undefined" && R8.prevChar)||"fungo"); }catch(e){}   /* (v895) the low-poly Fungo belongs to Fungo 64 only */
   /* on first opening, the first card is the one picked */
   /* (v166) until the Practice Path has been finished, it is the one picked */
   if(!buildLevelRow.did){ buildLevelRow.did=1; let done=false; try{ done=localStorage.getItem("fungoPracticeDone")==="1"; }catch(e){}
@@ -53338,7 +53339,7 @@ document.getElementById("backBtn").addEventListener("click", toMenu);
   const HSH=[["Black",null],["Black stripe",[0.03,0.03,0.035],[0.03,0.03,0.035],1],["Navy",[0.07,0.11,0.3],[0.04,0.05,0.12],0],["Forest",[0.09,0.26,0.14],[0.04,0.09,0.05],0],
     ["Mustard",[0.8,0.57,0.12],[0.22,0.14,0.07],0],["Cream",[0.9,0.87,0.79],[0.52,0.33,0.17],0],["Gray",[0.42,0.43,0.45],[0.9,0.89,0.86],0],
     ["Match level","match"]];   /* (v731, Eric: "Hood needs adjusted shoes to match" each level) the default: shoes in the level's own colors */
-  const HNAMES=HSH.map(h=>h[0]), isH=()=>window.__charId==="scout"; window.__hoodSnk=0;
+  const HNAMES=HSH.map(h=>h[0]), isH=()=>window.__isHd(); window.__hoodSnk=0;
   try{ const k=parseInt(localStorage.getItem("fungoShoes4")); if(k>=0 && k<NAMES.length) window.ZF3D.shoes=k; }catch(e){}
   try{ const k=parseInt(localStorage.getItem("hoodShoes5")); window.__hoodShoe = (k>=0 && k<HSH.length) ? k : 1; }catch(e){ window.__hoodShoe=1; }   /* (v1091, Eric: "Default shoes for hood are not correct like tutorial") the default is now the tutorial's black with the white stripe, in every level; a fresh key so it starts there */   /* (v730, Eric: "make forest the default hood shoe") a fresh key, so it starts on Forest */
   setInterval(()=>{ const G=window.ZFGR; if(!G || !G.uShoeOn) return; const prac=(typeof LEVELS!=="undefined" && LEVELS[levelIdx] && LEVELS[levelIdx].theme==="practice");   /* (v730, Eric: "for tutorial level make it black stripe") */
@@ -53451,7 +53452,7 @@ document.getElementById("backBtn").addEventListener("click", toMenu);
   let MAT=0; try{ const v=parseInt(localStorage.getItem("fungoMat1")); if(v>=0 && v<MATS_.length) MAT=v; }catch(e){}
   /* (v389, Eric) each character keeps its own colors: Classic's are saved apart, start as his own brown and don't follow
      the levels' palettes unless switched on */
-  const CHK=()=>window.__charId==="jawa3" ? "_jawa3" : window.__charId==="hood" ? "_hood" : window.__charId==="scout" ? "_scout" : "";   /* (v847) the hooded Fungo (the Sword slot) keeps Fungo's own colors; his hood has its own gradient */
+  const CHK=()=>window.__charId==="jawa3" ? "_jawa3" : window.__charId==="hood" ? "_hood" : window.__isHd() ? "_scout" : "";   /* (v847) the hooded Fungo (the Sword slot) keeps Fungo's own colors; his hood has its own gradient */
   /* (v815, Eric) Sword: cool colors head to hem, his mask dark; the 🎨 panel changes both (By level off keeps your own) */
   const SWORD_PAL={v:2,on:1,dir:0,soft:1,mask:"#0b0b14",ring:"#57d6f2",look:"Sword",parts:{horns:"#6a3fe0",hood:"#1c2a86",tunic:"#2f86e6",belt:"#8fd0e6",arms:"#2f86e6",pants:"#2f86e6",shoes:"#14163a"},stops:[[0.15,"#4a3fd0"],[0.42,"#2f7fe8"],[0.68,"#24c4da"],[0.9,"#3b2c9a"]]};
   /* (v830) Sword's parts, each a gradient: [top, bottom]. A part with no gradient of its own runs from a light tint of its color
@@ -53748,20 +53749,20 @@ function r64WorldPeak(){
 function r64PeakBuild(S, card, blob, geoOf, TX, T3){
   const T=R64.terr, U=R64_U;
   /* (v1217) the ground, a few thousand triangles for the whole world (it was 48,670), in squares so only those in view are drawn. Each triangle is
-     rock, or grass blended by its corners into dirt or sand: two pictures at the most, which is what that chip could mix. */
+     grass blended by its corners into dirt, sand or rock: two pictures at the most, which is what that chip could mix. */
   { const dec=(b)=>{ const q=atob(b), a=new Uint8Array(q.length); for(let k=0;k<q.length;k++) a[k]=q.charCodeAt(k); return new Uint16Array(a.buffer); }, V=dec(T.lv), I=dec(T.li), st={};
     const sandC=document.createElement("canvas"); sandC.width=sandC.height=32; const sandT=new T3.CanvasTexture(sandC); sandT.wrapS=sandT.wrapT=T3.RepeatWrapping;
     const paintSand=()=>{ const q=sandC.getContext("2d"); q.globalAlpha=1; q.fillStyle="#edd194"; q.fillRect(0,0,32,32); q.globalAlpha=0.38; try{ q.drawImage(R64_IM.dirt,0,0,32,32); }catch(e){} q.globalAlpha=1; r64Q(sandC,0); sandT.needsUpdate=true; }; paintSand(); if(!R64_IM.dirt.complete) R64_IM.dirt.addEventListener("load",paintSand); TX.sand=sandT;
     const at=(k)=>{ const x=T.x0+(k%T.nx)*T.d, z=T.z0+((k/T.nx)|0)*T.d; return [x,T.H[k],z,T.M8[k*3]/255,T.M8[k*3+1]/255,T.M8[k*3+2]/255,T.S8[k]/120]; };
     for(let q=0;q<I.length;q+=3){ const A=[at(V[I[q]]),at(V[I[q+1]]),at(V[I[q+2]])], mx=(A[0][0]+A[1][0]+A[2][0])/3, mz=(A[0][2]+A[1][2]+A[2][2])/3, sm=(c)=>A[0][c]+A[1][c]+A[2][c];
       const e1=[0,1,2].map(c=>A[1][c]-A[0][c]), e2=[0,1,2].map(c=>A[2][c]-A[0][c]), nx=e1[1]*e2[2]-e1[2]*e2[1], ny=e1[2]*e2[0]-e1[0]*e2[2], nz=e1[0]*e2[1]-e1[1]*e2[0], nl=Math.hypot(nx,ny,nz)||1;
-      const rock=sm(5)>1.05 || Math.abs(ny)/nl<0.70, kind=rock ? "cliff" : sm(3)>=sm(4) ? "dirt" : "sand", key=kind+"|"+Math.floor(mx/28)+"|"+Math.floor(mz/28), Q=st[key]||(st[key]={kind,P:[],UV:[],W:[]});
+      const rock=sm(5)>0.02 && sm(5)*1.2>=Math.max(sm(3),sm(4)), kind=rock ? "cliff" : sm(3)>=sm(4) ? "dirt" : "sand", key=kind+"|"+Math.floor(mx/28)+"|"+Math.floor(mz/28), Q=st[key]||(st[key]={kind,P:[],UV:[],W:[]});
       const dM=Math.hypot(mx-T.M[0],mz-T.M[1]), a0=Math.atan2(mz-T.M[1],mx-T.M[0]);
       for(const v of A){ Q.P.push(v[0]*U,v[1]*U,v[2]*U); let uv;
         if(!rock) uv=[v[0]/2.5,v[2]/2.5];
         else if(dM<27 && dM>1.5){ let a=Math.atan2(v[2]-T.M[1],v[0]-T.M[0]); while(a-a0>Math.PI) a-=6.2832; while(a-a0<-Math.PI) a+=6.2832; uv=[a/6.2832*36,v[1]/3.2]; }   /* round the mountain, whole times */
         else uv=Math.abs(nx)>Math.abs(nz) ? [v[2]/3.2,v[1]/3.2] : [v[0]/3.2,v[1]/3.2];
-        Q.UV.push(uv[0],uv[1]); Q.W.push(Math.min(1,v[6]),kind==="dirt" ? v[3] : kind==="sand" ? v[4] : 1); } }
+        Q.UV.push(uv[0],uv[1]); Q.W.push(Math.min(1,v[6]),kind==="dirt" ? v[3] : kind==="sand" ? v[4] : Math.min(1,v[5]*1.35)); } }
     const mk=(t2)=>new T3.ShaderMaterial({ side:T3.DoubleSide, uniforms:{ tA:{value:TX.grass}, tB:{value:t2} },
       vertexShader:"attribute vec2 aW; varying vec2 vU, vW; varying float vF; void main(){ vU=uv; vW=aW; vec4 mvPosition=modelViewMatrix*vec4(position,1.0); "+R64_FOGV+" gl_Position=projectionMatrix*mvPosition; }",
       fragmentShader:"uniform sampler2D tA, tB; varying vec2 vU, vW; varying float vF;\n"+R64_FILT+"void main(){ gl_FragColor=vec4(mix(mix(r64Filt(tA,vU).rgb,r64Filt(tB,vU).rgb,vW.y)*vW.x,"+R64_FOG+",vF),1.0); }" }), mats={ cliff:mk(TX.cliff), dirt:mk(TX.dirt), sand:mk(sandT) };
@@ -54203,6 +54204,45 @@ const R64I={ on:false, t0:0, x:3.15, scn:null, img:null, ready:false };
 function f64Logo(cb){ const I=R64I; if(!I.img){ I.img=new Image(); I.cbs=[]; I.img.onload=()=>{ I.ready=true; for(const f of I.cbs){ try{ f(I.img); }catch(e){} } I.cbs=[]; }; I.img.src="models/f64_logo.jpg?v=979"; }
   if(cb){ if(I.ready) cb(I.img); else I.cbs.push(cb); } return I.img; }
 function r64Held(){ return (window.__r64HoldT||0)>performance.now(); }
+/* ------------------------------------------------------------------
+   (v1219, Eric: "Make n64 version of Hood as a playable character at the start screen") WHO TO PLAY, after the logo: Fungo or Hood side by
+   side on the grass under the level's sky, each a strip of pictures of the real model turning round (as that console's select screens were),
+   drawn at the console's own picture size. Tap one (or left/right and a button) and the game starts as him. */
+const R64S={ on:false, sel:0, t0:0, picked:0, IDS:["f64","h64"], NM:["FUNGO","HOOD"], FW:104, FH:128, N:16 };
+function r64Who(){ let c="f64"; try{ c=localStorage.getItem("fungo64Char")||"f64"; }catch(e){} return c==="h64" ? "h64" : "f64"; }
+function r64SelStart(){ const M=R64S, now=performance.now(); M.on=true; M.picked=0; M.t0=now; M.sel=M.IDS.indexOf(r64Who()); M.k=[M.sel===0?1:0, M.sel===1?1:0]; M.pad=1;
+  if(!M.img){ M.img=new Image(); M.img.src="models/f64_sel.png?v=1219"; M.sky=new Image(); M.sky.src="data:image/png;base64,"+R64_SKY.sky;
+    addEventListener("pointerdown",(e)=>{ if(!M.on || M.picked || performance.now()-M.t0<350) return; const g=e.target; if(!g || (g.closest && g.closest("button"))) return; r64Pick(e.clientX<innerWidth/2 ? 0 : 1); },true);
+    addEventListener("keydown",(e)=>{ if(!M.on || M.picked || performance.now()-M.t0<350) return; if(e.key==="ArrowLeft" || e.key==="a") r64SelMove(0); else if(e.key==="ArrowRight" || e.key==="d") r64SelMove(1); else if(e.key===" " || e.key==="Enter" || e.key==="x") r64Pick(M.sel); },true); }
+  /* the other one's file, fetched now so the switch is quick */
+  try{ const o=M.IDS[1-M.sel]; for(const f of (o==="h64" ? ["hood_zb.json","hood64_add.json"] : ["fungo_zb.json","fungo64_add.json"])) if(location.protocol!=="file:") fetch(f+"?v=847").catch(()=>{}); }catch(e){} }
+function r64SelMove(i){ if(R64S.sel===i) return; R64S.sel=i; R64S.mv=performance.now(); try{ sfx("spore"); }catch(e){} }
+function r64Pick(i){ const M=R64S; M.sel=i; M.picked=performance.now(); try{ sfx("letter"); }catch(e){} const c=M.IDS[i]; try{ localStorage.setItem("fungo64Char", c); }catch(e){}
+  if(window.__charId!==c && window.__zfSwitch){ let prev=null; try{ prev=localStorage.getItem("fungoChar"); }catch(e){} window.__zfSwitch(c); try{ if(prev===null) localStorage.removeItem("fungoChar"); else localStorage.setItem("fungoChar", prev); }catch(e){} } }
+/* returns how far the picture has gone to black: 1 = over, the game may start */
+function r64SelDraw(R, o){ const T3=window.__T3, M=R64S, L=R64.low, W=L.w, H=L.h, now=performance.now(), t=(now-M.t0)/1000;
+  window.__r64HoldT=now+1500;
+  { const G=window.__padR; if(G && !M.picked){ const l=G.left || (G.sx||0)<-0.5, r=G.right || (G.sx||0)>0.5, j=G.jump; if(!M.pad){ if(l) r64SelMove(0); else if(r) r64SelMove(1); if(j && t>0.35) r64Pick(M.sel); } M.pad=l||r||j; } }
+  if(!M.scn){ M.scn=new T3.Scene(); M.cam=new T3.PerspectiveCamera(90,1,0.1,10); M.cv=document.createElement("canvas"); M.q=new T3.Mesh(new T3.PlaneGeometry(2,2), new T3.MeshBasicMaterial({ transparent:false, depthTest:false, depthWrite:false, fog:false })); M.q.position.z=-1; M.q.frustumCulled=false; M.scn.add(M.q); }
+  if(M.cv.width!==W || M.cv.height!==H || !M.tx){ M.cv.width=W; M.cv.height=H; if(M.tx) M.tx.dispose(); M.tx=new T3.CanvasTexture(M.cv); M.tx.minFilter=M.tx.magFilter=T3.LinearFilter; M.tx.generateMipmaps=false; M.q.material.map=M.tx; M.q.material.needsUpdate=true; }
+  const g=M.cv.getContext("2d"), hz=Math.round(H*0.70); g.imageSmoothingEnabled=false; g.globalAlpha=1; g.fillStyle="#1919e6"; g.fillRect(0,0,W,H);
+  if(M.sky.naturalWidth){ const sw=Math.round(Math.max(W,hz)*0.95), sh=sw, off=(t*5)%(sw*2); g.imageSmoothingEnabled=true; for(let i=-1;i<4;i++){ const x=Math.round(i*sw-off); if(x>W || x<-sw) continue; g.save(); if(i&1){ g.translate(x+sw,hz-sh); g.scale(-1,1); g.drawImage(M.sky,0,0,sw,sh); } else g.drawImage(M.sky,x,hz-sh,sw,sh); g.restore(); } g.imageSmoothingEnabled=false; }
+  /* the grass: the level's own, running away to a low hill */
+  const gt=R64.TX && R64.TX.grass && R64.TX.grass.image; for(let y=hz-6;y<H;y++){ const d=(y-hz+16)/(H-hz+16), z=0.24/d, bow=Math.max(0,hz-y); for(let x=0;gt && x<1;x++){ const v=Math.floor(z*60+64)%gt.height, w=gt.width, sc=Math.max(1.6,d*5), x0=bow ? Math.round(W*0.5-W*0.62*Math.sqrt(Math.max(0,1-(bow/6)*(bow/6)))) : 0, x1=bow ? W-x0 : W; for(let k=Math.floor(-W/2/(w*sc))-1;k*w*sc<W/2;k++){ const a=W/2+k*w*sc; if(a>x1 || a+w*sc<x0) continue; const a0=Math.max(x0,a), a1=Math.min(x1,a+w*sc+1); g.drawImage(gt,(a0-a)/sc,(v+gt.height)%gt.height,Math.max(0.5,(a1-a0)/sc),1,a0,y,a1-a0,1); } } }
+  /* the two of them: the one picked out turns, a little nearer; the other waits, facing us, in shade */
+  const pk=M.picked ? (now-M.picked)/1000 : 0, FS=Math.min(1, (W*0.5)/M.FW);
+  for(const i of [1-M.sel, M.sel]){ const on=i===M.sel; M.k[i]+=((on?1:0)-M.k[i])*0.18; const k=M.k[i], sc=FS*(0.84+0.20*k), w=Math.round(M.FW*sc), h=Math.round(M.FH*sc);
+    let hop=0; if(on && pk>0){ const u=Math.min(1,pk/0.5); hop=Math.sin(u*3.1416)*H*0.07; } const x=Math.round(W*(i ? 0.735 : 0.265)), y=Math.round(hz+H*(0.045+0.055*k));
+    g.globalAlpha=0.42; g.fillStyle="#04200a"; g.beginPath(); g.ellipse(x,y-1,Math.max(4,w*0.27-hop*0.2),Math.max(2,h*0.045),0,0,6.29); g.fill(); g.globalAlpha=1;
+    if(!on) M["f"+i]=0; else if(M["w"+i]==null || !M.was || M.was!==i+1) M["w"+i]=now; const fr=on ? (pk ? Math.floor(pk*30)%M.N : Math.floor((now-M["w"+i])/1000*9)%M.N) : 0;
+    if(M.img.naturalWidth){ const b=M.bf||(M.bf=document.createElement("canvas")); b.width=M.FW; b.height=M.FH; const c=b.getContext("2d"); c.drawImage(M.img,fr*M.FW,i*M.FH,M.FW,M.FH,0,0,M.FW,M.FH); if(k<0.98){ c.globalCompositeOperation="source-atop"; c.fillStyle="rgba(10,14,60,"+(0.42*(1-k)).toFixed(2)+")"; c.fillRect(0,0,M.FW,M.FH); }
+      g.drawImage(b,0,0,M.FW,M.FH,Math.round(x-w/2),Math.round(y-h*0.965-hop),w,h); } }
+  M.was=M.sel+1;
+  g.textAlign="center"; g.textBaseline="middle"; g.lineJoin="round"; const px=Math.round(Math.min(22,W*0.088)); g.font="900 "+px+"px system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif";
+  for(const i of [0,1]){ const on=i===M.sel, x=Math.round(W*(i ? 0.735 : 0.265)), y=Math.round(hz+H*0.185); g.lineWidth=Math.max(4,px*0.32); g.strokeStyle="#0b1238"; g.strokeText(M.NM[i],x,y); g.fillStyle=on ? (pk && Math.floor(pk*14)%2 ? "#ffffff" : "#ffd92e") : "#aeb6d8"; g.fillText(M.NM[i],x,y); }
+  const inK=Math.max(0,1-t/0.35); let outK=pk>0.65 ? Math.min(1,(pk-0.65)/0.3) : 0; const dk=Math.max(inK,outK); if(dk>0){ g.globalAlpha=dk; g.fillStyle="#000"; g.fillRect(0,0,W,H); g.globalAlpha=1; }
+  M.tx.needsUpdate=true; M.cam.aspect=W/H; M.cam.updateProjectionMatrix(); M.q.scale.set(W/H,1,1); const ac=R.autoClear; R.autoClear=false; try{ R.clearDepth(); o(M.scn,M.cam); } finally{ R.autoClear=ac; }
+  if(outK>=1 && ((window.__ZF && window.__ZF.state==="ready") || pk>9)) M.on=false; }
 function r64IntroStart(){ const T3=window.__T3, I=R64I; if(!T3) return;
   if(!I.scn){ const scn=new T3.Scene(); I.cam=new T3.PerspectiveCamera(90, 1, 0.1, 10);   /* a 90 degree lens: at distance 1 the picture is 2 high, 2 x aspect wide (this page's three has no flat camera) */
     I.bg=new T3.Mesh(new T3.PlaneGeometry(2,2), new T3.MeshBasicMaterial({ color:0x000000, transparent:true, depthTest:false, depthWrite:false, fog:false })); I.bg.renderOrder=1; I.bg.position.z=-1.002; I.bg.frustumCulled=false; scn.add(I.bg);
@@ -54215,7 +54255,7 @@ function r64IntroStart(){ const T3=window.__T3, I=R64I; if(!T3) return;
     addEventListener("pointerdown",()=>{ const J=R64I; if(!J.on) return; const t=(performance.now()-J.t0)/1000; if(t>0.9 && t<J.x) J.x=t; }, true);
     addEventListener("keydown",(e)=>{ const J=R64I; if(!J.on || e.key==="Escape") return; const t=(performance.now()-J.t0)/1000; if(t>0.9 && t<J.x) J.x=t; }, true); I.scn=scn; }
   const lead=(window.__rtSnapEl && window.__rtSnapEl.parentNode) ? 650 : 0;   /* arriving through the room's TV: the room's last frame is still fading off, the logo waits for it */
-  I.on=true; I.t0=performance.now()+lead; I.born=performance.now(); I.x=3.15; window.__r64HoldT=performance.now()+6500+lead; try{ if(R64.ui) R64.ui.style.display="none"; }catch(e){} }
+  I.sel=0; R64S.on=false; I.on=true; I.t0=performance.now()+lead; I.born=performance.now(); I.x=3.15; window.__r64HoldT=performance.now()+6500+lead; try{ if(R64.ui) R64.ui.style.display="none"; }catch(e){} }
 function r64IntroDraw(R, o){ const I=R64I; if(!I.on || !I.scn) return;
   if(!I.U.map.value){ if(performance.now()-I.born>4000){ I.on=false; window.__r64HoldT=0; return; } I.t0=Math.max(I.t0, performance.now()); }   /* the clock starts when his picture is in (and if it never comes, the game goes on without it) */
   if(window.__rtvOn && typeof RTV!=="undefined" && RTV.onT<0.8 && performance.now()-I.born<3000){ I.t0=Math.max(I.t0, performance.now()); window.__r64HoldT=Math.max(window.__r64HoldT||0, performance.now()+6500); }   /* and when the TV itself has warmed up */
@@ -54227,6 +54267,8 @@ function r64IntroDraw(R, o){ const I=R64I; if(!I.on || !I.scn) return;
   I.cam.aspect=asp; I.cam.updateProjectionMatrix(); I.bg.scale.set(asp*1.02,1.02,1);
   I.lg.position.set(0, 0.08, -1); I.lg.scale.set(Math.max(1e-4,W*s*(1+wx)), Math.max(1e-4,Hh*s*(1-wx*0.55)), 1); I.lg.visible=s>0.001 && !!I.U.map.value;
   I.U.k.value=k; I.U.tm.value=Math.max(0,Math.min(1,(t-1.0)/0.25))*Math.max(0,1-ue*3);
+  /* the logo has gone: who to play, then the world */
+  if(t>=X+0.36 && I.sel<2){ if(!I.sel){ I.sel=1; r64SelStart(); } r64SelDraw(R,o); if(R64S.on) return; I.sel=2; I.t0=performance.now()-(X+0.36)*1000; I.lg.visible=false; return; }
   const gone=X+0.36, fade=Math.max(0,Math.min(1,(t-(gone+0.22))/0.5)); I.bg.material.opacity=1-fade*fade*(3-2*fade);
   if(t>=gone && r64Held()) window.__r64HoldT=0;   /* the logo has gone: the game runs as the dark lifts */
   const ac=R.autoClear; R.autoClear=false; try{ R.clearDepth(); o(I.scn, I.cam); }catch(e){ window.__r64Err=String(e&&e.stack||e); } R.autoClear=ac;
@@ -54259,7 +54301,7 @@ function r64Tick(dt){
       const rr=o(sc,cam); if(window.__rtAfter && typeof C3D!=="undefined" && cam===C3D.camera){ const f=window.__rtAfter; window.__rtAfter=null; try{ f(R.domElement); }catch(e){} }   /* (v976) the room's last frame, kept to fade into the game */
       return rr; }; }
   const Z=window.__ZF;
-  if(!R64.on && (R64I.on || window.__r64HoldT)){ R64I.on=false; window.__r64HoldT=0; }
+  if(!R64.on && (R64I.on || window.__r64HoldT)){ R64I.on=false; R64S.on=false; window.__r64HoldT=0; }
   if(!R64.on && R64.lit){ const G=window.ZFGR; if(G && G.uLD){ G.uLD.value=[-0.55,0.8,0.95]; G.uAmbK.value=1; } R64.lit=0; }
   if(!R64.on){ if(R64.lookMine){ window.__zfLookAt=R64.prevLook||null; R64.lookMine=false; } if(R64.heldMine){ window.__zfHeld=null; R64.heldMine=false; } if(Z && Z.grp && R64.scn && Z.grp.parent===R64.scn){ const es=(typeof C3D!=="undefined") ? C3D._scene : null; if(es) es.add(Z.grp); else R64.scn.remove(Z.grp); } return; }
   if(state!=="play") return; if(window.__rtPaused || r64Held()){ R64.dt=0.0001; if(R64.ui && r64Held()) R64.ui.style.display="none"; return; }   /* (v979) paused, or the logo is up: the 64 world stands still (it used to run on under the pause panel) */
@@ -55172,7 +55214,7 @@ let ROLL_PREVIEW = false; const RP={wait:0.1};
       let ov=document.querySelector("#posePick"); if(ov){ ov.remove(); show(); return; }   /* (querySelector: getElementById here hands back a stand-in for a missing id) */
       ov=document.createElement("div"); ov.id="posePick";
       ov.style.cssText="position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 60px);z-index:200;background:rgba(20,24,18,.96);border-radius:16px;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font:600 13px -apple-system,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);";
-      for(const ph of PHASES){ if(window.__charId==="scout" && /^Fall[A-D]$/.test(ph)) continue; const bt=document.createElement("button"); bt.textContent=ph; const ch=/^Charge/.test(ph);
+      for(const ph of PHASES){ if(window.__isHd() && /^Fall[A-D]$/.test(ph)) continue; const bt=document.createElement("button"); bt.textContent=ph; const ch=/^Charge/.test(ph);
         bt.style.cssText="padding:9px 4px;border-radius:10px;border:1px solid rgba(255,255,255,.18);color:"+(ph===PHASE?"#14180f":"#eef4e4")+";background:"+(ph===PHASE?"#eef4e4":(ch?"rgba(255,200,80,.22)":"rgba(255,255,255,.1)"))+";font:inherit;";
         bt.addEventListener("pointerdown",(e)=>{ e.preventDefault(); e.stopPropagation(); PHASE=ph; holdOn();
           { const ci={Charge:0, ChargeLow:1, ChargeFacing:2, ChargeLeaper:3, Charge3pt:4}[ph]; if(ci!=null){ set("ZF3D.chargePose", ci); save(); } }   /* (Eric) picking a charge pose makes it the one he uses in the game */
@@ -55181,7 +55223,7 @@ let ROLL_PREVIEW = false; const RP={wait:0.1};
       ov.addEventListener("pointerdown",(e)=>{ e.stopPropagation(); if(e.target===ov) ov.remove(); });
       document.body.appendChild(ov); return; }
     else if(a==="mode"){ stopAnim(); const NL=world ? WORLD_NAMES : MODE_NAMES; mode=NL[(NL.indexOf(mode)+1)%NL.length]; if(!world) animMode=mode; keepPos(); show(); }
-    else if(a==="gprev"||a==="gnext"){ const f=P.r, isP=isPart(); P.g=(P.g+(a==="gnext"?1:G-1))%G; if(window.__charId==="scout" && /^Falling poses/.test(MODES[mode][P.g].name)) P.g=(P.g+(a==="gnext"?1:G-1))%G;   /* (Eric) Hood has one fall pose: no A-D picker */
+    else if(a==="gprev"||a==="gnext"){ const f=P.r, isP=isPart(); P.g=(P.g+(a==="gnext"?1:G-1))%G; if(window.__isHd() && /^Falling poses/.test(MODES[mode][P.g].name)) P.g=(P.g+(a==="gnext"?1:G-1))%G;   /* (Eric) Hood has one fall pose: no A-D picker */
       /* stepping between parts keeps the same field, so x stays x */
       P.r = (isP && isPart()) ? Math.min(f, grp().rows.length-1) : 0; keepPos(); show(); }
     else if(a==="prev"){ P.r=(P.r+R-1)%R; keepPos(); show(); }
@@ -58502,8 +58544,8 @@ three/build/three.module.js:
     else if(a==="big"){ big=!big; }
     else if(a==="flat"){ flatFoot(el); return; }
     else if(a==="copy"){ return; }   /* copied on click (below): iOS only lets a click copy */
-    else if(a==="reset"){ for(const i of editKeys()) for(const f of rows()) if(f!=="kneeFwd" && f!=="lock" && f!=="at" && !SPK[f]){ const k=KS()[i]; for(const F of flds(f)) k[F]=0; } if(PART==="Options"){ G().kneeFwd = window.__charId==="scout"?1:0; G().lock = 0; G().at[CL]=null; } if(PART==="Speed" && !isJ()){ const D=window.GAIT_DEF[window.__charId]||{}; for(const k of ["spd","mv"]){ const o=G()[k]||(G()[k]={}); o[CL]=(D[k]&&D[k][CL])||1; } } gaitSave(); }
-    else if(a==="resetAll"){ if(isJ()){ const dj=(window.GAIT_DEF[window.__charId]||{}).Jump; G().Jump=dj?JSON.parse(JSON.stringify(dj)):{}; } else { G()[CL]=GLAB.__blank(); const df=(window.GAIT_DEF[window.__charId]||{})[CL]; if(df) df.forEach((kk,i)=>Object.assign(G()[CL][i], kk)); G().at[CL]=null; } gaitCh(); gaitSave(); el.classList.add("ok"); setTimeout(()=>el.classList.remove("ok"),600); }
+    else if(a==="reset"){ for(const i of editKeys()) for(const f of rows()) if(f!=="kneeFwd" && f!=="lock" && f!=="at" && !SPK[f]){ const k=KS()[i]; for(const F of flds(f)) k[F]=0; } if(PART==="Options"){ G().kneeFwd = window.__isHd()?1:0; G().lock = 0; G().at[CL]=null; } if(PART==="Speed" && !isJ()){ const D=window.GAIT_DEF[window.__isHd() ? "scout" : window.__charId]||{}; for(const k of ["spd","mv"]){ const o=G()[k]||(G()[k]={}); o[CL]=(D[k]&&D[k][CL])||1; } } gaitSave(); }
+    else if(a==="resetAll"){ if(isJ()){ const dj=(window.GAIT_DEF[window.__isHd() ? "scout" : window.__charId]||{}).Jump; G().Jump=dj?JSON.parse(JSON.stringify(dj)):{}; } else { G()[CL]=GLAB.__blank(); const df=(window.GAIT_DEF[window.__isHd() ? "scout" : window.__charId]||{})[CL]; if(df) df.forEach((kk,i)=>Object.assign(G()[CL][i], kk)); G().at[CL]=null; } gaitCh(); gaitSave(); el.classList.add("ok"); setTimeout(()=>el.classList.remove("ok"),600); }
     refresh(); };
   /* (v619, Eric: "the code copy doesn't work for gaits") COPY CODE works like Tune's: copied on the click itself (a hidden text
      box, then the clipboard), and only says Copied when it did; if the phone won't allow it the code is shown in a box,

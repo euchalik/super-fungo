@@ -18,3 +18,10 @@ Eric: "The n64 needs to match the style and art limitations of that system can y
 
 ## Not checked
 - A real phone, frame rate, the tree climbed by hand.
+
+## v1218-v1219 (Dec 26): his sky, and Hood as a second character
+- Sky (Eric's picture, "Use this for the sky box for n64"): `R64_SKY`, `R64_CLOUD`, `R64_SUN`; built by sky64.py. Six pictures round the horizon, every other one mirrored; imgflip strip cropped off; the sun is one sprite on the side the baked light comes from (behind him at the start); a cloud floor for looking down from the tree.
+- Hood 64 ("Make n64 version of Hood as a playable character at the start screen"): character id `h64`, file `hood64_add.json` laid over `hood_zb.json`, so his bones, clips, Tune, eyes and shoes are Hood's own. 1,274 triangles, one continuous body (Blender: voxel remesh + QuadriFlow, hood64.py), four 64x46 pictures at 16 colors.
+- `window.__isHd()` is true for Hood in both forms, `window.__is64()` for both 64 characters. Use these, not `__charId==="scout"`.
+- Pick screen: `R64S`, `r64SelStart/Draw`, `r64Pick`, after the logo. Pictures `models/f64_sel.png` (16 turns each, 104x128) captured from the game by cap.js. The last pick is remembered (`fungo64Char`).
+- Ground: rock now blends into grass by corner weight (the v1217 hard edge left sawteeth at the foot of the cliffs).
