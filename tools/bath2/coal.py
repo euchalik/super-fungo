@@ -1,5 +1,5 @@
 # (v1229) the coal and fire dudes: run by patch.py on the page text `s`
-s=s.replace("v1228 · models","v1229 · models")
+s=s.replace("v1228 · models","v1230 · models")
 R("""      if(e.emb && (stomp || player.rolling>0 || player.launched)){ if(stomp){""","""      /* (v1229, Eric: "When fire one touches fungo, fungo should bounce back. Only rolling puts out the flame.") a lit one: from any side, or landed on,
          it throws him back in a spray of sparks and burns on; no heart lost. Only a roll knocks it out */
       if(e.emb && e.lit && !(player.rolling>0)){ if(!(player.burnC>0)) emBurn(e, stomp); continue; }
@@ -10,12 +10,11 @@ R("function emHit(e, dir, stomp){","""function emBurn(e, stomp){ const p=player,
   bdS(e,"emLight",0,0.05); try{ sfx("bounce",0,0.1); }catch(_){} }
 function emHit(e, dir, stomp){""")
 R("function emHit(e, dir, stomp){ if(e.lit){","""function emHit(e, dir, stomp){
-  if(!e.lit && !((e.bdT||0)-(e.dsT===undefined ? -9 : e.dsT)<0.3)){ e.dsT=e.bdT||0; e.dust=(e.dust||0)+1; e.dustB=stomp ? 1 : 0.5; bdS(e,"emCrunch",0,0.08); }   /* (v1229, Eric: "When jumping on the coal guys, charcoal particles should poof up") */
+  if(!e.lit && !((e.bdT||0)-(e.dsT===undefined ? -9 : e.dsT)<0.3)){ e.dsT=e.bdT||0; e.dust=(e.dust||0)+1; e.dustB=stomp ? 1 : 0.5; }   /* (v1229, Eric: "When jumping on the coal guys, charcoal particles should poof up") */
   if(e.lit){""")
 R("function emTick(e, dt){ e.out=(e.out||0)+dt;","""function emPush(dt){ const p=player; if(p.burnC>0) p.burnC-=dt; if(p.burnT>0){ p.burnT-=dt; if(p.rolling>0 || p.onVine) p.burnT=0; else p.vx=p.burnV*(0.55+0.45*Math.max(0,p.burnT/0.26)); } }
 function emTick(e, dt){ e.out=(e.out||0)+dt;""")
 R("  /* --- enemies --- */\n  player.invuln-=dt;","  /* --- enemies --- */\n  player.invuln-=dt; emPush(dt);")
-R("  emLight(c,d,t){","  emCrunch(c,d,t){ sNoise(c,d,t,\"bandpass\",1500,0.9,0.13,0.002,0.07); sNoise(c,d,t+0.045,\"bandpass\",2600,1.1,0.09,0.002,0.06); sNoise(c,d,t+0.10,\"bandpass\",1900,1.0,0.06,0.002,0.08); sNoise(c,d,t+0.02,\"lowpass\",420,0.8,0.10,0.01,0.26); },\n  emLight(c,d,t){")
 R("  function emDress(a, o, g, t, fk){",r"""  /* (v1229) CHARCOAL: broken chunks (drawn once: a jagged lump, its broken faces catching the light) and black dust; and sparks off a lit one */
   function emChunk(k){ TEX.emCh=TEX.emCh||[]; if(TEX.emCh[k]) return TEX.emCh[k]; const c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d"), n=7+k, P=[]; let sd=k*7.3+2; const r=()=>{ sd=(sd*16807+11)%2147483647; return (sd%1000)/1000; };
     for(let i=0;i<n;i++){ const an=i/n*6.283+(r()-0.5)*0.5, q=20+r()*10; P.push([32+Math.cos(an)*q*(k%2?1:0.8), 32+Math.sin(an)*q*(k%2?0.75:1)]); }
@@ -51,8 +50,8 @@ R("""if(bn && v && /^v\\d/.test(v)){ bn.textContent="Testing build "+v; return t
     b.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.8 2.6v5h-5"/></svg>';
     let busy=false; for(const k of ["pointerdown","pointerup","touchstart","touchend","mousedown","mouseup"]) b.addEventListener(k, e=>e.stopPropagation(), {passive:true});
     b.addEventListener("click", e=>{ e.stopPropagation(); e.preventDefault(); if(busy) return; busy=true; say.textContent="Getting the latest"; let an=null; try{ an=b.firstChild.animate([{transform:"rotate(0deg)"},{transform:"rotate(360deg)"}],{duration:900,iterations:Infinity}); }catch(_){}
-      const own=[...document.scripts].map(q=>q.src).filter(u=>u && u.indexOf(location.origin)===0), page=location.href.split("#")[0];
-      const jobs=[fetch(page,{cache:"reload"}).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }), ...own.map(u=>fetch(u,{cache:"no-cache"}).then(r=>r.arrayBuffer()).catch(()=>{}))];
+      const own=[...document.scripts].map(q=>q.src).filter(u=>u && u.indexOf(location.origin)===0), page=location.href.split("#")[0], plain=location.origin+location.pathname;
+      const jobs=[fetch(page,{cache:"reload"}).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }), (plain!==page ? fetch(plain,{cache:"reload"}).then(r=>r.arrayBuffer()).catch(()=>{}) : 0), ...own.map(u=>fetch(u,{cache:"no-cache"}).then(r=>r.arrayBuffer()).catch(()=>{}))];
       if(window.caches) jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).catch(()=>{}));
       Promise.all(jobs).then(()=>location.reload(), ()=>{ busy=false; if(an) an.cancel(); say.textContent="No connection"; setTimeout(()=>{ say.textContent=was; },2500); }); });
     bn.appendChild(b); }""")

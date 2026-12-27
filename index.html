@@ -11868,7 +11868,6 @@ const SFX = {
   /* a stork clattering its bill: a fast run of hollow wooden knocks, slowing as it ends */
   clatter(c,d,t){ let tt=t; for(let i=0;i<11;i++){ const k=i/10; sNoise(c,d,tt,"bandpass",1250-k*300,5,0.06*(1-k*0.55),0.001,0.022); sOsc(c,d,tt,"triangle",520-k*90,0.025*(1-k*0.5),0.001,0.02); tt+=0.052+k*0.03; } },
   /* landing on feathers: a soft, low puff */
-  emCrunch(c,d,t){ sNoise(c,d,t,"bandpass",1500,0.9,0.13,0.002,0.07); sNoise(c,d,t+0.045,"bandpass",2600,1.1,0.09,0.002,0.06); sNoise(c,d,t+0.10,"bandpass",1900,1.0,0.06,0.002,0.08); sNoise(c,d,t+0.02,"lowpass",420,0.8,0.10,0.01,0.26); },
   emLight(c,d,t){ sNoise(c,d,t,"lowpass",500,0.8,0.09,0.03,0.32,{to:2600,tt:0.22}); sNoise(c,d,t+0.16,"bandpass",3200,1.2,0.02,0.002,0.10); sOsc(c,d,t+0.10,"sine",620,0.045,0.02,0.20,{to:1320,tt:0.14}); },   /* (v1221) catching light: a soft whoomp and a pleased little chirp */
   fluff(c,d,t){ sNoise(c,d,t,"lowpass",900,0.7,0.07,0.01,0.16,{to:400,tt:0.14}); sNoise(c,d,t+0.02,"highpass",3000,0.7,0.012,0.01,0.1); },
   /* into a tunnel: a soft breath of air sweeping past */
@@ -15188,7 +15187,7 @@ function emBurn(e, stomp){ const p=player, side=(p.x+p.w/2<e.x+e.w/2) ? -1 : 1, 
   e.flare=1; e.spk=(e.spk||0)+1; e.spkD=d; e.sd=-d; if(e.fz==="sleep"){ e.fz="wake"; e.fzT=0; e.vx=0; } else if(e.fz!=="wake") emRest(e,"hop");
   bdS(e,"emLight",0,0.05); try{ sfx("bounce",0,0.1); }catch(_){} }
 function emHit(e, dir, stomp){
-  if(!e.lit && !((e.bdT||0)-(e.dsT===undefined ? -9 : e.dsT)<0.3)){ e.dsT=e.bdT||0; e.dust=(e.dust||0)+1; e.dustB=stomp ? 1 : 0.5; bdS(e,"emCrunch",0,0.08); }   /* (v1229, Eric: "When jumping on the coal guys, charcoal particles should poof up") */
+  if(!e.lit && !((e.bdT||0)-(e.dsT===undefined ? -9 : e.dsT)<0.3)){ e.dsT=e.bdT||0; e.dust=(e.dust||0)+1; e.dustB=stomp ? 1 : 0.5; }   /* (v1229, Eric: "When jumping on the coal guys, charcoal particles should poof up") */
   if(e.lit){ e.lit=0; e.out=0; e.flare=0; e.puff=(e.puff||0)+1; try{ sfx("fluff",0,0.1); }catch(_){} }
   else if(stomp){ if(e.fz!=="flat"){ e.fz="flat"; e.fzT=0; e.vx=0; bdS(e,"snailSquish",0,0.15); } return; }
   e.fz="walk"; e.fzT=0; e.kbT=0.5; e.kbV=dir*(stomp ? 120 : 330); e.kbD=dir; e.sd=dir; e.bmpT=0.5; bdS(e,"snailCoo",0,0.3); }
@@ -16371,7 +16370,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1229 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1230 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -55299,8 +55298,8 @@ addEventListener("load", ()=>{ const _sgL=startGame; startGame=function(){
     b.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.8 2.6v5h-5"/></svg>';
     let busy=false; for(const k of ["pointerdown","pointerup","touchstart","touchend","mousedown","mouseup"]) b.addEventListener(k, e=>e.stopPropagation(), {passive:true});
     b.addEventListener("click", e=>{ e.stopPropagation(); e.preventDefault(); if(busy) return; busy=true; say.textContent="Getting the latest"; let an=null; try{ an=b.firstChild.animate([{transform:"rotate(0deg)"},{transform:"rotate(360deg)"}],{duration:900,iterations:Infinity}); }catch(_){}
-      const own=[...document.scripts].map(q=>q.src).filter(u=>u && u.indexOf(location.origin)===0), page=location.href.split("#")[0];
-      const jobs=[fetch(page,{cache:"reload"}).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }), ...own.map(u=>fetch(u,{cache:"no-cache"}).then(r=>r.arrayBuffer()).catch(()=>{}))];
+      const own=[...document.scripts].map(q=>q.src).filter(u=>u && u.indexOf(location.origin)===0), page=location.href.split("#")[0], plain=location.origin+location.pathname;
+      const jobs=[fetch(page,{cache:"reload"}).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }), (plain!==page ? fetch(plain,{cache:"reload"}).then(r=>r.arrayBuffer()).catch(()=>{}) : 0), ...own.map(u=>fetch(u,{cache:"no-cache"}).then(r=>r.arrayBuffer()).catch(()=>{}))];
       if(window.caches) jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).catch(()=>{}));
       Promise.all(jobs).then(()=>location.reload(), ()=>{ busy=false; if(an) an.cancel(); say.textContent="No connection"; setTimeout(()=>{ say.textContent=was; },2500); }); });
     bn.appendChild(b); }
