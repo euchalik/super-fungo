@@ -16370,7 +16370,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1231 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1232 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -48867,7 +48867,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
          the distance along the horn, measured over its surface), the tip glows brightest, the edges of the horns glow, and small
          bits of light twinkle over them. The hood itself keeps only a faint glow at its edge. The light is the horn's own color
          taken to full strength, its hue turned a little and lifted toward white, so it suits every colorway. window.__hMag scales it. */
-      if(uHoodE>0.5 && uHMag<0.0){ float hd=vHorn.x*(1.0-hFace)*smoothstep(0.0,0.75,vHorn.y); col*=mix(vec3(1.0), vec3(0.74,0.62,0.66), hd); }   /* (v1231) */
+      if(uHoodE>0.5 && uHMag<0.0){ float hz=clamp((vP.z-0.34)/0.66,0.0,1.0), hd=(0.62*hz*hz*(3.0-2.0*hz)+0.38*vHorn.x*vHorn.y*vHorn.y)*(1.0-hFace); col*=mix(vec3(1.0), vec3(0.70,0.58,0.62), hd); }   /* one long fade, shoulders to tips */   /* (v1231) */
       if(uHoodE>0.5 && uHMag>0.0){ float lt=dot(texture2D(uMap,vUv).rgb,vec3(0.299,0.587,0.114));
         float cloth=smoothstep(0.16,0.24,lt)*(1.0-hFace);
         float hornM=vHorn.x*cloth, ht=vHorn.y;
@@ -50129,7 +50129,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     if(sat<0.25){ let e=[0.55,0.85,0.95]; try{ const v=G.uEyC.value; e=v.isVector3 ? [v.x,v.y,v.z] : [v[0],v[1],v[2]]; }catch(_){} const k=Math.max(0,(sat-0.12)/0.13); g=g.map((x,i)=>x*k+Math.min(1,e[i]*1.1)*(1-k)); }
     return g; }
   function zfHornFX(Z, pt, dt){
-    const M=window.__hMag==null ? 1 : window.__hMag, A=pt.mesh.geometry.attributes.aHorn; if(!A) return;
+    const M=window.__hornPlain ? 0 : window.__hMag==null ? 1 : window.__hMag, A=pt.mesh.geometry.attributes.aHorn; if(!A) return;
     if(!pt.hx){ const a=A.array, P=pt.P, em=[], tips=[[-1,-1],[-1,-1]];   /* emitter points (weighted to the tips), and each horn's tip */
       for(let v=0;v<pt.n;v++){ const m=a[v*2], t=a[v*2+1]; if(m<0.7) continue; em.push(v); const s=P[v*3]>0 ? 0 : 1; if(t>tips[s][1]) tips[s]=[v,t]; }
       const along=[[],[]];   /* points a third and two thirds of the way up each horn, for the glow along it */

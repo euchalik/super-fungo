@@ -59,5 +59,7 @@ R("""if(bn && v && /^v\\d/.test(v)){ bn.textContent="Testing build "+v; return t
 s=s.replace("v1230 · models","v1231 · models")
 R("ZFGR.uHMag.value=(window.__hMag==null ? 1 : window.__hMag);","ZFGR.uHMag.value=window.__hornPlain ? -1 : (window.__hMag==null ? 1 : window.__hMag);")
 R("    G.uGOn.value=st.on?1:0; G.uGN.value=S.length;","    window.__hornPlain = CHK()===\"_scout\" && !st.on; G.uHMag.value=window.__hornPlain ? -1 : (window.__hMag==null ? 1 : window.__hMag);   /* (v1231) his plain red has no horn light, only a deeper red toward the tips */\n    G.uGOn.value=st.on?1:0; G.uGN.value=S.length;")
-R("      if(uHoodE>0.5 && uHMag>0.0){ float lt=dot(texture2D(uMap,vUv).rgb,vec3(0.299,0.587,0.114));","      if(uHoodE>0.5 && uHMag<0.0){ float hd=vHorn.x*(1.0-hFace)*smoothstep(0.0,0.75,vHorn.y); col*=mix(vec3(1.0), vec3(0.74,0.62,0.66), hd); }   /* (v1231) */\n      if(uHoodE>0.5 && uHMag>0.0){ float lt=dot(texture2D(uMap,vUv).rgb,vec3(0.299,0.587,0.114));")
+R("      if(uHoodE>0.5 && uHMag>0.0){ float lt=dot(texture2D(uMap,vUv).rgb,vec3(0.299,0.587,0.114));","      if(uHoodE>0.5 && uHMag<0.0){ float hz=clamp((vP.z-0.34)/0.66,0.0,1.0), hd=(0.62*hz*hz*(3.0-2.0*hz)+0.38*vHorn.x*vHorn.y*vHorn.y)*(1.0-hFace); col*=mix(vec3(1.0), vec3(0.70,0.58,0.62), hd); }   /* one long fade, shoulders to tips */   /* (v1231) */\n      if(uHoodE>0.5 && uHMag>0.0){ float lt=dot(texture2D(uMap,vUv).rgb,vec3(0.299,0.587,0.114));")
 R("gl_FragColor=vec4(col*min(1.0,uHMag), 1.0); }` });","gl_FragColor=vec4(col*clamp(uHMag,0.0,1.0), 1.0); }` });")
+s=s.replace("v1231 · models","v1232 · models")
+i=s.index("window.__hMag==null ? 1 : window",s.index("function zfHornFX(")); s=s[:i]+"window.__hornPlain ? 0 : "+s[i:]   # (v1232) no loose sparkles off the plain red horns either
