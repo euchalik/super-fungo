@@ -16378,7 +16378,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1236 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1237 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -16616,7 +16616,7 @@ function PLY(){ const L=LEVELS[levelIdx]; return !!(L && L.three && L.theme==="p
     if(!PLN.on){ if(was){ window.__plMixAdd=0; } PLN.yaw=PLN.pit=PLN.dz=PLN.roll=0; return; }
     const P=PLANE_PARAMS;
     Object.assign(PLN, { t:0, wing:false, wy:0, lane:0, roll:0, turb:0, tw:9, sl:0, slv:0, port:0, pt:0, white:0, gustT:2.5, push:0, bump:0, arrived:0 });
-    PLN.feet=P.feet.map(([x,sd],i)=>({ x, sd, i, t:i*1.37, kick:i%2===1, y:6.2, tw:0, lift:0, toe:0, solid:0, wait:0, near:7+i%3 })); PLN.pf=[]; PLN.on1=null; PLN.pz=0;
+    PLN.feet=P.feet.map(([x,sd],i)=>({ x, sd, i, t:i*1.37, kick:i%2===1, y:6.2, tw:0, lift:0, toe:0, solid:0, wait:0, pet:true, near:7+i%3 })); PLN.pf=[]; PLN.on1=null; PLN.pz=0;
     PLN.cl=[]; }; }
 /* a shoe's top (tiles over the floor) under x, where his path crosses it, or null. s 1: the one of the pair that rests. Its sides are eased, so he strolls up them */
 const PLN_REST=-1.9;
@@ -16687,9 +16687,9 @@ function plnArrive(){ const P=PLANE_PARAMS, ox=player.x, oy=player.y; player.x=P
        once it is down he can stand on it, and rides it up), or draws back and KICKS. Only the sole coming down and the kick hurt; nothing here is a wall. */
     { const q01=(q)=>{ q=Math.max(0, Math.min(1, q)); return q*q*(3-2*q); }; PLN.pf=PLN.pf.filter(p=>(p.t+=dt)<0.7);
       let hit=0, hsd=0, kick=false;
-      for(const F of PLN.feet){ F.t+=dt; const L=F.kick ? 3.4 : 6.8; if(F.t>=L){ F.t=0; F.kick=!F.kick; F.dn=false; F.wait=0; F.near=(F.kick ? 6 : 8)+(Math.random()*5-2.5); }
+      for(const F of PLN.feet){ F.t+=dt; const L=F.kick ? 3.4 : 6.8; if(F.t>=L){ F.t=0; F.kick=!F.kick; F.dn=false; F.wait=0; F.pet=Math.random()<0.7; F.near=(F.kick ? 6 : 8)+(Math.random()*5-2.5); }
         /* it bides its time: it stirs as he comes, or now and then on its own */
-        if(F.t>0.2 && F.t<0.3 && F.wait<4){ F.wait+=dt; const dd=Math.abs(x-F.x); if(dd>F.near || dd<2.4) F.t=0.2; } const u=F.t, dx=x-F.x; F.lift=0; F.toe=0; F.solid=0; F.danger=0;
+        if(F.t>0.2 && F.t<0.3 && F.wait<4){ F.wait+=dt; const dd=Math.abs(x-F.x); let go=dd<=F.near && dd>=2.4; if(!go && F.pet && F.wait>0.8 && dd<17) for(const e of enemies) if(e.bd==="fuzz" && !e.dead && !e.pk && e.fz!=="flat" && Math.abs((e.x+e.w/2)/TILE-F.x)<1.6){ go=true; break; } if(!go) F.t=0.2; } const u=F.t, dx=x-F.x; F.lift=0; F.toe=0; F.solid=0; F.danger=0;
         F.tw=(u<0.95 && u>0.25) ? Math.sin((u-0.25)*24)*(1-(u-0.25)/0.75) : 0;
         if(F.kick){ const back=q01((u-0.95)/0.55), go=Math.max(0, Math.min(1, (u-1.62)/0.15)), home=q01((u-2.0)/0.8);
           F.y=6.2+2.4*back-(11.8*go*go)+(9.4)*home; if(u>=2.8) F.y=6.2; F.lift=(0.45*back+0.5*go)*(1-home); F.toe=0.5*back*(1-go)+1.0*go*(1-home);
@@ -16714,8 +16714,20 @@ function plnArrive(){ const P=PLANE_PARAMS, ox=player.x, oy=player.y; player.x=P
         PLN.on1=on; }
       else PLN.on1=null;
       PLN.pz=P.GR-(player.y+player.h)/TILE;
-      /* the little ones go round a shoe that is in their way */
-      if(!PLN.wing) for(const e of enemies){ if(e.bd!=="fuzz" || e.dead) continue; const ex=(e.x+e.w/2)/TILE; for(const F of PLN.feet){ const fx=F.x-4.2*F.sd, d=ex-fx; if(Math.abs(d)<2.3){ const g=d<0?-1:1; e.x+=g*Math.min(2.3-Math.abs(d), 5*dt)*TILE; if(e.vx*g<0) e.vx=-e.vx; } } } }
+      /* the little ones: they go round a shoe that is in their way, and (v1237, Eric: "Allow the little dudes to be squashed by being kicked or stepped on")
+         a foot that comes down on one leaves it flat till it lifts again, a kick squashes it and sends it tumbling. Neither ever dies: they pop back up */
+      if(!PLN.wing) for(const e of enemies){ if(e.bd!=="fuzz" || e.dead) continue; const ex=(e.x+e.w/2)/TILE;
+        const squash=(d)=>{ if(e.fz!=="flat"){ if(e.emb) emHit(e, d, true); else { e.fz="flat"; e.flatK=0; bdS(e,"snailSquish",0,0.15); } } e.fz="flat"; e.fzT=0; e.vx=0; e.kbT=0; };
+        if(e.pk){ const k=e.pk, nx=e.x+k.vx*dt, lead=(k.vx<0 ? nx : nx+e.w)/TILE; k.vy-=1500*dt; k.h+=k.vy*dt;
+          if(solidAt(Math.floor(lead), Math.floor((e.y+e.h-6)/TILE)) || lead<P.wl+0.3 || lead>P.wr-0.3) k.vx*=-0.35; else e.x=nx;
+          e.fz="flat"; e.fzT=0; e.vx=0; if(k.h<=0){ if(k.n++<1){ k.h=0; k.vy=210; k.vx*=0.45; bdS(e,"snailSquish",0,0.15); } else { e.pk=null; k.h=0; } } e.hy=k.h; continue; }
+        let gone=false;
+        for(const F of PLN.feet){ const u=F.t, dm=ex-F.x;
+          if(F.kick && u>1.64 && u<1.86 && Math.abs(dm)<1.9){ const d=Math.abs(dm)<0.25 ? (Math.random()<0.5 ? -1 : 1) : Math.sign(dm); squash(d); e.pk={ vx:d*(250+Math.random()*90), vy:470+Math.random()*110, h:1, n:0 }; e.sd=d; gone=true; break; }
+          if(!F.kick && u>2.15 && u<2.34 && F.lift<1.1 && Math.abs(dm)<1.8){ squash(dm<0 ? -1 : 1); e.under=F; }
+          if(e.under===F){ if(!F.kick && u>2.1 && u<5.45){ if(e.fz==="flat") e.fzT=Math.min(e.fzT, 0.7); } else e.under=null; } }
+        if(gone || e.fz==="flat") continue;
+        for(const F of PLN.feet) for(const fx of (F.solid===2 ? [F.x-4.2*F.sd, F.x] : [F.x-4.2*F.sd])){ const d=ex-fx; if(Math.abs(d)<2.3){ const g=d<0?-1:1; e.x+=g*Math.min(2.3-Math.abs(d), 5*dt)*TILE; if(e.vx*g<0) e.vx=-e.vx; if(e.sd*g<0) e.sd=g; } } } }
     /* ---- the tiny portal on the window */
     if(!PLN.wing && !PLN.port && !entry && x>P.port[0]-1.7 && z>P.top-1.5 && z<P.top+6){ PLN.port=1; PLN.pt=0; PLN.px=player.x; PLN.py=player.y; try{ sfx("bubblePop",0,0.3); }catch(e){} }
     if(PLN.port===1){ PLN.pt+=dt; const k=Math.min(1, PLN.pt/0.55), e=k*k; player.vx=player.vy=0; player.x=PLN.px+(P.port[0]*TILE-player.w/2-PLN.px)*Math.min(1,k*1.5); player.y=PLN.py+((P.GR-P.port[1]-0.4)*TILE-PLN.py)*Math.min(1,k*1.5)-Math.sin(k*3.14)*10; PLN.white=Math.max(PLN.white, e*1.05); if(PLN.pt>0.62) plnArrive(); }
