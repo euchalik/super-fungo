@@ -38,6 +38,20 @@ for i,x0 in enumerate(SEATS):
     for k in (4,8,12): orb(x0+k,TOP+(1 if k!=12 else 2))
 for x in (51,53,55): orb(x,CASE[2]+1)
 for x in (108,111,114): orb(x,CART[2]+1)
+FT=[[sc(i)+(3.0 if j%2==0 else -1.2), 1 if j%2==0 else -1] for j,i in enumerate(FEET)]      # the foot that kicks and steps, and which way its pair lies
+for (fx,sd) in FT:      # the other shoe of each pair rests in his way: the orbs there float over it
+    for c in range(int(fx-4.2*sd-2.4),int(fx-4.2*sd+2.5)):
+        if G[H-1-(H-GR)-1][c]=='o': G[H-1-(H-GR)-1][c]='.'; orb(c,4)
+SHOE=[]                 # the six shoes' tops: height at 0, .5 .. 3.5 behind the toe, across -1.6 .. 1.6
+import numpy as np
+FP={p['name']:p for p in np.load('/home/claude/work/shoes/feet.npy',allow_pickle=True)}
+for k in ('boot','loafer','canvas','combat','oxford','bare'):
+    q=FP[k+('-leg' if k=='bare' else '-shoe')]['pos']; T=FP[k+('-leg' if k=='bare' else '-shoe')]['idx']; w=np.random.default_rng(1).dirichlet((1,1,1),12); q=np.concatenate([q]+[(q[T]*a[None,:,None]).sum(1) for a in w]); t=[]
+    for s_ in np.arange(0,3.51,.5):
+        r=[]
+        for x_ in np.arange(-1.6,1.61,.2): m=(np.abs(-q[:,2]-s_)<.3)&(np.abs(q[:,0]-x_)<.14); r.append(round(float(q[m,1].max()),2) if m.any() else 0)
+        t.append(r)
+    SHOE.append(t); print(k,[max(r) for r in t],'edges at 2.5:',t[5][:4],t[5][-4:])
 put(int(sc(2)),TOP+3,'1'); put(53,CASE[2]+3,'2'); put(int(sc(4)),5,'3'); put(112,CART[2]+3,'4')
 # ---- the wing
 arr=WARR[0]
@@ -61,7 +75,7 @@ for x in range(PYL[1]+2,GATE-2,3): orb(x,int(round(nac_top(x+.5)))+1)
 put(WTE+4,int(round(wing_top(WTE+4.5)))+2,'5')
 put(GATE,int(round(nac_top(GATE+.5)))+1,'F')
 rows=[''.join(r) for r in G]
-par=dict(GR=GR,P=P,B=B,BW=BW,seats=SEATS,sc=[sc(i) for i in range(9)],cush=CUSH,belts=BELTS,arm=ARM,top=TOP,wl=WL,wr=WR,vines={str(k):v for k,v in VINES.items()},belt0=BELT0,feet=[[sc(i)+(3.0 if j%2==0 else -1.2), 1 if j%2==0 else -1] for j,i in enumerate(FEET)],case=CASE,cart=CART,port=list(PORT),arr=[arr,wing_top(arr+.5)],split=188,winy=WINY,winp=WINP,winz=WINZ,
+par=dict(GR=GR,P=P,B=B,BW=BW,seats=SEATS,sc=[sc(i) for i in range(9)],cush=CUSH,belts=BELTS,arm=ARM,top=TOP,wl=WL,wr=WR,vines={str(k):v for k,v in VINES.items()},belt0=BELT0,feet=FT,shoe=SHOE,case=CASE,cart=CART,port=list(PORT),arr=[arr,wing_top(arr+.5)],split=188,winy=WINY,winp=WINP,winz=WINZ,
   wte=WTE,wch=WCH,spoil=SPOIL,nac=NAC,gate=GATE,
   wtop=[round(wing_top(x+.5),3) for x in range(WTE,WTE+WCH)])
 json.dump(dict(rows=rows,par=par),open('/home/claude/work/pl/level.json','w'))

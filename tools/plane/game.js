@@ -14,8 +14,17 @@ function PLY(){ const L=LEVELS[levelIdx]; return !!(L && L.three && L.theme==="p
     if(!PLN.on){ if(was){ window.__plMixAdd=0; } PLN.yaw=PLN.pit=PLN.dz=PLN.roll=0; return; }
     const P=PLANE_PARAMS;
     Object.assign(PLN, { t:0, wing:false, wy:0, lane:0, roll:0, turb:0, tw:9, sl:0, slv:0, port:0, pt:0, white:0, gustT:2.5, push:0, bump:0, arrived:0 });
-    PLN.feet=P.feet.map(([x,sd],i)=>({ x, sd, i, t:i*1.37, per:4.6+(i%3)*0.7, y:4, tw:0 }));
+    PLN.feet=P.feet.map(([x,sd],i)=>({ x, sd, i, t:i*1.37, kick:i%2===1, y:6.2, tw:0, lift:0, toe:0, solid:0, wait:0, near:7+i%3 })); PLN.pf=[]; PLN.on1=null; PLN.pz=0;
     PLN.cl=[]; }; }
+/* a shoe's top (tiles over the floor) under x, where his path crosses it, or null. s 1: the one of the pair that rests. Its sides are eased, so he strolls up them */
+const PLN_REST=-1.9;
+function plnShoe(F, s, x){ const T=PLANE_PARAMS.shoe[F.i%6], sd=s ? -F.sd : F.sd, fx=s ? F.x-4.2*F.sd : F.x, u=(x-fx)*sd, back=-(s ? PLN_REST : F.y); if(!s && !F.solid) return null;
+  if(back<0 || Math.abs(u)>2.4) return null; const b=Math.min(6.999, back/0.5), k=Math.floor(b), f=b-k; let h=0;
+  for(let i=0;i<17;i++){ const v=T[k][i]*(1-f)+T[k+1][i]*f; if(v>0) h=Math.max(h, v-2.2*Math.max(0, Math.abs(u-(-1.6+0.2*i))-0.25)); }
+  return h>0.04 ? h+(s ? 0 : F.lift) : null; }
+{ const _ls=window.__liveSurf;       /* his shadow falls on the shoes too */
+  window.__liveSurf=function(cx, footY){ const r=_ls ? _ls(cx, footY) : null; if(!PLN.on || PLN.wing || player.plane!==0 || !PLN.feet) return r; let best=r; const P=PLANE_PARAMS;
+    for(const F of PLN.feet) for(const s of [0,1]){ const t=plnShoe(F, s, cx/TILE); if(t==null) continue; const y=(P.GR-t)*TILE; if(y>=footY-4 && (best===null || y<best)) best=y; } return best; }; }
 /* the wing's top (in rows) under x (px): what he walks on is the skin itself */
 function plnTop(xp){ const P=PLANE_PARAMS, x=xp/TILE; const tab=P.surf, i=Math.floor(x-P.sx0-0.5), f=x-P.sx0-0.5-i;
   if(i<0 || i+1>=tab.length) return null; const a=tab[i], b=tab[i+1]; if(a==null || b==null) return null;
@@ -71,10 +80,40 @@ function plnArrive(){ const P=PLANE_PARAMS, ox=player.x, oy=player.y; player.x=P
       else { PLN.roll*=Math.max(0, 1-dt*5); PLN.amp=Math.max(0, (PLN.amp||0)-dt*2); } } else { PLN.roll=0; PLN.amp=0; }
     /* the loose things slide with the lean and spring home */
     { const f=PLN.roll*150-PLN.sl*26-PLN.slv*4.2; PLN.slv+=f*dt; PLN.sl=Math.max(-0.7, Math.min(0.7, PLN.sl+PLN.slv*dt)); }
-    /* ---- feet from the row behind: a twitch, then in they come, rest, and go */
-    for(const F of PLN.feet){ F.t+=dt; const u=F.t%F.per, s=(q)=>{ q=Math.max(0, Math.min(1, q)); return q*q*(3-2*q); };
-      const out=s((u-0.9)/0.38)*(1-s((u-2.5)/0.8)); F.tw=(u<0.9 && u>0.25) ? Math.sin((u-0.25)*24)*(1-(u-0.25)/0.65) : 0; F.k=out; F.y=5.6-8.4*out+F.tw*0.35;
-      if(!PLN.wing && !entry && z<2.9 && Math.abs(x-F.x)<2.0 && F.y<1.0 && F.y>-9 && player.invuln<=0 && !player.dead){ const sd=x<F.x?-1:1; hurt(); player.vx=sd*300; player.vy=-360; squashKick(-10); } }
+    /* ---- the feet. (v1236, Eric: "I should be able to jump and stand on the shoes. Ankles shouldn't be walls", "Feet should kick and step on")
+       One of each pair rests there: a thing to hop onto or stroll over. The other takes turns: it lifts, hangs over the floor and STEPS (under it, a heart;
+       once it is down he can stand on it, and rides it up), or draws back and KICKS. Only the sole coming down and the kick hurt; nothing here is a wall. */
+    { const q01=(q)=>{ q=Math.max(0, Math.min(1, q)); return q*q*(3-2*q); }; PLN.pf=PLN.pf.filter(p=>(p.t+=dt)<0.7);
+      let hit=0, hsd=0, kick=false;
+      for(const F of PLN.feet){ F.t+=dt; const L=F.kick ? 3.4 : 6.8; if(F.t>=L){ F.t=0; F.kick=!F.kick; F.dn=false; F.wait=0; F.near=(F.kick ? 6 : 8)+(Math.random()*5-2.5); }
+        /* it bides its time: it stirs as he comes, or now and then on its own */
+        if(F.t>0.2 && F.t<0.3 && F.wait<4){ F.wait+=dt; const dd=Math.abs(x-F.x); if(dd>F.near || dd<2.4) F.t=0.2; } const u=F.t, dx=x-F.x; F.lift=0; F.toe=0; F.solid=0; F.danger=0;
+        F.tw=(u<0.95 && u>0.25) ? Math.sin((u-0.25)*24)*(1-(u-0.25)/0.75) : 0;
+        if(F.kick){ const back=q01((u-0.95)/0.55), go=Math.max(0, Math.min(1, (u-1.62)/0.15)), home=q01((u-2.0)/0.8);
+          F.y=6.2+2.4*back-(11.8*go*go)+(9.4)*home; if(u>=2.8) F.y=6.2; F.lift=(0.45*back+0.5*go)*(1-home); F.toe=0.5*back*(1-go)+1.0*go*(1-home);
+          if(u>=1.62 && !F.dn){ F.dn=true; if(Math.abs(dx)<26) sfx("woosh",0.3); }
+          if(u>1.64 && u<1.92 && Math.abs(dx)<1.95 && z<2.8){ hit=1; hsd=dx<0?-1:1; kick=true; } }
+        else { const out=q01((u-0.95)/0.75), up=q01((u-0.95)/0.55), fall=Math.max(0, Math.min(1, (u-2.15)/0.13)), home=q01((u-5.4)/0.8);
+          F.y=6.2-8.7*out+8.7*home; F.lift=4.3*up*(1-fall*fall)+1.3*Math.sin(Math.PI*Math.max(0, Math.min(1, (u-5.3)/0.9))); F.toe=0.35*up*(1-fall);
+          if(u>1.7 && u<2.15) F.lift+=0.10*Math.sin(u*46);
+          F.solid=u<1.2 ? 0 : u<2.15 ? 1 : u<2.30 ? 1 : 2;           /* 1: he can be on top of it; 2: it is down, and he goes up over it from any side */
+          if(u>=2.28 && !F.dn){ F.dn=true; PLN.pf.push({x:F.x, t:0}); if(Math.abs(dx)<30){ sfx("stomp",0,0.3); cam.shake=Math.max(cam.shake||0, 0.35*(1-Math.abs(dx)/30)); } }
+          if(u>2.15 && u<2.30 && Math.abs(dx)<1.75 && z<F.lift+0.9 && z+player.h/TILE>F.lift && PLN.on1!==F){ hit=1; hsd=dx<0?-1:1; } }
+        F.k=F.y<6 ? 1 : 0; }
+      if(!PLN.wing && !entry && hit && player.invuln<=0 && !player.dead){ hurt(); player.vx=hsd*(kick?430:300); player.vy=kick ? -640 : -330; player.grounded=false; PLN.on1=null; squashKick(-10); }
+      else if(!PLN.wing && !entry && !player.onVine && !player.dead && z<9){
+        const was=PLN.on1; let on=null, top=-1, foot3=null;
+        for(const F of PLN.feet) for(const s of [0,1]){ const t=plnShoe(F, s, x); if(t==null || t<=0.04) continue; const me=was===(s ? F.i : F), id=s ? F.i : F, solid=s ? 2 : F.solid;
+          const land=player.vy>=0 && PLN.pz>=t-0.35 && z<=t+0.05, stay=me && player.vy>=-40 && z>t-2.2 && z<t+0.9, over=solid===2 && player.vy>=0 && z<t;
+          if((land || stay || over) && t>top){ on=id; top=t; foot3={over:over && !land && !stay, F, s}; } }
+        if(on!=null){ let nz=top; if(z<top-0.02 && (foot3.over || (was===on && (foot3.s || foot3.F.solid===2) && foot3.F.lift<0.02))) nz=Math.min(top, Math.max(z, Math.min(PLN.pz, top))+15*dt);
+          if(was==null && player.vy>200){ squashKick(-6); sfx("land",0,0.05); }
+          player.y=(P.GR-nz)*TILE-player.h; player.vy=0; player.grounded=true; player.coyote=Math.max(player.coyote||0, 0.1); }
+        PLN.on1=on; }
+      else PLN.on1=null;
+      PLN.pz=P.GR-(player.y+player.h)/TILE;
+      /* the little ones go round a shoe that is in their way */
+      if(!PLN.wing) for(const e of enemies){ if(e.bd!=="fuzz" || e.dead) continue; const ex=(e.x+e.w/2)/TILE; for(const F of PLN.feet){ const fx=F.x-4.2*F.sd, d=ex-fx; if(Math.abs(d)<2.3){ const g=d<0?-1:1; e.x+=g*Math.min(2.3-Math.abs(d), 5*dt)*TILE; if(e.vx*g<0) e.vx=-e.vx; } } } }
     /* ---- the tiny portal on the window */
     if(!PLN.wing && !PLN.port && !entry && x>P.port[0]-1.7 && z>P.top-1.5 && z<P.top+6){ PLN.port=1; PLN.pt=0; PLN.px=player.x; PLN.py=player.y; try{ sfx("bubblePop",0,0.3); }catch(e){} }
     if(PLN.port===1){ PLN.pt+=dt; const k=Math.min(1, PLN.pt/0.55), e=k*k; player.vx=player.vy=0; player.x=PLN.px+(P.port[0]*TILE-player.w/2-PLN.px)*Math.min(1,k*1.5); player.y=PLN.py+((P.GR-P.port[1]-0.4)*TILE-PLN.py)*Math.min(1,k*1.5)-Math.sin(k*3.14)*10; PLN.white=Math.max(PLN.white, e*1.05); if(PLN.pt>0.62) plnArrive(); }
