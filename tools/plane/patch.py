@@ -25,6 +25,8 @@ R('  { name:"Carousel", rows:LEVEL_CAROUSEL,','  { name:"Airplane", climbSide:tr
 R('"models/bth2_set","models/bd_bubble"','"models/pl_set","models/bth2_set","models/bd_bubble"'); R('const NMS=["bth2_set",','const NMS=["pl_set","bth2_set",'); R('  const GROUPS={ oak:','  const GROUPS={ plane:["pl_set"], oak:')
 R('  if(t==="carousel") return "toy";','  if(t==="carousel") return "toy";\n  if(t==="plane") return "plane";   /* (v1238) the band of the call chime, and the sound of the flight itself */')
 R('  function gndVis(pl, xs, surf){\n','  function gndVis(pl, xs, surf){\n    if(typeof PLN!=="undefined" && PLN.on && typeof plnVis==="function" && PLY()) return pl===0 ? plnVis(xs, surf) : null;   /* (v1238) */\n')
+R('SHU.z.value = FT ? FT.z : (player.plane===1 ? backZ() : 0) + FNUDGE_Z;','SHU.z.value = FT ? FT.z : (typeof PLN!=="undefined" && PLN.on ? zNow() : player.plane===1 ? backZ() : 0) + FNUDGE_Z;   /* (v1240) */')
+R('performance.now()-window.__zfFeet.t<200 &&','performance.now()-window.__zfFeet.t<600 &&')
 exec(open(D+'sound.py').read())
 R("GND.dy += (tg-GND.dy)*k; if(Math.abs(GND.dy)<0.05) GND.dy=tg===0?0:GND.dy; }\n","""GND.dy += (tg-GND.dy)*k; if(Math.abs(GND.dy)<0.05) GND.dy=tg===0?0:GND.dy; }
       /* (v1238, Eric: "not adhering correctly to slopes") on the wing he goes on the skin itself, not on the stairs of solid under it, up the slopes and down them */
@@ -35,7 +37,7 @@ R('  "Carousel":{ feel:"waltz", bpm:126 },','  "Airplane":{ feel:"cabin", bpm:66
 R('"art","car","carousel","xmas"]);\n','"art","car","carousel","xmas","plane"]);\n')
 R('    if(t==="bath") return {\n','''    if(t==="plane") return {   /* (v1233) sun through the windows, pale blue cabin light; the same open sky out on the wing */
       fogLo:[0.80,0.88,0.97], fogHi:[0.86,0.93,1.0], skyLo:[0.74,0.87,0.99], skyHi:[0.30,0.58,0.94],
-      sun:[1.0,0.95,0.86], sky:[0.74,0.86,1.0], skyL:[0.80,0.84,0.92], cloud:[1,1,1], sunD:[0.55,0.72,0.42], rim:[1.0,0.97,0.90,0.18] };
+      sun:[0.86,0.81,0.73], sky:[0.62,0.72,0.86], skyL:[0.66,0.70,0.78], cloud:[1,1,1], sunD:[0.55,0.72,0.42], rim:[1.0,0.97,0.90,0.12] };
     if(t==="bath") return {
 ''')
 R('    else if(THEME()==="bath") buildBath();','    else if(THEME()==="bath") buildBath();\n    else if(THEME()==="plane"){ try{ buildPlane(); }catch(e){ window.__plErr=String(e && e.stack || e); console.error(e); } }')
@@ -64,5 +66,5 @@ R('          vec3 b=texture2D(uB,vU).rgb; float tw=','          if(uMini>0.0){ f
 R('{ uSwirl:{value:0}, uHaze:{value:0}','{ uMini:{value:0}, uAsp:{value:1}, uSwirl:{value:0}, uHaze:{value:0}'); R('F.uSat.value=S.sat; F.uCon.value=S.con;','F.uMini.value=S.mini||0; F.uAsp.value=Hd/Wd; F.uSat.value=S.sat; F.uCon.value=S.con;')
 c='/home/claude/work/pl/card.jpg'
 if os.path.exists(c): import base64; R('const PORTAL_CARDS = {','const PORTAL_CARDS = {"Airplane":"data:image/jpeg;base64,%s",'%base64.b64encode(open(c,'rb').read()).decode())
-s=s.replace('v1232 · models','v1239 · models'); n=s.count('v1232'); print('left v1232',n,[s[m.start()-40:m.start()+20] for m in re.finditer('v1232',s)][:6])
+s=s.replace('v1232 · models','v1240 · models'); n=s.count('v1232'); print('left v1232',n,[s[m.start()-40:m.start()+20] for m in re.finditer('v1232',s)][:6])
 open('/home/claude/super-fungo/index.html','w').write(s); print('ok',len(s)//1024)

@@ -7,7 +7,7 @@
    (No oxygen masks: "Why would I want the plane crashing".) Models: tools/plane */
 const PLN={ on:false, yaw:0, pit:0, dz:0, roll:0 };
 window.__plnState=()=>PLN;
-if(window.POSTFX && !window.POSTFX.plane) window.POSTFX.plane={ exp:1.03, con:1.09, sat:1.07, shadow:[0.94,0.97,1.08], high:[1.05,1.0,0.93], thr:0.80, chroma:0, bloom:0.26, bloomR:1.7, bloomTint:[1.0,0.94,0.84], twinkle:0, dof:0, dofR:1, band:0.12, vig:0.42, motes:0, moteC:[1,0.93,0.78], mini:1 };
+if(window.POSTFX && !window.POSTFX.plane) window.POSTFX.plane={ exp:1.00, con:1.09, sat:1.07, shadow:[0.94,0.97,1.08], high:[1.05,1.0,0.93], thr:0.88, chroma:0, bloom:0.16, bloomR:1.7, bloomTint:[1.0,0.94,0.84], twinkle:0, dof:0, dofR:1, band:0.12, vig:0.42, motes:0, moteC:[1,0.93,0.78], mini:1 };
 function PLY(){ const L=LEVELS[levelIdx]; return !!(L && L.three && L.theme==="plane"); }
 { const _items=themedItems;
   themedItems=function(L){ _items(L); const was=PLN.on; PLN.on=PLY();
@@ -71,7 +71,7 @@ function plnArrive(){ const P=PLANE_PARAMS, ox=player.x, oy=player.y; player.x=P
     if(player.onVine && !entry && PLN.up){ const seat=z>P.top-2.5, belt=!seat && z>P.arm-2.2 && x<P.B[2]+P.BW+2 && P.belts.some(b=>Math.abs(x-b-0.5)<1.2);
       if(seat || belt){ player.onVine=false; player.vineLock=0.5; player.grounded=false; player.cuttable=false; player.vy=seat ? -610 : -560; if(belt){ const b=P.belts.find(b=>Math.abs(x-b-0.5)<1.2), sd=P.B.includes(b+1) ? 1 : -1; player.vx=sd*190; player.dir=sd; PLN.swing=0.32; PLN.sd=sd; } else player.vx=0; PLN.vy0=null; } }
     if(PLN.swing>0){ PLN.swing-=dt; player.vx=PLN.sd*190; }
-    if(window.POSTFX && window.POSTFX.plane){ const Q=window.POSTFX.plane, w=x>P.split; if(PLN.fxW!==w){ PLN.fxW=w; Object.assign(Q, w ? { exp:0.96, con:1.20, sat:1.12, bloom:0.09, thr:0.94, vig:0.30 } : { exp:1.03, con:1.09, sat:1.07, bloom:0.26, thr:0.80, vig:0.42, shadow:[0.94,0.97,1.08], high:[1.05,1.0,0.93] }); if(w) PLN.fly=0; } }
+    if(window.POSTFX && window.POSTFX.plane){ const Q=window.POSTFX.plane, w=x>P.split; if(PLN.fxW!==w){ PLN.fxW=w; Object.assign(Q, w ? { exp:0.96, con:1.20, sat:1.12, bloom:0.09, thr:0.94, vig:0.30 } : { exp:1.00, con:1.09, sat:1.07, bloom:0.16, thr:0.88, vig:0.42, shadow:[0.94,0.97,1.08], high:[1.05,1.0,0.93] }); if(w) PLN.fly=0; } }
     PLN.wing = x>P.split; PLN.white=Math.max(0, PLN.white-dt*1.1); PLN.bump=Math.max(0, PLN.bump-dt);
     /* where his path lies in depth: on the seats' cushions; back against the seat to climb; on along the top */
     if(PLN.b0 && (z>P.cush+0.05 || player.grounded && z<1 || PLN.b0t>1.2)) PLN.b0=0; if(player.onVine && Math.abs(x-P.belt0-0.5)<1 && z<P.cush-0.5){ PLN.b0=1; PLN.b0t=0; } else PLN.b0t=(PLN.b0t||0)+dt;
@@ -147,10 +147,10 @@ function plnArrive(){ const P=PLANE_PARAMS, ox=player.x, oy=player.y; player.x=P
     /* ---- the wing: clouds come at him on the wind. Little ones he can hop; a big one swallows him for a moment and shoves him back */
     if(PLN.wing){ PLN.arrived+=dt; PLN.gustT-=dt;
       if(PLN.arrived>1.4 && PLN.gustT<=0 && PLN.cl.length<4){ const big=Math.random()<0.45, sx=Math.min(P.gate+14, x+15), top=plnTop(cx); const base=top!=null ? P.GR-top/TILE : z;
-        PLN.cl.push({ x:sx, z:base+(big ? 1.6 : 0.9)+(Math.random()<0.25 ? 2.4 : 0), r:big ? 3.1 : 1.7, v:5.5+Math.random()*2.5, q:Math.floor(Math.random()*6), hit:false, a:0, big }); PLN.gustT=1.7+Math.random()*1.7; }
-      for(const C of PLN.cl){ C.x-=C.v*dt; C.a=Math.min(1, C.a+dt*1.8); const g=plnTop(C.x*TILE); if(g!=null){ const w=P.GR-g/TILE+(C.big?1.6:0.9); if(C.z<w) C.z+=(w-C.z)*Math.min(1,dt*4); }
-        const dx=(C.x-x)/(C.r*0.95), dy=(C.z-(z+0.7))/(C.r*0.62); if(!C.hit && dx*dx+dy*dy<1){ C.hit=true; PLN.push=C.big ? 0.55 : 0.28; PLN.pv=C.big ? 330 : 240; PLN.hits=(PLN.hits||0)+1; PLN.white=Math.max(PLN.white, C.big ? 0.60 : 0.25); if(player.rolling>0) endRoll(); squashKick(C.big?12:7); }
-        if(C.hit) C.a=Math.max(0, C.a-dt*2.6); }
+        PLN.cl.push({ x:sx, z:base+(big ? 1.6 : 0.9)+(Math.random()<0.25 ? 2.4 : 0), r:big ? 3.1 : 1.7, v:5.5+Math.random()*2.5, q:Math.floor(Math.random()*6), hit:false, a:0, sd:Math.random(), big }); PLN.gustT=1.7+Math.random()*1.7; }
+      for(const C of PLN.cl){ C.x-=C.v*dt; if(!C.hit) C.a=Math.min(1, C.a+dt*0.9); const g=plnTop(C.x*TILE); if(g!=null){ const w=P.GR-g/TILE+(C.big?1.6:0.9); if(C.z<w) C.z+=(w-C.z)*Math.min(1,dt*4); }
+        const dx=(C.x-x)/(C.r*0.95), dy=(C.z-(z+0.7))/(C.r*0.62); if(!C.hit && dx*dx+dy*dy<1){ C.hit=true; PLN.push=C.big ? 0.55 : 0.28; PLN.pv=C.big ? 330 : 240; PLN.hits=(PLN.hits||0)+1; if(player.rolling>0) endRoll(); squashKick(C.big?12:7); }
+        if(C.hit) C.a=Math.max(0, C.a-dt*0.85);      /* (v1240) it drifts on past him, thinning */ }
       PLN.cl=PLN.cl.filter(C=>C.x>x-22 && C.x>P.wte-14 && !(C.hit && C.a<=0));
       if(PLN.push>0){ PLN.push-=dt; player.vx*=Math.exp(-dt*(PLN.pv>300 ? 5.0 : 3.2));       /* (v1239) a cloud is soft: it slows him, it does not shove him back */ } } else PLN.cl.length=0;
     plnVeilSet(Math.min(1, PLN.white)); }; }
