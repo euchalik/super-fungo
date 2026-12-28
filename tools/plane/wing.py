@@ -1,8 +1,8 @@
 # the wing seen from beside its root, looking out along it to the winglet: he walks its top from the trailing edge (left) to the leading edge,
 # then the pylon and the engine. From Eric's two wing photos: pale grey panels with dark gaps, flap fairings, raised spoilers, a blue winglet
 exec(open('/home/claude/super-fungo/tools/plane/plib.py').read())
-sc=fresh(); WG=(196,201,208); DK=(58,62,70); BLUE=(34,66,160); X0=S.WTE; C=S.WCH; SPAN=330
-def dih(y): t=max(0,y)/SPAN; return 26*t+20*t*t          # the wing climbs toward its tip
+sc=fresh(); WG=(196,201,208); DK=(58,62,70); BLUE=(34,66,160); X0=S.WTE; C=S.WCH; SPAN=270
+def dih(y): t=max(0,y)/SPAN; return 5*t+7*t*t          # the wing climbs toward its tip
 def chord(y): t=max(0,y)/SPAN; return C*(1-.74*t)
 def te(y): t=max(0,y)/SPAN; return X0-62*t                # swept back: the far end trails to the left
 def top(u,y): c=chord(y)/C; return dih(y)+S.WZ+(S.wing_top(X0+u*C)-S.WZ)*c
@@ -35,29 +35,18 @@ def rootc(p):
     u=min(1,max(0,(p.x-X0)/C)); k=(p.z-bot(u,-4))/max(.5,top(u,-4)-bot(u,-4)); return cb0 if .30<k<.52 else (cs0 if .24<k<.30 or .52<k<.56 else cg)
 paint(o,lambda p,q: cg)
 def line(n,pts,w,name='wing_p',col=DK): o=tube(n,pts,lambda t:w,6); sm(o,name,col,.6); return o
-for g in gapU: line('gap',[pt(g,y)+V((0,0,.0)) for y in np.linspace(-4,SPAN*.97,60)],.13 if g!=.93 else .16)
-for y in ribs[:9]: line('gapr',[pt(u,y) for u in np.linspace(.2,.93,60)],.09)
-for y in (8,34,60): line('gapf',[pt(u,y) for u in np.linspace(.0,.2,20)],.11)
-bm=bmesh.new()                                            # rivets along the gaps
-for g in (.215,.455,.485,.915,.95):
-    for y in np.arange(-3,46,1.5):
-        p=pt(g,y); m=Matrix.Translation(p)@Matrix.Diagonal((.13,.13,.05,1)); bmesh.ops.create_icosphere(bm,subdivisions=1,radius=1,matrix=m)
-for yy in (1.4,2.6,27.4,28.6):
-    for u in np.arange(.22,.92,.014): bmesh.ops.create_icosphere(bm,subdivisions=1,radius=1,matrix=Matrix.Translation(pt(u,yy))@Matrix.Diagonal((.13,.13,.05,1)))
-me=bpy.data.meshes.new('riv'); bm.to_mesh(me); bm.free(); o=smooth(link(me,'riv')); sm(o,'wing_p',(150,155,164),.35)
-for k in range(24):                                       # the little row of vortex tabs near the front
-    p=pt(.80,-1.5+7*k); o=prism('vg',[(p.x-.9,p.z-.1),(p.x+.9,p.z-.1),(p.x-.6,p.z+.75)],p.y-.05,p.y+.05,0); xf(o,(-p.x,-p.y,0)); xf(o,(p.x,p.y,0),(0,0,.25)); sm(o,'wing_p',(170,174,182),.4)
-# ---------- spoilers, up: panels hinged at the front, propped on struts, repeating out along the span
-for (xr,xh,lift) in S.SPOIL:
-    for k in range(6):
-        ya=-2.6+28*k; yb=ya+26.4; sg=[]
-        for y in np.linspace(ya,yb,14):
-            u0=(xr-X0)/C; u1=(xh-X0)/C; a=pt(u0,y)+V((0,0,lift)); b=pt(u1,y)+V((0,0,.02)); t=.42
-            sg.append([a+V((0,0,-t)),a+V((-.12,0,-t*.5)),a]+[a+(b-a)*q for q in np.linspace(.1,.9,9)]+[b]+[b+V((0,0,-.3))])
-        o=loft('sp',sg); sm(o,'wing_s',(206,210,216),.35); dice(o,1.5,'x')
-        for yq in (ya+4,yb-4): u=(xr+2.5-X0)/C; p=pt(u,yq); line('jack',[p,p+V((1.5,0,lift*.62))],.32,'wing_p',(130,136,146))
+for g in gapU:      # (v1239) the gaps run out to nothing before the rounded near end, no hook
+    r_=.075 if g!=.93 else .10; ys_=np.linspace(-3,SPAN*.97,90); o=tube('gap',[pt(g,y) for y in ys_],lambda t,r_=r_:r_*min(1,max(.02,(t*90*3.0)/22)),6); sm(o,'wing_p',DK,.6)
+for y in ribs[1:9:3]: line('gapr',[pt(u,y) for u in np.linspace(.2,.93,60)],.05)
+for y in (): line('gapf',[pt(u,y) for u in np.linspace(.0,.2,20)],.06)
+# (v1239, Eric: "There's too many parts on the wing flaps. Not realistic") cruising, everything lies flush: no raised spoilers, struts, tabs or rivets; the flap, the
+# aileron and the spoilers show only as fine closed gaps in the skin
+for (ua,ub_,ya,yb) in ((.21,.33,9,118),(.02,.19,126,206)):
+    for u in (ua,ub_): line('fg',[pt(u,y) for y in np.linspace(ya,yb,40)],.055)
+    n_=5 if ya<20 else 1
+    for y in np.linspace(ya,yb,n_+1): line('fg',[pt(u,y) for u in np.linspace(ua,ub_,14)],.05)
 # ---------- flap track fairings under the trailing edge, pointing back (left)
-for y in (22,78,136):
+for y in (64,150):
     c=chord(y)/C; b=pt(.10,y,False); L=[]
     for k in range(25):
         t=k/24; r=(math.sin(math.pi*min(1,t*1.02)**.7)**.75)*4.2*c+.05; L.append([V((b.x-20*c+52*c*t, y+r*.62*math.cos(a), b.z-2.4*c+4*c*t*.6+r*math.sin(a))) for a in [2*math.pi*j/20 for j in range(20)]])
@@ -100,10 +89,8 @@ for x in np.linspace(x0,S.PYL[1]+3,40):
     else: k=min(1,(x-(X0+C-2))/(S.PYL[1]-(X0+C-2))); zt=S.wing_top(X0+C-2.5)*(1-k)+(S.nac_top(S.PYL[1]))*k-(max(0,x-S.PYL[1])*.35)
     zb=min(zt-.3,(S.nac_top(x) or 0)-2.5); w=3.3*(1-.55*max(0,(x-x0-14)/(S.PYL[1]-x0-12))); L.append([V((x,cy+w,zb)),V((x,cy+w,zt-1.0)),V((x,cy+w*.72,zt-.25)),V((x,cy+w*.3,zt)),V((x,cy-w*.3,zt)),V((x,cy-w*.72,zt-.25)),V((x,cy-w,zt-1.0)),V((x,cy-w,zb))])
 o=loft('pyl',L); sm(o,'wing_s',(208,212,218),.35); dice(o,1.2,'z'); smooth(o,35)
-# ---------- sun from the right and ahead, bright sky, light thrown up off the clouds
-l=bpy.data.lights.new('sun','SUN'); l.energy=4.4; l.angle=.02; l.color=(1,.93,.80); lo=bpy.data.objects.new('sun',l); sc.collection.objects.link(lo); lo.rotation_euler=V((-.62,-.18,-.62)).to_track_quat('-Z','Y').to_euler()
-sc.world=bpy.data.worlds.new('w'); sc.world.use_nodes=True; nt=sc.world.node_tree; bg=nt.nodes['Background']; tc=nt.nodes.new('ShaderNodeTexCoord'); sx=nt.nodes.new('ShaderNodeSeparateXYZ'); cr=nt.nodes.new('ShaderNodeValToRGB'); mp=nt.nodes.new('ShaderNodeMapRange'); mp.inputs[1].default_value=-1; nt.links.new(tc.outputs['Generated'],sx.inputs[0]); nt.links.new(sx.outputs[2],mp.inputs[0]); nt.links.new(mp.outputs[0],cr.inputs[0]); nt.links.new(cr.outputs[0],bg.inputs[0])
-cr.color_ramp.elements[0].color=(.80,.84,.90,1); cr.color_ramp.elements[1].color=(.10,.28,.70,1); e=cr.color_ramp.elements.new(.5); e.color=(.72,.84,.98,1); bg.inputs[1].default_value=1.0
+# ---------- light: only the open sky's shade is baked; the sun is the game's own, since it swings round as the plane turns
+sc.world=bpy.data.worlds.new('w'); sc.world.use_nodes=True; bg=sc.world.node_tree.nodes['Background']; bg.inputs[0].default_value=(1,1,1,1); bg.inputs[1].default_value=1.0
 for o in sc.objects: 
     if o.type=='MESH': o['grp']='fan' if o.data.materials[0].name=='fan_p' else 'wing'; o['ref']=1
 bpy.ops.wm.save_as_mainfile(filepath=W+'wing.blend'); print('verts',sum(len(o.data.vertices) for o in sc.objects if o.type=='MESH'))

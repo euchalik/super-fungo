@@ -2,8 +2,9 @@
 # background stuff"). The six scanned pairs again, lighter and in other colors, and real scanned bags (Google Scanned Objects, CC-BY 4.0; badges wiped,
 # recolored) and a teddy bear. Lit in the cabin's own Blender scene, one mesh -> models/pl_back.json
 exec(open('/home/claude/super-fungo/tools/plane/plib.py').read()); sys.path.insert(0,'/home/claude/super-fungo/tools/oak'); import glwq,cv2,gzip,random
-SH='/home/claude/work/shoes/'; GS=SH+'ref/mujoco_scanned_objects/models/'; bpy.ops.wm.open_mainfile(filepath=W+'cabin.blend'); sc=bpy.context.scene; rnd=random.Random(5)
-FP={p['name']:p for p in np.load(SH+'feet.npy',allow_pickle=True)}; KS=['boot','loafer','canvas','combat','oxford','bare']
+SH='/home/claude/work/shoes/'; LG='/home/claude/work/legs/';      # v1239: the new legs, the right way round
+GS=SH+'ref/mujoco_scanned_objects/models/'; bpy.ops.wm.open_mainfile(filepath=W+'cabin.blend'); sc=bpy.context.scene; rnd=random.Random(5)
+FP={p['name']:p for p in np.load(LG+'feet2.npy',allow_pickle=True)}; KS=['boot','chukka','canvas','combat','oxford','bare']
 def tolin(C): return (np.clip(C,0,255)/255.)**2.2
 def tint(C,t): g=C.mean(1,keepdims=True); return g*np.array(t)*1.0 if t is not None else C      # C, t: r g b
 def samp(T,uv): H,W_=T.shape[:2]; return T[np.clip(((1-uv[:,1])*H).astype(int),0,H-1),np.clip((uv[:,0]*W_).astype(int),0,W_-1)][:,::-1].astype(float)
@@ -21,9 +22,10 @@ def foot(k,t,flip,far):
             q=FP.get(k+'-'+p)
             if q is None: continue
             P=np.c_[q['pos'][:,0]*(-1 if flip else 1),-q['pos'][:,2],q['pos'][:,1]]; F=q['idx'][:,::-1] if flip else q['idx']
-            if p=='shoe': T=cv2.GaussianBlur(cv2.imread(SH+f't_{k}.png'),(0,0),3); uv=np.asarray(q['uv']); C=samp(T,uv if UVF else np.c_[uv[:,0],1-uv[:,1]]); w=np.clip((C.max(1)-C.min(1)-28)/45,0,1)[:,None] if k in ('canvas','boot') else 1.; C=(C*(1-w)+w*tint(C,t[0])) if t else C; C=C*1.2
-            else: C=255*np.clip(np.asarray(q['col'])[:,:3],0,1); C=tint(C,t[1]) if (t and p=='cloth') else C
-            os_.append(make(k+p,P.tolist(),F.tolist(),C,{'shoe':.08,'leg':.24 if k=='bare' else .12,'cloth':.08,'nail':.2}[p]*(1 if far else 5)))
+            if p=='shoe': T=cv2.GaussianBlur(cv2.imread(LG+f't_{k}.png'),(0,0),3); uv=np.asarray(q['uv']); C=samp(T,uv if UVF else np.c_[uv[:,0],1-uv[:,1]]); w=np.clip((C.max(1)-C.min(1)-28)/45,0,1)[:,None] if k in ('canvas','boot') else 1.; C=(C*(1-w)+w*tint(C,t[0])) if t else C; C=C*1.2
+            elif p=='cloth': T=cv2.GaussianBlur(cv2.imread(LG+f'c_{k}.png'),(0,0),4); C=samp(T,np.asarray(q['uv'])%1.0); C=tint(C,t[1]) if t else C; C=C*(118/max(40,C.mean()))**.5
+            else: C=255*np.clip(np.asarray(q['col'])[:,:3]*1.25,0,1)
+            os_.append(make(k+p,P.tolist(),F.tolist(),C,{'shoe':.08,'leg':.24 if k=='bare' else .12,'cloth':.12,'nail':.2}[p]*(1 if far else 5)))
         LIB[key]=os_
     return LIB[key]
 BAG=dict(pack=('Jansport_School_Backpack_Blue_Streak',.78),cool=('Embark_Lunch_Cooler_Blue',.95),sack=('US_Army_Stash_Lunch_Bag',1.0),duo=('Digital_Camo_Double_Decker_Lunch_Bag',1.0),bear=('Lovable_Huggable_Cuddly_Boutique_Teddy_Bear_Beige',.72))
@@ -51,7 +53,7 @@ def put(os_,x,y,rz=0,rx=0,lift=0):
 MT=mat('back_p',(1,1,1),.7,0)
 def pair(cx,y,k,t=None,far=1):
     y+=rnd.uniform(-.7,.7); w=2.1+rnd.uniform(-.15,.35)
-    for s in (0,1): a=(1 if s else -1)*rnd.uniform(.04,.16); d=rnd.uniform(-.5,1.0)*s; put(foot(k,t,s==0,far),cx+(w if s else -w),y+d,-a); BLOB.append((cx+(w if s else -w),y+d+3.9,2.6,5.4,.55))
+    for s in (0,1): a=(1 if s else -1)*rnd.uniform(.04,.16); d=rnd.uniform(-.5,1.0)*s; put(foot(k,t,s==0,far),cx+(w if s else -w),y+d,a*.4); BLOB.append((cx+(w if s else -w),y+d+3.9,2.6,5.4,.55))
 def thing(k,x,y,rz=0,t=None,far=1,rx=0,lift=0): put(bag(k,t,far),x,y,rz,rx,lift); s=BAG[k][1]; r={'pack':(5.0,5.0),'cool':(4.6,3.4),'sack':(3.7,2.9),'duo':(4.1,3.1),'bear':(3.6,3.6)}[k]; BLOB.append((x,y,*r,.62))
 X=S.sc; tn=dict(red=(1.55,.42,.36),navy=(.45,.62,1.25),tan=(1.45,1.08,.72),white=(1.75,1.72,1.66),green=(.55,1.0,.62),rose=(1.6,.78,.88),black=(.42,.42,.46),gray=(1,1.02,1.08),plum=(1.0,.55,1.0),teal=(.35,1.1,1.1),must=(1.6,1.1,.35))
 T=lambda a,b:(tn[a],tn[b])
@@ -62,8 +64,8 @@ pair(X(3)+.9,6.6,'canvas',T('teal','tan'),0); thing('duo',X(3)-4.4,15.4,-.3,PL,0
 thing('bear',X(7)+2.4,8.2,-.35,None,0,1.2,3.2); thing('sack',X(7)-3.0,7.4,.25,MU,0)
 for i,k,dx,rz,c in ((1,'cool',-3.8,.2,None),(2,'sack',-4.4,-.2,TE),(4,'pack',4.6,-.35,MU),(5,'duo',-4.2,.3,CO),(6,'cool',-4.4,-.25,PL),(8,'pack',-3.9,.3,TE)): thing(k,X(i)+dx,17.4,rz,c,0)
 # the next rows
-A=[['canvas',('red','gray')],['bare',None],['pack',None],['boot',('tan','black')],['loafer',('black','navy')],['oxford',('black','tan')],['cool',MU],['combat',('red','navy')],['canvas',('white','plum')]]
-B=[['loafer',('navy','tan')],['pack',MU],['combat',('tan','gray')],['canvas',('must','navy')],['oxford',('tan','green')],['duo',OL],['boot',('navy','tan')],['bare',None],['pack',CO]]
+A=[['canvas',('red','gray')],['bare',None],['pack',None],['boot',('tan','black')],['chukka',('black','navy')],['oxford',('black','tan')],['cool',MU],['combat',('red','navy')],['canvas',('white','plum')]]
+B=[['chukka',('navy','tan')],['pack',MU],['combat',('tan','gray')],['canvas',('must','navy')],['oxford',('tan','green')],['duo',OL],['boot',('navy','tan')],['bare',None],['pack',CO]]
 for r,L in ((1,A),(2,B)):
     for i,(k,c) in enumerate(L):
         y=21*r

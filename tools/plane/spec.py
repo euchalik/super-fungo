@@ -21,9 +21,9 @@ def wing_top(x):
     if u<0 or u>1: return None
     s=1-u; yt=5*.125*(.2969*math.sqrt(s)-.126*s-.3516*s*s+.2843*s**3-.1036*s**4); cam=.02*(1-(2*u-1)**2)*1.2
     return WZ+5.8*u+(yt+cam)*WCH
-def wing_bot(x):
-    u=(x-WTE)/WCH; s=1-u; yt=5*.125*(.2969*math.sqrt(s)-.126*s-.3516*s*s+.2843*s**3-.1036*s**4); return WZ+5.8*u-(yt*.55)*WCH
-SPOIL=[(256,266,3.0),(282,292,3.0)]   # raised panels: rear edge x, hinge x, lift at the rear edge
+def wing_bot(x):      # (v1239) a thin wing, so the land shows under it
+    u=(x-WTE)/WCH; s=1-u; yt=5*.125*(.2969*math.sqrt(s)-.126*s-.3516*s*s+.2843*s**3-.1036*s**4); return WZ+5.8*u+(yt*.34+.02*(1-(2*u-1)**2)*.8)*WCH
+SPOIL=[]                      # (v1239) no raised panels: a clean wing
 NAC=dict(x0=292,x1=345,cz=-6.5,r=14.5)   # the engine: from, to (lip), axis height, radius
 def nac_top(x):
     a=NAC; t=(x-a['x0'])/(a['x1']-a['x0'])

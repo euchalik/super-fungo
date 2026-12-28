@@ -41,8 +41,11 @@ R('  const stops=[]; for(const b of A.beds) stops.push(...ambBed(ctx, out, b, wh
       e1:tone(97.6,0.020), e2:tone(98.35,0.020), e3:tone(195.6,0.013), e4:tone(391.8,0.0045), e5:tone(393.0,0.0040), wh:tone(1174,0.0010), wh2:tone(1181,0.0009) }; }
   const flight=(t)=>{ const w=!!(PLN.on && PLN.wing), a=PLN.on ? (PLN.amp||0) : 0, gu=PLN.on ? Math.min(1, Math.abs(PLN.push||0)) : 0, set=(p,v,k)=>{ try{ p.setTargetAtTime(v, t, k||0.5); }catch(e){} };
     const br=0.5+0.5*Math.sin(t*0.21)*Math.sin(t*0.083+1);
-    set(FL.roar.g, w ? 0.32 : 0.20+0.04*br+0.18*a, a>0.05 ? 0.15 : 0.6); set(FL.roar.f, w ? 300 : 180+70*a); set(FL.body.g, w ? 0.26 : 0.235+0.03*br+0.10*a); set(FL.hush.g, w ? 0.15 : 0.18+0.025*br+0.04*a); set(FL.wind.g, w ? 0.30+0.10*br+0.22*gu : 0.0001, 0.35); set(FL.wind.f, w ? 620+260*br+420*gu : 700, 0.4);
-    const eg=w ? 2.2 : 1; set(FL.e1.g,0.020*eg); set(FL.e2.g,0.020*eg); set(FL.e3.g,0.013*eg); set(FL.e4.g,0.0045*eg); set(FL.e5.g,0.0040*eg); set(FL.wh.g,0.0010*(w ? 3 : 1)); set(FL.wh2.g,0.0009*(w ? 3 : 1)); };
+    /* (v1239, Eric: "Outside should be gentle wind sounds"): a soft breeze that breathes in slow, uneven swells; the engine only far off under it */
+    const g1=0.5+0.5*Math.sin(t*0.37+1.3*Math.sin(t*0.11)), g2=0.5+0.5*Math.sin(t*0.23+2.0+0.9*Math.sin(t*0.17));
+    set(FL.roar.g, w ? 0.045 : 0.20+0.04*br+0.18*a, a>0.05 ? 0.15 : 0.6); set(FL.roar.f, w ? 220 : 180+70*a); set(FL.body.g, w ? 0.045+0.075*g1 : 0.235+0.03*br+0.10*a, 0.9); set(FL.hush.g, w ? 0.018+0.040*g2 : 0.18+0.025*br+0.04*a, 0.9); set(FL.hiss.g, w ? 0.0015+0.0035*g1*g2 : 0.010, 0.9);
+    set(FL.wind.g, w ? 0.05+0.17*g1*g1+0.05*gu : 0.0001, 0.9); set(FL.wind.f, w ? 380+330*g1+120*g2 : 700, 1.1);
+    const eg=w ? 0.30 : 1; set(FL.e1.g,0.020*eg); set(FL.e2.g,0.020*eg); set(FL.e3.g,0.013*eg); set(FL.e4.g,0.0045*eg); set(FL.e5.g,0.0040*eg); set(FL.wh.g,0.0010*(w ? 0 : 1)); set(FL.wh2.g,0.0009*(w ? 0 : 1)); };
 ''')
 R('  const tick=(until)=>{ if(dead) return; for(const k in A.ev){ const [a,b]=A.ev[k]; while(next[k]<until){','  const tick=(until)=>{ if(dead) return; if(FL) flight(ctx.currentTime); for(const k in A.ev){ const [a,b]=A.ev[k]; while(next[k]<until){')
 R('const STEP_KIND = { ','const STEP_KIND = { plane:"carpet", ')

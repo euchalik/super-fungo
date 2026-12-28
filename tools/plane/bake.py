@@ -1,6 +1,6 @@
 # bake.py cabin|wing : light and color of every reference thing baked to its corners, grouped by what moves together and by material
 exec(open('/home/claude/super-fungo/tools/plane/plib.py').read()); import time
-wh=sys.argv[1]; bpy.ops.wm.open_mainfile(filepath=W+wh+'.blend'); sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.use_denoising=False; EXP=1.15 if wh=='cabin' else .92
+wh=sys.argv[1]; bpy.ops.wm.open_mainfile(filepath=W+wh+'.blend'); sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.use_denoising=False; EXP=1.15 if wh=='cabin' else 1.0
 J=json.load(open(W+'goff.json')); G={}
 for o in [o for o in sc.objects if o.type=='MESH' and o.data.materials and o.get('ref',1)]:
     m=o.data.materials[0].name

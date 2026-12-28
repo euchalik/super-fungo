@@ -19,8 +19,8 @@ function PLY(){ const L=LEVELS[levelIdx]; return !!(L && L.three && L.theme==="p
 /* a shoe's top (tiles over the floor) under x, where his path crosses it, or null. s 1: the one of the pair that rests. Its sides are eased, so he strolls up them */
 const PLN_REST=-1.9;
 function plnShoe(F, s, x){ const T=PLANE_PARAMS.shoe[F.i%6], sd=s ? -F.sd : F.sd, fx=s ? F.x-4.2*F.sd : F.x, u=(x-fx)*sd, back=-(s ? PLN_REST : F.y); if(!s && !F.solid) return null;
-  if(back<0 || Math.abs(u)>2.4) return null; const b=Math.min(6.999, back/0.5), k=Math.floor(b), f=b-k; let h=0;
-  for(let i=0;i<17;i++){ const v=T[k][i]*(1-f)+T[k+1][i]*f; if(v>0) h=Math.max(h, v-2.2*Math.max(0, Math.abs(u-(-1.6+0.2*i))-0.25)); }
+  if(back<0 || Math.abs(u-0.3)>2.7) return null; const b=Math.min(6.999, back/0.5), k=Math.floor(b), f=b-k; let h=0;
+  for(let i=0;i<21;i++){ const v=T[k][i]*(1-f)+T[k+1][i]*f; if(v>0) h=Math.max(h, v-2.2*Math.max(0, Math.abs(u-(-1.6+0.2*i))-0.25)); }
   return h>0.04 ? h+(s ? 0 : F.lift) : null; }
 { const _ls=window.__liveSurf;       /* his shadow falls on the shoes too */
   window.__liveSurf=function(cx, footY){ const r=_ls ? _ls(cx, footY) : null; if(!PLN.on || PLN.wing || player.plane!==0 || !PLN.feet) return r; let best=r; const P=PLANE_PARAMS;
@@ -71,7 +71,7 @@ function plnArrive(){ const P=PLANE_PARAMS, ox=player.x, oy=player.y; player.x=P
     if(player.onVine && !entry && PLN.up){ const seat=z>P.top-2.5, belt=!seat && z>P.arm-2.2 && x<P.B[2]+P.BW+2 && P.belts.some(b=>Math.abs(x-b-0.5)<1.2);
       if(seat || belt){ player.onVine=false; player.vineLock=0.5; player.grounded=false; player.cuttable=false; player.vy=seat ? -610 : -560; if(belt){ const b=P.belts.find(b=>Math.abs(x-b-0.5)<1.2), sd=P.B.includes(b+1) ? 1 : -1; player.vx=sd*190; player.dir=sd; PLN.swing=0.32; PLN.sd=sd; } else player.vx=0; PLN.vy0=null; } }
     if(PLN.swing>0){ PLN.swing-=dt; player.vx=PLN.sd*190; }
-    if(window.POSTFX && window.POSTFX.plane){ const Q=window.POSTFX.plane, w=x>P.split; if(PLN.fxW!==w){ PLN.fxW=w; Object.assign(Q, w ? { exp:0.93, con:1.12, sat:1.12, bloom:0.05, thr:0.97, vig:0.28 } : { exp:1.03, con:1.09, sat:1.07, bloom:0.26, thr:0.80, vig:0.42 }); } }
+    if(window.POSTFX && window.POSTFX.plane){ const Q=window.POSTFX.plane, w=x>P.split; if(PLN.fxW!==w){ PLN.fxW=w; Object.assign(Q, w ? { exp:0.96, con:1.20, sat:1.12, bloom:0.09, thr:0.94, vig:0.30 } : { exp:1.03, con:1.09, sat:1.07, bloom:0.26, thr:0.80, vig:0.42, shadow:[0.94,0.97,1.08], high:[1.05,1.0,0.93] }); if(w) PLN.fly=0; } }
     PLN.wing = x>P.split; PLN.white=Math.max(0, PLN.white-dt*1.1); PLN.bump=Math.max(0, PLN.bump-dt);
     /* where his path lies in depth: on the seats' cushions; back against the seat to climb; on along the top */
     if(PLN.b0 && (z>P.cush+0.05 || player.grounded && z<1 || PLN.b0t>1.2)) PLN.b0=0; if(player.onVine && Math.abs(x-P.belt0-0.5)<1 && z<P.cush-0.5){ PLN.b0=1; PLN.b0t=0; } else PLN.b0t=(PLN.b0t||0)+dt;
@@ -92,17 +92,23 @@ function plnArrive(){ const P=PLANE_PARAMS, ox=player.x, oy=player.y; player.x=P
        once it is down he can stand on it, and rides it up), or draws back and KICKS. Only the sole coming down and the kick hurt; nothing here is a wall. */
     { const q01=(q)=>{ q=Math.max(0, Math.min(1, q)); return q*q*(3-2*q); }; PLN.pf=PLN.pf.filter(p=>(p.t+=dt)<0.7);
       let hit=0, hsd=0, kick=false;
-      for(const F of PLN.feet){ F.t+=dt; const L=F.kick ? 3.4 : 6.8; if(F.t>=L){ F.t=0; F.kick=!F.kick; F.dn=false; F.wait=0; F.pet=Math.random()<0.7; F.near=(F.kick ? 6 : 8)+(Math.random()*5-2.5); }
+      for(const F of PLN.feet){ F.t+=dt; const L=F.kick ? 3.5 : 6.9; if(F.t>=L){ F.t=0; F.kick=!F.kick; F.dn=false; F.wait=0; F.pet=Math.random()<0.7; F.near=(F.kick ? 6 : 8)+(Math.random()*5-2.5); }
         /* it bides its time: it stirs as he comes, or now and then on its own */
-        if(F.t>0.2 && F.t<0.3 && F.wait<4){ F.wait+=dt; const dd=Math.abs(x-F.x); let go=dd<=F.near && dd>=2.4; if(!go && F.pet && F.wait>0.8 && dd<17) for(const e of enemies) if(e.bd==="fuzz" && !e.dead && !e.pk && e.fz!=="flat" && Math.abs((e.x+e.w/2)/TILE-F.x)<1.6){ go=true; break; } if(!go) F.t=0.2; } const u=F.t, dx=x-F.x; F.lift=0; F.toe=0; F.solid=0; F.danger=0;
-        F.tw=(u<0.95 && u>0.25) ? Math.sin((u-0.25)*24)*(1-(u-0.25)/0.75) : 0;
-        if(F.kick){ const back=q01((u-0.95)/0.55), go=Math.max(0, Math.min(1, (u-1.62)/0.15)), home=q01((u-2.0)/0.8);
-          F.y=6.2+2.4*back-(11.8*go*go)+(9.4)*home; if(u>=2.8) F.y=6.2; F.lift=(0.45*back+0.5*go)*(1-home); F.toe=0.5*back*(1-go)+1.0*go*(1-home);
+        if(F.t>0.2 && F.t<0.3 && F.wait<4){ F.wait+=dt; const dd=Math.abs(x-F.x); let go=dd<=F.near && dd>=2.4; if(!go && F.pet && F.wait>0.8 && dd<17) for(const e of enemies) if(e.bd==="fuzz" && !e.dead && !e.pk && e.fz!=="flat" && Math.abs((e.x+e.w/2)/TILE-F.x)<1.6){ go=true; break; } if(!go) F.t=0.2; } const u=F.t, dx=x-F.x; F.lift=0; F.solid=0; F.mix=0;
+        /* (v1239, Eric: "make the movement more human") F.phi: the foot's pitch, + with the heel up; F.tau: the toes against it; F.pv: what it turns over (1 the ball, 2 the
+           heel, 0 the ankle). A person gathers first (the heel peels up over the toes), swings from the knee, lands heel first, and rolls off the toes again to leave */
+        const E=(a,b)=>q01((u-a)/(b-a)); F.phi=F.tau=0; F.pv=1;
+        if(F.kick){ const back=E(0.85,1.5), go=Math.max(0, Math.min(1, (u-1.60)/0.17)), g2=go*go*(3-2*go), home=E(2.05,2.95), hang=E(1.77,1.95);
+          F.y=6.2+2.4*back-11.8*g2+9.4*home; F.lift=(0.35*back*(1-g2)+0.75*g2+0.55*hang)*(1-home)+0.45*Math.sin(Math.PI*home);
+          const peel=E(0.22,0.80); F.phi=(26*peel+12*back)*(1-g2)+(-6*g2-13*hang)*(1-home)+9*Math.sin(Math.PI*home); F.tau=-F.phi*(back>0.35 || go>0 ? 0.35 : 1); F.pv=back>0 ? 0 : 1; if(back>0) F.mix=back; else F.mix=0; if(home>0) F.mix=1-home;
           if(u>=1.62 && !F.dn){ F.dn=true; if(Math.abs(dx)<26) sfx("woosh",0.3); }
           if(u>1.64 && u<1.92 && Math.abs(dx)<1.95 && z<2.8){ hit=1; hsd=dx<0?-1:1; kick=true; } }
-        else { const out=q01((u-0.95)/0.75), up=q01((u-0.95)/0.55), fall=Math.max(0, Math.min(1, (u-2.15)/0.13)), home=q01((u-5.4)/0.8);
-          F.y=6.2-8.7*out+8.7*home; F.lift=4.3*up*(1-fall*fall)+1.3*Math.sin(Math.PI*Math.max(0, Math.min(1, (u-5.3)/0.9))); F.toe=0.35*up*(1-fall);
-          if(u>1.7 && u<2.15) F.lift+=0.10*Math.sin(u*46);
+        else { const peel=E(0.22,0.85), out=E(0.90,1.72), up=E(0.80,1.45), gather=E(1.80,2.14), fall=Math.max(0, Math.min(1, (u-2.15)/0.13)), slap=E(2.27,2.36), off=E(4.95,5.42), home=E(5.36,6.25), set=E(6.12,6.5);
+          F.y=6.2-8.7*out+8.7*home; F.lift=(4.0*up+0.4*gather)*(1-fall*fall)+0.95*Math.sin(Math.PI*E(5.30,6.30));
+          if(u>1.72 && u<2.15) F.lift+=0.07*Math.sin(u*6.3);
+          if(u<2.15){ F.phi=26*peel*(1-out)-15*out-5*gather; F.tau=-F.phi*(up<0.15 ? 1 : 0.35)-6*out; F.pv=1; F.mix=up; }
+          else if(u<4.9){ F.phi=-20+13*fall+7*slap; F.tau=-6*(1-slap); F.pv=2; F.mix=0; }
+          else { F.phi=30*off*(1-0.75*home)*(1-set)+0; F.tau=-F.phi*(home>0 ? Math.max(0.3,1-home*2) : 1); F.pv=1; F.mix=Math.min(1,home*3)*(1-set); }
           F.solid=u<1.2 ? 0 : u<2.15 ? 1 : u<2.30 ? 1 : 2;           /* 1: he can be on top of it; 2: it is down, and he goes up over it from any side */
           if(u>=2.28 && !F.dn){ F.dn=true; PLN.pf.push({x:F.x, t:0}); if(Math.abs(dx)<30){ sfx("stomp",0,0.3); cam.shake=Math.max(cam.shake||0, 0.35*(1-Math.abs(dx)/30)); } }
           if(u>2.15 && u<2.30 && Math.abs(dx)<1.75 && z<F.lift+0.9 && z+player.h/TILE>F.lift && PLN.on1!==F){ hit=1; hsd=dx<0?-1:1; } }
@@ -141,11 +147,11 @@ function plnArrive(){ const P=PLANE_PARAMS, ox=player.x, oy=player.y; player.x=P
     /* ---- the wing: clouds come at him on the wind. Little ones he can hop; a big one swallows him for a moment and shoves him back */
     if(PLN.wing){ PLN.arrived+=dt; PLN.gustT-=dt;
       if(PLN.arrived>1.4 && PLN.gustT<=0 && PLN.cl.length<4){ const big=Math.random()<0.45, sx=Math.min(P.gate+14, x+15), top=plnTop(cx); const base=top!=null ? P.GR-top/TILE : z;
-        PLN.cl.push({ x:sx, z:base+(big ? 1.6 : 0.9)+(Math.random()<0.25 ? 2.4 : 0), r:big ? 3.1 : 1.7, v:9.5+Math.random()*3.5, q:Math.floor(Math.random()*4), hit:false, a:0, big }); PLN.gustT=1.7+Math.random()*1.7; }
+        PLN.cl.push({ x:sx, z:base+(big ? 1.6 : 0.9)+(Math.random()<0.25 ? 2.4 : 0), r:big ? 3.1 : 1.7, v:5.5+Math.random()*2.5, q:Math.floor(Math.random()*6), hit:false, a:0, big }); PLN.gustT=1.7+Math.random()*1.7; }
       for(const C of PLN.cl){ C.x-=C.v*dt; C.a=Math.min(1, C.a+dt*1.8); const g=plnTop(C.x*TILE); if(g!=null){ const w=P.GR-g/TILE+(C.big?1.6:0.9); if(C.z<w) C.z+=(w-C.z)*Math.min(1,dt*4); }
-        const dx=(C.x-x)/(C.r*0.95), dy=(C.z-(z+0.7))/(C.r*0.62); if(!C.hit && dx*dx+dy*dy<1){ C.hit=true; PLN.push=C.big ? 0.55 : 0.28; PLN.pv=C.big ? 330 : 240; PLN.hits=(PLN.hits||0)+1; PLN.white=Math.max(PLN.white, C.big ? 0.85 : 0.35); if(player.rolling>0) endRoll(); squashKick(C.big?12:7); }
+        const dx=(C.x-x)/(C.r*0.95), dy=(C.z-(z+0.7))/(C.r*0.62); if(!C.hit && dx*dx+dy*dy<1){ C.hit=true; PLN.push=C.big ? 0.55 : 0.28; PLN.pv=C.big ? 330 : 240; PLN.hits=(PLN.hits||0)+1; PLN.white=Math.max(PLN.white, C.big ? 0.60 : 0.25); if(player.rolling>0) endRoll(); squashKick(C.big?12:7); }
         if(C.hit) C.a=Math.max(0, C.a-dt*2.6); }
       PLN.cl=PLN.cl.filter(C=>C.x>x-22 && C.x>P.wte-14 && !(C.hit && C.a<=0));
-      if(PLN.push>0){ PLN.push-=dt; player.vx=Math.min(player.vx, -PLN.pv*Math.min(1, PLN.push*4+0.25)); } } else PLN.cl.length=0;
+      if(PLN.push>0){ PLN.push-=dt; player.vx*=Math.exp(-dt*(PLN.pv>300 ? 5.0 : 3.2));       /* (v1239) a cloud is soft: it slows him, it does not shove him back */ } } else PLN.cl.length=0;
     plnVeilSet(Math.min(1, PLN.white)); }; }
 /* PLANE_END */

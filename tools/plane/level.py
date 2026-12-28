@@ -44,12 +44,12 @@ for (fx,sd) in FT:      # the other shoe of each pair rests in his way: the orbs
         if G[H-1-(H-GR)-1][c]=='o': G[H-1-(H-GR)-1][c]='.'; orb(c,4)
 SHOE=[]                 # the six shoes' tops: height at 0, .5 .. 3.5 behind the toe, across -1.6 .. 1.6
 import numpy as np
-FP={p['name']:p for p in np.load('/home/claude/work/shoes/feet.npy',allow_pickle=True)}
-for k in ('boot','loafer','canvas','combat','oxford','bare'):
+FP={p['name']:p for p in np.load('/home/claude/work/legs/feet.npy',allow_pickle=True)}
+for k in ('boot','chukka','canvas','combat','oxford','bare'):
     q=FP[k+('-leg' if k=='bare' else '-shoe')]['pos']; T=FP[k+('-leg' if k=='bare' else '-shoe')]['idx']; w=np.random.default_rng(1).dirichlet((1,1,1),12); q=np.concatenate([q]+[(q[T]*a[None,:,None]).sum(1) for a in w]); t=[]
     for s_ in np.arange(0,3.51,.5):
         r=[]
-        for x_ in np.arange(-1.6,1.61,.2): m=(np.abs(-q[:,2]-s_)<.3)&(np.abs(q[:,0]-x_)<.14); r.append(round(float(q[m,1].max()),2) if m.any() else 0)
+        for x_ in np.arange(-1.6,2.41,.2): m=(np.abs(-q[:,2]-s_)<.3)&(np.abs(q[:,0]-x_)<.14); r.append(round(float(q[m,1].max()),2) if m.any() else 0)
         t.append(r)
     SHOE.append(t); print(k,[max(r) for r in t],'edges at 2.5:',t[5][:4],t[5][-4:])
 put(int(sc(2)),TOP+3,'1'); put(53,CASE[2]+3,'2'); put(int(sc(4)),5,'3'); put(112,CART[2]+3,'4')
