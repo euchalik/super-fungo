@@ -1,6 +1,6 @@
 # the cabin seen along its length: the row of seats faces us, side by side with their dividers, from the left wall to the right one with its window;
 # more rows behind, bins overhead, the galley far back
-exec(open('/home/claude/super-fungo/tools/plane/plib.py').read()); exec(open('/home/claude/super-fungo/tools/plane/seat.py').read())
+exec(open('/home/claude/super-fungo/tools/plane/plib.py').read()); exec(open('/home/claude/super-fungo/tools/plane/seat.py').read()); exec(open('/home/claude/super-fungo/tools/plane/seat2.py').read())
 sc=fresh(); WHITE=(236,237,240); Y0,Y1=-42,86; ROWS=[0,21,42,63]; GOFF={}; PLACE={}
 def flat(o,up=(0,0,1)):
     bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(o.data); bm.free()
@@ -60,14 +60,15 @@ for i,b in enumerate(S.B):
 for x in (53,111):
     for k in range(9): o=cyl('curt',(x-6+1.5*k,82,0),(x-6+1.5*k,82,50),1.0,10); sm(o,'cab_p',(96,124,190),.9); dice(o,3,'z')
 # ---------- the seats
-o=tocab(seat()+tray_up(),0); tag(o,'seat'); SEAT=o
+o=tocab(seat(),0); tag(o,'seat'); SEAT=o
+for q in o: q['hi']='seat'
 for k,o in enumerate(o): o.location=(S.sc(4),0,0)
 GOFF['seat']=[S.sc(4),0,0]; PLACE['seat']=[[S.sc(i),d,0] for d in ROWS for i in range(9)]
 for (x,d,_) in PLACE['seat']:
     if (x,d)!=(S.sc(4),0):
         for q in SEAT: c=q.copy(); sc.collection.objects.link(c); c.location=(x,d,0); c['grp']='x'; c['ref']=0
 AR=tag(arm(0),'arm'); PLACE['arm']=[[b+14*k+1.0,d,0] for d in ROWS for b in S.B for k in range(4)]; a0=[S.B[1]+15.0,0,0]; GOFF['arm']=a0
-for q in AR: q.location=a0
+for q in AR: q.location=a0; q['hi']='seat'
 for p in PLACE['arm']:
     if p!=a0:
         for q in AR: c=q.copy(); sc.collection.objects.link(c); c.location=p; c['grp']='x'; c['ref']=0

@@ -79,10 +79,8 @@ box2(x+2.6,8.8,(246,150,36),(255,236,200)); box2(x+.4+4.4-0.2,9.2,(196,44,60),(2
 tag(O,'stuff')
 for o in O: 
     if len(o.data.vertices)<900: dice(o,.8)
-# ---------- belts off the outer sides, down to the floor (he climbs these)
+# ---------- belts let down in the aisles from a hook on each outer arm, and one off the very first cushion (he climbs these) (v1241)
 bl=[]
-for k,xb in enumerate(S.BELTS):
-    q=strap('web',[(-.9,15.12),(0,15.1),(.35,14.9),(.5,14.4),(.5,9),(.5,5),(.5,1.6)],-.55,.55,.12); sg=-1 if (xb+1) in S.B else 1; xf(q,(xb+(.0 if sg>0 else 1.0),0,0),(0,0,0),(sg,1,1)); flat(q); sm(q,'stuff_c',WEB,.8); dice(q,.9,'z'); bl.append(q)
-    q=prism('tng',[(.36,.7),(.64,.7),(.64,2.1),(.36,2.1)],-.55,.55,.1,2); xf(q,(xb+(.0 if sg>0 else 1.0),0,0),(0,0,0),(sg,1,1)); flat(q); sm(q,'stuff_m',(210,212,216),.2,1); bl.append(q)
-bz=belt(); [bpy.data.objects.remove(q) for q in bz[2:]]; bz=bz[:2]; tocab(bz,S.BELT0+.5+3.9*1.14); sm(bz[0],'stuff_c',WEB,.8); sm(bz[1],'stuff_m',(210,212,216),.2,1); bl+=bz
-tag(bl,'stuff')
+for k,xb in enumerate(S.BELTS): bl+=hang_belt(xb+.5, xb+2-.74 if (xb+1) in S.B else xb-1+.74, seed=k*1.7)
+bl+=tocab(front_belt(CUT),S.sc(0)); tag(bl,'belts')
+for q in bl: q['hi']='seat'

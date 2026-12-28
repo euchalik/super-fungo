@@ -86,10 +86,11 @@
      has no edge at all, it thins to mist. vL.xy: place on the card, -1 to 1; vL.z: its own seed; vL.w: 1 = the mist that comes to him, no picture, always bright */
   const PL_CFS=`varying vec2 vU; varying float vA, vT; varying vec4 vL; uniform sampler2D uTex, uNz; uniform float uFade, uTime; uniform vec3 uHz, uW;
     vec4 cell(vec2 p){ vec2 c0=floor(vU*vec2(3.0,2.0)); p=clamp(p*0.49+0.5,0.008,0.992); return texture2D(uTex,(c0+p)/vec2(3.0,2.0)); }
-    float nz(vec2 p){ return texture2D(uNz,p,1.5).r*0.70+texture2D(uNz,p*2.3+0.37,2.0).r*0.30; }
+    float nt(vec2 p){ p=p*512.0-0.5; vec2 i=floor(p), f=p-i; f=f*f*(3.0-2.0*f); return texture2D(uNz,(i+0.5+f)/512.0).r; }
+    float nz(vec2 p){ return nt(p)*0.46+nt(mat2(0.80,0.60,-0.60,0.80)*p*1.27+0.21)*0.34+nt(mat2(0.28,0.96,-0.96,0.28)*p*2.3+0.37)*0.20; }   /* turned against each other, so no weave shows */
     void main(){ vec2 p=vL.xy; float s=vL.z*17.0, T=uTime;
       if(vL.w>0.5){ float r=length(p); if(r>1.0) discard; vec2 q=p*vec2(0.13,0.12)+vec2(s*0.31,s*0.17); vec2 w=vec2(nz(q+vec2(T*0.020,0.0)), nz(q+vec2(0.4,T*0.016)))-0.5;
-        float n=nz(q*0.95+w*0.13+vec2(T*0.030,-T*0.010)), nf=texture2D(uNz,q*3.4+w*0.35+vec2(T*0.05,0.0),1.5).r-0.5; float d=1.0-r*r; float a=smoothstep(0.02,1.05,d*1.05+(n-0.5)*0.95+nf*0.16-0.10)*smoothstep(0.0,0.55,d)*vA*uFade; if(a<0.004) discard;
+        float n=nz(q*0.95+w*0.13+vec2(T*0.030,-T*0.010)), nf=nt(mat2(0.6,0.8,-0.8,0.6)*(q*3.4+w*0.35+vec2(T*0.05,0.0)))-0.5; float d=1.0-r*r; float a=smoothstep(0.02,1.05,d*1.05+(n-0.5)*0.95+nf*0.16-0.10)*smoothstep(0.0,0.55,d)*vA*uFade; if(a<0.004) discard;
         float l=clamp(0.58+p.y*0.40+(n-0.5)*0.9+nf*0.25+uW.z*0.15,0.0,1.0); gl_FragColor=vec4(mix(mix(vec3(0.74,0.81,0.92),uHz,0.30), vec3(0.97,0.955,0.925), l), a); return; }
       vec2 fl=vec2(p.x*0.55+(nz(p*0.10+s)-0.5)*1.6, 0.42+p.y*0.40+(nz(p*0.11+s+0.5)-0.5)*1.3); float f0=fract(T*0.060+vL.z), f1=fract(f0+0.5), k0=1.0-abs(2.0*f0-1.0);
       vec4 c=mix(cell(p-fl*(f1-0.5)*0.34), cell(p-fl*(f0-0.5)*0.34), k0);
@@ -199,5 +200,5 @@
           const dx=X-hx, dy=Y-hz_, R0=W*0.5+0.6, d=Math.hypot(dx,dy)||1, near=Math.max(0,1-d/R0); Y+=(dy>=-0.15?1:-0.35)*near*0.95; X-=near*0.35;      /* they part round him */
           const op=0.30+0.15*h(2.9), a=Math.min(1,c.a)*op*(front ? 1-0.70*near : 1); mist(i*10+s, X, -P.GR+Y, Z, W*(1+0.45*near)*1.35, W*(1+0.25*near)*0.86, a, (s*0.137+c.sd)%1, 0.25*Math.sin(T*0.35+s*1.3)); } }); if(wing){ const w=K.t; for(let j=0;j<12;j++){ const n=80+j, sp=4.5+(j%4)*1.3, L=54, u=(((j*17.3-w*sp)%L)+L)%L, X=cx-L/2+u, Z=-2.5-(j*7.7%30), g=plnTop(X*TL), e=Math.min(1,Math.min(u,L-u)/9)*(0.5+0.5*Math.sin(w*0.5+j*1.7)); if(g==null) continue; const W2=10+(j%3)*4, H2=1.7+(j%2)*0.8, Y=-g/TL+0.45+0.3*Math.sin(w*0.7+j)+Math.max(0,-Z-4)*0.07; mist(n,X,Y,Z,W2,H2,0.26*e,(j*0.217)%1,0.02*Math.sin(w*0.4+j)); } }
       else (PLN.pf||[]).slice(-2).forEach((c,i)=>{ for(let s=0;s<8;s++){ const n=i*8+s, e=1-Math.pow(1-Math.min(1,c.t/0.7),2), an=(s+0.5)/8*Math.PI, X0=c.x+Math.cos(an)*(1.3+2.3*e), Z=2.6-1.6*Math.sin(an), w=0.8+1.5*e, h=w*0.62, q=[[-1,-1],[1,-1],[1,1],[-1,1]]; for(let k=0;k<4;k++){ const o=n*4+k; p[o*3]=(X0+q[k][0]*w*0.5)*TL; p[o*3+1]=(-P.GR+0.25+0.5*e+q[k][1]*h*0.5)*TL; p[o*3+2]=Z*TL; const U=((s%2?1:-1)*q[k][0]*0.49+0.5), V=q[k][1]*0.49+0.5, cq=s%6; uv[o*2]=((cq%3)+U)/3; uv[o*2+1]=(1-Math.floor(cq/3)+V)*0.5; al[o*2]=0.5*(1-e)*(1-e); al[o*2+1]=0; lo[o*4]=q[k][0]; lo[o*4+1]=q[k][1]; lo[o*4+2]=s*0.13; lo[o*4+3]=1; } } }); A.position.needsUpdate=A.auv.needsUpdate=A.al.needsUpdate=A.lo.needsUpdate=true; K.fly.visible=wing || (PLN.pf||[]).length>0; }
-    K.fan.rotation.x=-T*19; if(wing){ const s=Math.sin(T*0.9)*0.18+Math.sin(T*2.3)*0.05; K.wing.rotation.z=s*0.004; }
+    K.fan.rotation.x=-T*19; K.wing.rotation.z=0;   /* (v1241, Eric: "The movement up and down doesn't keep fungo level so he floats or sinks inside wing") it never moves under his feet; only the far tip flexes (uFx) */
   }catch(e){ window.__plErr=String(e && e.stack || e); } }

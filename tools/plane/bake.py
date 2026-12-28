@@ -2,7 +2,7 @@
 exec(open('/home/claude/super-fungo/tools/plane/plib.py').read()); import time
 wh=sys.argv[1]; bpy.ops.wm.open_mainfile(filepath=W+wh+'.blend'); sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.use_denoising=False; EXP=1.15 if wh=='cabin' else 1.0
 J=json.load(open(W+'goff.json')); G={}
-for o in [o for o in sc.objects if o.type=='MESH' and o.data.materials and o.get('ref',1)]:
+for o in [o for o in sc.objects if o.type=='MESH' and o.data.materials and o.get('ref',1) and not o.get('hi')]:
     m=o.data.materials[0].name
     if m.startswith('x_'): continue
     g=o.get('grp',''); g=g if g else 'cab'; G.setdefault((g,m),[]).append(o)
