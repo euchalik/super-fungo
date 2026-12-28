@@ -22,7 +22,7 @@ for x in BELTS:
 for z in range(1,CUSH-1): put(BELT0,z,'|')
 put(BELT0,CUSH-1,'=')
 for i,x0 in enumerate(SEATS):
-    rect(x0+1,x0+P,TOP-1,TOP,'=')
+    rect(x0+1,x0+P+(1 if i%3<2 else 0),TOP-1,TOP,'=')      # on to the next seat of the block
     if i in VINES:
         c=int(sc(i))
         for z in range(CUSH+(3 if i in STEP and STEP[i] in ('pack','books') else 0),TOP-1): put(c,z,'|')

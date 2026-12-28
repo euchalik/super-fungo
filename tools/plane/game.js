@@ -25,6 +25,13 @@ function plnShoe(F, s, x){ const T=PLANE_PARAMS.shoe[F.i%6], sd=s ? -F.sd : F.sd
 { const _ls=window.__liveSurf;       /* his shadow falls on the shoes too */
   window.__liveSurf=function(cx, footY){ const r=_ls ? _ls(cx, footY) : null; if(!PLN.on || PLN.wing || player.plane!==0 || !PLN.feet) return r; let best=r; const P=PLANE_PARAMS;
     for(const F of PLN.feet) for(const s of [0,1]){ const t=plnShoe(F, s, cx/TILE); if(t==null) continue; const y=(P.GR-t)*TILE; if(y>=footY-4 && (best===null || y<best)) best=y; } return best; }; }
+/* (v1238, Eric: "Number of spots that fungo is floating or not adhering correctly to slopes") the real top of what is under x, for drawing him and for
+   each of his feet: the wing's own curve, a shoe, or the seats and things as measured off the models (tools/plane/ground.py) */
+function plnVis(xs, surf){ const P=PLANE_PARAMS, xp=xs[xs.length>>1], x=xp/TILE;
+  if(x>P.split){ const t=plnTop(xp); return t!=null && Math.abs(t-surf)<1.8*TILE ? t : null; }
+  if(PLN.on1!=null && PLN.feet){ const z=P.GR-surf/TILE; let b=null; for(const F of PLN.feet) for(const s of [0,1]){ const t=plnShoe(F, s, x); if(t!=null && Math.abs(t-z)<1.1 && (b==null || t>b)) b=t; } if(b!=null) return (P.GR-b)*TILE; }
+  const r=Math.round(surf/TILE); if(Math.abs(surf/TILE-r)>0.12) return null; const Q=P.gnd[r]; if(!Q) return null;
+  const f=x*4-0.5-Q[0], i=Math.max(0, Math.min(Q.length-3, Math.floor(f))), k=Math.max(0, Math.min(1, f-i)); return r*TILE-(Q[1+i]*(1-k)+Q[2+i]*k)*TILE; }
 /* the wing's top (in rows) under x (px): what he walks on is the skin itself */
 function plnTop(xp){ const P=PLANE_PARAMS, x=xp/TILE; const tab=P.surf, i=Math.floor(x-P.sx0-0.5), f=x-P.sx0-0.5-i;
   if(i<0 || i+1>=tab.length) return null; const a=tab[i], b=tab[i+1]; if(a==null || b==null) return null;

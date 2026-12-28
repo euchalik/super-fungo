@@ -16,12 +16,22 @@ for x in range(x0,S.NAC['x1']+1):   # what he walks on out on the wing, in rows,
     elif c<S.PYL[1]: k=(c-(S.WTE+S.WCH-2))/(S.PYL[1]-(S.WTE+S.WCH-2)); ideal=S.wing_top(S.WTE+S.WCH-2.5)*(1-k)+S.nac_top(S.PYL[1]+.5)*k
     else: ideal=S.nac_top(c)
     surf.append(round(S.GR-ideal,3) if ideal is not None else r)
-par.update(surf=surf,sx0=x0); par.pop('wtop',None); NM='Airplane'
+gnd={}
+for r_,q in json.load(open('/home/claude/work/pl/ground.json')).items():      # heights as offsets from the tile's top, gaps filled from beside them, eased
+    v=q[1:]; z=S.GR-int(r_); ok=[i for i,a in enumerate(v) if a is not None]; v=[max(-.95,min(.3,v[min(ok,key=lambda o:abs(o-i))]-z)) for i in range(len(v))]; v=[(v[max(0,i-1)]+2*v[i]+v[min(len(v)-1,i+1)])/4 for i in range(len(v))]; gnd[r_]=[q[0]]+[round(a,2) for a in v]
+par.update(surf=surf,sx0=x0,gnd=gnd); par.pop('wtop',None); NM='Airplane'
 R('const LEVEL_CAROUSEL = [','const LEVEL_PLANE = '+json.dumps(rows)+';\nconst PLANE_PARAMS = '+json.dumps(par,separators=(',',':'))+';\nconst LEVEL_CAROUSEL = [')
 R('  { name:"Carousel", rows:LEVEL_CAROUSEL,','  { name:"Airplane", climbSide:true, rows:LEVEL_PLANE, backD:12, sky:false, portalShare:0.5, theme:"plane", gr:%d, jx:999, canopy:12, three:true, clay:true },\n  { name:"Carousel", rows:LEVEL_CAROUSEL,'%S.GR)
 R('"models/bth2_set","models/bd_bubble"','"models/pl_set","models/bth2_set","models/bd_bubble"'); R('const NMS=["bth2_set",','const NMS=["pl_set","bth2_set",'); R('  const GROUPS={ oak:','  const GROUPS={ plane:["pl_set"], oak:')
-R('  if(t==="carousel") return "toy";','  if(t==="carousel") return "toy";\n  if(t==="plane") return "car";   /* (v1233) a steady hum, no birds */')
-R('  "Carousel":{ feel:"waltz", bpm:126 },','  "Airplane":{ feel:"bossa", bpm:124 },   /* (v1233) his song as easy in-flight music */\n  "Carousel":{ feel:"waltz", bpm:126 },')
+R('  if(t==="carousel") return "toy";','  if(t==="carousel") return "toy";\n  if(t==="plane") return "plane";   /* (v1238) the band of the call chime, and the sound of the flight itself */')
+R('  function gndVis(pl, xs, surf){\n','  function gndVis(pl, xs, surf){\n    if(typeof PLN!=="undefined" && PLN.on && typeof plnVis==="function" && PLY()) return pl===0 ? plnVis(xs, surf) : null;   /* (v1238) */\n')
+exec(open(D+'sound.py').read())
+R("GND.dy += (tg-GND.dy)*k; if(Math.abs(GND.dy)<0.05) GND.dy=tg===0?0:GND.dy; }\n","""GND.dy += (tg-GND.dy)*k; if(Math.abs(GND.dy)<0.05) GND.dy=tg===0?0:GND.dy; }
+      /* (v1238, Eric: "not adhering correctly to slopes") on the wing he goes on the skin itself, not on the stairs of solid under it, up the slopes and down them */
+      if(typeof PLN!=="undefined" && PLN.on && PLN.wing){ const wt=plnTop(cx), now_=TILT_DT||1/60; PLN.gw=player.grounded ? 0.12 : Math.max(0,(PLN.gw||0)-now_);
+        if(wt!=null && PLN.gw>0 && player.vy>=0 && Math.abs(wt-footY)<1.9*TL){ const d=wt-footY; if(PLN.stk) GND.dy=d; else { GND.dy+=(d-GND.dy)*Math.min(1,now_*30); if(Math.abs(d-GND.dy)<1.5) PLN.stk=true; } vis=wt; GND.vis=wt; } else PLN.stk=false; }
+""")
+R('  "Carousel":{ feel:"waltz", bpm:126 },','  "Airplane":{ feel:"cabin", bpm:66 },   /* (v1238, Eric: "The music needs have the tonal value of the call button tone on a plane, slow it down") */\n  "Carousel":{ feel:"waltz", bpm:126 },')
 R('"art","car","carousel","xmas"]);\n','"art","car","carousel","xmas","plane"]);\n')
 R('    if(t==="bath") return {\n','''    if(t==="plane") return {   /* (v1233) sun through the windows, pale blue cabin light; the same open sky out on the wing */
       fogLo:[0.80,0.88,0.97], fogHi:[0.86,0.93,1.0], skyLo:[0.74,0.87,0.99], skyHi:[0.30,0.58,0.94],
@@ -54,5 +64,5 @@ R('          vec3 b=texture2D(uB,vU).rgb; float tw=','          if(uMini>0.0){ f
 R('{ uSwirl:{value:0}, uHaze:{value:0}','{ uMini:{value:0}, uAsp:{value:1}, uSwirl:{value:0}, uHaze:{value:0}'); R('F.uSat.value=S.sat; F.uCon.value=S.con;','F.uMini.value=S.mini||0; F.uAsp.value=Hd/Wd; F.uSat.value=S.sat; F.uCon.value=S.con;')
 c='/home/claude/work/pl/card.jpg'
 if os.path.exists(c): import base64; R('const PORTAL_CARDS = {','const PORTAL_CARDS = {"Airplane":"data:image/jpeg;base64,%s",'%base64.b64encode(open(c,'rb').read()).decode())
-s=s.replace('v1232 · models','v1237 · models'); n=s.count('v1232'); print('left v1232',n,[s[m.start()-40:m.start()+20] for m in re.finditer('v1232',s)][:6])
+s=s.replace('v1232 · models','v1238 · models'); n=s.count('v1232'); print('left v1232',n,[s[m.start()-40:m.start()+20] for m in re.finditer('v1232',s)][:6])
 open('/home/claude/super-fungo/index.html','w').write(s); print('ok',len(s)//1024)
