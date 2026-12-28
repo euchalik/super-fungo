@@ -6,6 +6,7 @@ GR=48; H=52; W=350            # first floor row, rows, columns
 B=[2,60,118]; P=14; BW=44; SEATS=[b+P*k for b in B for k in range(3)]   # three blocks of three seats, two aisles; the outer blocks stand right against the window walls
 def sc(i): return SEATS[i]+7.7          # a seat's middle; its left divider (armrest) stands on columns SEATS[i], +1
 CUSH=12; ARM=15; TOP=28; WL=2; WR=162   # cushion, armrest and seat-top heights; the walls
+VWIDE={1:1,3:3,5:3}           # (v1243) thick cloth: columns to each side of its middle he can climb on, his back to us; the cords are thin, he climbs those from the side
 VINES={1:'scarf',3:'hoodie',5:'plaid',7:'cord',8:'cord'}   # hung over these seats' fronts: the way up to the tops
 BELTS=[B[0]+BW,B[1]-1,B[1]+BW,B[2]-1]       # belts hanging off the aisle sides: the way up from the floor
 BELT0=15                                # and one off the front of the very first seat, by the window, where he starts

@@ -5,7 +5,7 @@ from mathutils.bvhtree import BVHTree
 j=json.load(open(MOD+'pl_set.json')); L=json.load(open(W+'level.json')); G=L['rows']; X=j['extras']; sys.path.insert(0,'/home/claude/super-fungo/tools/oak')
 print([k for k in j], list(j['mesh'].keys())[:4] if isinstance(j.get('mesh'),dict) else '')
 PT={p['name']:p for p in np.load(W+'packed.npy',allow_pickle=True)}
-for h in ('seat','stuff'):
+for h in ('seat','stuff','hood','aisle','soft'):
     if os.path.exists(W+f'hi_{h}.npy'): PT.update({'h-'+p['name']:p for p in np.load(W+f'hi_{h}.npy',allow_pickle=True)})
 V_=[];F_=[];n=0
 def add(nm,dx=0,dz=0,dd=0):
@@ -13,12 +13,12 @@ def add(nm,dx=0,dz=0,dd=0):
     p=PT.get(nm)
     if p is None: return
     q=np.c_[p['pos'][:,0]+dx,-p['pos'][:,2]+dd,p['pos'][:,1]+dz]; V_.append(q); F_.append(p['idx']+n); n+=len(q)
-for m in ('cab-cab_k','stuff-c','stuff-p'): add(m)
+for m in ('cab-cab_k','h-still','h-belts','h-hood','h-aisle'): add(m)
 for x,d,_ in X['place']['seat']:
     if d==0: add('h-seat',x)
 for x,d,_ in X['place']['arm']:
     if d==0: add('h-arm',x)
-for nm,(a,b) in X['piv'].items(): add(nm+'-c',a,b); add(nm+'-p',a,b)
+for nm,(a,b) in X['piv'].items(): add('h-'+nm,a,b)
 T=BVHTree.FromPolygons(np.vstack(V_).tolist(),np.vstack(F_).tolist())
 def lane(z): return 5 if z>TOP-1.2 else 2.6 if z>TOP-6 else 0
 out={}; miss=0; big=[]
@@ -40,3 +40,15 @@ for r in range(5,GR+1):
 json.dump(out,open(W+'ground.json','w')); print('rows',list(out),'missing',miss)
 import itertools
 for (r,t),g in itertools.groupby(big,lambda q:(q[0],q[2])): g=list(g); print('row',r,'x',g[0][1],'-',g[-1][1],t)
+
+# the cloth he climbs: how far back its front lies, every half tile
+CL=[]
+for i,w in VWIDE.items():
+    x0=int(sc(i))-w; nx=(2*w+1)*2+1; z0=12.5; nz=32; D=[]
+    for j in range(nz):
+        for k in range(nx):
+            h=T.ray_cast(V((x0+k*.5,-.6 if z0+j*.5>15.4 or i!=5 else 2.7,z0+j*.5)),V((0,1,0)))[0]; D.append(round(max(.6,min(4.6,(h.y if h else 3.2)))-.42,2))
+    A=np.array(D).reshape(nz,nx); A[:-3]=np.minimum(A[:-3],np.median(A)+1.2); B_=A.copy()
+    for _ in range(2): B_[1:-1]=(B_[:-2]+2*B_[1:-1]+B_[2:])/4
+    CL.append(dict(x=x0,z=z0,nx=nx,nz=nz,d=[round(float(v),2) for v in B_.ravel()])); print('cloth',i,x0,B_.min().round(2),B_.max().round(2))
+json.dump(CL,open(W+'cloth.json','w'))

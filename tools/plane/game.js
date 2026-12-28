@@ -33,6 +33,8 @@ function plnVis(xs, surf){ const P=PLANE_PARAMS, xp=xs[xs.length>>1], x=xp/TILE;
   const r=Math.round(surf/TILE); if(Math.abs(surf/TILE-r)>0.12) return null; const Q=P.gnd[r]; if(!Q) return null;
   const f=x*4-0.5-Q[0], i=Math.max(0, Math.min(Q.length-3, Math.floor(f))), k=Math.max(0, Math.min(1, f-i)); return r*TILE-(Q[1+i]*(1-k)+Q[2+i]*k)*TILE; }
 /* the wing's top (in rows) under x (px): what he walks on is the skin itself */
+/* how deep the cloth's front lies where he hangs on it (measured off the model, tools/plane/ground.py), a hand's breadth in front of it */
+function plnCloth(x,z){ const P=PLANE_PARAMS; for(const q of P.cloth||[]){ if(x<q.x-0.6 || x>q.x+q.nx*0.5+0.6) continue; const u=Math.max(0,Math.min(q.nx-1.001,(x-q.x)*2)), v=Math.max(0,Math.min(q.nz-1.001,(z+0.6-q.z)*2)), i=Math.floor(u), j=Math.floor(v), a=u-i, b=v-j, d=q.d, n=q.nx; return (d[j*n+i]*(1-a)+d[j*n+i+1]*a)*(1-b)+(d[(j+1)*n+i]*(1-a)+d[(j+1)*n+i+1]*a)*b; } return 2.1; }
 function plnTop(xp){ const P=PLANE_PARAMS, x=xp/TILE; const tab=P.surf, i=Math.floor(x-P.sx0-0.5), f=x-P.sx0-0.5-i;
   if(i<0 || i+1>=tab.length) return null; const a=tab[i], b=tab[i+1]; if(a==null || b==null) return null;
   return (Math.abs(b-a)>1.6 ? (f<0.5?a:b) : a+(b-a)*f)*TILE; }
@@ -53,6 +55,12 @@ function plnVeilSet(k){ const d=k>0.004 || PLN.veil ? plnVeil() : null; if(!d) r
 function plnArrive(){ const P=PLANE_PARAMS, ox=player.x, oy=player.y; player.x=P.arr[0]*TILE; player.y=plnTop(player.x+player.w/2)-player.h-1.2*TILE; player.vx=60; player.vy=0; player.dir=1; player.onVine=false; player.rolling=0;
   player.handX=player.x+player.w/2; player.handY=player.y+player.h*0.5; checkpoint={ x:player.x, y:player.y, plane:0 }; PLN.wing=true; PLN.arrived=0; PLN.port=2; PLN.pt=0;
   cam.x=player.x+player.w/2-cam.vw/2+cam.lead; cam.y=player.y+player.h/2-cam.vh*0.56; }
+/* (v1243, Eric: "Fabric stuff like this should be a back to you climb over a side climb if it's not thin") on the scarf, the hoodie and the blanket he climbs with his back to us,
+   close against the cloth, and can move across; cords and belts from the side. (While he hangs on something themedTick is not reached, so this has its own turn.) */
+{ const _up=updatePlayer; updatePlayer=function(dt){ if(PLN.on && PLY()) plnGrip(); _up(dt); if(PLN.on && PLY() && player.onVine && state==="play") plnHang(dt); }; }
+function plnGrip(){ const P=PLANE_PARAMS, L=LEVELS[levelIdx], x=(player.x+player.w/2)/TILE; if(!player.onVine || x>P.split) return; const f=P.fab.find(q=>x>=q[0]-0.3 && x<=q[1]+0.3 && (P.GR-(player.y+player.h)/TILE)>P.cush-0.5)||null; PLN.fab=f; PLN.fabT=0.35; L.climbSide=!f; L.latClimb=!!f; }
+function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/TILE, z=P.GR-(player.y+player.h)/TILE; if(x>P.split) return; const b0=Math.abs(x-P.belt0-0.5)<1 && z<P.cush-0.5; const want=b0 ? -9 : z>P.cush+0.2 && !P.belts.some(b=>Math.abs(x-b-0.5)<1.2) ? (PLN.fab ? plnCloth(x,z) : 2.6) : 0;
+  PLN.lane+=(want-PLN.lane)*Math.min(1,dt*7); if(Math.abs(want-PLN.lane)<0.01) PLN.lane=want; window.__plMixAdd=PLN.lane/LEVELS[levelIdx].backD; }
 { const _tick=themedTick;
   themedTick=function(dt){ _tick(dt);
     if(!PLN.on){ if(PLN.veil) plnVeilSet(0); return; }
@@ -74,8 +82,9 @@ function plnArrive(){ const P=PLANE_PARAMS, ox=player.x, oy=player.y; player.x=P
     if(window.POSTFX && window.POSTFX.plane){ const Q=window.POSTFX.plane, w=x>P.split; if(PLN.fxW!==w){ PLN.fxW=w; Object.assign(Q, w ? { exp:0.96, con:1.20, sat:1.12, bloom:0.09, thr:0.94, vig:0.30 } : { exp:1.00, con:1.09, sat:1.07, bloom:0.16, thr:0.88, vig:0.42, shadow:[0.94,0.97,1.08], high:[1.05,1.0,0.93] }); if(w) PLN.fly=0; } }
     PLN.wing = x>P.split; PLN.white=Math.max(0, PLN.white-dt*1.1); PLN.bump=Math.max(0, PLN.bump-dt);
     /* where his path lies in depth: on the seats' cushions; back against the seat to climb; on along the top */
+    PLN.fabT=Math.max(0,(PLN.fabT||0)-dt); if(PLN.fabT<=0 && PLN.fab){ PLN.fab=null; LEVELS[levelIdx].climbSide=true; LEVELS[levelIdx].latClimb=false; }
     if(PLN.b0 && (z>P.cush+0.05 || player.grounded && z<1 || PLN.b0t>1.2)) PLN.b0=0; if(player.onVine && Math.abs(x-P.belt0-0.5)<1 && z<P.cush-0.5){ PLN.b0=1; PLN.b0t=0; } else PLN.b0t=(PLN.b0t||0)+dt;
-    const want = PLN.wing ? 0 : PLN.b0 ? -9 : z>P.top-1.2 ? 5 : player.onVine && z>P.cush+0.4 ? 2.1 : z>P.top-6 ? 2.6 : 0;
+    const want = PLN.wing ? 0 : PLN.b0 ? -9 : z>P.top-1.2 ? 5 : player.onVine && z>P.cush+0.4 ? (PLN.fab ? plnCloth(x,z) : 2.1) : z>P.top-6 ? 2.6 : 0;
     PLN.lane += (want-PLN.lane)*Math.min(1, dt*(player.onVine?7:9)); if(Math.abs(want-PLN.lane)<0.01) PLN.lane=want;
     window.__plMixAdd = PLN.lane/LEVELS[levelIdx].backD;
     /* the camera: a touch above; by the last seat it swings round to the window; out on the wing it looks down along it */
