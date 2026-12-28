@@ -102,6 +102,7 @@ def frame_():
 def seat():
     global CUT
     c=cush_(); CUT=bvh(c); A=[back_(),head_(),c]; F=frame_(); B=seat_belt(CUT); hi_(A,1.7,.020,.0045); hi_(F,.30,.13,.03); hi_(B,.95,.17,.02)
+    for o,n in zip(A,((40,56,9,14),(22,26,7,7),(44,46,9,11))): o['lo']=n      # leather keeps a regular net, near and far: thinning tore its edges
     return [suv(o) for o in A+F+B]
 def hi_(L,wt,r,r2,far=1):                 # how much of the picture it gets, how far it is thinned near and far
     for o in L:

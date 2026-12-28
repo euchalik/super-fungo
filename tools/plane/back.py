@@ -59,8 +59,8 @@ X=S.sc; tn=dict(red=(1.55,.42,.36),navy=(.45,.62,1.25),tan=(1.45,1.08,.72),white
 T=lambda a,b:(tn[a],tn[b])
 CO=(224,92,74); MU=(226,160,52); TE=(44,140,140); PL=(122,66,120); OL=(112,124,74); GR=(86,92,108)
 # right behind the front row: the seats without a pair that comes out
-pair(X(0)+.9,6.4,'oxford',T('tan','navy'),0); thing('pack',X(0)-3.6,16.6,.35,CO,0)
-pair(X(3)+.9,6.6,'canvas',T('teal','tan'),0); thing('duo',X(3)-4.4,15.4,-.3,PL,0)
+thing('pack',X(0)-4.6,18.6,.35,OL,0)      # (v1242) no still feet in the first shots: a real backpack stands there (stuff2.py)
+thing('duo',X(3)-4.4,15.4,-.3,PL,0)
 thing('bear',X(7)+2.4,8.2,-.35,None,0,1.2,3.2); thing('sack',X(7)-3.0,7.4,.25,MU,0)
 for i,k,dx,rz,c in ((1,'cool',-3.8,.2,None),(2,'sack',-4.4,-.2,TE),(4,'pack',4.6,-.35,MU),(5,'duo',-4.2,.3,CO),(6,'cool',-4.4,-.25,PL),(8,'pack',-3.9,.3,TE)): thing(k,X(i)+dx,17.4,rz,c,0)
 # the next rows

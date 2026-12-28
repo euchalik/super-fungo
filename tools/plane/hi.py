@@ -32,7 +32,7 @@ def slab(hx,hy,r,R,wall):                # the sheet: a over x (-..+), b over y;
 def sheet(n,g,H,emb,mt,step=5,fine=None):   # emb(x,y,depth)->V arrays; H moves it along its normal
     Hs=cv2.GaussianBlur(H.astype(np.float32),(0,0),step*.6); iy=np.unique(np.r_[np.arange(0,g['h']-1,step),g['h']-1]); ix=np.unique(np.r_[np.arange(0,g['w']-1,step),g['w']-1]); S_=np.ix_(iy,ix); P=np.stack(emb(g['x'][S_],g['y'][S_],g['dep'][S_]),-1).astype(np.float64)
     du=np.gradient(P,axis=1); dv=np.gradient(P,axis=0); N=np.cross(du,dv); N/=np.linalg.norm(N,axis=2,keepdims=True)+1e-9; P=P+N*Hs[S_][:,:,None]; r,c=len(iy),len(ix)
-    uv=np.stack(np.meshgrid((ix+.5)/g['w'],(iy+.5)/g['h']),-1).reshape(-1,2); i,k=np.mgrid[:r-1,:c-1]; q=(i*c+k).ravel(); F=np.c_[q,q+1,q+c+1,q+c].tolist(); o=giv(mesh(n,P.reshape(-1,3),F,uv),mt); o['sheet']=1; o['sw']=g['w']/D; o['sh']=g['h']/D; return o
+    uv=np.stack(np.meshgrid((ix+.5)/g['w'],(iy+.5)/g['h']),-1).reshape(-1,2); i,k=np.mgrid[:r-1,:c-1]; q=(i*c+k).ravel(); F=np.c_[q,q+1,q+c+1,q+c].tolist(); o=giv(mesh(n,P.reshape(-1,3),F,uv),mt); o['sheet']=1; o['sw']=g['w']/D; o['sh']=g['h']/D; o['gr']=r; o['gc']=c; return o
 def seam(d,al,seed,pull=1,h=None):       # d: distance to the seam (tiles); al: place along it; the leather dives into it, swells beside it and puckers across it
     hh,ww=d.shape; ph=default_rng(seed).uniform(0,99); n=np.interp((al*7+ph)%200,np.arange(201),cv2.GaussianBlur(default_rng(seed).normal(size=(1,201)),(0,0),1.1).ravel()*2.2).astype(np.float32)
     return -.13*np.exp(-(d/.075)**2)-.06*np.exp(-d/.22)+pull*.030*n*np.exp(-d/.42)*(1-np.exp(-(d/.10)**2))
