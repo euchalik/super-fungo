@@ -66,5 +66,5 @@ R('          vec3 b=texture2D(uB,vU).rgb; float tw=','          if(uMini>0.0){ f
 R('{ uSwirl:{value:0}, uHaze:{value:0}','{ uMini:{value:0}, uAsp:{value:1}, uSwirl:{value:0}, uHaze:{value:0}'); R('F.uSat.value=S.sat; F.uCon.value=S.con;','F.uMini.value=S.mini||0; F.uAsp.value=Hd/Wd; F.uSat.value=S.sat; F.uCon.value=S.con;')
 c='/home/claude/work/pl/card.jpg'
 if os.path.exists(c): import base64; R('const PORTAL_CARDS = {','const PORTAL_CARDS = {"Airplane":"data:image/jpeg;base64,%s",'%base64.b64encode(open(c,'rb').read()).decode())
-s=s.replace('v1232 · models','v1247 · models'); n=s.count('v1232'); print('left v1232',n,[s[m.start()-40:m.start()+20] for m in re.finditer('v1232',s)][:6])
+s=s.replace('v1232 · models','v1248 · models'); n=s.count('v1232'); print('left v1232',n,[s[m.start()-40:m.start()+20] for m in re.finditer('v1232',s)][:6])
 open('/home/claude/super-fungo/index.html','w').write(s); print('ok',len(s)//1024)
