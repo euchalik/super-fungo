@@ -189,6 +189,8 @@ if dt('case'):
     q=puff('shell_b',x0,(h_+1.15)/2+.05,3.05,(h_-1.15)/2,-2.62,.75,2.0,mk,step=8); q.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.33
     for v in q.data.vertices: v.co.y=-v.co.y      # (v1246, Eric: "The back edge of the suitcase shouldn't be square") the back shell is the front one turned round
     q.data.flip_normals(); q.data.update(); L.append(q)
+    for q_,sg in ((L[0],1),(L[1],-1)):      # each half stops at the zip: where they ran over each other the picture came out speckled black
+        bm=bmesh.new(); bm.from_mesh(q_.data); bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=(0,.36+.02*sg,0),plane_no=(0,sg,0),clear_outer=True); bm.to_mesh(q_.data); bm.free(); print('shell',q_.name,[round(f([v.co.y for v in q_.data.vertices]),2) for f in (min,max)])
     P=[(x0+a,.36,(h_+1.15)/2+.05+b) for a,b in rrect(0,0,3.06,(h_-1.15)/2,.75,10)]; P.append(P[0]); L.append(giv(suv(tube('zip',[V(p) for p in P],lambda t:.13,8)),M_('black'))); L.append(giv(suv(box('lock',(x0+3.08,.36,9.2),(.12,.42,.8),.08,3)),M_('dark')))
     for a in (-1,1):
         L.append(giv(suv(cyl('tele',(x0+a*1.35,1.9,h_-1),(x0+a*1.35,1.9,h_+7.2),.17,14)),M_('alu')))

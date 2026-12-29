@@ -24,6 +24,7 @@ def foot(k,t,flip,far):
             P=np.c_[q['pos'][:,0]*(-1 if flip else 1),-q['pos'][:,2],q['pos'][:,1]]; F=q['idx'][:,::-1] if flip else q['idx']
             if p=='shoe': T=cv2.GaussianBlur(cv2.imread(LG+f't_{k}.png'),(0,0),3); uv=np.asarray(q['uv']); C=samp(T,uv if UVF else np.c_[uv[:,0],1-uv[:,1]]); w=np.clip((C.max(1)-C.min(1)-28)/45,0,1)[:,None] if k in ('canvas','boot') else 1.; C=(C*(1-w)+w*tint(C,t[0])) if t else C; C=C*1.2
             elif p=='cloth': T=cv2.GaussianBlur(cv2.imread(LG+f'c_{k}.png'),(0,0),4); C=samp(T,np.asarray(q['uv'])%1.0); C=tint(C,t[1]) if t else C; C=C*(118/max(40,C.mean()))**.5
+            elif k+p=='bareleg': C=samp(cv2.GaussianBlur(cv2.imread(LG+'t_bare.png'),(0,0),4),np.asarray(q['uv']))*.92      # its color is in the picture now
             else: C=255*np.clip(np.asarray(q['col'])[:,:3]*1.25,0,1)
             os_.append(make(k+p,P.tolist(),F.tolist(),C,{'shoe':.08,'leg':.24 if k=='bare' else .12,'cloth':.12,'nail':.2}[p]*(1 if far else 5)))
         LIB[key]=os_

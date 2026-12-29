@@ -20,7 +20,7 @@ for x,d,_ in X['place']['arm']:
     if d==0 and x!=161: add('h-arm',x)
 for nm,(a,b) in X['piv'].items(): add('h-'+nm,a,b)
 T=BVHTree.FromPolygons(np.vstack(V_).tolist(),np.vstack(F_).tolist())
-def lane(z): return 5 if z>TOP-1.2 else 2.6 if z>TOP-6 else 0
+def lane(z): return 6.6 if z>TOP-1.2 else 2.6 if z>TOP-6 else 0
 out={}; miss=0; big=[]
 for r in range(5,GR+1):
     z=GR-r; xs=[]
@@ -29,7 +29,7 @@ for r in range(5,GR+1):
         solid=s(r,c) in '#=' and s(r-1,c) not in '#='
         if not solid: xs.append(None); continue
         ln=lane(z); hs=[]
-        for y in (ln-.35,ln,ln+.35):
+        for y in ((ln-.35,ln,ln+.35) if ln<6 else (ln-1.3,ln-.8,ln-.35,ln,ln+.35)):      # on the seat tops also the hump in front, or it would hide his shoes
             h=T.ray_cast(V((x,y,z+1.25)),V((0,0,-1)))[0]
             if h is not None and h.z>z-1.7: hs.append(h.z)
         xs.append(max(hs) if hs else None)

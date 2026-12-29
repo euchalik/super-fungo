@@ -84,7 +84,7 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
     /* where his path lies in depth: on the seats' cushions; back against the seat to climb; on along the top */
     PLN.fabT=Math.max(0,(PLN.fabT||0)-dt); if(PLN.fabT<=0 && PLN.fab){ PLN.fab=null; LEVELS[levelIdx].climbSide=true; LEVELS[levelIdx].latClimb=false; }
     if(PLN.b0 && (z>P.cush+0.05 || player.grounded && z<1 || PLN.b0t>1.2)) PLN.b0=0; if(player.onVine && Math.abs(x-P.belt0-0.5)<1 && z<P.cush-0.5){ PLN.b0=1; PLN.b0t=0; } else PLN.b0t=(PLN.b0t||0)+dt;
-    const want = PLN.wing ? 0 : PLN.b0 ? -9 : z>P.top-1.2 ? 5 : player.onVine && z>P.cush+0.4 ? (PLN.fab ? plnCloth(x,z) : 2.1) : z>P.top-6 ? 2.6 : 0;
+    const want = PLN.wing ? 0 : PLN.b0 ? -9 : z>P.top-1.2 ? 6.6 : player.onVine && z>P.cush+0.4 ? (PLN.fab ? plnCloth(x,z) : 2.1) : z>P.top-6 ? 2.6 : 0;
     PLN.lane += (want-PLN.lane)*Math.min(1, dt*(player.onVine?7:9)); if(Math.abs(want-PLN.lane)<0.01) PLN.lane=want;
     window.__plMixAdd = PLN.lane/LEVELS[levelIdx].backD;
     /* the camera: a touch above; by the last seat it swings round to the window; out on the wing it looks down along it */

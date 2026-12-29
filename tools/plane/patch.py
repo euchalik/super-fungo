@@ -18,7 +18,7 @@ for x in range(x0,S.NAC['x1']+1):   # what he walks on out on the wing, in rows,
     surf.append(round(S.GR-ideal,3) if ideal is not None else r)
 gnd={}
 for r_,q in json.load(open('/home/claude/work/pl/ground.json')).items():      # heights as offsets from the tile's top, gaps filled from beside them, eased
-    v=q[1:]; z=S.GR-int(r_); ok=[i for i,a in enumerate(v) if a is not None]; v=[max(-.95,min(.3,v[min(ok,key=lambda o:abs(o-i))]-z)) for i in range(len(v))]; v=[(v[max(0,i-1)]+2*v[i]+v[min(len(v)-1,i+1)])/4 for i in range(len(v))]; gnd[r_]=[q[0]]+[round(a,2) for a in v]
+    v=q[1:]; z=S.GR-int(r_); ok=[i for i,a in enumerate(v) if a is not None]; v=[max(-.95,min(.8 if r_=='20' else .3,v[min(ok,key=lambda o:abs(o-i))]-z)) for i in range(len(v))]; v=[(v[max(0,i-1)]+2*v[i]+v[min(len(v)-1,i+1)])/4 for i in range(len(v))]; gnd[r_]=[q[0]]+[round(a,2) for a in v]
 par.update(surf=surf,sx0=x0,gnd=gnd); par.pop('wtop',None); par['cloth']=json.load(open('/home/claude/work/pl/cloth.json'));  NM='Airplane'
 R('const LEVEL_CAROUSEL = [','const LEVEL_PLANE = '+json.dumps(rows)+';\nconst PLANE_PARAMS = '+json.dumps(par,separators=(',',':'))+';\nconst LEVEL_CAROUSEL = [')
 R('  { name:"Carousel", rows:LEVEL_CAROUSEL,','  { name:"Airplane", climbSide:true, rows:LEVEL_PLANE, backD:12, sky:false, portalShare:0.5, theme:"plane", gr:%d, jx:999, canopy:12, three:true, clay:true },\n  { name:"Carousel", rows:LEVEL_CAROUSEL,'%S.GR)
@@ -26,6 +26,7 @@ R('"models/bth2_set","models/bd_bubble"','"models/pl_set","models/bth2_set","mod
 R('  if(t==="carousel") return "toy";','  if(t==="carousel") return "toy";\n  if(t==="plane") return "plane";   /* (v1238) the band of the call chime, and the sound of the flight itself */')
 R('  function gndVis(pl, xs, surf){\n','  function gndVis(pl, xs, surf){\n    if(typeof PLN!=="undefined" && PLN.on && typeof plnVis==="function" && PLY()) return pl===0 ? plnVis(xs, surf) : null;   /* (v1238) */\n')
 R('SHU.z.value = FT ? FT.z : (player.plane===1 ? backZ() : 0) + FNUDGE_Z;','SHU.z.value = FT ? FT.z : (typeof PLN!=="undefined" && PLN.on ? zNow() : player.plane===1 ? backZ() : 0) + FNUDGE_Z;   /* (v1240) */')
+R('const settled = Math.abs(zNow() - (player.plane===1 ? backZ() : 0)) < 1;','const settled = (typeof PLN!=="undefined" && PLN.on) || Math.abs(zNow() - (player.plane===1 ? backZ() : 0)) < 1;   /* (v1249) in the plane he stands at many depths: always onto the measured surface */')
 R('performance.now()-window.__zfFeet.t<200 &&','performance.now()-window.__zfFeet.t<600 &&')
 exec(open(D+'sound.py').read())
 R("GND.dy += (tg-GND.dy)*k; if(Math.abs(GND.dy)<0.05) GND.dy=tg===0?0:GND.dy; }\n","""GND.dy += (tg-GND.dy)*k; if(Math.abs(GND.dy)<0.05) GND.dy=tg===0?0:GND.dy; }
@@ -66,5 +67,5 @@ R('          vec3 b=texture2D(uB,vU).rgb; float tw=','          if(uMini>0.0){ f
 R('{ uSwirl:{value:0}, uHaze:{value:0}','{ uMini:{value:0}, uAsp:{value:1}, uSwirl:{value:0}, uHaze:{value:0}'); R('F.uSat.value=S.sat; F.uCon.value=S.con;','F.uMini.value=S.mini||0; F.uAsp.value=Hd/Wd; F.uSat.value=S.sat; F.uCon.value=S.con;')
 c='/home/claude/work/pl/card.jpg'
 if os.path.exists(c): import base64; R('const PORTAL_CARDS = {','const PORTAL_CARDS = {"Airplane":"data:image/jpeg;base64,%s",'%base64.b64encode(open(c,'rb').read()).decode())
-s=s.replace('v1232 · models','v1248 · models'); n=s.count('v1232'); print('left v1232',n,[s[m.start()-40:m.start()+20] for m in re.finditer('v1232',s)][:6])
+s=s.replace('v1232 · models','v1249 · models'); n=s.count('v1232'); print('left v1232',n,[s[m.start()-40:m.start()+20] for m in re.finditer('v1232',s)][:6])
 open('/home/claude/super-fungo/index.html','w').write(s); print('ok',len(s)//1024)
