@@ -35,8 +35,7 @@ for a_,b_ in BINS: rect(a_,b_,ZB-1,ZB)
 rect(130,WR,ZB-1,47)                     # the shut bin by the window
 for a_,b_,h_ in THINGS: rect(a_,b_,ZB,ZB+h_)
 for c in range(TOWEL[0],TOWEL[1]):
-    for z in range(TOWEL[2],ZB-1): put(c,z,'|')
-    put(c,ZB-1,'=')
+    for z in range(TOWEL[2],46): put(c,z,'|')
 for a_,b_,z_,_y in PERCH: rect(a_,b_,z_-1,z_,'=')
 rect(int(CUP[0])-1,int(CUP[0])+2,CUSH,CUSH+CUP[2])       # the trampoline cup
 rect(B[1]+4,B[1]+10,0,3)                 # a backpack on the floor under seat 3
@@ -53,6 +52,9 @@ FT=[[sc(i)+(3.0 if j%2==0 else -1.2), 1 if j%2==0 else -1] for j,i in enumerate(
 for (fx,sd) in FT:      # the other shoe of each pair rests in his way: the orbs there float over it
     for c in range(int(fx-4.2*sd-2.4),int(fx-4.2*sd+2.5)):
         if G[H-1-(H-GR)-1][c]=='o': G[H-1-(H-GR)-1][c]='.'; orb(c,4)
+for r in range(GR-9,GR):      # (v1252) Monica's floor is kept clear
+    for c in range(146,WR):
+        if G[r][c]=='o': G[r][c]='.'
 SHOE=[]                 # the six shoes' tops: height at 0, .5 .. 3.5 behind the toe, across -1.6 .. 1.6
 import numpy as np
 FP={p['name']:p for p in np.load('/home/claude/work/legs/feet.npy',allow_pickle=True)}
@@ -87,7 +89,7 @@ for x in range(PYL[1]+2,GATE-2,3): orb(x,int(round(nac_top(x+.5)))+1)
 put(WTE+4,int(round(wing_top(WTE+4.5)))+2,'5')
 put(GATE,int(round(nac_top(GATE+.5)))+1,'F')
 rows=[''.join(r) for r in G]
-par=dict(GR=GR,P=P,B=B,BW=BW,seats=SEATS,sc=[sc(i) for i in range(9)],cush=CUSH,belts=BELTS,arm=ARM,top=TOP,wl=WL,wr=WR,vines={str(k):v for k,v in VINES.items()},fab=[[int(sc(i))-w,int(sc(i))+w+1] for i,w in VWIDE.items()]+[[TOWEL[0],TOWEL[1]]],tow=list(TOWEL),zb=ZB,px=PX,bins=[list(q) for q in BINS],belt0=BELT0,feet=FT,shoe=SHOE,case=CASE,cart=CART,port=list(PORT),cup=list(CUP),perch=[list(q) for q in PERCH],arr=[arr,wing_top(arr+.5)],split=188,winy=WINY,winp=WINP,winz=WINZ,
+par=dict(GR=GR,P=P,B=B,BW=BW,seats=SEATS,sc=[sc(i) for i in range(9)],cush=CUSH,belts=BELTS,arm=ARM,top=TOP,wl=WL,wr=WR,vines={str(k):v for k,v in VINES.items()},fab=[[int(sc(i))-w,int(sc(i))+w+1] for i,w in VWIDE.items()]+[[TOWEL[0],TOWEL[1]]],tow=list(TOWEL),zb=ZB,px=PX,bins=[list(q) for q in BINS],belt0=BELT0,feet=FT,shoe=SHOE,case=CASE,cart=CART,port=list(PORT),cup=list(CUP),beltorbs=[[b+.5,z] for b in BELTS for z in (13.4,9.8,6.2)],perch=[list(q) for q in PERCH],arr=[arr,wing_top(arr+.5)],split=188,winy=WINY,winp=WINP,winz=WINZ,
   wte=WTE,wch=WCH,spoil=SPOIL,nac=NAC,gate=GATE,
   wtop=[round(wing_top(x+.5),3) for x in range(WTE,WTE+WCH)])
 json.dump(dict(rows=rows,par=par),open('/home/claude/work/pl/level.json','w'))

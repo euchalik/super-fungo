@@ -11,14 +11,15 @@ if(window.POSTFX && !window.POSTFX.plane) window.POSTFX.plane={ exp:1.00, con:1.
 function PLY(){ const L=LEVELS[levelIdx]; return !!(L && L.three && L.theme==="plane"); }
 { const _items=themedItems;
   themedItems=function(L){ _items(L); const was=PLN.on; PLN.on=PLY();
+    if(PLN.on){ const P=PLANE_PARAMS; for(const [x,z] of P.beltorbs) spores.push({ x:x*TILE, y:(P.GR-z)*TILE, got:false, ph:x+z, plane:0, belt:true }); }      /* (v1251, Eric: "Add a orb to show you can climb down on belts") */
     if(!PLN.on){ if(was){ window.__plMixAdd=0; } PLN.yaw=PLN.pit=PLN.dz=PLN.roll=0; return; }
     const P=PLANE_PARAMS;
     Object.assign(PLN, { t:0, wing:false, wy:0, lane:0, roll:0, turb:0, tw:9, sl:0, slv:0, port:0, pt:0, white:0, gustT:2.5, push:0, bump:0, arrived:0 });
     PLN.feet=P.feet.map(([x,sd],i)=>({ x, sd, i, t:i*1.37, kick:i%2===1, y:6.2, tw:0, lift:0, toe:0, solid:0, wait:0, pet:true, near:7+i%3 })); PLN.pf=[]; PLN.on1=null; PLN.pz=0;
-    PLN.cl=[]; }; }
+    PLN.cl=[]; PLN.toss=0; PLN.lid=null; PLN.ok=false; monInit(); }; }
 /* a shoe's top (tiles over the floor) under x, where his path crosses it, or null. s 1: the one of the pair that rests. Its sides are eased, so he strolls up them */
 const PLN_REST=-1.2;
-function plnShoe(F, s, x){ const T=PLANE_PARAMS.shoe[F.i%6], sd=s ? -F.sd : F.sd, fx=s ? F.x-4.2*F.sd : F.x, u=(x-fx)*sd, back=-(s ? PLN_REST : F.y); if(!s && !F.solid) return null;
+function plnShoe(F, s, x){ if(F.mon) return PLN.mon && PLN.mon.st==="done" ? monTop(PLN.mon.f[s], x) : null; const T=PLANE_PARAMS.shoe[F.i%6], sd=s ? -F.sd : F.sd, fx=s ? F.x-4.2*F.sd : F.x, u=(x-fx)*sd, back=-(s ? PLN_REST : F.y); if(!s && !F.solid) return null;
   if(back<0 || Math.abs(u-0.3)>2.7) return null; const b=Math.min(6.999, back/0.5), k=Math.floor(b), f=b-k; let h=0;
   for(let i=0;i<21;i++){ const v=T[k][i]*(1-f)+T[k+1][i]*f; if(v>0) h=Math.max(h, v-2.2*Math.max(0, Math.abs(u-(-1.6+0.2*i))-0.25)); }
   return h>0.04 ? h+(s ? 0 : F.lift) : null; }
@@ -57,9 +58,12 @@ function plnArrive(){ const P=PLANE_PARAMS, ox=player.x, oy=player.y; player.x=P
   cam.x=player.x+player.w/2-cam.vw/2+cam.lead; cam.y=player.y+player.h/2-cam.vh*0.56; }
 /* (v1243, Eric: "Fabric stuff like this should be a back to you climb over a side climb if it's not thin") on the scarf, the hoodie and the blanket he climbs with his back to us,
    close against the cloth, and can move across; cords and belts from the side. (While he hangs on something themedTick is not reached, so this has its own turn.) */
-{ const _up=updatePlayer; updatePlayer=function(dt){ if(PLN.on && PLY()) plnGrip(); _up(dt); if(PLN.on && PLY() && player.onVine && state==="play") plnHang(dt); if(PLN.on && !PLN.wing && PLY() && state==="play" && player.y<TILE+1 && player.x<PLANE_PARAMS.wr*TILE){ player.y=TILE+1; if(player.vy<0) player.vy=0; } }; }      /* (v1251) nothing swings him through the roof */
+{ const _up=updatePlayer; updatePlayer=function(dt){ if(PLN.on && PLY()) plnGrip(); _up(dt); if(PLN.on && PLY() && player.onVine && state==="play") plnHang(dt); if(PLN.on && !PLN.wing && PLY() && state==="play" && player.y<TILE+1 && player.x<PLANE_PARAMS.wr*TILE){ player.y=TILE+1; if(player.vy<0) player.vy=0; } if(PLN.on && !PLN.wing && PLY() && state==="play" && player.x<PLANE_PARAMS.wl*TILE+1){ player.x=PLANE_PARAMS.wl*TILE+1; if(player.vx<0) player.vx=0; } }; }      /* (v1251) nothing swings him through the roof */
 function plnGrip(){ const P=PLANE_PARAMS, L=LEVELS[levelIdx], x=(player.x+player.w/2)/TILE; if(!player.onVine || x>P.split) return; const f=P.fab.find(q=>x>=q[0]-0.3 && x<=q[1]+0.3 && (P.GR-(player.y+player.h)/TILE)>P.cush-0.5)||null; PLN.fab=f; PLN.fabT=0.35; L.climbSide=!f; L.latClimb=!!f; }
-function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/TILE, z=P.GR-(player.y+player.h)/TILE; if(x>P.split) return; const b0=Math.abs(x-P.belt0-0.5)<1 && z<P.cush-0.5; const want=b0 ? -9 : z>P.cush+0.2 && !P.belts.some(b=>Math.abs(x-b-0.5)<1.2) ? (PLN.fab ? plnCloth(x,z) : z<19.4 && Math.abs(x-P.sc[8])<1.6 ? 0.9 : 2.6) : 0;      /* beside the camera he hangs in front of it */
+const plnSS=(a,b,v)=>{ const t=Math.max(0,Math.min(1,(v-a)/(b-a))); return t*t*(3-2*t); };
+function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/TILE, z=P.GR-(player.y+player.h)/TILE; if(x>P.split) return; { const y0=PLN.syaw||0, on=PLN.fab && x>P.tow[0]-1 && x<P.tow[1]+1 && z>P.top; PLN.syaw=y0+((on ? 30*plnSS(31,37,z) : 0)-y0)*Math.min(1,dt*2.6); PLN.yaw+=PLN.syaw-y0; if(on){ PLN.cxm=5.6*plnSS(24,31,z); if(PLN.lid) for(const q of PLN.lid) q.t=Math.max(0,q.t-dt/0.6);
+    /* up the towel to the open side of the bin, then a hop in over its edge: when he steers left, or when he has climbed well past the floor of it */
+    if((input.left && z>P.zb-0.6) || (input.up && z>P.zb+1.3)){ player.onVine=false; player.vineLock=0.7; player.grounded=false; player.cuttable=false; player.dir=-1; player.vx=-250; player.vy=-330; PLN.toss=0.42; PLN.vy0=null; try{ sfx("jump"); }catch(e){} return; } } } const b0=Math.abs(x-P.belt0-0.5)<1 && z<P.cush-0.5; const want=b0 ? -9 : z>P.cush+0.2 && !P.belts.some(b=>Math.abs(x-b-0.5)<1.2) ? (PLN.fab ? plnCloth(x,z) : z<19.4 && Math.abs(x-P.sc[8])<1.6 ? 0.9 : 2.6) : 0;      /* beside the camera he hangs in front of it */
   PLN.lane+=(want-PLN.lane)*Math.min(1,dt*7); if(Math.abs(want-PLN.lane)<0.01) PLN.lane=want; window.__plMixAdd=PLN.lane/LEVELS[levelIdx].backD; }
 { const _tick=themedTick;
   themedTick=function(dt){ _tick(dt);
@@ -70,14 +74,14 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
     PLN.up=!!input.up;
     /* running or leaping past a scarf he goes on past it: he takes hold when he means to (up), or comes to it slowly */
     if(!player.onVine && !input.up && Math.abs(player.vx)>150) player.vineLock=Math.max(player.vineLock, 0.05);
+    if(!player.onVine && !input.up && !input.down && z>P.zb-1 && x>P.tow[0]-1.5 && x<P.tow[1]+1.5) player.vineLock=Math.max(player.vineLock, 0.05);      /* leaping out of the bin he goes past the towel */
     /* long climbs up the seats: he goes up (and down) them quicker than a vine, stopped by anything over him */
     if(player.onVine && !entry && PLN.vy0!=null){ const d=player.y-PLN.vy0; if(Math.abs(d)>0.2 && Math.abs(d)<8){ const ny=player.y+Math.sign(d)*150*dt, c=Math.floor(cx/TILE), r=Math.floor((d<0 ? ny : ny+player.h)/TILE); if(grid[r] && grid[r][c]!=="#" && (d<0 || grid[r][c]==="|")) { player.y=ny; player.handY=player.y+player.h*0.5; } } }
     PLN.vy0=player.onVine ? player.y : null;
     /* the strap off the very first seat, by the window: up over the front of the cushion */
     if(player.onVine && !entry && PLN.up && PLN.b0 && z>P.cush-3.3){ player.onVine=false; player.vineLock=0.6; player.grounded=false; player.cuttable=false; player.vx=0; player.vy=-690; PLN.vy0=null; PLN.b0t=0; }
     /* at the end of a climb he swings himself up onto what is there */
-    if(player.onVine && !entry && PLN.up){ const tow=z>P.top+1.5, up9=tow && z>P.zb-2.6, seat=z>P.top-2.5 && !tow, belt=!seat && z>P.arm-2.2 && x<P.B[2]+P.BW+2 && P.belts.some(b=>Math.abs(x-b-0.5)<1.2);
-      if(up9){ player.onVine=false; player.vineLock=0.6; player.grounded=false; player.cuttable=false; player.vx=0; player.vy=-620; PLN.vy0=null; }      /* (v1251) off the towel, up into the open bin */
+    if(player.onVine && !entry && PLN.up){ const tow=z>P.top+1.5, seat=z>P.top-2.5 && !tow, belt=!seat && z>P.arm-2.2 && x<P.B[2]+P.BW+2 && P.belts.some(b=>Math.abs(x-b-0.5)<1.2);
       if(seat || belt){ player.onVine=false; player.vineLock=0.5; player.grounded=false; player.cuttable=false; player.vy=seat ? -610 : -560; if(belt){ const b=P.belts.find(b=>Math.abs(x-b-0.5)<1.2), sd=P.B.includes(b+1) ? 1 : -1; player.vx=sd*190; player.dir=sd; PLN.swing=0.32; PLN.sd=sd; } else player.vx=0; PLN.vy0=null; } }
     if(PLN.swing>0){ PLN.swing-=dt; player.vx=PLN.sd*190; }
     if(window.POSTFX && window.POSTFX.plane){ const Q=window.POSTFX.plane, w=x>P.split; if(PLN.fxW!==w){ PLN.fxW=w; Object.assign(Q, w ? { exp:0.96, con:1.20, sat:1.12, bloom:0.09, thr:0.94, vig:0.30 } : { exp:1.00, con:1.09, sat:1.07, bloom:0.16, thr:0.88, vig:0.42, shadow:[0.94,0.97,1.08], high:[1.05,1.0,0.93] }); if(w) PLN.fly=0; } }
@@ -86,7 +90,7 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
     PLN.fabT=Math.max(0,(PLN.fabT||0)-dt); if(PLN.fabT<=0 && PLN.fab){ PLN.fab=null; LEVELS[levelIdx].climbSide=true; LEVELS[levelIdx].latClimb=false; }
     if(PLN.b0 && (z>P.cush+0.05 || player.grounded && z<1 || PLN.b0t>1.2)) PLN.b0=0; if(player.onVine && Math.abs(x-P.belt0-0.5)<1 && z<P.cush-0.5){ PLN.b0=1; PLN.b0t=0; } else PLN.b0t=(PLN.b0t||0)+dt;
     const pch=P.perch.find(q=>x>=q[0]-0.4 && x<=q[1]+0.4 && z>=q[2]-0.3 && z<q[2]+2.5);      /* (v1250) on the headphones' band and on the camera he stands as deep as they are */
-    const want = PLN.wing ? 0 : PLN.b0 ? -9 : pch && !player.onVine ? pch[3] : z>37.5 ? 7.2 : z>P.top-1.2 ? 6.6 : player.onVine && z>P.cush+0.4 ? (PLN.fab ? plnCloth(x,z) : z<19.4 && Math.abs(x-P.sc[8])<1.6 ? 0.9 : 2.1) : z>P.top-6 ? 2.6 : 0;
+    const want = PLN.wing ? 0 : PLN.b0 ? -9 : pch && !player.onVine ? pch[3] : z>37.5 ? (x>P.tow[0]-0.9 && x<P.tow[1]+0.9 && PLN.toss>0 ? 0.2 : 7.2) : z>P.top-1.2 ? 6.6 : player.onVine && z>P.cush+0.4 ? (PLN.fab ? plnCloth(x,z) : z<19.4 && Math.abs(x-P.sc[8])<1.6 ? 0.9 : 2.1) : z>P.top-6 ? 2.6 : 0;
     PLN.lane += (want-PLN.lane)*Math.min(1, dt*(player.onVine?7:9)); if(Math.abs(want-PLN.lane)<0.01) PLN.lane=want;
     window.__plMixAdd = PLN.lane/LEVELS[levelIdx].backD;
     /* the camera: a touch above; by the last seat it swings round to the window; out on the wing it looks down along it */
@@ -98,6 +102,13 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
       else { PLN.roll*=Math.max(0, 1-dt*5); PLN.amp=Math.max(0, (PLN.amp||0)-dt*2); } } else { PLN.roll=0; PLN.amp=0; }
     /* (v1251, Eric: "The light is good for seatbelt sign when there's turbulence") the sign comes on with its chime just before the air gets rough, and goes out after it */
     { const on=!PLN.wing && !entry && (PLN.turb>0 || PLN.tw<1.4); if(on && !PLN.belt){ try{ sfx("callChime"); }catch(e){} } PLN.belt=on; }
+    /* (v1251) up the towel to the open side of the bin, then a hop in over its edge: when he steers left, or when he has climbed well past the floor of it */
+    if(PLN.toss>0){ PLN.toss-=dt; if(player.grounded && PLN.toss<0.3) PLN.toss=0; else if(!player.grounded) player.vx=Math.min(player.vx,-215); }
+    /* (v1251, Eric: "The side profile of the bin should be a transition") from outside a bin is shut at our end. As he goes in at its side the end panel opens round him and the
+       view moves in; when he leaves it closes. On his way up the towel, and across the aisle, the view turns so one looks in at the open side he is headed for */
+    { const ib=PLN.wing ? -1 : P.bins.findIndex(b=>z>P.zb-0.8 && x>b[0]-0.2 && x<b[1]+0.1 && !player.onVine); if(!PLN.lid) PLN.lid=[0,1].map(()=>({t:0,x:0,h:0})); PLN.lid.forEach((q,i)=>{ const on=ib===i; if(on || q.t>0.02){ if(on || Math.abs(x-q.x)<60){ q.x=on ? x : Math.max(P.bins[i][0], Math.min(P.bins[i][1], x)); q.h=Math.max(P.zb, Math.min(47, z+0.9)); } } q.t=Math.max(0, Math.min(1, q.t+(on ? dt/0.85 : -dt/0.6))); });
+      const ss=plnSS; let ty=0; if(ib<0 && !PLN.wing){ if(z>36){ if(x>34 && x<58) ty=20*Math.max(-1,Math.min(1,(46-x)/7)); else if(x>106 && x<118) ty=18*(1-ss(110,117,x)); } }
+      PLN.syaw=(PLN.syaw||0)+(ty-(PLN.syaw||0))*Math.min(1,dt*2.6); PLN.yaw+=PLN.syaw; if(PLN.mon && PLN.mon.q>0.01){ const q=PLN.mon.q; PLN.yaw*=1-q; PLN.dz+=(1.06-PLN.dz)*q; PLN.pit+=(6-PLN.pit)*q; } PLN.bz=(PLN.bz||0)+((ib>=0?1:0)-(PLN.bz||0))*Math.min(1,dt*2.4); PLN.dz-=0.10*PLN.bz; PLN.cxm=5.6*ss(24,31,z); }
     /* the loose things slide with the lean and spring home */
     { const f=PLN.roll*150-PLN.sl*26-PLN.slv*4.2; PLN.slv+=f*dt; PLN.sl=Math.max(-0.7, Math.min(0.7, PLN.sl+PLN.slv*dt)); }
     /* ---- the feet. (v1236, Eric: "I should be able to jump and stand on the shoes. Ankles shouldn't be walls", "Feet should kick and step on")
@@ -105,7 +116,7 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
        once it is down he can stand on it, and rides it up), or draws back and KICKS. Only the sole coming down and the kick hurt; nothing here is a wall. */
     { const q01=(q)=>{ q=Math.max(0, Math.min(1, q)); return q*q*(3-2*q); }; PLN.pf=PLN.pf.filter(p=>(p.t+=dt)<0.7);
       let hit=0, hsd=0, kick=false;
-      for(const F of PLN.feet){ F.t+=dt; const L=F.kick ? 3.5 : 6.9; if(F.t>=L){ F.t=0; F.kick=!F.kick; F.dn=false; F.wait=0; F.pet=Math.random()<0.7; F.near=(F.kick ? 6 : 8)+(Math.random()*5-2.5); }
+      for(const F of PLN.feet){ if(F.mon) continue; F.t+=dt; const L=F.kick ? 3.5 : 6.9; if(F.t>=L){ F.t=0; F.kick=!F.kick; F.dn=false; F.wait=0; F.pet=Math.random()<0.7; F.near=(F.kick ? 6 : 8)+(Math.random()*5-2.5); }
         /* it bides its time: it stirs as he comes, or now and then on its own */
         if(F.t>0.2 && F.t<0.3 && F.wait<4){ F.wait+=dt; const dd=Math.abs(x-F.x); let go=dd<=F.near && dd>=2.4; if(!go && F.pet && F.wait>0.8 && dd<17) for(const e of enemies) if(e.bd==="fuzz" && !e.dead && !e.pk && e.fz!=="flat" && Math.abs((e.x+e.w/2)/TILE-F.x)<1.6){ go=true; break; } if(!go) F.t=0.2; } const u=F.t, dx=x-F.x; F.lift=0; F.solid=0; F.mix=0;
         /* (v1239, Eric: "make the movement more human") F.phi: the foot's pitch, + with the heel up; F.tau: the toes against it; F.pv: what it turns over (1 the ball, 2 the
@@ -129,14 +140,15 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
       if(!PLN.wing && !entry && hit && player.invuln<=0 && !player.dead){ hurt(); player.vx=hsd*(kick?430:300); player.vy=kick ? -640 : -330; player.grounded=false; PLN.on1=null; squashKick(-10); }
       else if(!PLN.wing && !entry && !player.onVine && !player.dead && z<9){
         const was=PLN.on1; let on=null, top=-1, foot3=null;
-        for(const F of PLN.feet) for(const s of [0,1]){ const t=plnShoe(F, s, x); if(t==null || t<=0.04) continue; const me=was===(s ? F.i : F), id=s ? F.i : F, solid=s ? 2 : F.solid;
+        for(const F of PLN.feet) for(const s of [0,1]){ const t=plnShoe(F, s, x); if(t==null || t<=0.04) continue; const me=was===(s ? F.i : F), id=s ? F.i : F, solid=s || F.mon ? 2 : F.solid;
           const land=player.vy>=0 && PLN.pz>=t-0.35 && z<=t+0.05, stay=me && player.vy>=-40 && z>t-2.2 && z<t+0.9, over=solid===2 && player.vy>=0 && z<t;
           if((land || stay || over) && t>top){ on=id; top=t; foot3={over:over && !land && !stay, F, s}; } }
-        if(on!=null){ let nz=top; if(z<top-0.02 && (foot3.over || (was===on && (foot3.s || foot3.F.solid===2) && foot3.F.lift<0.02))) nz=Math.min(top, Math.max(z, Math.min(PLN.pz, top))+15*dt);
+        if(on!=null){ let nz=top; if(z<top-0.02 && (foot3.over || (was===on && (foot3.s || foot3.F.solid===2) && (foot3.F.mon || foot3.F.lift<0.02)))) nz=Math.min(top, Math.max(z, Math.min(PLN.pz, top))+15*dt);
           if(was==null && player.vy>200){ squashKick(-6); sfx("land",0,0.05); }
           player.y=(P.GR-nz)*TILE-player.h; player.vy=0; player.grounded=true; player.coyote=Math.max(player.coyote||0, 0.1); }
         PLN.on1=on; }
       else PLN.on1=null;
+      monTick(dt, x, z, entry);
       PLN.pz=P.GR-(player.y+player.h)/TILE;
       /* the little ones: they go round a shoe that is in their way, and (v1237, Eric: "Allow the little dudes to be squashed by being kicked or stepped on")
          a foot that comes down on one leaves it flat till it lifts again, a kick squashes it and sends it tumbling. Neither ever dies: they pop back up */
@@ -146,23 +158,25 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
           if(solidAt(Math.floor(lead), Math.floor((e.y+e.h-6)/TILE)) || lead<P.wl+0.3 || lead>P.wr-0.3) k.vx*=-0.35; else e.x=nx;
           e.fz="flat"; e.fzT=0; e.vx=0; if(k.h<=0){ if(k.n++<1){ k.h=0; k.vy=210; k.vx*=0.45; bdS(e,"snailSquish",0,0.15); } else { e.pk=null; k.h=0; } } e.hy=k.h; continue; }
         let gone=false;
-        for(const F of PLN.feet){ const u=F.t, dm=ex-F.x;
+        for(const F of PLN.feet){ if(F.mon){ const M=PLN.mon; if(M && M.st==="fight" && M.kind==="stomp" && M.ph==="slam" && Math.abs(ex-M.f[M.a].x)<1.8) squash(ex<M.f[M.a].x?-1:1); continue; } const u=F.t, dm=ex-F.x;
           if(F.kick && u>1.64 && u<1.86 && Math.abs(dm)<1.9){ const d=Math.abs(dm)<0.25 ? (Math.random()<0.5 ? -1 : 1) : Math.sign(dm); squash(d); e.pk={ vx:d*(250+Math.random()*90), vy:470+Math.random()*110, h:1, n:0 }; e.sd=d; gone=true; break; }
           if(!F.kick && u>2.15 && u<2.34 && F.lift<1.1 && Math.abs(dm)<1.8){ squash(dm<0 ? -1 : 1); e.under=F; }
           if(e.under===F){ if(!F.kick && u>2.1 && u<5.45){ if(e.fz==="flat") e.fzT=Math.min(e.fzT, 0.7); } else e.under=null; } }
         if(gone || e.fz==="flat") continue;
-        for(const F of PLN.feet) for(const fx of (F.solid===2 ? [F.x-4.2*F.sd, F.x] : [F.x-4.2*F.sd])){ const d=ex-fx; if(Math.abs(d)<2.3){ const g=d<0?-1:1; e.x+=g*Math.min(2.3-Math.abs(d), 5*dt)*TILE; if(e.vx*g<0) e.vx=-e.vx; if(e.sd*g<0) e.sd=g; } } } }
+        for(const F of PLN.feet) if(!F.mon) for(const fx of (F.solid===2 ? [F.x-4.2*F.sd, F.x] : [F.x-4.2*F.sd])){ const d=ex-fx; if(Math.abs(d)<2.3){ const g=d<0?-1:1; e.x+=g*Math.min(2.3-Math.abs(d), 5*dt)*TILE; if(e.vx*g<0) e.vx=-e.vx; if(e.sd*g<0) e.sd=g; } } } }
     /* ---- (v1244, Eric: "Add a trampoline cup if you're on the cushion up to the portal") he sinks into the skin, it gathers, and throws him up to the portal */
     { const C=P.cup, S=PLN.cs||(PLN.cs={d:0,v:0,st:0,t:0}), top=C[2]+P.cush; S.v+=(-420*(S.d-(S.st===1?0.62:0))-(S.st===1?30:9)*S.v)*dt; S.d=Math.max(-0.35,Math.min(0.9,S.d+S.v*dt)); if(Math.abs(S.d)<0.002 && Math.abs(S.v)<0.02) S.d=S.v=0; PLN.cupD=S.d;
       if(S.st===0 && !entry && !PLN.wing && !PLN.port && !player.dead && !player.onVine){ const dx=C[0]-x, toward=dx>0 ? (input.right||keys.right) : (input.left||keys.left);
         if(player.grounded && Math.abs(z-P.arm)<0.3 && Math.abs(dx)<2.35 && Math.abs(dx)>1.2 && toward){ player.vy=-430; player.grounded=false; player.cuttable=false; S.hop=0.5; }      /* walking up to it he hops on */
-        S.hop=Math.max(0,(S.hop||0)-dt); if(!player.grounded && Math.abs(dx)<(S.hop>0?2.6:2.0) && z>top-0.9 && z<top+4 && player.vy>-330){ player.vx=dx*TILE*7; } }      /* over it, it draws him in */
+        S.hop=Math.max(0,(S.hop||0)-dt); S.off=Math.max(0,(S.off||0)-dt); if(S.off>0 && !player.grounded && Math.abs(dx)<2.4) player.vx=Math.min(player.vx,-150); if(!(S.off>0) && !player.grounded && Math.abs(dx)<(S.hop>0?2.6:2.0) && z>top-0.9 && z<top+4 && player.vy>-330){ player.vx=dx*TILE*7; } }      /* over it, it draws him in */
       if(S.st===0 && !entry && !PLN.wing && !PLN.port && player.vy>=0 && Math.abs(x-C[0])<1.75 && z<top+0.12 && z>top-0.6 && !player.dead){ S.st=1; S.t=0; S.v=Math.max(S.v,Math.min(14,4+player.vy/70)); player.vx=0; player.rolling=0; sfx("bounce"); squashKick(-14); }
       if(S.st===1){ S.t+=dt; player.vx=0; player.vy=0; player.x+=((C[0]*TILE-player.w/2)-player.x)*Math.min(1,dt*16); player.y=(P.GR-top)*TILE-player.h; player.grounded=true;
         if(S.t>0.17){ S.st=2; S.t=0; const h=(P.port[1]+0.9-top)*TILE; player.vy=-Math.sqrt(2*GRAV*h); player.grounded=false; player.coyote=0; player.cuttable=false; squashKick(16); try{ sfx("boing"); }catch(e){} } }
       if(S.st===2){ S.t+=dt; player.cuttable=false; player.vineLock=Math.max(player.vineLock,0.1); if(PLN.port || PLN.wing || (S.t>0.2 && player.grounded) || S.t>1.6) S.st=0; else { player.vx=0; player.x+=((P.port[0]*TILE-player.w/2)-player.x)*Math.min(1,dt*3.2); } } }
-    /* ---- the tiny portal on the window */
-    if(!PLN.wing && !PLN.port && !entry && x>P.port[0]-1.7 && z>P.top-1.5 && z<P.top+6){ PLN.port=1; PLN.pt=0; PLN.px=player.x; PLN.py=player.y; try{ sfx("bubblePop",0,0.3); }catch(e){} }
+    /* ---- the tiny portal on the window. (v1252, Eric: "We need to gate the window portal so that you can't get out there without min amount + what's outside to compete the level") */
+    { const lk=plnLocked(); if(!PLN.wing && !lk && !PLN.ok && !entry){ PLN.ok=true; try{ syncHUD(); sfx("portalOpen"); portalToast("The window portal is open"); }catch(e){} } PLN.lk=lk; PLN.lkT=Math.max(0,(PLN.lkT||0)-dt);
+      if(lk && !PLN.wing && !entry && x>P.port[0]-1.7 && z>P.top-1.5 && z<P.top+6 && !(PLN.lkT>0)){ PLN.lkT=1.8; sfx("portalLocked"); if(PLN.cs) { PLN.cs.st=0; PLN.cs.off=1.4; } player.vx=-190; } }
+    if(!PLN.wing && !PLN.lk && !PLN.port && !entry && x>P.port[0]-1.7 && z>P.top-1.5 && z<P.top+6){ PLN.port=1; PLN.pt=0; PLN.px=player.x; PLN.py=player.y; try{ sfx("bubblePop",0,0.3); }catch(e){} }
     if(PLN.port===1){ PLN.pt+=dt; const k=Math.min(1, PLN.pt/0.55), e=k*k; player.vx=player.vy=0; player.x=PLN.px+(P.port[0]*TILE-player.w/2-PLN.px)*Math.min(1,k*1.5); player.y=PLN.py+((P.GR-P.port[1]-0.4)*TILE-PLN.py)*Math.min(1,k*1.5)-Math.sin(k*3.14)*10; PLN.white=Math.max(PLN.white, e*1.05); if(PLN.pt>0.62) plnArrive(); }
     if(PLN.port===2){ PLN.pt+=dt; if(PLN.pt>1) PLN.port=3; }
     if(!PLN.wing && PLN.port===3) PLN.port=0;
@@ -179,7 +193,8 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
 /* PLANE_END */
 
 /* (v1251, Eric: "Swinging = lasso") in the cabin his line holds on the ceiling's and the bins' real undersides */
-{ const _lc=lassoCast; lassoCast=function(nx, ny){ const h=_lc(nx, ny); if(!h || typeof PLN==="undefined" || !PLN.on) return h; const P=PLANE_PARAMS, x=h.ax/TILE, r=Math.floor(h.ay/TILE); if(x>P.split) return h; const cy=player.y+player.h/2;
+{ const _lc=lassoCast; lassoCast=function(nx, ny){ let h; if(typeof PLN!=="undefined" && PLN.on && !PLN.wing){ const w=PLANE_PARAMS.tow, sv=[];      /* (v1252) the towel is no place for a hook: the line goes past it to the ceiling */
+      for(let r=0;r<PLANE_PARAMS.GR;r++) for(let c=w[0];c<w[1];c++) if(grid[r] && grid[r][c]==="|"){ sv.push([r,c]); grid[r][c]="."; } h=_lc(nx, ny); for(const [r,c] of sv) grid[r][c]="|"; } else h=_lc(nx, ny); if(!h || typeof PLN==="undefined" || !PLN.on) return h; const P=PLANE_PARAMS, x=h.ax/TILE, r=Math.floor(h.ay/TILE); if(x>P.split) return h; const cy=player.y+player.h/2;
     if(r===0){ const inn=P.bins.some(b=>x>=b[0]-0.5 && x<=b[1]+0.5), dr=P.bins.some(b=>x>=b[0]-8 && x<=b[1]+8) && x>P.wl+1; h.ay=(P.GR-(inn ? 47.0 : dr ? 47.25 : 48.6))*TILE; }
     else if(r===P.GR-P.zb && cy>h.ay) h.ay=(P.GR-P.zb+1)*TILE;
     return h; }; }

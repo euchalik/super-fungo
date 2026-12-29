@@ -15,7 +15,7 @@ FEET=[1,2,4,5,6,8]                      # seats that feet come in under, from th
 CASE=(50,56,14); CART=(105,117,25)      # a carry-on in the first aisle, the drinks cart in the second
 WINZ=(21.5,31); WINY=4.5; WINP=13; PORT=(160.5,28.5)
 PERCH=[(136,138,17,1.41),(150,153,18,1.72)]   # (v1250) columns, height and depth of two small tops: the headphones' band (seat 7), the camera (window seat)
-BINS=[(2,34),(58,106)]; ZB=39; TOWEL=(27,32,29)   # (v1251) the two open bins (columns he can stand on), their floor; the towel hanging from the first one: columns, where it ends
+BINS=[(2,35),(57,107)]; ZB=39; TOWEL=(36,40,29)   # (v1251) the two open bins (columns he can stand on), their floor; the towel hanging from the first one: columns, where it ends
 THINGS=[(7,17,3),(21,27,3),(83,93,3),(99,102,2)]   # in them: suitcase, hat box, old suitcase, rolled mat (columns, height)
 PX=[8,18.2,28.4]+[sc(3),sc(4),sc(5)]+[135.8,146,156.2]   # where the lamps and nozzles sit under the bins
 CUP=(158.5,-.35,4)             # (v1244) the trampoline cup on the last cushion: middle, depth, height; it throws him up to the portal

@@ -4,6 +4,7 @@ exec(open('/home/claude/super-fungo/tools/plane/plib.py').read()); import time,c
 g_=sys.argv[1]; RES=int(sys.argv[2]) if len(sys.argv)>2 else 2048; SPP=int(sys.argv[3]) if len(sys.argv)>3 else 48; t0=time.time()
 bpy.ops.wm.open_mainfile(filepath=W+'cabin.blend'); sc=bpy.context.scene; J=json.load(open(W+'goff.json')); sc.render.engine='CYCLES'; sc.cycles.samples=SPP; sc.cycles.use_denoising=False; sc.cycles.max_bounces=4; sc.cycles.diffuse_bounces=3; sc.cycles.glossy_bounces=2; sc.cycles.caustics_reflective=False; sc.cycles.caustics_refractive=False; sc.cycles.sample_clamp_indirect=4
 OB=[o for o in sc.objects if o.type=='MESH' and o.get('hi','')==g_ and o.get('ref',1)==1]; print('objects',len(OB),flush=True)
+for o in OB: o.hide_render=False
 if g_=='seat':                       # the seat and arm all the others copy: nothing lying on them while their light is taken
     x4=S.sc(4)
     for o in sc.objects:

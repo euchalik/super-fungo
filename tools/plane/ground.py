@@ -44,7 +44,7 @@ for (r,t),g in itertools.groupby(big,lambda q:(q[0],q[2])): g=list(g); print('ro
 # the cloth he climbs: how far back its front lies, every half tile
 CL=[]
 for i,w in list(VWIDE.items())+[('towel',2)]:
-    x0=TOWEL[0] if i=='towel' else int(sc(i))-w; nx=(2*w+1)*2+1; z0=30.5 if i=='towel' else 12.5; nz=17 if i=='towel' else 32; D=[]
+    x0=TOWEL[0] if i=='towel' else int(sc(i))-w; nx=9 if i=='towel' else (2*w+1)*2+1; z0=30.5 if i=='towel' else 12.5; nz=33 if i=='towel' else 32; D=[]
     for j in range(nz):
         for k in range(nx):
             h=T.ray_cast(V((x0+k*.5,-.6 if z0+j*.5>15.4 or i!=5 else 2.7,z0+j*.5)),V((0,1,0)))[0]; D.append(round(max(.6,min(4.6,(h.y if h else 3.2)))-.42,2))

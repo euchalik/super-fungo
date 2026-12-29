@@ -15,8 +15,8 @@ def glow(o,c,e):
 Y0_,Y1_=-2.8,9.4; ZU,ZF,ZC=38.0,39.0,47.0
 mir=lambda P,c: [(2*c-x,z) for x,z in P][::-1]
 def slabp(n,prof,k,y0=Y0_,y1=Y1_,bev=.10,wt=1): return put(prism(n,prof,y0,y1,bev,3),k,wt)
-FL=[(1.7,38.10),(26,37.95),(31.5,38.10),(33.8,38.62),(34.65,39.25),(34.7,39.62),(34.35,39.70),(33.9,39.45),(33.2,39.0),(1.7,39.0)]
-CE=[(1.7,47.0),(31.6,47.0),(33.2,47.2),(33.9,47.7),(33.2,48.5),(1.7,48.7)]
+FL=[(-3.4,38.10),(26,37.95),(31.5,38.10),(33.8,38.62),(34.65,39.25),(34.7,39.62),(34.35,39.70),(33.9,39.45),(33.2,39.0),(-3.4,39.0)]
+CE=[(-3.4,47.0),(31.6,47.0),(33.2,47.2),(33.9,47.7),(33.2,48.5),(-3.4,48.7)]
 def door(hx,sg,open_=True):             # the lid, hinged at the top, swung up under the ceiling
     P=[(0,0),(.62,-1.0),(.95,-3.2),(.95,-5.2),(.60,-7.0),(.25,-7.55)]; Q=[tuple(p) for p in lp([(a,0,b) for a,b in P],22)]; out=[]; A=math.radians(87) if open_ else 0
     rows=[]
@@ -33,7 +33,7 @@ def inside(x0,x1):                      # the far side of a bin: ribbed panel, a
     for k in range(n+1): x=x0+.5+(x1-x0-1)*k/n; put(box('rib',(x,Y1_-.20,43),(.16,.10,3.9),.08,2),'inn',.8)
     put(box('rail',((x0+x1)/2,Y1_-.34,40.3),((x1-x0)/2-.4,.07,.16),.06,2),'trim',.6); glow(box('led',((x0+x1)/2,Y1_-.55,46.86),((x1-x0)/2-.8,.22,.07),.05,2),(255,226,180),3)
 # ---- left bin
-slabp('floorL',FL,'white'); slabp('ceilL',CE,'white'); inside(2,33.4); door(33.7,1); put(box('sideL',(1.9,3.3,43),(.14,6.1,4.2),.04,2),'inn')
+slabp('floorL',FL,'white'); slabp('ceilL',CE,'white'); inside(2,33.4); door(33.7,1); put(box('sideL',(-.62,3.3,43),(2.66,6.12,4.2),.06,2),'inn')      # (v1251) solid to the wall: there was a gap he could get out by
 # ---- middle bin, a door on either side
 m0=[(x-mxx,z) for mxx in (0,) for x,z in FL]; MX=82.; rgt=[(MX+(x-10.0),z) for x,z in FL if x>2]; lft=mir(rgt,MX); und=[p for p in lft if p[1]<39.0 or p[0]<MX-20]; 
 FM=[(MX-(x-10.0),z) for x,z in FL[1:9]]; FM=[(MX+(x-10.0),z) for x,z in FL[1:9]]+[(MX-(x-10.0),z) for x,z in FL[1:9]][::-1]; slabp('floorM',FM,'white')
@@ -65,20 +65,23 @@ put(sphere('knot',(24,.36,40.6),.24,(1,.8,1),14),'rib',.3)
 for o in R_[k0_:]: o.data.transform(Matrix.Translation((0,0,39.03))@Matrix.Diagonal((1,1,.755,1))@Matrix.Translation((0,0,-39.03))); o.data.update()      # he can hop onto it: 3 tiles
 # a beach towel dropped on the edge, its end hanging down in front: the way up. Terry, woven stripes, a fringe
 def towel(x0,w):
-    P=lp([(0,-.4,39.80),(0,1.6,39.86),(0,3.0,39.80),(0,3.45,39.48),(0,3.0,39.17),(0,.8,39.16),(0,-1.6,39.16),(0,-2.62,39.15),(0,-3.0,38.86),(0,-3.06,37.8),(0,-3.10,35.5),(0,-3.06,33.0),(0,-3.08,31.2),(0,-3.10,29.75)],160); L=sum((b-a).length for a,b in zip(P,P[1:])); nx=44; rows=[]; uv=[]; s_=0
+    # (v1251, Eric: "The scarf up to the bin should be on the right not the center ... it makes no sense to climb through the underside vs the open compartment") thrown over the
+    # raised lid of the first bin, beside its opening: he climbs it past the edge of the floor and steps in at the side
+    P=lp([(0,2.2,48.42),(0,.4,48.42),(0,-1.6,48.42),(0,-2.62,48.38),(0,-3.0,48.02),(0,-3.08,47.0),(0,-3.10,44.5),(0,-3.06,41.0),(0,-3.10,37.5),(0,-3.06,34.0),(0,-3.08,31.4),(0,-3.10,29.75)],200); L=sum((b-a).length for a,b in zip(P,P[1:])); nx=40; rows=[]; uv=[]; s_=0
+    lidz=lambda x: float(np.interp(x-33.7,[0,2.3,4.5,5.6,6.7,7.6],[-.20,-.02,0,-.12,-.42,-.85]))
     for r,p in enumerate(P):
-        s_+=0 if r==0 else (p-P[r-1]).length; hg=min(1,max(0,(38.9-p.z)/5)); row=[]
+        s_+=0 if r==0 else (p-P[r-1]).length; hg=min(1,max(0,(47.6-p.z)/7)); dn=min(1,max(0,(p.z-44.5)/3)); row=[]
         for c in range(nx+1):
-            u=c/nx-.5; f=(.05+.34*hg)*(math.sin(u*2*math.pi*1.9+.7+.05*p.z)+.45*math.sin(u*2*math.pi*3.7+2+.11*p.z)); row.append(V((x0+u*w*(1-.055*hg)+.10*hg*math.sin(p.z*.5),p.y-(f+.28*hg if p.z<38.95 else 0),p.z+(0 if p.z<38.95 else .035*math.sin(u*9+p.y*1.7))))); uv.append((c/nx,1-s_/L))
+            u=c/nx-.5; x=x0+u*w*(1-.05*hg)+.10*hg*math.sin(p.z*.5); f=(.03+.34*hg)*(math.sin(u*2*math.pi*1.7+.7+.05*p.z)+.45*math.sin(u*2*math.pi*3.4+2+.11*p.z)); row.append(V((x,p.y-(f+.28*hg if p.z<47.9 else 0),p.z+lidz(x)*dn))); uv.append((c/nx,1-s_/L))
         rows.append(row)
     h,wd=int(L*70),int(w*70); y,x=np.mgrid[:h,:wd].astype(np.float32); t=(h-y)/70; C=np.ones((h,wd,3),np.float32)*np.array((246,238,220),np.float32)      # t: from the hidden end to the hanging hem
     e=L-t
-    for a,b,c in ((.55,.95,(232,98,70)),(1.5,3.1,(30,146,150)),(3.35,3.6,(246,190,84)),(5.0,6.6,(232,98,70)),(6.85,7.1,(30,146,150)),(8.5,10.1,(246,190,84)),(10.35,10.6,(232,98,70)),(12,13.6,(30,146,150)),(15.5,17,(232,98,70))): C[(e>a)&(e<b)]=c
+    for a,b,c in ((.55,.95,(232,98,70)),(1.5,3.1,(30,146,150)),(3.35,3.6,(246,190,84)),(5.0,6.6,(232,98,70)),(6.85,7.1,(30,146,150)),(8.5,10.1,(246,190,84)),(10.35,10.6,(232,98,70)),(12,13.6,(30,146,150)),(15.5,17,(232,98,70)),(17.25,17.5,(246,190,84)),(19,20.6,(30,146,150))): C[(e>a)&(e<b)]=c
     edge=np.minimum(x,wd-x)/70; n=rn(h,wd,2.2,2.2,31); C*=(1+.085*n+.03*rn(h,wd,30,30,32))[:,:,None]; C[(edge<.10)]*=.86; H=.006*n+.006*(edge<.10)
     o=grid('towel',rows,False,uv); giv(o,pmat('towel',C.clip(0,255),H,.95,bump=1.4,sheen=.35)); o['sheet']=1; o['sw']=w; o['sh']=L; mod(o,'SOLIDIFY',thickness=.15,offset=0); smooth(o); o['wt']=1.5; R_.append(o)
     for c in range(0,nx+1): p=rows[-1][c]; k=default_rng(c); put(tube('fr',[p+V((0,0,.1)),p+V((k.uniform(-.05,.05),0,-.3)),p+V((k.uniform(-.09,.09),k.uniform(-.05,.05),-.72))],lambda t:.055*(1-.3*t),5),'cream',.35)
     return o
-towel(29.5,5.2)
+towel(38.2,4.4)
 # a ukulele case against the back
 def uke(inset,y):
     out=[]
@@ -104,8 +107,24 @@ rows=[]
 for y in (.2,8.4): rows.append([p+V((0,y,0)) for p in sp])
 o=grid('mat',rows); mod(o,'SOLIDIFY',thickness=.17,offset=0); smooth(o,50); put(o,'mat',1.2)
 for y in (2.0,6.4): put(tube('matb',[V((100.3+1.36*math.cos(a),y,40.36+1.33*math.sin(a))) for a in [2*math.pi*k/40 for k in range(41)]],lambda t:.09,8),'matd',.3)
+# the bins' end panels: shut from outside, they open round him as he steps in (build.js, uDs). Their own set 'lid', out of the way of the light while the rest is baked
+N0_=len(R_)
+JL=[(33.75,38.62),(34.55,39.35),(34.75,41.2),(34.72,43.6),(34.35,45.9),(33.9,47.6),(33.2,48.55)]
+def endp(n,prof,cx_,w_):
+    k=len(R_); rows=[]; P_=[tuple(p) for p in prof]; c_=(sum(p[0] for p in P_)/len(P_),43.3)
+    def ins(d): return [((x+(d if x<c_[0] else -d)*(1 if abs(x-c_[0])>8 else 0)),z+(d if z<c_[1] else -d)*(1 if abs(z-c_[1])>3.8 else (z-c_[1])/3.8*(1 if z<c_[1] else 1)*(1 if z<c_[1] else 1)*0)) for x,z in P_]
+    put(loft(n,[[V((x,y,z)) for x,z in ins(d)] for y,d in ((Y0_-.34,.42),(Y0_-.30,.20),(Y0_-.16,.05),(Y0_-.03,0))]),'white')
+    fr=[V((a,Y0_-.35,b)) for a,b in rrect(cx_,43.4,w_,3.55,1.3,8)]; fr.append(fr[0]); put(tube('frame',fr,lambda t:.10,8),'trim',.6)
+    for x in np.arange(cx_-w_+3.2,cx_+w_-2.9,3.2): put(box('groove',(x,Y0_-.335,43.4),(.05,.03,2.7),.02,1),'trim',.5)
+    put(box('plate',(cx_,Y0_-.38,39.0 if 0 else 38.95),(2.0,.05,.42),.05,2),'trim',.5)
+    for o in R_[k:]: o['grp']=n
+endp('lidL',[(-3.4,38.0),(26,37.9),(31.5,38.05)]+JL+[(-3.4,48.75)],17.4,14.6)
+JM=[(x-10.0,z) for x,z in [(31.5,38.05)]+JL]; endp('lidM',[(MX+a,z) for a,z in JM]+[(MX-a,z) for a,z in JM][::-1],MX,22.6)
+LID=R_[N0_:]
 for o in R_: o.data.transform(Matrix.Translation((0,4.0,0))); o.data.update()      # everything 4 further in: its middle over the seat tops he walks on
-for o in R_: o['hi']='roof'; o['grp']='roof'; o['ref']=1; o['thin']=1.; o['far']=0
+for o in R_:
+    q_=o in LID; o['hi']='lid' if q_ else 'roof'; o['ref']=1; o['thin']=1.; o['far']=0; o.hide_render=q_
+    if not q_: o['grp']='roof'
 # light inside the bins, for the bake only
 for n,x,w in (('binA',18,28),('binB',82,44)):
     a=bpy.data.lights.new(n,'AREA'); a.shape='RECTANGLE'; a.size=w; a.size_y=1.2; a.energy=520; a.color=(1,.86,.64); ao=bpy.data.objects.new(n,a); bpy.context.scene.collection.objects.link(ao); ao.location=(x,11.6,46.6); ao.rotation_euler=(math.radians(-28),0,0)

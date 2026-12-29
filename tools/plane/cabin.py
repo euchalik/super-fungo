@@ -21,7 +21,7 @@ def inwin(y,z):
     return False
 NEWW=lambda sg,y: sg>0 and -15.01<=y<=24.01        # the wall at the end is made anew, finer, in end.py
 def wall(x0,sg):
-    ya=np.arange(Y0,Y1+.1,.5); za=np.arange(0,45.01,.5); K=len(za); vs=[(x0+sg*yw(z),y,z) for y in ya for z in za]; fs=[]
+    ya=np.arange(Y0,Y1+.1,.5); za=np.arange(0,62.01,.5); K=len(za); vs=[(x0+sg*yw(z),y,z) for y in ya for z in za]; fs=[]
     for i in range(len(ya)-1):
         for k in range(K-1):
             if not inwin(ya[i]+.25,za[k]+.25) and not (NEWW(sg,ya[i]+.25) and za[k]<41.4): fs.append((i*K+k,(i+1)*K+k,(i+1)*K+k+1,i*K+k+1))
@@ -55,8 +55,8 @@ for nm,pf in (('bin',sb and [(S.WL+a-.0,b) for a,b in [(q[0]-2+2,q[1]) for q in 
             for sg in (-1,1): o=tube('lid',[V((p[0],y,p[2]-.02)) for p in P_ if p[2]>38.4 and (p[0]-mx)*sg>0],lambda t:.10,6); sm(o,'cab_p',(150,156,170),.5)
 for y in np.arange(18.6,Y1,10.5):
     for x in (S.WL+34.9,mx-25+.1-.1,mx+25,S.WR+2-34.9): o=box('ltch',(x,y,40.3),(.22,1.1,.34),.08,2); sm(o,'cab_p',(70,76,92),.4)
-o=grid('ceil',[[V((x,y,48.45+.55*math.sin(math.pi*(x-2)/160))) for y in np.arange(1.2,Y1+.1,3.)] for x in np.arange(0,166,2.)]); flat(o,(0,0,-1)); sm(o,'cab_p',(226,232,246),.6)
-o=box('crown',(82,1.6,56),(84,.35,7.35),.12,2); sm(o,'cab_p',(40,52,96),.8); dice(o,3,'xz'); o=box('crownt',(82,1.15,48.85),(84,.16,.22),.08,2); sm(o,'cab_p',(196,200,210),.35); dice(o,3,'x')
+o=grid('ceil',[[V((x,y,48.45+.55*math.sin(math.pi*min(1,max(0,(x-2)/160))))) for y in np.arange(1.2,Y1+.1,3.)] for x in np.arange(-8,176,2.)]); flat(o,(0,0,-1)); sm(o,'cab_p',(226,232,246),.6)
+o=box('crown',(82,1.6,56),(96,.35,7.35),.12,2); sm(o,'cab_p',(40,52,96),.8); dice(o,3,'xz'); o=box('crownt',(82,1.15,48.85),(96,.16,.22),.08,2); sm(o,'cab_p',(196,200,210),.35); dice(o,3,'x')
 for k in range(1,4):
     y=8.6+21*k
     for x in S.PX:
