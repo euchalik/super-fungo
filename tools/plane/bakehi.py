@@ -17,7 +17,7 @@ if g_ in ('end','cup'):                        # only the end of the cabin: the 
         if max(q.x for q in b)<112 or min(q.y for q in b)>40: bpy.data.objects.remove(o)
     bpy.ops.outliner.orphans_purge(do_recursive=True); print('kept',len(sc.objects),flush=True)
 act(OB[0])
-FACE=(lambda n:-n[:,0]*.75-n[:,1]*.6+n[:,2]*.4) if g_ in ('end','cup') else (lambda n:-n[:,1]*.9+n[:,2]*.55+np.abs(n[:,0])*.25)
+FACE=(lambda n:-n[:,0]*.75-n[:,1]*.6+n[:,2]*.4) if g_ in ('end','cup') else (lambda n:-n[:,1]*.9+np.abs(n[:,2])*.7+np.abs(n[:,0])*.4) if g_=='roof' else (lambda n:-n[:,1]*.9+n[:,2]*.55+np.abs(n[:,0])*.25)
 for i,o in enumerate(OB):            # own data, world place, its unwrapped picture place 'bk' at true size times how much it matters
     o.data=o.data.copy(); o.data.transform(o.matrix_world); o.matrix_world=Matrix.Identity(4); me=o.data; me.materials[0]=me.materials[0].copy(); src=me.uv_layers.get('uv') or me.uv_layers.new(name='uv')
     a=me.attributes.new('pid','INT','FACE'); a.data.foreach_set('value',[i]*len(me.polygons)); bk=me.uv_layers.new(name='bk'); me.uv_layers.active=bk

@@ -40,22 +40,31 @@ def wall(x0,sg):
         if NEWW(sg,c): continue
         for k in range(5): o=box('slat',(x0-sg*.36,c,1.6+.85*k),(.12,3.0,.2),.05,1); sm(o,'cab_p',(168,173,184),.5)
 wall(S.WR+.2,1); wall(S.WL-.2,-1)
-# ---------- bins: over each side block and a double one over the middle; the ceiling glows softly between them
-def ext(n,prof,name,col,rough,step=3.):
-    P_=[tuple(q) for q in spline([(a,0,b) for a,b in prof],36)]; ya=np.arange(Y0,Y1+.1,step); o=grid(n,[[V((p[0],y,p[2])) for p in P_] for y in ya]); return o,P_
-sb=[(-1.5,41.0),(4,40.6),(22,40.4),(29,41.0),(32.5,43.0),(33.5,46.5),(31.5,51),(27,55)]
-for (x0,sg) in ((S.WL,1),(S.WR,-1)):
-    o,_=ext('bin',[(x0+sg*a,b) for a,b in sb],'cab_p',WHITE,.4); flat(o,(0,0,-1)); sm(o,'cab_p',(242,242,244),.4)
-mx=(S.B[1]+S.BW/2); mb=[(-22,55),(-25.5,50),(-26,45.5),(-23.5,42),(-17,40.6),(0,40.3),(17,40.6),(23.5,42),(26,45.5),(25.5,50),(22,55)]
-o,_=ext('binm',[(mx+a,b) for a,b in mb],'cab_p',WHITE,.4); flat(o,(0,0,-1)); sm(o,'cab_p',(242,242,244),.4)
-o=grid('ceil',[[V((x,y,55+3.5*math.sin(math.pi*(x-2)/169))) for y in np.arange(Y0,Y1+.1,4.)] for x in np.arange(0,174,3.)]); flat(o,(0,0,-1)); sm(o,'cab_p',(226,234,250),.6)
-for k in range(5):
-    y=-14+21*k
-    for (xa,xb) in ((S.WL+1,S.WL+33),(mx-25.5,mx+25.5),(S.WR-33,S.WR-1)): o=box('bseam',((xa+xb)/2,y,40.3),((xb-xa)/2-4,.07,.1),0); sm(o,'cab_p',(170,173,180),.5)
-    for b in S.B:
-        for q in range(3):
-            x=b+7.7+14*q; o=lathe('lamp',(x,y+9,40.45),[(0,-.25),(.8,-.25),(1.0,0),(0,0)],16); sm(o,'cab_e',(255,246,218),.3)
-            o=lathe('vent',(x+3,y+9,40.45),[(0,-.3),(.5,-.3),(.75,-.05),(0,0)],12); sm(o,'cab_p',(96,98,106),.4)
+# ---------- (v1251) the roof: over the front row the bins are roof.py's; from there back they are shut, over each side block and a double one over the middle
+def ext(n,prof,step=1.75,y0=13.4):
+    P_=[tuple(q) for q in spline([(a,0,b) for a,b in prof],44)]; ya=np.arange(y0,Y1+.1,step); return grid(n,[[V((p[0],y,p[2])) for p in P_] for y in ya]),P_
+sb=[(-1.7,38.3),(4,38.08),(26,37.95),(31.5,38.10),(33.8,38.7),(34.9,40.2),(35.3,42.6),(35.2,44.8),(34.4,46.9),(33.2,48.6)]
+mx=(S.B[1]+S.BW/2); sd=[(mx-25+10-10+0*a,b) for a,b in ()]; rr=[(a-10.0,b) for a,b in sb[2:]]; mb=[(mx-a,b) for a,b in rr][::-1]+[(mx,37.92)]+[(mx+a,b) for a,b in rr]
+for nm,pf in (('bin',sb and [(S.WL+a-.0,b) for a,b in [(q[0]-2+2,q[1]) for q in sb]]),('binm',mb),('binr',[(S.WR+2-a,b) for a,b in sb])):
+    o,P_=ext(nm,pf); flat(o,(0,0,-1)); sm(o,'cab_p',(238,240,243),.4)
+    q_=[(p[0],p[2]) for p in P_]; q_=q_+([] if nm=='binm' else [(q_[0][0],48.6)]); o=prism('bcap',q_,13.50,13.75,0); sm(o,'cab_p',(226,229,236),.45)
+    for y in np.arange(23.9,Y1,10.5):      # the gaps between the lids, their latches
+        o=tube('lid',[V((p[0],y,p[2]-.02)) for p in P_ if p[2]>38.4],lambda t:.10,6) if nm!='binm' else None
+        if o: sm(o,'cab_p',(150,156,170),.5)
+        else:
+            for sg in (-1,1): o=tube('lid',[V((p[0],y,p[2]-.02)) for p in P_ if p[2]>38.4 and (p[0]-mx)*sg>0],lambda t:.10,6); sm(o,'cab_p',(150,156,170),.5)
+for y in np.arange(18.6,Y1,10.5):
+    for x in (S.WL+34.9,mx-25+.1-.1,mx+25,S.WR+2-34.9): o=box('ltch',(x,y,40.3),(.22,1.1,.34),.08,2); sm(o,'cab_p',(70,76,92),.4)
+o=grid('ceil',[[V((x,y,48.45+.55*math.sin(math.pi*(x-2)/160))) for y in np.arange(1.2,Y1+.1,3.)] for x in np.arange(0,166,2.)]); flat(o,(0,0,-1)); sm(o,'cab_p',(226,232,246),.6)
+o=box('crown',(82,1.6,56),(84,.35,7.35),.12,2); sm(o,'cab_p',(40,52,96),.8); dice(o,3,'xz'); o=box('crownt',(82,1.15,48.85),(84,.16,.22),.08,2); sm(o,'cab_p',(196,200,210),.35); dice(o,3,'x')
+for k in range(1,4):
+    y=8.6+21*k
+    for x in S.PX:
+        o=box('psu',(x,y,37.9),(4.6,1.9,.09),.05,1); sm(o,'cab_p',(172,178,192),.4)
+        for dx in (-2.6,-.9,.9,2.6): o=lathe('noz',(x+dx,y,37.8),[(0,-.25),(.5,-.25),(.7,0),(0,0)],12); sm(o,'cab_p',(250,240,214) if abs(dx)<1 else (70,74,88),.4)
+    if k<3:
+        for q in (1,4,7): x=S.PX[q]; o=box('sign',(x,y+4,36.85),(3.95,.36,1.12),.12,2); sm(o,'cab_p',(48,52,64),.5)
+exec(open('/home/claude/super-fungo/tools/plane/roof.py').read(),dict(globals(),lp=lambda P,n: spline([tuple(p) for p in P],n)))
 # ---------- far end: a blue divider with a silver frame over each block, galley lockers in the middle, soft curtains in the aisles
 for i,b in enumerate(S.B):
     o=box('fdiv',(b+22,80,24),(22,.8,24),.3,3); sm(o,'cab_p',(56,82,158),.5); dice(o,3)
@@ -88,6 +97,6 @@ json.dump(dict(goff=GOFF,place=PLACE),open(W+'goff.json','w'))
 l=bpy.data.lights.new('sun','SUN'); l.energy=8; l.angle=.03; l.color=(1,.94,.84); lo=bpy.data.objects.new('sun',l); sc.collection.objects.link(lo); lo.rotation_euler=V((-.78,.22,-.52)).to_track_quat('-Z','Y').to_euler()
 sc.world=bpy.data.worlds.new('w'); sc.world.use_nodes=True; bg=sc.world.node_tree.nodes['Background']; bg.inputs[0].default_value=(.60,.77,1,1); bg.inputs[1].default_value=4.2
 for (n,c,h) in (('top',(86,22,60),(96,66,.3)),('front',(86,Y0-.5,28),(96,.3,34)),('rear',(86,Y1+.5,28),(96,.3,34)),('under',(86,22,-.6),(96,66,.3))): o=box(n,c,h,0); sm(o,'x_blk',(214,214,212),.8)
-for (n,loc,sx,sy,e,rot,col) in (('aisle',(86,-22,54),170,30,95000,(math.radians(18),0,0),(1,.97,.93)),('washL',(40,24,54),10,110,24000,(0,0,0),(.84,.91,1)),('washR',(132,24,54),10,110,24000,(0,0,0),(.84,.91,1))):
+for (n,loc,sx,sy,e,rot,col) in (('aisle',(86,-22,54),170,30,95000,(math.radians(18),0,0),(1,.97,.93)),('washL',(46,34,47.6),8,60,15000,(0,0,0),(.84,.91,1)),('washR',(118,34,47.6),8,60,15000,(0,0,0),(.84,.91,1))):
     a=bpy.data.lights.new(n,'AREA'); a.shape='RECTANGLE'; a.size=sx; a.size_y=sy; a.energy=e; a.color=col; ao=bpy.data.objects.new(n,a); sc.collection.objects.link(ao); ao.location=loc; ao.rotation_euler=rot
 bpy.ops.wm.save_as_mainfile(filepath=W+'cabin.blend'); print('objects',len(sc.objects),'verts',sum(len(o.data.vertices) for o in sc.objects if o.type=='MESH' and o.get('ref',1)))

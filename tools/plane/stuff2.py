@@ -102,7 +102,7 @@ def hung():
 def cable(i,c,c2,seed):                   # headphones left on the cushion's back, their braided cable up over the seat: thin, so he climbs it from the side
     pth=[(1.9,28.55),(xc(27)+2.9,27.75),(xc(24)+3.0,24),(xc(22)+2.35,21.8),(xc(18)+2.1,18),(xc(14)+2.3,14.2),(xc(12)+3.0,12.6)]; P=lp([(a,3.9+.22*math.sin(b*1.1),b) for a,b in pth]+[(xc(12)+3.0,3.1,12.28),(xc(12)+2.8,2.0,12.28),(xc(12)+2.5,1.35,12.6)],170); L=sum((b-a).length for a,b in zip(P,P[1:])); w,h=96,int(L*60); y,x=np.mgrid[:h,:w].astype(np.float32); u=x/w*8; v=y/60/.22; k=((np.floor(u+v)+np.floor(u-v))%2); e=np.minimum(np.abs((u+v)%1-.5),np.abs((u-v)%1-.5)); C=np.where(k[:,:,None]>0,np.array(c,np.float32),np.array(c2,np.float32))*(.55+.9*np.clip(.5-e,0,.5)*1.1+.25)[:,:,None]; o=tube('cable',P,lambda t:.25,16); giv(o,pmat(f'cab{i}',C.clip(0,255),.05*(.5-e),.7,bump=1.2)); tubeuv(o,1.6,L); tocab([o],S.sc(i)); return [o]
 if ONLY or 1: hung()
-if dt('cords'): own(cable(7,(222,84,52),(244,206,110),1),'still',.4); own(cable(8,(38,140,164),(232,238,240),2),'still',.4)
+# (v1250) the two patterned cords are gone: nobody could tell what they were (gear.py)
 # ---------- on the seats and under them
 GOFF.update(duffel=[S.SEATS[0]+7.5,0,12],bottle=[S.SEATS[2]+7.1,0,12],pillow=[S.SEATS[4]+8,0,12],books=[S.SEATS[5]+7.4,0,12],laptop=[S.SEATS[6]+8,0,12],pack=[S.SEATS[8]+7.5,0,12],fpack=[S.B[1]+7,0,0],fbottle=[S.SEATS[7]+7.1,0,0])
 if dt('duffel'):
@@ -174,8 +174,6 @@ if dt('fpack'):
     x0=S.B[1]+7; q=scan('Embark_Lunch_Cooler_Blue',1,(222,96,56),[(.74,.83,-.02,.16,.24,.43)]); P=np.array([v.co[:] for v in q.data.vertices]); lo,hi=P.min(0),P.max(0); c=(lo+hi)/2; print('cooler',(hi-lo).round(2)); q.data.transform(Matrix.Translation((x0,.6,1.5))@Matrix.Diagonal((6.1/(hi[0]-lo[0]),5.0/(hi[1]-lo[1]),3.02/(hi[2]-lo[2]),1))@Matrix.Translation(tuple(-c))); q.data.update(); own([q],'fpack',.2)
 if dt('bag0'): q=scan('Jansport_School_Backpack_Blue_Streak',.86,(206,74,52),BAGMARK,rot=.16); xf(q,(S.sc(0)+.5,10.6,0)); own([q],'aisle',.16); q['hi']='aisle'      # (Eric: "put a backpack or bag here instead to make the first set of moving feet a surprise")
 if dt('plush'): q=scan('Sootheze_Cold_Therapy_Elephant',.95,None,None,rot=-.35); xf(q,(S.sc(3)+2.4,9.6,0)); own([q],'aisle',.09); q['hi']='aisle'
-if dt('phones'):
-    for i,dx,t_ in ((7,3.9,(220,120,70)),(8,4.6,(60,150,170))): q=scan('Razer_Kraken_Pro_headset_Full_size_Black',.72,t_,None,rot=.5); P=np.array([v.co[:] for v in q.data.vertices]); zz=P[:,2].max(); bm=bmesh.new(); bm.from_mesh(q.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.z<zz*.40],context='VERTS'); bm.to_mesh(q.data); bm.free(); q.data.transform(Matrix.Translation((S.sc(i)-dx,2.7,11.95))@Matrix.Rotation(-.34,4,'X')@Matrix.Translation((0,0,-zz*.40))); q.data.update(); own([q],'aisle',.10); q['hi']='aisle'
 
 # ---------- the carry-on standing in the first aisle: a ribbed hard shell with its zip, lock, spinner wheels, drawn handle and tag
 if dt('case'):
@@ -332,3 +330,5 @@ if dt('hoodie'):
     q=hoodie(3); own(q,'hood',.4); q[0]['thin']=.10
     for o in q: o['hi']='hood'
 W='/home/claude/work/pl/'
+
+exec(open('/home/claude/super-fungo/tools/plane/gear.py').read(),dict(globals()))      # the headphones and the camera (their own names, so nothing here is overwritten)

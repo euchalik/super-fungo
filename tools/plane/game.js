@@ -57,9 +57,9 @@ function plnArrive(){ const P=PLANE_PARAMS, ox=player.x, oy=player.y; player.x=P
   cam.x=player.x+player.w/2-cam.vw/2+cam.lead; cam.y=player.y+player.h/2-cam.vh*0.56; }
 /* (v1243, Eric: "Fabric stuff like this should be a back to you climb over a side climb if it's not thin") on the scarf, the hoodie and the blanket he climbs with his back to us,
    close against the cloth, and can move across; cords and belts from the side. (While he hangs on something themedTick is not reached, so this has its own turn.) */
-{ const _up=updatePlayer; updatePlayer=function(dt){ if(PLN.on && PLY()) plnGrip(); _up(dt); if(PLN.on && PLY() && player.onVine && state==="play") plnHang(dt); }; }
+{ const _up=updatePlayer; updatePlayer=function(dt){ if(PLN.on && PLY()) plnGrip(); _up(dt); if(PLN.on && PLY() && player.onVine && state==="play") plnHang(dt); if(PLN.on && !PLN.wing && PLY() && state==="play" && player.y<TILE+1 && player.x<PLANE_PARAMS.wr*TILE){ player.y=TILE+1; if(player.vy<0) player.vy=0; } }; }      /* (v1251) nothing swings him through the roof */
 function plnGrip(){ const P=PLANE_PARAMS, L=LEVELS[levelIdx], x=(player.x+player.w/2)/TILE; if(!player.onVine || x>P.split) return; const f=P.fab.find(q=>x>=q[0]-0.3 && x<=q[1]+0.3 && (P.GR-(player.y+player.h)/TILE)>P.cush-0.5)||null; PLN.fab=f; PLN.fabT=0.35; L.climbSide=!f; L.latClimb=!!f; }
-function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/TILE, z=P.GR-(player.y+player.h)/TILE; if(x>P.split) return; const b0=Math.abs(x-P.belt0-0.5)<1 && z<P.cush-0.5; const want=b0 ? -9 : z>P.cush+0.2 && !P.belts.some(b=>Math.abs(x-b-0.5)<1.2) ? (PLN.fab ? plnCloth(x,z) : 2.6) : 0;
+function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/TILE, z=P.GR-(player.y+player.h)/TILE; if(x>P.split) return; const b0=Math.abs(x-P.belt0-0.5)<1 && z<P.cush-0.5; const want=b0 ? -9 : z>P.cush+0.2 && !P.belts.some(b=>Math.abs(x-b-0.5)<1.2) ? (PLN.fab ? plnCloth(x,z) : z<19.4 && Math.abs(x-P.sc[8])<1.6 ? 0.9 : 2.6) : 0;      /* beside the camera he hangs in front of it */
   PLN.lane+=(want-PLN.lane)*Math.min(1,dt*7); if(Math.abs(want-PLN.lane)<0.01) PLN.lane=want; window.__plMixAdd=PLN.lane/LEVELS[levelIdx].backD; }
 { const _tick=themedTick;
   themedTick=function(dt){ _tick(dt);
@@ -76,7 +76,8 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
     /* the strap off the very first seat, by the window: up over the front of the cushion */
     if(player.onVine && !entry && PLN.up && PLN.b0 && z>P.cush-3.3){ player.onVine=false; player.vineLock=0.6; player.grounded=false; player.cuttable=false; player.vx=0; player.vy=-690; PLN.vy0=null; PLN.b0t=0; }
     /* at the end of a climb he swings himself up onto what is there */
-    if(player.onVine && !entry && PLN.up){ const seat=z>P.top-2.5, belt=!seat && z>P.arm-2.2 && x<P.B[2]+P.BW+2 && P.belts.some(b=>Math.abs(x-b-0.5)<1.2);
+    if(player.onVine && !entry && PLN.up){ const tow=z>P.top+1.5, up9=tow && z>P.zb-2.6, seat=z>P.top-2.5 && !tow, belt=!seat && z>P.arm-2.2 && x<P.B[2]+P.BW+2 && P.belts.some(b=>Math.abs(x-b-0.5)<1.2);
+      if(up9){ player.onVine=false; player.vineLock=0.6; player.grounded=false; player.cuttable=false; player.vx=0; player.vy=-620; PLN.vy0=null; }      /* (v1251) off the towel, up into the open bin */
       if(seat || belt){ player.onVine=false; player.vineLock=0.5; player.grounded=false; player.cuttable=false; player.vy=seat ? -610 : -560; if(belt){ const b=P.belts.find(b=>Math.abs(x-b-0.5)<1.2), sd=P.B.includes(b+1) ? 1 : -1; player.vx=sd*190; player.dir=sd; PLN.swing=0.32; PLN.sd=sd; } else player.vx=0; PLN.vy0=null; } }
     if(PLN.swing>0){ PLN.swing-=dt; player.vx=PLN.sd*190; }
     if(window.POSTFX && window.POSTFX.plane){ const Q=window.POSTFX.plane, w=x>P.split; if(PLN.fxW!==w){ PLN.fxW=w; Object.assign(Q, w ? { exp:0.96, con:1.20, sat:1.12, bloom:0.09, thr:0.94, vig:0.30 } : { exp:1.00, con:1.09, sat:1.07, bloom:0.16, thr:0.88, vig:0.42, shadow:[0.94,0.97,1.08], high:[1.05,1.0,0.93] }); if(w) PLN.fly=0; } }
@@ -84,16 +85,19 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
     /* where his path lies in depth: on the seats' cushions; back against the seat to climb; on along the top */
     PLN.fabT=Math.max(0,(PLN.fabT||0)-dt); if(PLN.fabT<=0 && PLN.fab){ PLN.fab=null; LEVELS[levelIdx].climbSide=true; LEVELS[levelIdx].latClimb=false; }
     if(PLN.b0 && (z>P.cush+0.05 || player.grounded && z<1 || PLN.b0t>1.2)) PLN.b0=0; if(player.onVine && Math.abs(x-P.belt0-0.5)<1 && z<P.cush-0.5){ PLN.b0=1; PLN.b0t=0; } else PLN.b0t=(PLN.b0t||0)+dt;
-    const want = PLN.wing ? 0 : PLN.b0 ? -9 : z>P.top-1.2 ? 6.6 : player.onVine && z>P.cush+0.4 ? (PLN.fab ? plnCloth(x,z) : 2.1) : z>P.top-6 ? 2.6 : 0;
+    const pch=P.perch.find(q=>x>=q[0]-0.4 && x<=q[1]+0.4 && z>=q[2]-0.3 && z<q[2]+2.5);      /* (v1250) on the headphones' band and on the camera he stands as deep as they are */
+    const want = PLN.wing ? 0 : PLN.b0 ? -9 : pch && !player.onVine ? pch[3] : z>37.5 ? 7.2 : z>P.top-1.2 ? 6.6 : player.onVine && z>P.cush+0.4 ? (PLN.fab ? plnCloth(x,z) : z<19.4 && Math.abs(x-P.sc[8])<1.6 ? 0.9 : 2.1) : z>P.top-6 ? 2.6 : 0;
     PLN.lane += (want-PLN.lane)*Math.min(1, dt*(player.onVine?7:9)); if(Math.abs(want-PLN.lane)<0.01) PLN.lane=want;
     window.__plMixAdd = PLN.lane/LEVELS[levelIdx].backD;
     /* the camera: a touch above; by the last seat it swings round to the window; out on the wing it looks down along it */
-    if(PLN.wing){ PLN.yaw=0; PLN.pit=3.2; PLN.dz=0.45; } else { const k=Math.max(0, Math.min(1, (x-(P.B[2]+30))/12)), e=k*k*(3-2*k); PLN.yaw=-42*e; PLN.pit=8; PLN.dz=0.40-0.12*e; }
+    if(PLN.wing){ PLN.yaw=0; PLN.pit=3.2; PLN.dz=0.45; } else { const k=Math.max(0, Math.min(1, (x-(P.B[2]+30))/12)), e=k*k*(3-2*k); PLN.yaw=-42*e; { const u=Math.max(0, Math.min(1, (z-32)/7)), q=u*u*(3-2*u); PLN.pt9=(PLN.pt9==null?q:PLN.pt9+(q-PLN.pt9)*Math.min(1,dt*3)); PLN.pit=8-6.5*PLN.pt9; } PLN.dz=0.40-0.12*e; }
     /* ---- the bumpy air */
     if(!PLN.wing && !entry){ PLN.tw-=dt; if(PLN.tw<=0 && PLN.turb<=0){ PLN.turb=2.6; PLN.tw=11+Math.random()*5; PLN.pop=0; }
       if(PLN.turb>0){ PLN.turb-=dt; const q=2.6-PLN.turb, a=Math.sin(Math.PI*Math.min(1, q/2.6)); PLN.roll=a*0.055*Math.sin(q*3.4); cam.shake=Math.max(cam.shake||0, 0.55*a); PLN.amp=a;
         if(player.grounded){ player.vx += Math.sin(q*3.4)*a*900*dt; if(q>0.55+PLN.pop*0.75 && PLN.pop<2){ PLN.pop++; player.vy=-300; player.grounded=false; squashKick(8); } } }
       else { PLN.roll*=Math.max(0, 1-dt*5); PLN.amp=Math.max(0, (PLN.amp||0)-dt*2); } } else { PLN.roll=0; PLN.amp=0; }
+    /* (v1251, Eric: "The light is good for seatbelt sign when there's turbulence") the sign comes on with its chime just before the air gets rough, and goes out after it */
+    { const on=!PLN.wing && !entry && (PLN.turb>0 || PLN.tw<1.4); if(on && !PLN.belt){ try{ sfx("callChime"); }catch(e){} } PLN.belt=on; }
     /* the loose things slide with the lean and spring home */
     { const f=PLN.roll*150-PLN.sl*26-PLN.slv*4.2; PLN.slv+=f*dt; PLN.sl=Math.max(-0.7, Math.min(0.7, PLN.sl+PLN.slv*dt)); }
     /* ---- the feet. (v1236, Eric: "I should be able to jump and stand on the shoes. Ankles shouldn't be walls", "Feet should kick and step on")
@@ -173,3 +177,9 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
       if(PLN.push>0){ PLN.push-=dt; player.vx*=Math.exp(-dt*(PLN.pv>300 ? 5.0 : 3.2));       /* (v1239) a cloud is soft: it slows him, it does not shove him back */ } } else PLN.cl.length=0;
     plnVeilSet(Math.min(1, PLN.white)); }; }
 /* PLANE_END */
+
+/* (v1251, Eric: "Swinging = lasso") in the cabin his line holds on the ceiling's and the bins' real undersides */
+{ const _lc=lassoCast; lassoCast=function(nx, ny){ const h=_lc(nx, ny); if(!h || typeof PLN==="undefined" || !PLN.on) return h; const P=PLANE_PARAMS, x=h.ax/TILE, r=Math.floor(h.ay/TILE); if(x>P.split) return h; const cy=player.y+player.h/2;
+    if(r===0){ const inn=P.bins.some(b=>x>=b[0]-0.5 && x<=b[1]+0.5), dr=P.bins.some(b=>x>=b[0]-8 && x<=b[1]+8) && x>P.wl+1; h.ay=(P.GR-(inn ? 47.0 : dr ? 47.25 : 48.6))*TILE; }
+    else if(r===P.GR-P.zb && cy>h.ay) h.ay=(P.GR-P.zb+1)*TILE;
+    return h; }; }
