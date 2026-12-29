@@ -14,4 +14,5 @@ def sides(t):      # (v1245) round the sole the scan's white had torn into the o
 cv2.imwrite(W+'t_canvas.png',sides(clean(cv2.imread(W+'t_canvas0.png'))))
 for k in ('boot','chukka','canvas','combat','oxford'):
     for s,n,q in (('t_'+k,k,84),('c_'+k,k+'_c',86)): cv2.imwrite(W+n+'.webp',cv2.imread(W+s+'.png'),[cv2.IMWRITE_WEBP_QUALITY,q]); T[n]='data:image/webp;base64,'+base64.b64encode(open(W+n+'.webp','rb').read()).decode()
+cv2.imwrite(W+'bare.webp',cv2.resize(cv2.imread(W+'t_bare.png'),(1024,1024),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,88]); T['bare']='data:image/webp;base64,'+base64.b64encode(open(W+'bare.webp','rb').read()).decode()
 j=json.load(open(f)); j['extras']=dict(tex=T,joints=json.load(open(W+'joints.json')),credit='Shoes: Google Scanned Objects by Google Research, CC-BY 4.0, changed. Legs: MakeHuman body, CC0.'); json.dump(j,open(f,'w'),separators=(',',':')); d=open(f,'rb').read(); print('KB',len(d)//1024,'gz',len(gzip.compress(d,9))//1024)

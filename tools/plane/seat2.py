@@ -81,8 +81,8 @@ def widths(P,W0,flat=8):                 # the width runs level, square to the p
     return out
 def seat_belt(T):
     O=[]; A=(4.55,-1.02,12.55); B_=(4.55,8.82,12.55); O+=hook(A,.25,1)+hook(B_,.25,-1); bc=on(T,11.55,3.75,.05); up=T.ray_cast(V((11.55,3.75,20)),V((0,0,-1)))[1]
-    p=lie(T,[(5.3,-.45),(7.3,-.15),(9.6,.65),(11.0,1.9),(11.5,2.75)],46,.08,.05,3); P=smoothP(loopup(A,1,p[0])+p); O.append(web(P,widths(P,(0,1,0)),1.02,box_=((.75,.95),)))
-    p=lie(T,[(5.3,8.25),(7.4,8.0),(9.7,7.2),(11.1,6.2),(11.55,5.55)],46,.08,.05,7); P=smoothP(loopup(B_,-1,p[0])+p); O.append(web(P,widths(P,(0,1,0)),1.02,box_=((.75,.95),)))
+    p=lie(T,[(5.3,-.45),(7.3,-.15),(9.6,.65),(11.0,1.9),(11.5,2.75)],46,.08,.05,3); P=smoothP(loopup(A,1,p[0])+p); O.append(web(P,widths(P,(0,1,0)),1.02,box_=()))
+    p=lie(T,[(5.3,8.25),(7.4,8.0),(9.7,7.2),(11.1,6.2),(11.55,5.55)],46,.08,.05,7); P=smoothP(loopup(B_,-1,p[0])+p); O.append(web(P,widths(P,(0,1,0)),1.02,box_=()))
     M=Matrix.Translation(bc)@Matrix.Rotation(math.radians(6),4,'Z')@Matrix.Rotation(math.radians(14),4,'Y')@Matrix.Rotation(math.pi/2,4,'Z'); O+=buckle(M,.95)
     # the pull end: out of the adjuster, over the front edge
     p=lie(T,[(11.7,5.1),(12.6,5.55),(13.9,5.75),(15.2,5.8)],26,.16,.05,9); x,y,z=p[-1]; q=[V((x+.62,y,z-.32)),V((x+.98,y,z-.95)),V((x+1.03,y,z-1.6)),V((x+1.02,y,z-2.2)),V((x+1.0,y,z-2.75))]; P=[(a+(b-a)*k/6) for a,b in zip(p[:-1]+q[:0],p[1:]) for k in range(6)]; P=spline([tuple(v) for v in p[::3]]+[tuple(v) for v in q],70); O.append(web(P,[(-.25*max(0,1-i/30),1,0) for i in range(len(P))],1.0,box_=((14,.0001),))); return O
@@ -128,11 +128,11 @@ def hang_belt(xw,xa,z0=14.0,z1=1.9,seed=1): # a belt let down in the aisle: a st
     w=abs(xw-xa)+.62; O.append(giv(suv(cyl('bar',(xa,y,z0),(xa+sg*w,y,z0),.13,16)),M_('steel'))); O.append(giv(suv(sphere('knb',(xa+sg*w,y,z0),.2)),M_('steel')))
     wd=(1,0,0); r=.20; f=lambda z:y-.03+.10*math.sin((z0-z)*.55+seed)*min(1,(z0-z)/4)
     P=[V((xw,y+.10,z0-2.5)),V((xw,y+.16,z0-1.6)),V((xw,y+.20,z0-.7))]+[V((xw,y+r*math.cos(a),z0+r*math.sin(a))) for a in np.linspace(0,math.pi,10)]+[V((xw,f(z)-r*max(0,1-(z0-z)/1.6),z)) for z in np.linspace(z0-.4,z1+1.2,60)]
-    O.append(web(P,[wd]*len(P),1.0,box_=((3.35,1.25),(8.9,.0001))))
-    zc=(z0+z1)/2+1.2; O.append(giv(suv(box('adj',(xw,f(zc)-.08,zc),(.68,.09,.34),.06,3)),M_('steel'))); O.append(giv(suv(cyl('adb',(xw-.6,f(zc)-.17,zc),(xw+.6,f(zc)-.17,zc),.10,10)),M_('alu')))
+    O.append(web(P,[wd]*len(P),1.0,box_=()))
+    zc=(z0+z1)/2+1.2; O.append(giv(suv(box('adj',(xw,f(zc)-.03,zc),(.60,.06,.30),.04,3)),M_('steel'))); O.append(giv(suv(cyl('adb',(xw-.5,f(zc)-.09,zc),(xw+.5,f(zc)-.09,zc),.055,10)),M_('alu')))
     zb=z1+.35; M=Matrix.Translation((xw,f(zb)-.02,zb))@Matrix.Rotation(math.pi/2,4,'X')@Matrix.Rotation(math.pi/2,4,'Z'); O+=[q for q in buckle(M,.82)]
     return hi_([suv(q) for q in O],.72,.25,0,0)
 def front_belt(T,yw=8.62):               # seat frame: off the back corner hook, along the cushion, over the front edge, down to the floor with its tongue
     O=[]; A=(4.35,9.1,12.5); p=lie(T,[(5.2,yw),(8,yw+.02),(11,yw-.02),(14.6,yw)],50,.10,.04,5); x,y,z=p[-1]; q=[V((x+.8,yw,z-.10)),V((x+1.45,yw,z-.55)),V((x+1.80,yw,z-1.3))]; P=smoothP(loopup(A,-1,p[0])+p,2)+q+[V((x+1.86+.10*math.sin(k*.35),yw,z-2.2-(z-2.2-2.7)*k/24)) for k in range(25)]
-    P=spline([tuple(v) for v in P[::2]]+[tuple(P[-1])],130); O+=hook(A,.25,-1); O.append(web(P,[(0,1,0)]*len(P),.90,box_=((.75,.95),)))
+    P=spline([tuple(v) for v in P[::2]]+[tuple(P[-1])],130); O+=hook(A,.25,-1); O.append(web(P,[(0,1,0)]*len(P),.90,box_=()))
     M=Matrix.Translation((P[-1].x+.02,yw,2.3))@Matrix.Rotation(math.pi/2,4,'Y'); O+=buckle(M,.80); return hi_([suv(o) for o in O],.72,.25,0,0)

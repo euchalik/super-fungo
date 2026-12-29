@@ -16412,7 +16412,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1246 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1247 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -16653,7 +16653,7 @@ function PLY(){ const L=LEVELS[levelIdx]; return !!(L && L.three && L.theme==="p
     PLN.feet=P.feet.map(([x,sd],i)=>({ x, sd, i, t:i*1.37, kick:i%2===1, y:6.2, tw:0, lift:0, toe:0, solid:0, wait:0, pet:true, near:7+i%3 })); PLN.pf=[]; PLN.on1=null; PLN.pz=0;
     PLN.cl=[]; }; }
 /* a shoe's top (tiles over the floor) under x, where his path crosses it, or null. s 1: the one of the pair that rests. Its sides are eased, so he strolls up them */
-const PLN_REST=-1.7;
+const PLN_REST=-1.2;
 function plnShoe(F, s, x){ const T=PLANE_PARAMS.shoe[F.i%6], sd=s ? -F.sd : F.sd, fx=s ? F.x-4.2*F.sd : F.x, u=(x-fx)*sd, back=-(s ? PLN_REST : F.y); if(!s && !F.solid) return null;
   if(back<0 || Math.abs(u-0.3)>2.7) return null; const b=Math.min(6.999, back/0.5), k=Math.floor(b), f=b-k; let h=0;
   for(let i=0;i<21;i++){ const v=T[k][i]*(1-f)+T[k+1][i]*f; if(v>0) h=Math.max(h, v-2.2*Math.max(0, Math.abs(u-(-1.6+0.2*i))-0.25)); }
@@ -16744,16 +16744,16 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
            heel, 0 the ankle). A person gathers first (the heel peels up over the toes), swings from the knee, lands heel first, and rolls off the toes again to leave */
         const E=(a,b)=>q01((u-a)/(b-a)); F.phi=F.tau=0; F.pv=1;
         if(F.kick){ const back=E(0.85,1.5), go=Math.max(0, Math.min(1, (u-1.60)/0.17)), g2=go*go*(3-2*go), home=E(2.05,2.95), hang=E(1.77,1.95);
-          F.y=3.9-0.4*back-5.5*g2+5.9*home; F.lift=(0.35*back*(1-g2)+0.75*g2+0.55*hang)*(1-home)+0.45*Math.sin(Math.PI*home);
+          F.y=3.9-0.4*back-5.1*g2+5.5*home; F.lift=(0.35*back*(1-g2)+0.75*g2+0.55*hang)*(1-home)+0.45*Math.sin(Math.PI*home);
           const peel=E(0.22,0.80); F.phi=(26*peel+12*back)*(1-g2)+(-6*g2-13*hang)*(1-home)+9*Math.sin(Math.PI*home); F.tau=-F.phi*(back>0.35 || go>0 ? 0.35 : 1); F.pv=back>0 ? 0 : 1; if(back>0) F.mix=back; else F.mix=0; if(home>0) F.mix=1-home;
           if(u>=1.62 && !F.dn){ F.dn=true; if(Math.abs(dx)<26) sfx("woosh",0.3); }
           if(u>1.64 && u<1.92 && Math.abs(dx)<1.95 && z<2.8){ hit=1; hsd=dx<0?-1:1; kick=true; } }
         else { const peel=E(0.22,0.85), out=E(0.90,1.72), up=E(0.80,1.45), gather=E(1.80,2.14), fall=Math.max(0, Math.min(1, (u-2.15)/0.13)), slap=E(2.27,2.36), off=E(4.95,5.42), home=E(5.36,6.25), set=E(6.12,6.5);
-          F.y=3.9-5.6*out+5.6*home; F.lift=(1.75*up+0.25*gather)*(1-fall*fall)+0.95*Math.sin(Math.PI*E(5.30,6.30));
+          F.y=3.9-5.1*out+5.1*home; F.lift=(1.75*up+0.25*gather)*(1-fall*fall)+0.95*Math.sin(Math.PI*E(5.30,6.30));
           if(u>1.72 && u<2.15) F.lift+=0.07*Math.sin(u*6.3);
           if(u<2.15){ F.phi=26*peel*(1-out)-15*out-5*gather; F.tau=-F.phi*(up<0.15 ? 1 : 0.35)-6*out; F.pv=1; F.mix=up; }
           else if(u<4.9){ F.phi=-20+13*fall+7*slap; F.tau=-6*(1-slap); F.pv=2; F.mix=0; }
-          else { F.phi=30*off*(1-0.75*home)*(1-set)+0; F.tau=-F.phi*(home>0 ? Math.max(0.3,1-home*2) : 1); F.pv=1; F.mix=Math.min(1,home*3)*(1-set); }
+          else { F.phi=17*off*(1-0.75*home)*(1-set)+0; F.tau=-F.phi*(home>0 ? Math.max(0.3,1-home*2) : 1); F.pv=1; F.mix=Math.min(1,home*3)*(1-set); }
           F.solid=u<1.2 ? 0 : u<2.15 ? 1 : u<2.30 ? 1 : 2;           /* 1: he can be on top of it; 2: it is down, and he goes up over it from any side */
           if(u>=2.28 && !F.dn){ F.dn=true; PLN.pf.push({x:F.x, t:0}); if(Math.abs(dx)<30){ sfx("stomp",0,0.3); cam.shake=Math.max(cam.shake||0, 0.35*(1-Math.abs(dx)/30)); } }
           if(u>2.15 && u<2.30 && Math.abs(dx)<1.75 && z<F.lift+0.9 && z+player.h/TILE>F.lift && PLN.on1!==F){ hit=1; hsd=dx<0?-1:1; } }
@@ -42757,18 +42757,19 @@ void main(){
       gl_FragColor=vec4(col, mini(vW)); }`;
   /* (v1239, Eric: "Please make the movement more human") a leg with real joints: hip, knee, ankle and the ball of the foot. Every corner is turned about its own
      joint, blended over the bend; trousers go with the shin and swing a little late at the hem */
-  const PL_FVS=`attribute vec3 acol; attribute vec2 auv; uniform vec4 uJ, uQ; uniform vec4 uRt; uniform vec3 uSw; uniform float uPart, uBall, uHem; varying vec3 vW, vN, vC, vO; varying vec2 vU;
+  const smooth1=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
+  const PL_FVS=`attribute vec3 acol; attribute vec2 auv; uniform vec4 uJ, uQ; uniform vec4 uRt; uniform vec3 uSw; uniform vec2 uAk; uniform float uPart, uBall, uHem; varying vec3 vW, vN, vC, vO; varying vec2 vU;
     vec2 rt(vec2 v, float a){ float c=cos(a), s=sin(a); return vec2(v.x*c-v.y*s, v.x*s+v.y*c); }
     void main(){ vec3 p=position/32.0; vec2 q=vec2(-p.z, p.y), A=uJ.xy, K=uJ.zw, A2=uQ.xy, K2=uQ.zw;
-      /* (v1245, Eric: "Please check that all legs look correct") the ankle bends as one curve, and shoe, sock and trouser all follow the same one, so nothing gapes or slides out */
+      /* (v1245, Eric: "Please check that all legs look correct") the ankle bends as one curve (v1246, "Ankles don't bend like this": within the joint itself, uAk; the shin above it is straight), and shoe, sock and trouser all follow the same one, so nothing gapes or slides out */
       float wt=uPart<0.5 ? 0.0 : smoothstep(-1.4, 1.9, (q.x-K.x)+(q.y-K.y));
       float wb=(1.0-smoothstep(uBall-0.7, uBall+0.7, q.x))*(1.0-smoothstep(1.8,3.2,q.y))*(uPart<1.5 ? 1.0 : 0.0);
       vec2 B=vec2(uBall, 0.4), f=B+rt(q-B, uRt.w*wb), ax=(K-A)/(K.y-A.y), c=A2, eK=A2; float sy=f.y, dq=(sy-A.y)/8.0, dk=(K.y-A.y)/8.0;
-      for(int i=0;i<8;i++){ float t=(float(i)+0.5); c+=rt(ax*dq, mix(uRt.z,uRt.x,smoothstep(A.y-1.1,A.y+2.6,A.y+dq*t))); eK+=rt(ax*dk, mix(uRt.z,uRt.x,smoothstep(A.y-1.1,A.y+2.6,A.y+dk*t))); }
-      float aq=mix(uRt.z,uRt.x,smoothstep(A.y-1.1,A.y+2.6,sy)); vec2 lw=c+rt(f-(A+ax*(sy-A.y)), aq)+(K2-eK)*smoothstep(A.y,K.y,sy), th=K2+rt(q-K, uRt.y);
+      for(int i=0;i<8;i++){ float t=(float(i)+0.5); c+=rt(ax*dq, mix(uRt.z,uRt.x,smoothstep(A.y-uAk.x,A.y+uAk.y,A.y+dq*t))); eK+=rt(ax*dk, mix(uRt.z,uRt.x,smoothstep(A.y-uAk.x,A.y+uAk.y,A.y+dk*t))); }
+      float aq=mix(uRt.z,uRt.x,smoothstep(A.y-uAk.x,A.y+uAk.y,sy)); vec2 lw=c+rt(f-(A+ax*(sy-A.y)), aq)+(K2-eK)*smoothstep(A.y,K.y,sy), th=K2+rt(q-K, uRt.y);
       vec2 r=mix(lw, th, wt); float an=mix(aq+uRt.w*wb, uRt.y, wt);
       float hm=uPart>1.5 ? 1.0-smoothstep(uHem, uHem+5.0, q.y) : 0.0; r+=uSw.xy*hm*hm; float up=clamp((q.y-0.3)/max(1.0,K.y),0.0,1.2);
-      vec3 o=vec3(p.x+uSw.z*up*up+1.75*smoothstep(3.0,11.0,q.y), r.y, -r.x)*32.0; vec2 nq=rt(vec2(-normal.z, normal.y), an); vec3 nn=vec3(normal.x, nq.y, -nq.x);
+      vec3 o=vec3(p.x+uSw.z*up*up+1.5*clamp((q.y-A.y)/(K.y-A.y),0.0,1.0), r.y, -r.x)*32.0; vec2 nq=rt(vec2(-normal.z, normal.y), an); vec3 nn=vec3(normal.x, nq.y, -nq.x);
       vec4 w=modelMatrix*vec4(o,1.0); vW=w.xyz; vO=position; vN=normalize(mat3(modelMatrix)*nn); vC=acol; vU=auv; vec4 e=viewMatrix*w; gl_Position=projectionMatrix*e; if(uPart<1.5 && uHem>0.1){ vec4 g=projectionMatrix*(e-vec4(0.0,0.0,20.0*smoothstep(uHem-0.2,uHem+0.7,q.y),0.0)); gl_Position.z=g.z/g.w*gl_Position.w; }      /* (v1244) inside a trouser leg the cloth is always in front: nothing pokes through it */ }`;
   const PL_FFS=`${PL_MINI} varying vec3 vW, vN, vC, vO; varying vec2 vU; uniform sampler2D uTex; uniform float uT, uSpec, uRough, uK, uFl;
     float h1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
@@ -42859,11 +42860,12 @@ void main(){
     /* the feet: six pairs, each its own (red boots, tassel loafers, canvas sneakers, black boots, brown oxfords, bare with painted nails); one mesh, the other foot its mirror image */
     if(window.__models.pl_feet){ const fg=xmModel("pl_feet",{default:new T3.MeshBasicMaterial()}), FX=window.__models.pl_feet.json.extras; if(fg){ const FG={}; fg.children.forEach(m=>{ FG[m.userData.mat]=m.geometry; if(!m.geometry.__tl){ const a=m.geometry.attributes.position.array; for(let i=0;i<a.length;i++) a[i]*=TL; m.geometry.__tl=1; } });
       const white=cvTex(Object.assign(document.createElement("canvas"),{width:2,height:2})); const TX={}; for(const k in FX.tex){ const c=document.createElement("canvas"); c.width=c.height=1024; const x=c.getContext("2d"); x.fillStyle="#6a5a50"; x.fillRect(0,0,1024,1024); const t=TX[k]=cvTex(c); t.wrapS=T3.RepeatWrapping; t.generateMipmaps=true; t.minFilter=T3.LinearMipmapLinearFilter; try{ t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(e){} const im=new Image(); im.onload=()=>{ x.drawImage(im,0,0,1024,1024); t.needsUpdate=true; }; im.src=FX.tex[k]; }
+      const SOLE={}; for(const k of ["boot","chukka","canvas","combat","oxford","bare"]){ const ge=FG[k+"-shoe"]||FG[k+"-leg"], a=ge.attributes.position.array, o=SOLE[k]=[]; for(let i=0;i<a.length;i+=3){ const d=-a[i+2]/TL, h=a[i+1]/TL; if(h>1.4) continue; const j=Math.max(0,Math.min(23,Math.floor(d*3))); if(!o[j]||h<o[j][1]) o[j]=[d,h]; } SOLE[k]=o.filter(Boolean); }      /* the lowest line of every sole, from toe to heel */
       const KS=["boot","chukka","canvas","combat","oxford","bare"], PI_={shoe:0,leg:1,cloth:2,nail:1}, SP={ shoe:[0.55,0.45,0], leg:[0.10,0.8,0], cloth:[0.05,0.95,2], nail:[1.5,0.06,0] };
-      for(const F of PLN.feet||[]) for(const s of [0,1]){ const k=KS[F.i%6], g=new T3.Group(), JT=FX.joints[k], ub={ uJ:{value:new T3.Vector4(JT.a[0],JT.a[1],JT.k[0],JT.k[1])}, uQ:{value:new T3.Vector4(JT.a[0],JT.a[1],JT.k[0],JT.k[1])}, uRt:{value:new T3.Vector4(0,0,0,0)}, uSw:{value:new T3.Vector3(0,0,0)}, uBall:{value:JT.b}, uHem:{value:JT.hem} }, sd=s ? -F.sd : F.sd; for(const p of ["shoe","leg","cloth","nail"]){ const ge=FG[k+"-"+p]; if(!ge) continue; const q=SP[p]; const m=new T3.Mesh(ge, new T3.ShaderMaterial({ vertexShader:PL_FVS, fragmentShader:PL_FFS, extensions:{derivatives:true}, side:sd<0 ? T3.BackSide : T3.FrontSide, uniforms:{ uJ:ub.uJ, uQ:ub.uQ, uRt:ub.uRt, uSw:ub.uSw, uBall:ub.uBall, uHem:ub.uHem, uPart:{value:PI_[p]}, uTex:{value:p==="shoe" ? TX[k] : p==="cloth" ? TX[k+"_c"] : white}, uT:{value:p==="shoe" ? 1 : p==="cloth" ? 2 : 0}, uSpec:{value:k==="bare"&&p==="leg" ? 0.22 : q[0]}, uRough:{value:q[1]}, uK:{value:q[2]}, uFl:{value:sd}, uFoc:PLFOC.f, uCF:PLFOC.cf } })); m.material.side=T3.DoubleSide; m.userData.noGround=true; m.frustumCulled=false; g.add(m); }
+      for(const F of PLN.feet||[]) for(const s of [0,1]){ const k=KS[F.i%6], g=new T3.Group(), JT=FX.joints[k], ub={ uJ:{value:new T3.Vector4(JT.a[0],JT.a[1],JT.k[0],JT.k[1])}, uQ:{value:new T3.Vector4(JT.a[0],JT.a[1],JT.k[0],JT.k[1])}, uRt:{value:new T3.Vector4(0,0,0,0)}, uSw:{value:new T3.Vector3(0,0,0)}, uBall:{value:JT.b}, uHem:{value:JT.hem}, uAk:{value:new T3.Vector2(...(k==="boot"||k==="combat" ? [0.9,1.7] : k==="bare"||k==="canvas" ? [0.7,0.8] : [0.8,1.5]))} }, sd=s ? -F.sd : F.sd; for(const p of ["shoe","leg","cloth","nail"]){ const ge=FG[k+"-"+p]; if(!ge) continue; const q=SP[p]; const m=new T3.Mesh(ge, new T3.ShaderMaterial({ vertexShader:PL_FVS, fragmentShader:PL_FFS, extensions:{derivatives:true}, side:sd<0 ? T3.BackSide : T3.FrontSide, uniforms:{ uJ:ub.uJ, uQ:ub.uQ, uRt:ub.uRt, uSw:ub.uSw, uAk:ub.uAk, uBall:ub.uBall, uHem:ub.uHem, uPart:{value:PI_[p]}, uTex:{value:p==="shoe" ? TX[k] : p==="cloth" ? TX[k+"_c"] : k==="bare"&&p==="leg" ? TX.bare : white}, uT:{value:p==="shoe"||(k==="bare"&&p==="leg") ? 1 : p==="cloth" ? 2 : 0}, uSpec:{value:k==="bare"&&p==="leg" ? 0.22 : q[0]}, uRough:{value:q[1]}, uK:{value:q[2]}, uFl:{value:sd}, uFoc:PLFOC.f, uCF:PLFOC.cf } })); m.material.side=T3.DoubleSide; m.userData.noGround=true; m.frustumCulled=false; g.add(m); }
         g.scale.x=sd; g.position.set((F.x+(s ? -4.2*F.sd : 0))*TL, 0, 0); g.traverse(o=>{ o.userData.noGround=true; }); K.cab.add(g);
         const sh=new T3.Mesh(new T3.PlaneGeometry(5.6*TL,11*TL), new T3.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{uK:{value:1}}, vertexShader:"varying vec2 vU; void main(){ vU=uv*2.0-1.0; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }", fragmentShader:"varying vec2 vU; uniform float uK; void main(){ vec2 p=vU*vec2(1.0,1.0); float r=length(max(abs(p)-vec2(0.12,0.42),0.0))/0.62; gl_FragColor=vec4(0.01,0.015,0.05,(1.0-smoothstep(0.0,1.0,r))*0.62*uK); }" })); sh.rotation.x=-Math.PI/2; sh.position.set(0,0.05*TL,-3.9*TL); sh.renderOrder=1; sh.userData.noGround=true; g.add(sh);
-        K.feet.push({F,m:g,s,ub,sh,JT,ph:F.x*1.7+s*2.3,sx:0,sy:0,vx:0,vy:0}); } } }
+        K.feet.push({F,m:g,s,ub,sh,JT,so:SOLE[k],ph:F.x*1.7+s*2.3,sx:0,sy:0,vx:0,vy:0}); } } }
     /* what stands still under the rows behind: more feet, bags, a bear; one mesh lit in Blender, and soft shade on the carpet under each */
     if(window.__models.pl_back){ const bg=xmModel("pl_back",{default:new T3.MeshBasicMaterial()}), BX=window.__models.pl_back.json.extras; if(bg){ bg.children.forEach(m=>{ const ge=m.geometry; if(!ge.__tl){ const a=ge.attributes.position.array; for(let i=0;i<a.length;i++) a[i]*=TL; ge.__tl=1; } const o=new T3.Mesh(ge, mk({rough:0.75,spec:0.12,gain:CG})); o.userData.noGround=true; o.frustumCulled=false; K.cab.add(o); });
       const n=BX.blob.length, p=new Float32Array(n*12), uv=new Float32Array(n*12), ix=[]; BX.blob.forEach((b,i)=>{ [[-1,-1],[1,-1],[1,1],[-1,1]].forEach((q,k)=>{ const o=(i*4+k)*3; p[o]=(b[0]+q[0]*b[2])*TL; p[o+1]=0.045*TL; p[o+2]=-(b[1]+q[1]*b[3])*TL; uv[o]=q[0]; uv[o+1]=q[1]; uv[o+2]=b[4]; }); ix.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3); });
@@ -42939,8 +42941,10 @@ void main(){
         if(q.s){ y=PLN_REST; lf=0; mx=0; const on=PLN.on1===F.i, cy=(tt/7.3)%1, w=Math.floor(tt/7.3+F.i)%3; q.al=(q.al==null?1:q.al)+((on?0:1)-(q.al==null?1:q.al))*Math.min(1,dt*6); const b=(a,c)=>{ const v=Math.max(0,Math.min(1,(cy-a)/(c-a))); return v*v*(3-2*v); };
           if(w===0){ phi=(9+3*Math.sin(tt*5.2))*b(0.10,0.18)*(1-b(0.44,0.54)); pv=1; tau=-phi; } else if(w===1){ phi=-8*Math.pow(Math.max(0,Math.sin(tt*6.1)),1.5)*b(0.12,0.16)*(1-b(0.40,0.46)); pv=2; tau=0; } else { phi=0; tau=5*b(0.2,0.3)*(1-b(0.5,0.6)); tau=-tau; pv=1; } phi*=q.al; tau*=q.al; }
         else { y=F.y; lf=F.lift||0; phi=F.phi||0; tau=F.tau||0; pv=F.pv||0; mx=F.mix||0; }
-        const A=J.a, B=[J.b,0.12], H=[A[0]+1.45,0.10], P0=pv===1 ? B : pv===2 ? H : A, pd=P0[0]+(A[0]-P0[0])*mx, ph_=P0[1]+(A[1]-P0[1])*mx, r=rot(A[0]-pd, A[1]-ph_, phi*D), Ad=pd+r[0], Ah=ph_+r[1]+lf;
-        const Lk=J.k[1]-A[1], kd=10.0-y, sn=(()=>{ let a=Math.max(-0.25, Math.min(0.72, (kd-Ad)/Lk)); const ok=(s)=>{ const c=Math.sqrt(1-s*s); return Ad+y+s/c*Math.max(0,8.9-Ah)-1.95/c>=7.0 && Ad+y+s/c*Math.max(0,12.4-Ah)-1.95/c>=8.1; }; if(!ok(a)){ let lo=a, hi=0.92; for(let i=0;i<12;i++){ const m=(lo+hi)/2; if(ok(m)) hi=m; else lo=m; } a=hi; } return a; })(),      /* (v1244) the shin slants back far enough to pass behind the seat, never up through its cushion */
+        const A=J.a, B=[J.b,0.12], H=[A[0]+1.45,0.10], P0=pv===1 ? B : pv===2 ? H : A, pd=P0[0]+(A[0]-P0[0])*mx, ph_=P0[1]+(A[1]-P0[1])*mx, r=rot(A[0]-pd, A[1]-ph_, phi*D), Ad=pd+r[0]; let Ah=ph_+r[1]+lf;
+        /* (v1246, Eric: "All The shoes and feet need to stop clipping into the ground") wherever the sole would be under the carpet, the whole foot comes up onto it */
+        { let mn=9; const c1=Math.cos(phi*D), s1=Math.sin(phi*D); for(const p of q.so){ const w=smooth1(J.b+0.7,J.b-0.7,p[0])*tau*D, c=Math.cos(w), s=Math.sin(w), x0=p[0]-J.b, y0=p[1]-0.4, fx=J.b+x0*c-y0*s-A[0], fy=0.4+x0*s+y0*c-A[1], h=Ah+fx*s1+fy*c1; if(h<mn) mn=h; } const mg=0.03+0.09*Math.min(1,(Math.abs(phi)+Math.abs(tau))/14); if(mn<mg) Ah+=mg-mn; }
+        const Lk=J.k[1]-A[1], kd=10.0-y, sn=(()=>{ let a=Math.max(-0.25, Math.min(0.60, (kd-Ad)/Lk)); const ok=(s)=>{ const c=Math.sqrt(1-s*s); return Ad+y+s/c*Math.max(0,10.6-Ah)-1.95/c>=6.7 && Ad+y+s/c*Math.max(0,9.5-Ah)-1.95/c>=5.4; }; if(!ok(a)){ let lo=a, hi=0.76; for(let i=0;i<12;i++){ const m=(lo+hi)/2; if(ok(m)) hi=m; else lo=m; } a=hi; } return a; })(),      /* (v1244) the shin slants back far enough to pass behind the seat, never up through its cushion */
           Kd=Ad+Lk*sn, Kh=Ah+Lk*Math.sqrt(1-sn*sn);
         const U=q.ub; U.uQ.value.set(Ad,Ah,Kd,Kh); U.uRt.value.set(Math.atan2(Kh-Ah,Kd-Ad)-Math.atan2(J.k[1]-A[1],J.k[0]-A[0]), Math.atan2(15.2-Kh, 24-(Kd+y)), phi*D, tau*D);
         const wd=Ad+y, vd=q.pd==null||dt<=0 ? 0 : (wd-q.pd)/dt, vh=q.pd==null||dt<=0 ? 0 : (Ah-q.ph0)/dt; q.pd=wd; q.ph0=Ah; const cl=(v,m)=>Math.max(-m,Math.min(m,v)), dd=Math.min(0.033,dt), tx=cl(-vd*0.030,0.45), ty=cl(-vh*0.022,0.35);      /* the hem swings after the leg */

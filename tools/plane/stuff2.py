@@ -186,7 +186,9 @@ if dt('case'):
         return C,H
     q=puff('shell_c',x0,(h_+1.15)/2+.05,3.05,(h_-1.15)/2,-1.75,.75,2.0,mk); q.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.33; L=[q]
     def mk2(g): return np.ones((g['h'],g['w'],3),np.float32)*np.array((206,150,34),np.float32),np.zeros((g['h'],g['w']),np.float32)
-    q=puff('shell_b',x0,(h_+1.15)/2+.05,3.03,(h_-1.15)/2-.02,.42,.02,2.1,mk2,step=14); L.append(q)
+    q=puff('shell_b',x0,(h_+1.15)/2+.05,3.05,(h_-1.15)/2,-2.62,.75,2.0,mk,step=8); q.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.33
+    for v in q.data.vertices: v.co.y=-v.co.y      # (v1246, Eric: "The back edge of the suitcase shouldn't be square") the back shell is the front one turned round
+    q.data.flip_normals(); q.data.update(); L.append(q)
     P=[(x0+a,.36,(h_+1.15)/2+.05+b) for a,b in rrect(0,0,3.06,(h_-1.15)/2,.75,10)]; P.append(P[0]); L.append(giv(suv(tube('zip',[V(p) for p in P],lambda t:.13,8)),M_('black'))); L.append(giv(suv(box('lock',(x0+3.08,.36,9.2),(.12,.42,.8),.08,3)),M_('dark')))
     for a in (-1,1):
         L.append(giv(suv(cyl('tele',(x0+a*1.35,1.9,h_-1),(x0+a*1.35,1.9,h_+7.2),.17,14)),M_('alu')))
@@ -248,7 +250,7 @@ if dt('cart'):
 def hoodie(i):
     from scipy.spatial import Delaunay; from matplotlib.path import Path
     c0=S.sc(i); Zt=27.5; DD=90; hp=lambda q,m=1:[(m*a,b) for a,b in q]
-    R_=[(2.35,0),(3.9,-.42),(5.35,-1.05),(6.35,-1.8),(7.75,-3.5),(8.95,-6.1),(9.8,-9.1),(10.25,-11.9),(10.45,-13.3),(8.35,-13.85),(8.05,-12.4),(7.45,-10.2),(6.65,-7.9),(5.95,-6.5),(5.55,-6.0),(5.62,-7.4),(5.72,-10.2),(5.70,-12.75),(5.45,-14.0)]
+    R_=[(2.35,0),(3.9,-.42),(5.35,-1.05),(6.35,-1.8),(7.75,-3.5),(8.95,-6.1),(9.8,-9.1),(10.25,-11.9),(10.45,-13.3),(8.35,-13.85),(8.05,-12.4),(7.45,-10.2),(6.72,-7.9),(6.28,-6.95),(5.98,-6.45),(5.74,-6.28),(5.56,-6.5),(5.60,-7.4),(5.72,-10.2),(5.70,-12.75),(5.45,-14.0)]
     def dens(q,st=.24):
         o=[]; 
         for a,b in zip(q,q[1:]): n=max(1,int(math.hypot(b[0]-a[0],b[1]-a[1])/st)); o+=[(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n) for k in range(n)]
@@ -265,7 +267,7 @@ def hoodie(i):
         o=[]
         for x,y in A:
             X=abs(x); sg=1 if x>0 else -1; ss=lambda v:(lambda u:u*u*(3-2*u))(max(0,min(1,v)))      # empty sleeves: swung down and in, hanging in front of the body's sides
-            w=ss((X-(5.0+.5*ss((-y-1)/4.8)))/1.5) if y>-6.1 else (1. if X>5.68+(-6.0-y)*.30 else 0.); a=math.radians(-23)*w; px,py=X-5.9,y+2.6; X2=5.9+px*math.cos(a)-py*math.sin(a); y2=-2.6+py*math.cos(a)+px*math.sin(a)
+            w=ss((X-(5.0+.5*ss((-y-1)/4.8)))/1.5) if y>-6.1 else ((lambda b_:b_+(1-b_)*ss((-6.1-y)/2.6))(ss((X-5.5)/1.5)) if X>5.68+(-6.0-y)*.30 else 0.); a=math.radians(-23)*w; px,py=X-5.9,y+2.6; X2=5.9+px*math.cos(a)-py*math.sin(a); y2=-2.6+py*math.cos(a)+px*math.sin(a)
             x,yy=sg*X2,y2; z=Zt+yy; o.append((c0+x*.985,ys(x,z)-off-1.25*w-amp*(.5+.5*math.sin(x*1.55+.9*math.sin(z*.5)))-.10*fb((x*.8,z*.5,off),2),z))
         return o
     vb=place(BA,.22,.0); vf=place(FA,.62,.28); n=len(vb); idx=np.arange(len(vf)); idx[nb:]+=n-nb; vs=vb+vf[nb:]      # the two share their outer edge, seams sewn

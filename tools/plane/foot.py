@@ -30,7 +30,7 @@ for i,T in enumerate(TOE):
     if i: 
         for k_ in (-.03,.03): H-=top*.004*G(s2-k_+.05*(l/wid)**2,.016)*G(l,wid*.7)*(z<2.2)
 E3=lambda c,s:np.exp(-(((x-c[0])/s[0])**2+((y-c[1])/s[1])**2+((z-c[2])/s[2])**2)); ax_,ay_=0.0,V_[(z>3.2)&(z<3.6)][:,1].mean(); xl,xr=V_[(z>3.1)&(z<3.9)][:,0].min(),V_[(z>3.1)&(z<3.9)][:,0].max(); print('ankle y',ay_.round(2),'x',xl.round(2),xr.round(2))
-H+=.23*E3((xl,ay_-.10,3.75),(.55,.48,.52))+.25*E3((xr,ay_+.30,3.25),(.55,.42,.55))                       # inner ankle bone higher and further forward, outer one lower and further back
+H+=.15*E3((xl,ay_-.10,3.75),(.55,.48,.52))+.20*E3((xr,ay_+.30,3.25),(.55,.42,.55))                       # inner ankle bone higher and further forward, outer one lower and further back
 H-=.09*E3((xl,ay_-.05,2.95),(.5,.55,.26))+.08*E3((xr,ay_+.25,2.5),(.5,.5,.24))
 yb=V_[(z>4.2)&(z<4.8)][:,1].max(); 
 for sg,xx in ((-1,xl),(1,xr)): H-=.17*np.exp(-(((x-xx*.72)/.34)**2+((y-(yb-.55))/.38)**2))*sst(2.7,3.4,z)*sst(6.6,4.6,z)                                                               # hollows beside the Achilles
@@ -81,11 +81,21 @@ np.savez('/tmp/f1.npz',n=2,P0=V_,F0=np.array([list(p.vertices)+[p.vertices[-1]]*
 if 'look' in sys.argv: print('verts',len(V_)); sys.exit()
 # ---- the game's own copy: fewer corners, one picture with the skin's light in it
 W_='/home/claude/work/legs/'; me=o.data; a=me.color_attributes.new('c','FLOAT_COLOR','POINT'); a.data.foreach_set('color',np.c_[Cs,np.ones(len(Cs))].astype(np.float32).ravel())
-lo=o.copy(); lo.data=o.data.copy(); link(lo,'lo') if lo.name not in bpy.context.scene.collection.objects else None
+lo=o.copy(); lo.data=o.data.copy(); bpy.context.scene.collection.objects.link(lo)
 bpy.ops.object.select_all(action='DESELECT'); lo.select_set(True); bpy.context.view_layer.objects.active=lo; md=lo.modifiers.new('d','DECIMATE'); md.ratio=15000/sum(len(p.vertices)-2 for p in lo.data.polygons); md.use_collapse_triangulate=True; bpy.ops.object.modifier_apply(modifier='d')
 real=np.array([v.co[:] for v in lo.data.vertices]); zz=real[:,2]; w=real.copy(); k=sst(4.5,6.5,zz); w[:,2]=np.where(zz>5,5+(zz-5)*.38,zz); w[:,0]*=1-.45*k; w[:,1]=w[:,1]*(1-.45*k); toe=1+.7*sst(3.4,1.8,w[:,1])*sst(3,2,zz); w*=toe[:,None]; lo.data.vertices.foreach_set('co',w.ravel()); lo.data.update()
-bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(75),island_margin=.004,scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT'); lo.data.vertices.foreach_set('co',real.ravel()); lo.data.update(); smooth(lo)
-sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.samples=96; sc.cycles.use_denoising=False; sc.view_settings.view_transform='Standard'
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(48),island_margin=.004,scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT'); lo.data.vertices.foreach_set('co',real.ravel()); lo.data.update(); smooth(lo)
+# the shin and calf: rolled out as one plain sheet with its join down the back; the foot's own pieces keep the rest of the picture
+uvl=lo.data.uv_layers.active.data; UV=np.zeros(len(lo.data.loops)*2); uvl.foreach_get('uv',UV); UV=UV.reshape(-1,2); lg=np.zeros(len(UV),bool); ztop=real[:,2].max()
+cy_=np.array([[(real[np.abs(real[:,2]-h)<.8][:,k_].min()+real[np.abs(real[:,2]-h)<.8][:,k_].max())/2 for k_ in (0,1)] for h in np.arange(4.5,ztop,.5)]); hs_=np.arange(4.5,ztop,.5); cx=np.interp(real[:,2],hs_,cy_[:,0]); cyy=np.interp(real[:,2],hs_,cy_[:,1]); th=np.arctan2(real[:,0]-cx,-(real[:,1]-cyy))
+for p in lo.data.polygons:
+    vs=list(p.vertices)
+    if min(real[v][2] for v in vs)<4.7: continue
+    t=np.array([th[v] for v in vs]); 
+    if t.max()-t.min()>math.pi: t=np.where(t<0,t+2*math.pi,t)
+    for li,v,tt in zip(p.loop_indices,vs,t): UV[li]=(.765+.20*(tt+math.pi)/(2*math.pi)*.97,.01+.98*(real[v][2]-4.6)/(ztop-4.6)); lg[li]=True
+q_=UV[~lg]; UV[~lg]=(q_-q_.min(0))/(q_.max(0)-q_.min(0)).max()*.745+.004; uvl.foreach_set('uv',UV.ravel())
+sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.samples=48; sc.cycles.use_denoising=False; sc.view_settings.view_transform='Standard'
 m=bpy.data.materials.new('sk'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=.6; b.inputs['Specular IOR Level'].default_value=.12; b.inputs['Subsurface Weight'].default_value=.4; b.inputs['Subsurface Radius'].default_value=(.30,.11,.06); b.inputs['Subsurface Scale'].default_value=.8; vc=nt.nodes.new('ShaderNodeVertexColor'); vc.layer_name='c'; nt.links.new(vc.outputs[0],b.inputs['Base Color']); nz=nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=16; nz.inputs['Detail'].default_value=4; bp=nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.10; bp.inputs['Distance'].default_value=.05; nt.links.new(nz.outputs[0],bp.inputs['Height']); nt.links.new(bp.outputs[0],b.inputs['Normal']); o.data.materials.clear(); o.data.materials.append(m)
 for q in [q for q in bpy.context.scene.objects if q.type=='MESH' and q not in (o,lo)]: q.hide_render=q is not NL
 fl=box('fl',(0,5,-.15),(40,40,.1),0); fm=bpy.data.materials.new('fl'); fm.use_nodes=True; fm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.10,.12,.30,1); fl.data.materials.append(fm)
@@ -93,7 +103,8 @@ for (e,s,l) in ((3000,14,(-9,-13,17)),(1500,14,(11,-9,13)),(900,16,(0,22,16))): 
 sc.world=sc.world or bpy.data.worlds.new('w'); sc.world.use_nodes=True; sc.world.node_tree.nodes['Background'].inputs[0].default_value=(.75,.82,1,1); sc.world.node_tree.nodes['Background'].inputs[1].default_value=.55
 im=bpy.data.images.new('bk',1536,1536); lm=bpy.data.materials.new('lm'); lm.use_nodes=True; t=lm.node_tree.nodes.new('ShaderNodeTexImage'); t.image=im; lm.node_tree.nodes.active=t; lo.data.materials.clear(); lo.data.materials.append(lm)
 bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); lo.select_set(True); bpy.context.view_layer.objects.active=lo; bpy.ops.object.bake(type='COMBINED',use_selected_to_active=True,cage_extrusion=.06,max_ray_distance=.14,margin=12)
-im.filepath_raw=W_+'t_bare_raw.png'; im.file_format='PNG'; im.save(); import cv2; T=cv2.imread(W_+'t_bare_raw.png'); T=cv2.bilateralFilter(T,5,14,2.0); cv2.imwrite(W_+'t_bare.png',T); print('skin mean',T.mean((0,1)))
+im.filepath_raw=W_+'t_bare_raw.png'; im.file_format='PNG'; im.save(); import cv2; T=cv2.imread(W_+'t_bare_raw.png'); T=cv2.bilateralFilter(T,5,14,2.0); k=cv2.GaussianBlur(np.clip((118-T[:,:,1].astype(np.float32))/62,0,1)*(T.max(2)>3),(0,0),2)[:,:,None]*.88; T=np.clip(T*(1-k)+np.array([128,146,206.])*k,0,255).astype(np.uint8);      # the sole lay on a dark floor in the bake and came out blood red: skin again
+ cv2.imwrite(W_+'t_bare.png',T); print('skin mean',T.mean((0,1)))
 def pack(ob,name,mat,col):
     me=ob.data; me.calc_loop_triangles(); nl=len(me.loops); vi=np.zeros(nl,int); me.loops.foreach_get('vertex_index',vi); N=np.zeros(nl*3); me.corner_normals.foreach_get('vector',N); N=N.reshape(-1,3); P_=np.array([v.co[:] for v in me.vertices])[vi]; uv=np.zeros(nl*2)
     if me.uv_layers.active: me.uv_layers.active.data.foreach_get('uv',uv)

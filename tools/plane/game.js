@@ -17,7 +17,7 @@ function PLY(){ const L=LEVELS[levelIdx]; return !!(L && L.three && L.theme==="p
     PLN.feet=P.feet.map(([x,sd],i)=>({ x, sd, i, t:i*1.37, kick:i%2===1, y:6.2, tw:0, lift:0, toe:0, solid:0, wait:0, pet:true, near:7+i%3 })); PLN.pf=[]; PLN.on1=null; PLN.pz=0;
     PLN.cl=[]; }; }
 /* a shoe's top (tiles over the floor) under x, where his path crosses it, or null. s 1: the one of the pair that rests. Its sides are eased, so he strolls up them */
-const PLN_REST=-1.7;
+const PLN_REST=-1.2;
 function plnShoe(F, s, x){ const T=PLANE_PARAMS.shoe[F.i%6], sd=s ? -F.sd : F.sd, fx=s ? F.x-4.2*F.sd : F.x, u=(x-fx)*sd, back=-(s ? PLN_REST : F.y); if(!s && !F.solid) return null;
   if(back<0 || Math.abs(u-0.3)>2.7) return null; const b=Math.min(6.999, back/0.5), k=Math.floor(b), f=b-k; let h=0;
   for(let i=0;i<21;i++){ const v=T[k][i]*(1-f)+T[k+1][i]*f; if(v>0) h=Math.max(h, v-2.2*Math.max(0, Math.abs(u-(-1.6+0.2*i))-0.25)); }
@@ -108,16 +108,16 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
            heel, 0 the ankle). A person gathers first (the heel peels up over the toes), swings from the knee, lands heel first, and rolls off the toes again to leave */
         const E=(a,b)=>q01((u-a)/(b-a)); F.phi=F.tau=0; F.pv=1;
         if(F.kick){ const back=E(0.85,1.5), go=Math.max(0, Math.min(1, (u-1.60)/0.17)), g2=go*go*(3-2*go), home=E(2.05,2.95), hang=E(1.77,1.95);
-          F.y=3.9-0.4*back-5.5*g2+5.9*home; F.lift=(0.35*back*(1-g2)+0.75*g2+0.55*hang)*(1-home)+0.45*Math.sin(Math.PI*home);
+          F.y=3.9-0.4*back-5.1*g2+5.5*home; F.lift=(0.35*back*(1-g2)+0.75*g2+0.55*hang)*(1-home)+0.45*Math.sin(Math.PI*home);
           const peel=E(0.22,0.80); F.phi=(26*peel+12*back)*(1-g2)+(-6*g2-13*hang)*(1-home)+9*Math.sin(Math.PI*home); F.tau=-F.phi*(back>0.35 || go>0 ? 0.35 : 1); F.pv=back>0 ? 0 : 1; if(back>0) F.mix=back; else F.mix=0; if(home>0) F.mix=1-home;
           if(u>=1.62 && !F.dn){ F.dn=true; if(Math.abs(dx)<26) sfx("woosh",0.3); }
           if(u>1.64 && u<1.92 && Math.abs(dx)<1.95 && z<2.8){ hit=1; hsd=dx<0?-1:1; kick=true; } }
         else { const peel=E(0.22,0.85), out=E(0.90,1.72), up=E(0.80,1.45), gather=E(1.80,2.14), fall=Math.max(0, Math.min(1, (u-2.15)/0.13)), slap=E(2.27,2.36), off=E(4.95,5.42), home=E(5.36,6.25), set=E(6.12,6.5);
-          F.y=3.9-5.6*out+5.6*home; F.lift=(1.75*up+0.25*gather)*(1-fall*fall)+0.95*Math.sin(Math.PI*E(5.30,6.30));
+          F.y=3.9-5.1*out+5.1*home; F.lift=(1.75*up+0.25*gather)*(1-fall*fall)+0.95*Math.sin(Math.PI*E(5.30,6.30));
           if(u>1.72 && u<2.15) F.lift+=0.07*Math.sin(u*6.3);
           if(u<2.15){ F.phi=26*peel*(1-out)-15*out-5*gather; F.tau=-F.phi*(up<0.15 ? 1 : 0.35)-6*out; F.pv=1; F.mix=up; }
           else if(u<4.9){ F.phi=-20+13*fall+7*slap; F.tau=-6*(1-slap); F.pv=2; F.mix=0; }
-          else { F.phi=30*off*(1-0.75*home)*(1-set)+0; F.tau=-F.phi*(home>0 ? Math.max(0.3,1-home*2) : 1); F.pv=1; F.mix=Math.min(1,home*3)*(1-set); }
+          else { F.phi=17*off*(1-0.75*home)*(1-set)+0; F.tau=-F.phi*(home>0 ? Math.max(0.3,1-home*2) : 1); F.pv=1; F.mix=Math.min(1,home*3)*(1-set); }
           F.solid=u<1.2 ? 0 : u<2.15 ? 1 : u<2.30 ? 1 : 2;           /* 1: he can be on top of it; 2: it is down, and he goes up over it from any side */
           if(u>=2.28 && !F.dn){ F.dn=true; PLN.pf.push({x:F.x, t:0}); if(Math.abs(dx)<30){ sfx("stomp",0,0.3); cam.shake=Math.max(cam.shake||0, 0.35*(1-Math.abs(dx)/30)); } }
           if(u>2.15 && u<2.30 && Math.abs(dx)<1.75 && z<F.lift+0.9 && z+player.h/TILE>F.lift && PLN.on1!==F){ hit=1; hsd=dx<0?-1:1; } }
