@@ -16412,7 +16412,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1245 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1246 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -42746,10 +42746,10 @@ void main(){
       /* (v1245, Eric: "There's not shadow or like effect on any of the climbing fabrics so it looks bad when climbing") his shadow on whatever he climbs: dark and close where he
          touches it, a softer one thrown down and to the right; and the cloth itself creases toward his hands and dents under him, lit from the upper left */
       if(uGr.w>0.0 && uWing<0.5){ vec2 k=(vW.xy-uGr.xy)/32.0; float dz=(uGr.z-vW.z)/32.0, nr=smoothstep(-0.7,-0.1,dz)*(1.0-smoothstep(2.6,5.0,dz))*step(0.05,n.z)*uGr.w;
-        if(nr>0.001 && dot(k,k)<16.0){ float g=clamp(dz,0.0,3.0); vec2 c1=k-vec2(0.05,-0.06), c2=k-vec2(0.30+0.22*g,-0.42-0.24*g); c1.y=c1.y-clamp(c1.y,-0.52,0.42); c2.y=c2.y-clamp(c2.y,-0.50,0.40); float s1=1.0-smoothstep(0.18,0.92,length(c1)), s2=1.0-smoothstep(0.22,0.95+0.25*g,length(c2));
-          float hs=0.0; vec2 h2=k-uGh.xy, h3=k-uGh.zw; hs=max(1.0-smoothstep(0.05,0.34,length(h2)),1.0-smoothstep(0.05,0.34,length(h3)));
-          if(uFab>0.5){ float cr=0.0; for(int i=0;i<2;i++){ vec2 h=i==0 ? h2 : h3; float r=length(h), a=atan(h.y,h.x); cr+=sin(a*7.0+float(i)*2.1+1.6*vn(h*1.4+3.0))*exp(-r*1.05)*smoothstep(0.10,0.45,r); } vec2 gd=-2.0*k*exp(-dot(k,k)*0.75); float sh=dot(gd,normalize(vec2(-0.6,0.8)))*-0.34+cr*0.30; col*=1.0+clamp(sh,-0.34,0.30)*nr; }
-          col*=1.0-nr*(1.0-(1.0-0.42*s1)*(1.0-0.50*s2)*(1.0-0.30*hs)); } }
+        if(nr>0.001 && dot(k,k)<9.0){      /* (v1246, Eric: "Why would you make it so shitty and dark and intense") one light, soft shadow no bigger than he is, cool rather than black; where he presses, the cloth only just gives */
+          float g=clamp(dz,0.0,3.0); vec2 c=k-vec2(0.16+0.07*g,-0.20-0.09*g); c.y-=clamp(c.y,-0.36,0.30); float s1=exp(-dot(c,c)*(5.5/(1.0+0.5*g)));
+          if(uFab>0.5){ vec2 gd=-2.0*k*exp(-dot(k,k)*1.4); col*=1.0+clamp(dot(gd,normalize(vec2(-0.6,0.8)))*-0.09,-0.06,0.06)*nr; }
+          col*=mix(vec3(1.0),vec3(0.60,0.62,0.71),s1*nr/(1.0+0.25*g)); } }
       if(uShP.w>0.0){ float dy=uShP.y-vW.y; float band=smoothstep(-6.0,-1.0,dy)*(1.0-smoothstep(10.0,60.0,dy)); vec2 k=vec2(vW.x-uShP.x, vW.z-uShZ)/(uShR*(1.0+uShP.z/220.0)); float s2=(1.0-smoothstep(0.25,1.0,length(k)))*band*uShP.w/(1.0+uShP.z/140.0); col*=1.0-0.45*s2*step(0.2,n.y); }
       if(uWing>0.5){ float hz=1.0-exp(-max(0.0,d-60.0)*0.0016); col=mix(col, vec3(0.70,0.82,0.95), hz*0.7); }
       else { float hz=1.0-exp(-max(0.0,dot(vW-cameraPosition,uCF)/32.0-uFoc.x-3.0)*0.0125); col=mix(col, mix(vec3(0.42,0.52,0.74), vec3(0.98,0.93,0.86), smoothstep(40.0,175.0,q.x)*0.65), hz*0.62); }    /* the cabin's air: pale and warm toward the windows, thicker with distance */
