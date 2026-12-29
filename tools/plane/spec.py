@@ -14,6 +14,7 @@ STEP={0:'duffel',2:'bottle',4:'pillow',5:'books',6:'laptop',8:'pack'}
 FEET=[1,2,4,5,6,8]                      # seats that feet come in under, from the row behind
 CASE=(50,56,14); CART=(105,117,25)      # a carry-on in the first aisle, the drinks cart in the second
 WINZ=(21.5,31); WINY=4.5; WINP=13; PORT=(160.5,28.5)
+CUP=(158.5,-.35,4)             # (v1244) the trampoline cup on the last cushion: middle, depth, height; it throws him up to the portal
 def xcs(z): return 3.45-2.0*(z-11)/17   # the back's lean, in the seat's own frame
 # ---- the wing: the lane runs along the chord near the root; trailing edge on the left
 WTE=206; WCH=110; WZ=12       # trailing edge x, chord, height of the trailing edge

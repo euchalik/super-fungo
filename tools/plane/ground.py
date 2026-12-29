@@ -5,7 +5,7 @@ from mathutils.bvhtree import BVHTree
 j=json.load(open(MOD+'pl_set.json')); L=json.load(open(W+'level.json')); G=L['rows']; X=j['extras']; sys.path.insert(0,'/home/claude/super-fungo/tools/oak')
 print([k for k in j], list(j['mesh'].keys())[:4] if isinstance(j.get('mesh'),dict) else '')
 PT={p['name']:p for p in np.load(W+'packed.npy',allow_pickle=True)}
-for h in ('seat','stuff','hood','aisle','soft'):
+for h in ('seat','stuff','hood','aisle','soft','end'):
     if os.path.exists(W+f'hi_{h}.npy'): PT.update({'h-'+p['name']:p for p in np.load(W+f'hi_{h}.npy',allow_pickle=True)})
 V_=[];F_=[];n=0
 def add(nm,dx=0,dz=0,dd=0):
@@ -13,11 +13,11 @@ def add(nm,dx=0,dz=0,dd=0):
     p=PT.get(nm)
     if p is None: return
     q=np.c_[p['pos'][:,0]+dx,-p['pos'][:,2]+dd,p['pos'][:,1]+dz]; V_.append(q); F_.append(p['idx']+n); n+=len(q)
-for m in ('cab-cab_k','h-still','h-belts','h-hood','h-aisle'): add(m)
+for m in ('cab-cab_k','h-still','h-belts','h-hood','h-aisle','h-end'): add(m)
 for x,d,_ in X['place']['seat']:
     if d==0: add('h-seat',x)
 for x,d,_ in X['place']['arm']:
-    if d==0: add('h-arm',x)
+    if d==0 and x!=161: add('h-arm',x)
 for nm,(a,b) in X['piv'].items(): add('h-'+nm,a,b)
 T=BVHTree.FromPolygons(np.vstack(V_).tolist(),np.vstack(F_).tolist())
 def lane(z): return 5 if z>TOP-1.2 else 2.6 if z>TOP-6 else 0

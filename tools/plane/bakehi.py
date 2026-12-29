@@ -10,7 +10,14 @@ if g_=='seat':                       # the seat and arm all the others copy: not
         if o.type=='MESH' and (o.get('grp','')=='stuff' or o.get('hi','')=='stuff'):
             b=[(o.matrix_world@V(c)).x for c in o.bound_box]
             if min(b)>x4-9 and max(b)<x4+9: o.hide_render=True
+if g_ in ('end','cup'):                        # only the end of the cabin: the rest never reaches this wall, and it does not fit in memory
+    for o in list(sc.objects):
+        if o.type!='MESH' or o in OB or o.name.startswith(('top','front','rear','under','carpet','bin','ceil','wall')): continue
+        b=[o.matrix_world@V(c) for c in o.bound_box]
+        if max(q.x for q in b)<112 or min(q.y for q in b)>40: bpy.data.objects.remove(o)
+    bpy.ops.outliner.orphans_purge(do_recursive=True); print('kept',len(sc.objects),flush=True)
 act(OB[0])
+FACE=(lambda n:-n[:,0]*.75-n[:,1]*.6+n[:,2]*.4) if g_ in ('end','cup') else (lambda n:-n[:,1]*.9+n[:,2]*.55+np.abs(n[:,0])*.25)
 for i,o in enumerate(OB):            # own data, world place, its unwrapped picture place 'bk' at true size times how much it matters
     o.data=o.data.copy(); o.data.transform(o.matrix_world); o.matrix_world=Matrix.Identity(4); me=o.data; me.materials[0]=me.materials[0].copy(); src=me.uv_layers.get('uv') or me.uv_layers.new(name='uv')
     a=me.attributes.new('pid','INT','FACE'); a.data.foreach_set('value',[i]*len(me.polygons)); bk=me.uv_layers.new(name='bk'); me.uv_layers.active=bk
@@ -20,19 +27,23 @@ for i,o in enumerate(OB):            # own data, world place, its unwrapped pict
     if o.get('sheet'): uv=uv*np.array([o['sw'],o['sh']])
     else:
         me.calc_loop_triangles(); T=np.zeros(len(me.loop_triangles)*3,int); me.loop_triangles.foreach_get('loops',T); q=uv[T.reshape(-1,3)]; e1=q[:,1]-q[:,0]; e2=q[:,2]-q[:,0]; au=abs(e1[:,0]*e2[:,1]-e1[:,1]*e2[:,0]).sum()/2; ar=sum(p.area for p in me.polygons); uv=uv*math.sqrt(ar/max(au,1e-9))
-    if g_!='seat' and o.get('sheet') and len(me.polygons)>30:      # the undersides and backs of a sheet: a corner of the picture
-        nr=np.array([p.normal[:] for p in me.polygons]); hid=(-nr[:,1]*.9+nr[:,2]*.55+np.abs(nr[:,0])*.25)<-.22; lt=np.array([p.loop_total for p in me.polygons]); m_=np.repeat(hid,lt); c_=uv.mean(0); uv=np.where(m_[:,None],(uv-c_)*.05+uv.min(0)-.5,uv)
+    if g_ not in ('seat','end','cup') and o.get('sheet') and len(me.polygons)>30:      # the undersides and backs of a sheet: a corner of the picture
+        nr=np.array([p.normal[:] for p in me.polygons]); hid=FACE(nr)<-.22; lt=np.array([p.loop_total for p in me.polygons]); m_=np.repeat(hid,lt); c_=uv.mean(0); uv=np.where(m_[:,None],(uv-c_)*.05+uv.min(0)-.5,uv)
     if len(me.polygons)>30 and not (o.get('gr') or o.get('ends')) and not o.name.startswith(('hoodie','case')) :      # islands that face away from us get a fraction of the picture
         from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
-        li=np.zeros(n,int); me.loops.foreach_get('vertex_index',li); _,kk=np.unique(np.c_[li,np.round(uv*5e3).astype(int)],axis=0,return_inverse=True); kk=kk.ravel(); ls=np.array([p.loop_start for p in me.polygons]); lt=np.array([p.loop_total for p in me.polygons]); fl=np.repeat(np.arange(len(ls)),lt); first=kk[ls][fl]; m_=kk.max()+1; _,lab=connected_components(coo_matrix((np.ones(n),(kk,first)),(m_,m_)),False); il=lab[kk]; nr=np.array([p.normal[:] for p in me.polygons]); ar_=np.array([p.area for p in me.polygons]); sf=(-nr[:,1]*.9+nr[:,2]*.55+np.abs(nr[:,0])*.25)*ar_; ni=lab.max()+1; sc_=np.bincount(il[ls],sf,ni)/np.maximum(np.bincount(il[ls],ar_,ni),1e-9); k_=np.where(sc_<-.15,.12,np.where(sc_<.12,.45,1.0)); mn=np.full((ni,2),1e9); mx=-mn.copy(); np.minimum.at(mn,il,uv); np.maximum.at(mx,il,uv); ln=(mx-mn).max(1); k_=k_*np.minimum(1,3.5/np.maximum(ln,1e-6))**np.where((mx-mn).min(1)<ln*.2,1,.0); cu=np.stack([np.bincount(il,uv[:,j],ni)/np.maximum(np.bincount(il,minlength=ni),1) for j in (0,1)],1); uv=cu[il]+(uv-cu[il])*k_[il][:,None]
+        li=np.zeros(n,int); me.loops.foreach_get('vertex_index',li); _,kk=np.unique(np.c_[li,np.round(uv*5e3).astype(int)],axis=0,return_inverse=True); kk=kk.ravel(); ls=np.array([p.loop_start for p in me.polygons]); lt=np.array([p.loop_total for p in me.polygons]); fl=np.repeat(np.arange(len(ls)),lt); first=kk[ls][fl]; m_=kk.max()+1; _,lab=connected_components(coo_matrix((np.ones(n),(kk,first)),(m_,m_)),False); il=lab[kk]; nr=np.array([p.normal[:] for p in me.polygons]); ar_=np.array([p.area for p in me.polygons]); sf=FACE(nr)*ar_; ni=lab.max()+1; sc_=np.bincount(il[ls],sf,ni)/np.maximum(np.bincount(il[ls],ar_,ni),1e-9); k_=np.where(sc_<-.15,.12,np.where(sc_<.12,.45,1.0)); mn=np.full((ni,2),1e9); mx=-mn.copy(); np.minimum.at(mn,il,uv); np.maximum.at(mx,il,uv); ln=(mx-mn).max(1); k_=k_*np.minimum(1,3.5/np.maximum(ln,1e-6))**np.where((mx-mn).min(1)<ln*.2,1,.0); cu=np.stack([np.bincount(il,uv[:,j],ni)/np.maximum(np.bincount(il,minlength=ni),1) for j in (0,1)],1); uv=cu[il]+(uv-cu[il])*k_[il][:,None]
     uv=uv*float(o.get('wt',1)); me.uv_layers['bk'].data.foreach_set('uv',uv.ravel())
 pw=[dict(gid=o['grp'],nm=o.name,r=float(o.get('thin',.4)),r2=float(o.get('thin2',.1)),far=int(o.get('far',1)),g=(o.get('gr',0),o.get('gc',0)),lo=tuple(o.get('lo',()))) for o in OB]
-o=join(OB,'hi'); o.data.uv_layers.active=o.data.uv_layers['bk']; act(o); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.context.scene.tool_settings.use_uv_select_sync=True; bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True,scale=True,shape_method='CONCAVE',margin_method='FRACTION',margin=2.5/RES); bpy.ops.object.mode_set(mode='OBJECT')
+o=join(OB,'hi'); ms_=list(o.data.materials)
+for i_ in range(len(ms_)): o.data.materials[i_]=None      # (v1244) with a picture in sight Blender packs for that picture's shape and squeezes whatever it turns sideways
+o.data.uv_layers.active=o.data.uv_layers['bk']; act(o); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.context.scene.tool_settings.use_uv_select_sync=True; bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True,scale=True,shape_method='CONCAVE',margin_method='FRACTION',margin=2.5/RES); bpy.ops.object.mode_set(mode='OBJECT')
+for i_,m_ in enumerate(ms_): o.data.materials[i_]=m_
 print('packed',len(o.data.vertices),round(time.time()-t0),flush=True)
 GEO='geo' in sys.argv      # only the shapes again: the packing comes out the same, the picture stays
 if not GEO: im=bpy.data.images.new('bakehi',RES,RES,float_buffer=True,is_data=True); 
 for m in (o.data.materials if not GEO else []): nt=m.node_tree; t=nt.nodes.new('ShaderNodeTexImage'); t.image=im; nt.nodes.active=t
 cd=bpy.data.cameras.new('bc'); co=link(cd,'bc'); cx=S.sc(4); co.location=(cx,-44,24); co.rotation_euler=(V((cx,0,14))-V((cx,-44,24))).to_track_quat('-Z','Y').to_euler(); sc.camera=co
+if g_ in ('end','cup'): co.location=(131,-31,24); co.rotation_euler=(V((160.5,2,20))-V((131,-31,24))).to_track_quat('-Z','Y').to_euler()
 b=sc.render.bake; b.use_pass_direct=b.use_pass_indirect=b.use_pass_diffuse=b.use_pass_glossy=b.use_pass_color=b.use_pass_emit=True; b.use_pass_transmission=True; b.margin=6; b.target='IMAGE_TEXTURES'; b.view_from='ACTIVE_CAMERA'; b.use_selected_to_active=False; act(o); o.data.uv_layers['bk'].active_render=True
 UV_=np.zeros(len(o.data.loops)*2); o.data.uv_layers['bk'].data.foreach_get('uv',UV_); print('layout',float(UV_[::97].sum()),'spans',UV_.reshape(-1,2).min(0).round(2),UV_.reshape(-1,2).max(0).round(2),flush=True)
 if 'lay' in sys.argv:       # only see how it is packed

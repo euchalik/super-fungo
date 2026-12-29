@@ -11,7 +11,7 @@ def yw(z): return .8*math.sin(math.pi*min(z,38)/38)-(.3*(z-38) if z>38 else 0)
 xs=np.arange(-2,176,.75); ys=np.concatenate([np.arange(Y0,-10,2.),np.arange(-10,30,.75),np.arange(30,Y1+.1,2.)])
 o=flat(grid('carpet',[[V((x,y,0)) for y in ys] for x in xs])); sm(o,'cab_k',(38,48,104),.95)
 for b in S.B:
-    for x in (b+4.6,b+S.BW-4.6): o=box('track',(x,20,.06),(.3,60,.08),.04,1); sm(o,'cab_p',(150,156,170),.35); dice(o,2,'y')
+    for x in [b+S.P*k+1.0 for k in range(4)]: o=box('track',(x,20,.06),(.3,60,.08),.04,1); sm(o,'cab_p',(150,156,170),.35); dice(o,2,'y')
 # ---------- the two walls with their windows
 WY=[S.WINY+S.WINP*k for k in range(-3,7)]; WZC=sum(S.WINZ)/2
 def inwin(y,z):
@@ -19,21 +19,25 @@ def inwin(y,z):
         dx=abs(y-c)-(4.0-2.5); dz=abs(z-WZC)-(5.5-2.5)
         if math.hypot(max(dx,0),max(dz,0))+min(max(dx,dz),0)<2.5: return True
     return False
+NEWW=lambda sg,y: sg>0 and -15.01<=y<=24.01        # the wall at the end is made anew, finer, in end.py
 def wall(x0,sg):
     ya=np.arange(Y0,Y1+.1,.5); za=np.arange(0,45.01,.5); K=len(za); vs=[(x0+sg*yw(z),y,z) for y in ya for z in za]; fs=[]
     for i in range(len(ya)-1):
         for k in range(K-1):
-            if not inwin(ya[i]+.25,za[k]+.25): fs.append((i*K+k,(i+1)*K+k,(i+1)*K+k+1,i*K+k+1))
+            if not inwin(ya[i]+.25,za[k]+.25) and not (NEWW(sg,ya[i]+.25) and za[k]<41.4): fs.append((i*K+k,(i+1)*K+k,(i+1)*K+k+1,i*K+k+1))
     o=flat(mesh('wall',vs,fs),(-sg,0,0)); bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context='VERTS'); bm.to_mesh(o.data); bm.free(); sm(o,'cab_p',WHITE,.5)
     for c in WY:
+        if NEWW(sg,c): continue
         L=[]
         for (h,v,r,d) in ((4.6,6.1,2.7,-.02),(4.3,5.8,2.6,-.22),(3.8,5.3,2.5,-.28),(3.45,4.95,2.4,.05),(3.05,4.55,2.2,1.1),(2.95,4.45,2.15,1.25)): L.append([V((x0+sg*(yw(z)+d),c+a,z)) for (a,z) in rrect(0,WZC,h,v,r,10)])
         o=flat(loft('rev',L,False),(-sg,0,0)); sm(o,'cab_p',(242,243,245),.4)
         o=prism('pull',[(c-1.1,WZC+3.6),(c+1.1,WZC+3.6),(c+1.1,WZC+4.0),(c-1.1,WZC+4.0)],0,.25,.08,2); o.data.transform(Matrix(((0,sg,0,x0+sg*(yw(WZC)+.75)),(1,0,0,0),(0,0,1,0),(0,0,0,1)))); o.data.update(); flat(o,(-sg,0,0)); sm(o,'cab_p',(206,208,213),.5)
         s_=prism('shade',[(c-3.1,WZC+3.9),(c+3.1,WZC+3.9),(c+3.1,WZC+4.9),(c-3.1,WZC+4.9)],0,.12,0); s_.data.transform(Matrix(((0,sg,0,x0+sg*(yw(WZC)+.95)),(1,0,0,0),(0,0,1,0),(0,0,0,1)))); s_.data.update(); sm(s_,'cab_p',(228,230,234),.5)
-    for c in WY: o=tube('seam',[V((x0+sg*(yw(z)+.02),c+6.5,z)) for z in np.linspace(1,40,24)],lambda t:.09,6); sm(o,'cab_p',(178,181,189),.5)
+    for c in WY:
+      if not NEWW(sg,c): o=tube('seam',[V((x0+sg*(yw(z)+.02),c+6.5,z)) for z in np.linspace(1,40,24)],lambda t:.09,6); sm(o,'cab_p',(178,181,189),.5)
     o=box('kick',(x0-sg*.05,20,3.4),(.22,62,3.3),.08,2); sm(o,'cab_p',(118,124,138),.5); dice(o,2,'y')
     for c in WY:
+        if NEWW(sg,c): continue
         for k in range(5): o=box('slat',(x0-sg*.36,c,1.6+.85*k),(.12,3.0,.2),.05,1); sm(o,'cab_p',(168,173,184),.5)
 wall(S.WR+.2,1); wall(S.WL-.2,-1)
 # ---------- bins: over each side block and a double one over the middle; the ceiling glows softly between them
@@ -71,8 +75,10 @@ AR=tag(arm(0),'arm'); PLACE['arm']=[[b+14*k+1.0,d,0] for d in ROWS for b in S.B 
 for q in AR: q.location=a0; q['hi']='seat'
 for p in PLACE['arm']:
     if p!=a0:
+        if p==[161.0,0,0]: continue      # the last one: end.py
         for q in AR: c=q.copy(); sc.collection.objects.link(c); c.location=p; c['grp']='x'; c['ref']=0
 exec(open('/home/claude/super-fungo/tools/plane/stuff.py').read())
+exec(open('/home/claude/super-fungo/tools/plane/end.py').read())
 json.dump(dict(goff=GOFF,place=PLACE),open(W+'goff.json','w'))
 # ---------- light: sun low through the right-hand windows, sky from both sides, soft light overhead
 l=bpy.data.lights.new('sun','SUN'); l.energy=8; l.angle=.03; l.color=(1,.94,.84); lo=bpy.data.objects.new('sun',l); sc.collection.objects.link(lo); lo.rotation_euler=V((-.78,.22,-.52)).to_track_quat('-Z','Y').to_euler()

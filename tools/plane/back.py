@@ -46,22 +46,66 @@ def bag(k,t,far):
         LIB[key]=[make(k,P.tolist(),F,C,min(1,({'bear':5200,'sack':1500 if far else 3400}.get(k,1300 if far else 3400))/len(F)))]
     return LIB[key]
 OUT=[]; BLOB=[]
+# (v1244, Eric: "no clipping") nothing here may cut into a seat leg, a bag bar, a bag or a foot: each thing looks for the nearest free place, or stays away
+from mathutils.bvhtree import BVHTree
+SEAT_=[]
+for o in list(sc.objects):
+    if o.type!='MESH' or o.name.startswith(('carpet','top','front','rear','under','wall','bin','ceil','track')): continue
+    c=[o.matrix_world@V(b) for b in o.bound_box]; lo=[min(q[k] for q in c) for k in range(3)]; hi=[max(q[k] for q in c) for k in range(3)]
+    if lo[2]<15 and hi[1]>3: SEAT_.append((lo,hi,BVHTree.FromPolygons([o.matrix_world@v.co for v in o.data.vertices],[tuple(p.vertices) for p in o.data.polygons])))
+_src=open('/home/claude/super-fungo/tools/plane/clip.py').read(); _src=_src[_src.index("def ss(a,b,x)"):_src.index("OBS={}")]; exec(_src); _F1={p['name']:p for p in np.load(LG+'feet.npy',allow_pickle=True)}
+for P_ in json.load(open(W+'feetposes.json')):                 # where the front row's feet go
+    if (P_['s'] and P_['u']>.34) or (not P_['s'] and round(P_['u']/.066)%4): continue
+    for i_,n_ in ((0,'shoe'),(1,'leg'),(2,'cloth')):
+        q_=_F1.get(P_['k']+'-'+n_)
+        if q_ is not None: v_=pose(P_,q_,i_); SEAT_.append((v_.min(0).tolist(),v_.max(0).tolist(),BVHTree.FromPolygons(v_.tolist(),q_['idx'].tolist())))
+print('obstacles',len(SEAT_),flush=True); LOG=[]
+def free(shapes,row):                # shapes: (points, faces, tree)
+    n=0
+    for P,F,t in shapes:
+        lo,hi=P.min(0),P.max(0)
+        for a,b,ob in SEAT_:
+            if any(a[k]>hi[k] or b[k]<lo[k] for k in range(3)): continue
+            for f,_ in t.overlap(ob):
+                c=P[F[f]].mean(0)
+                if row is None or not (c[1]-row>11.8 and c[2]>8.1): return False
+    return True
+def shp(os_,x,y,rz,rx,lift):
+    M=np.array(Matrix.Translation((x,y,lift))@Matrix.Rotation(rz,4,'Z')@Matrix.Rotation(rx,4,'X')); L=[]
+    for o in os_:
+        if not o.get('_c'): o['_c']=1
+        P=np.array([v.co[:] for v in o.data.vertices])@M[:3,:3].T+M[:3,3]; F=[list(p.vertices) for p in o.data.polygons]; L.append((P,F,BVHTree.FromPolygons(P.tolist(),F)))
+    return L
+def settle(items,name,row=None):     # items: put()'s arguments, moved together
+    for d in sorted([(dx*.4,dy*.4) for dx in range(-11,12) for dy in range(-11,12)],key=lambda q:math.hypot(q[0],q[1]*1.0)):
+        S_=[t for it in items for t in shp(it[0],it[1]+d[0],it[2]+d[1],*it[3:])]
+        if free(S_,row):
+            for t in S_: SEAT_.append((t[0].min(0).tolist(),t[0].max(0).tolist(),t[2]))
+            LOG.append((name,round(items[0][1]),round(items[0][2]),d)); return d
+    LOG.append((name,round(items[0][1]),round(items[0][2]),'no room, left out')); return None
 def put(os_,x,y,rz=0,rx=0,lift=0):
     M=Matrix.Translation((x,y,lift))@Matrix.Rotation(rz,4,'Z')@Matrix.Rotation(rx,4,'X')
     for o in os_:
         c=o.copy(); c.data=o.data.copy(); sc.collection.objects.link(c); c.data.transform(M); c.data.materials.clear(); c.data.materials.append(MT); c['ref']=2; OUT.append(c)
 MT=mat('back_p',(1,1,1),.7,0)
 def pair(cx,y,k,t=None,far=1):
-    y+=rnd.uniform(-.7,.7); w=2.1+rnd.uniform(-.15,.35)
-    for s in (0,1): a=(1 if s else -1)*rnd.uniform(.04,.16); d=rnd.uniform(-.5,1.0)*s; put(foot(k,t,s==0,far),cx+(w if s else -w),y+d,a*.4); BLOB.append((cx+(w if s else -w),y+d+3.9,2.6,5.4,.55))
-def thing(k,x,y,rz=0,t=None,far=1,rx=0,lift=0): put(bag(k,t,far),x,y,rz,rx,lift); s=BAG[k][1]; r={'pack':(5.0,5.0),'cool':(4.6,3.4),'sack':(3.7,2.9),'duo':(4.1,3.1),'bear':(3.6,3.6)}[k]; BLOB.append((x,y,*r,.62))
+    row=round((y-3.8)/21)*21; y+=rnd.uniform(-.5,.3); w=2.3+rnd.uniform(-.1,.35); IT=[]
+    for s in (0,1): a=(1 if s else -1)*rnd.uniform(.04,.16); d=rnd.uniform(-.8,.3)*s; IT.append((foot(k,t,s==0,far),cx+(w if s else -w),y+d,a*.4,0,0))
+    q=settle(IT,k,row)
+    if q is None: return
+    for it in IT: put(it[0],it[1]+q[0],it[2]+q[1],it[3]); BLOB.append((it[1]+q[0],it[2]+q[1]+3.9,2.6,5.4,.55))
+def thing(k,x,y,rz=0,t=None,far=1,rx=0,lift=0):
+    lift=-min(t_[0][:,2].min() for t_ in shp(bag(k,t,far),0,0,0,rx,0))      # it stands on the carpet, nothing hangs in the air
+    q=settle([(bag(k,t,far),x,y,rz,rx,lift)],k)
+    if q is None: return
+    x+=q[0]; y+=q[1]; put(bag(k,t,far),x,y,rz,rx,lift); s=BAG[k][1]; r={'pack':(5.0,5.0),'cool':(4.6,3.4),'sack':(3.7,2.9),'duo':(4.1,3.1),'bear':(3.6,3.6)}[k]; BLOB.append((x,y,*r,.62))
 X=S.sc; tn=dict(red=(1.55,.42,.36),navy=(.45,.62,1.25),tan=(1.45,1.08,.72),white=(1.75,1.72,1.66),green=(.55,1.0,.62),rose=(1.6,.78,.88),black=(.42,.42,.46),gray=(1,1.02,1.08),plum=(1.0,.55,1.0),teal=(.35,1.1,1.1),must=(1.6,1.1,.35))
 T=lambda a,b:(tn[a],tn[b])
 CO=(224,92,74); MU=(226,160,52); TE=(44,140,140); PL=(122,66,120); OL=(112,124,74); GR=(86,92,108)
 # right behind the front row: the seats without a pair that comes out
 thing('pack',X(0)-4.6,18.6,.35,OL,0)      # (v1242) no still feet in the first shots: a real backpack stands there (stuff2.py)
 thing('duo',X(3)-4.4,15.4,-.3,PL,0)
-thing('bear',X(7)+2.4,8.2,-.35,None,0,1.2,3.2); thing('sack',X(7)-3.0,7.4,.25,MU,0)
+thing('bear',X(7)+2.4,8.4,-.35,None,0,1.38); thing('sack',X(7)-3.0,7.4,.25,MU,0)
 for i,k,dx,rz,c in ((1,'cool',-3.8,.2,None),(2,'sack',-4.4,-.2,TE),(4,'pack',4.6,-.35,MU),(5,'duo',-4.2,.3,CO),(6,'cool',-4.4,-.25,PL),(8,'pack',-3.9,.3,TE)): thing(k,X(i)+dx,17.4,rz,c,0)
 # the next rows
 A=[['canvas',('red','gray')],['bare',None],['pack',None],['boot',('tan','black')],['chukka',('black','navy')],['oxford',('black','tan')],['cool',MU],['combat',('red','navy')],['canvas',('white','plum')]]
@@ -70,13 +114,14 @@ for r,L in ((1,A),(2,B)):
     for i,(k,c) in enumerate(L):
         y=21*r
         if k in BAG: thing(k,X(i)+rnd.uniform(-1,1),y+5.5,rnd.uniform(-.4,.4),c); continue
-        pair(X(i)+rnd.uniform(-.3,1),y+5.8,k,T(*c) if c else None)
+        pair(X(i)+rnd.uniform(-.3,1),y+3.8,k,T(*c) if c else None)
         if (i+r)%2==0: q=rnd.choice(('sack','duo','cool')); thing(q,X(i)+rnd.choice((-4.5,4.8)),y+17,rnd.uniform(-.4,.4),rnd.choice((CO,MU,TE,PL,OL)))
 for i,(k,c) in enumerate((('pack',TE),('duo',CO),('cool',None),('pack',PL),('sack',MU),('pack',OL),('duo',TE),('pack',CO),('cool',PL))): thing(k,X(i)+rnd.uniform(-2,2),68,rnd.uniform(-.4,.4),c)
 for v in LIB.values():
     for o in v: bpy.data.objects.remove(o)
-print('things',len(OUT),'tris',sum(len(o.data.polygons) for o in OUT),flush=True)
+[print('PLACED',*q) for q in LOG]; print('things',len(OUT),'tris',sum(len(o.data.polygons) for o in OUT),flush=True)
 sc.render.engine='CYCLES'
+if 'where' in sys.argv: sys.exit()
 if 'prev' in sys.argv:
     nt=MT.node_tree; at=nt.nodes.new('ShaderNodeVertexColor'); at.layer_name='alb'; nt.links.new(at.outputs[0],nt.nodes['Principled BSDF'].inputs['Base Color'])
     for j,(x,l) in enumerate(((68,50),(141,32),(14,50))): preview(SH+f'back{j}.jpg',(x,-6,6),(x,20,3),(900,560),24,l,1.6)

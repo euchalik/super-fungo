@@ -88,16 +88,14 @@ def seat_belt(T):
     p=lie(T,[(11.7,5.1),(12.6,5.55),(13.9,5.75),(15.2,5.8)],26,.16,.05,9); x,y,z=p[-1]; q=[V((x+.62,y,z-.32)),V((x+.98,y,z-.95)),V((x+1.03,y,z-1.6)),V((x+1.02,y,z-2.2)),V((x+1.0,y,z-2.75))]; P=[(a+(b-a)*k/6) for a,b in zip(p[:-1]+q[:0],p[1:]) for k in range(6)]; P=spline([tuple(v) for v in p[::3]]+[tuple(v) for v in q],70); O.append(web(P,[(-.25*max(0,1-i/30),1,0) for i in range(len(P))],1.0,box_=((14,.0001),))); return O
 def frame_():
     O=[]; 
-    O.append(pr_('shell',[(xc(9.4)-1.0,9.4),(xc(9.4)-.35,9.4),(xc(27.3)-.35,27.3),(xc(27.3)-1.0,27.3)],-1.62,9.42,.3,'shell',4))
-    O.append(pr_('pan',[(4.3,8.9),(15.0,8.9),(15.75,9.25),(15.9,9.7),(15.6,10.0),(4.3,10.0)],-.95,8.75,.16,'shell',3)); O.append(pr_('lip',[(15.2,8.62),(15.7,8.62),(15.7,8.92),(15.2,8.92)],-.7,8.5,.08,'alu'))
+    O.append(pr_('shell',[(xc(10.5)-1.0,10.5),(xc(10.5)-.35,10.5),(xc(27.3)-.35,27.3),(xc(27.3)-1.0,27.3)],-1.62,9.42,.3,'shell',4))
+    O.append(pr_('pan',[(6.2,8.9),(15.0,8.9),(15.75,9.25),(15.9,9.7),(15.6,10.0),(6.2,10.0)],-.95,8.75,.16,'shell',3)); O.append(pr_('lip',[(15.2,8.62),(15.7,8.62),(15.7,8.92),(15.2,8.92)],-.7,8.5,.08,'alu'))
     for y in np.linspace(-.5,8.3,7): O.append(giv(suv(cyl('riv',(15.8,y,9.55),(15.94,y,9.55),.09,10)),M_('alu')))
     O.append(pr_('plc',[(15.86,9.3),(15.93,9.3),(15.93,9.78),(15.86,9.78)],2.6,5.2,.02,'label',1))
-    for y in (1.0,6.8):                  # two cast legs on their floor fittings
-        for pf,w in (([(12.4,8.7),(13.9,8.7),(13.5,6.2),(13.9,3.0),(14.7,.55),(13.6,.55),(12.9,3.0),(12.6,6.0)],.24),([(5.0,8.7),(6.6,8.7),(6.0,6.0),(5.6,3.0),(5.5,.55),(4.5,.55),(4.7,3.2),(4.9,6.2)],.24),([(5.6,1.2),(6.3,.95),(12.9,7.9),(12.2,8.3)],.15)): O.append(pr_('leg',pf,y-w,y+w,.12,'alu'))
-        for x in (5.0,14.1): O.append(giv(suv(box('fit',(x,y,.30),(.85,.42,.24),.1,3)),M_('dark'))); O.append(giv(suv(cyl('fb',(x,y,.5),(x,y,.72),.22,6)),M_('steel')))
-    for (x,z,r) in ((9.5,8.45,.42),(13.1,8.45,.42)): O.append(giv(suv(cyl('beam',(x,-1.2,z),(x,9.0,z),r,18)),M_('alu')))
-    P=spline([(13.7,1.0,1.9),(14.9,1.0,1.1),(15.6,1.5,.80),(15.6,3.9,.78),(15.6,6.3,.80),(14.9,6.8,1.1),(13.7,6.8,1.9)],60); O.append(giv(suv(tube('bagbar',P,lambda t:.19,14)),M_('alu')))
-    o=giv(suv(box('vest',(8.6,3.9,7.75),(2.6,2.9,.62),.35,5)),M_('pouch')); O.append(o); O.append(giv(suv(box('vst',(11.25,3.9,7.7),(.06,.9,.16),.04,2)),M_('red')))
+    # (v1244, Eric: "no clipping") no legs here any more: they stand under the armrests, in arm(), clear of the feet that step and kick below the seat (tools/plane/clip.py checks it)
+    for (x,z,r) in ((12.9,8.75,.30),(11.2,8.75,.30)): O.append(giv(suv(cyl('beam',(x,-1.2,z),(x,9.0,z),r,18)),M_('alu')))
+    P=spline([(14.1,-1.86,1.7),(15.0,-1.80,1.1),(15.6,-1.2,.80),(15.6,3.9,.78),(15.6,9.4,.80),(15.0,10.06,1.1),(14.1,10.12,1.7)],70); O.append(giv(suv(tube('bagbar',P,lambda t:.19,14)),M_('alu')))
+    # (v1244) the life-vest pouch is gone: lifted shoes went through it
     return O
 def seat():
     global CUT
@@ -118,6 +116,9 @@ def arm(x):                              # after the third photo: a slim silver 
     for s_ in (-1,1): O.append(giv(suv(cyl('pivot',(3.7,s_*.60,13.85),(3.7,s_*.90,13.85),.92,36)),M_('shell'))); O.append(giv(suv(cyl('pv2',(3.7,s_*.88,13.85),(3.7,s_*.95,13.85),.52,24)),M_('alu')))
     O.append(giv(suv(cyl('btn',(14.35,0,13.72),(14.78,0,13.72),.30,24)),M_('alu'))); O.append(giv(suv(cyl('bt2',(14.35,0,13.72),(14.70,0,13.72),.40,24)),M_('dark')))
     o=pr_('sm',[(13.9,10.9),(14.62,10.6),(14.35,11.8),(13.9,11.8)],-.3,.3,.05,'dark'); O.append(o)
+    for y in (0.0,):                  # the cast legs on their floor fittings, one set under each armrest
+        for pf,w in (([(12.4,8.7),(13.9,8.7),(13.5,6.2),(13.9,3.0),(14.7,.55),(13.6,.55),(12.9,3.0),(12.6,6.0)],.24),([(5.0,8.7),(6.6,8.7),(6.0,6.0),(5.6,3.0),(5.5,.55),(4.5,.55),(4.7,3.2),(4.9,6.2)],.24),([(5.6,1.2),(6.3,.95),(12.9,7.9),(12.2,8.3)],.15)): O.append(pr_('leg',pf,y-w,y+w,.12,'alu'))
+        for x in (5.0,14.1): O.append(giv(suv(box('fit',(x,y,.30),(.85,.42,.24),.1,3)),M_('dark'))); O.append(giv(suv(cyl('fb',(x,y,.5),(x,y,.72),.22,6)),M_('steel')))
     for o in O: o.data.transform(Matrix.Translation((x,8,0))@Matrix.Rotation(-math.pi/2,4,'Z')); o.data.update(); suv(o)
     return hi_(O,.62,.30,.06)
 def hang_belt(xw,xa,z0=14.0,z1=1.9,seed=1): # a belt let down in the aisle: a steel hook bolted to the arm's side (at x=xa), its bar out over x=xw, the webbing sewn round it and hanging to its buckle

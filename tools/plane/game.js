@@ -17,7 +17,7 @@ function PLY(){ const L=LEVELS[levelIdx]; return !!(L && L.three && L.theme==="p
     PLN.feet=P.feet.map(([x,sd],i)=>({ x, sd, i, t:i*1.37, kick:i%2===1, y:6.2, tw:0, lift:0, toe:0, solid:0, wait:0, pet:true, near:7+i%3 })); PLN.pf=[]; PLN.on1=null; PLN.pz=0;
     PLN.cl=[]; }; }
 /* a shoe's top (tiles over the floor) under x, where his path crosses it, or null. s 1: the one of the pair that rests. Its sides are eased, so he strolls up them */
-const PLN_REST=-1.9;
+const PLN_REST=-1.7;
 function plnShoe(F, s, x){ const T=PLANE_PARAMS.shoe[F.i%6], sd=s ? -F.sd : F.sd, fx=s ? F.x-4.2*F.sd : F.x, u=(x-fx)*sd, back=-(s ? PLN_REST : F.y); if(!s && !F.solid) return null;
   if(back<0 || Math.abs(u-0.3)>2.7) return null; const b=Math.min(6.999, back/0.5), k=Math.floor(b), f=b-k; let h=0;
   for(let i=0;i<21;i++){ const v=T[k][i]*(1-f)+T[k+1][i]*f; if(v>0) h=Math.max(h, v-2.2*Math.max(0, Math.abs(u-(-1.6+0.2*i))-0.25)); }
@@ -108,12 +108,12 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
            heel, 0 the ankle). A person gathers first (the heel peels up over the toes), swings from the knee, lands heel first, and rolls off the toes again to leave */
         const E=(a,b)=>q01((u-a)/(b-a)); F.phi=F.tau=0; F.pv=1;
         if(F.kick){ const back=E(0.85,1.5), go=Math.max(0, Math.min(1, (u-1.60)/0.17)), g2=go*go*(3-2*go), home=E(2.05,2.95), hang=E(1.77,1.95);
-          F.y=6.2+2.4*back-11.8*g2+9.4*home; F.lift=(0.35*back*(1-g2)+0.75*g2+0.55*hang)*(1-home)+0.45*Math.sin(Math.PI*home);
+          F.y=3.9-0.4*back-5.5*g2+5.9*home; F.lift=(0.35*back*(1-g2)+0.75*g2+0.55*hang)*(1-home)+0.45*Math.sin(Math.PI*home);
           const peel=E(0.22,0.80); F.phi=(26*peel+12*back)*(1-g2)+(-6*g2-13*hang)*(1-home)+9*Math.sin(Math.PI*home); F.tau=-F.phi*(back>0.35 || go>0 ? 0.35 : 1); F.pv=back>0 ? 0 : 1; if(back>0) F.mix=back; else F.mix=0; if(home>0) F.mix=1-home;
           if(u>=1.62 && !F.dn){ F.dn=true; if(Math.abs(dx)<26) sfx("woosh",0.3); }
           if(u>1.64 && u<1.92 && Math.abs(dx)<1.95 && z<2.8){ hit=1; hsd=dx<0?-1:1; kick=true; } }
         else { const peel=E(0.22,0.85), out=E(0.90,1.72), up=E(0.80,1.45), gather=E(1.80,2.14), fall=Math.max(0, Math.min(1, (u-2.15)/0.13)), slap=E(2.27,2.36), off=E(4.95,5.42), home=E(5.36,6.25), set=E(6.12,6.5);
-          F.y=6.2-8.7*out+8.7*home; F.lift=(4.0*up+0.4*gather)*(1-fall*fall)+0.95*Math.sin(Math.PI*E(5.30,6.30));
+          F.y=3.9-5.6*out+5.6*home; F.lift=(1.75*up+0.25*gather)*(1-fall*fall)+0.95*Math.sin(Math.PI*E(5.30,6.30));
           if(u>1.72 && u<2.15) F.lift+=0.07*Math.sin(u*6.3);
           if(u<2.15){ F.phi=26*peel*(1-out)-15*out-5*gather; F.tau=-F.phi*(up<0.15 ? 1 : 0.35)-6*out; F.pv=1; F.mix=up; }
           else if(u<4.9){ F.phi=-20+13*fall+7*slap; F.tau=-6*(1-slap); F.pv=2; F.mix=0; }
@@ -121,7 +121,7 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
           F.solid=u<1.2 ? 0 : u<2.15 ? 1 : u<2.30 ? 1 : 2;           /* 1: he can be on top of it; 2: it is down, and he goes up over it from any side */
           if(u>=2.28 && !F.dn){ F.dn=true; PLN.pf.push({x:F.x, t:0}); if(Math.abs(dx)<30){ sfx("stomp",0,0.3); cam.shake=Math.max(cam.shake||0, 0.35*(1-Math.abs(dx)/30)); } }
           if(u>2.15 && u<2.30 && Math.abs(dx)<1.75 && z<F.lift+0.9 && z+player.h/TILE>F.lift && PLN.on1!==F){ hit=1; hsd=dx<0?-1:1; } }
-        F.k=F.y<6 ? 1 : 0; }
+        F.k=F.y<3.8 ? 1 : 0; }
       if(!PLN.wing && !entry && hit && player.invuln<=0 && !player.dead){ hurt(); player.vx=hsd*(kick?430:300); player.vy=kick ? -640 : -330; player.grounded=false; PLN.on1=null; squashKick(-10); }
       else if(!PLN.wing && !entry && !player.onVine && !player.dead && z<9){
         const was=PLN.on1; let on=null, top=-1, foot3=null;
@@ -148,6 +148,15 @@ function plnHang(dt){ plnGrip(); const P=PLANE_PARAMS, x=(player.x+player.w/2)/T
           if(e.under===F){ if(!F.kick && u>2.1 && u<5.45){ if(e.fz==="flat") e.fzT=Math.min(e.fzT, 0.7); } else e.under=null; } }
         if(gone || e.fz==="flat") continue;
         for(const F of PLN.feet) for(const fx of (F.solid===2 ? [F.x-4.2*F.sd, F.x] : [F.x-4.2*F.sd])){ const d=ex-fx; if(Math.abs(d)<2.3){ const g=d<0?-1:1; e.x+=g*Math.min(2.3-Math.abs(d), 5*dt)*TILE; if(e.vx*g<0) e.vx=-e.vx; if(e.sd*g<0) e.sd=g; } } } }
+    /* ---- (v1244, Eric: "Add a trampoline cup if you're on the cushion up to the portal") he sinks into the skin, it gathers, and throws him up to the portal */
+    { const C=P.cup, S=PLN.cs||(PLN.cs={d:0,v:0,st:0,t:0}), top=C[2]+P.cush; S.v+=(-420*(S.d-(S.st===1?0.62:0))-(S.st===1?30:9)*S.v)*dt; S.d=Math.max(-0.35,Math.min(0.9,S.d+S.v*dt)); if(Math.abs(S.d)<0.002 && Math.abs(S.v)<0.02) S.d=S.v=0; PLN.cupD=S.d;
+      if(S.st===0 && !entry && !PLN.wing && !PLN.port && !player.dead && !player.onVine){ const dx=C[0]-x, toward=dx>0 ? (input.right||keys.right) : (input.left||keys.left);
+        if(player.grounded && Math.abs(z-P.arm)<0.3 && Math.abs(dx)<2.35 && Math.abs(dx)>1.2 && toward){ player.vy=-430; player.grounded=false; player.cuttable=false; S.hop=0.5; }      /* walking up to it he hops on */
+        S.hop=Math.max(0,(S.hop||0)-dt); if(!player.grounded && Math.abs(dx)<(S.hop>0?2.6:2.0) && z>top-0.9 && z<top+4 && player.vy>-330){ player.vx=dx*TILE*7; } }      /* over it, it draws him in */
+      if(S.st===0 && !entry && !PLN.wing && !PLN.port && player.vy>=0 && Math.abs(x-C[0])<1.75 && z<top+0.12 && z>top-0.6 && !player.dead){ S.st=1; S.t=0; S.v=Math.max(S.v,Math.min(14,4+player.vy/70)); player.vx=0; player.rolling=0; sfx("bounce"); squashKick(-14); }
+      if(S.st===1){ S.t+=dt; player.vx=0; player.vy=0; player.x+=((C[0]*TILE-player.w/2)-player.x)*Math.min(1,dt*16); player.y=(P.GR-top)*TILE-player.h; player.grounded=true;
+        if(S.t>0.17){ S.st=2; S.t=0; const h=(P.port[1]+0.9-top)*TILE; player.vy=-Math.sqrt(2*GRAV*h); player.grounded=false; player.coyote=0; player.cuttable=false; squashKick(16); try{ sfx("boing"); }catch(e){} } }
+      if(S.st===2){ S.t+=dt; player.cuttable=false; player.vineLock=Math.max(player.vineLock,0.1); if(PLN.port || PLN.wing || (S.t>0.2 && player.grounded) || S.t>1.6) S.st=0; else { player.vx=0; player.x+=((P.port[0]*TILE-player.w/2)-player.x)*Math.min(1,dt*3.2); } } }
     /* ---- the tiny portal on the window */
     if(!PLN.wing && !PLN.port && !entry && x>P.port[0]-1.7 && z>P.top-1.5 && z<P.top+6){ PLN.port=1; PLN.pt=0; PLN.px=player.x; PLN.py=player.y; try{ sfx("bubblePop",0,0.3); }catch(e){} }
     if(PLN.port===1){ PLN.pt+=dt; const k=Math.min(1, PLN.pt/0.55), e=k*k; player.vx=player.vy=0; player.x=PLN.px+(P.port[0]*TILE-player.w/2-PLN.px)*Math.min(1,k*1.5); player.y=PLN.py+((P.GR-P.port[1]-0.4)*TILE-PLN.py)*Math.min(1,k*1.5)-Math.sin(k*3.14)*10; PLN.white=Math.max(PLN.white, e*1.05); if(PLN.pt>0.62) plnArrive(); }
