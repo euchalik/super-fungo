@@ -63,7 +63,9 @@ def arm_end(x):
     for o in O:
         if o.name.startswith('arm') and o.data.materials[0].name.startswith('pad'): giv(o,pad)
         o.data.transform(Matrix.Translation((x,0,0))); o.data.update()
-    return own2(O,'end',1.15,.85)
+    own2(O,'endarm',1.0,.85)
+    for o in O: o['hi']='cup'
+    return O
 arm_end(S.B[2]+S.BW-1.0)
 # ---- the cup: a big paper cup with a skin stretched tight over it. Standing on the last cushion between the backpack and the arm
 CUPX,CUPY,CUPH=158.5,-.35,4.0

@@ -6,8 +6,9 @@ def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 def rt(v,a): c,s=np.cos(a),np.sin(a); return np.stack([v[...,0]*c-v[...,1]*s,v[...,0]*s+v[...,1]*c],-1)
 def pose(P,part,part_i):          # the same sums as PL_FVS in build.js
     p=part['pos']; q=np.c_[-p[:,2],p[:,1]]; A=np.array(P['J'][:2]); K=np.array(P['J'][2:]); A2=np.array(P['Q'][:2]); K2=np.array(P['Q'][2:]); R=P['R']; b=P['b']; hem=P['h']
-    w_s=ss(A[1]+.1,A[1]+2.6,q[:,1]) if part_i==0 else ss(A[1]-.6,A[1]+1.1,q[:,1]) if part_i==1 else 1-.22*(1-ss(hem,hem+2.6,q[:,1])); wt=np.zeros(len(q)) if part_i==0 else ss(-1.4,1.9,(q[:,0]-K[0])+(q[:,1]-K[1])); wb=(1-ss(b-.7,b+.7,q[:,0]))*(1-ss(1.8,3.2,q[:,1]))*(part_i<2)
-    B=np.array([b,.4]); f=B+rt(q-B,R[3]*wb); foot=A2+rt(f-A,R[2]); shin=A2+rt(q-A,R[0]); th=K2+rt(q-K,R[1]); r=(foot*(1-w_s[:,None])+shin*w_s[:,None])*(1-wt[:,None])+th*wt[:,None]
+    wt=np.zeros(len(q)) if part_i==0 else ss(-1.4,1.9,(q[:,0]-K[0])+(q[:,1]-K[1])); wb=(1-ss(b-.7,b+.7,q[:,0]))*(1-ss(1.8,3.2,q[:,1]))*(part_i<2); B=np.array([b,.4]); f=B+rt(q-B,R[3]*wb); ax=(K-A)/(K[1]-A[1]); w_=lambda y:R[2]+(R[0]-R[2])*ss(A[1]-1.1,A[1]+2.6,y); sy=f[:,1]; c=np.repeat(A2[None],len(q),0).astype(float); e=A2.astype(float).copy(); dq=(sy-A[1])/8; dk=(K[1]-A[1])/8
+    for i in range(8): c+=rt(ax[None]*dq[:,None],w_(A[1]+dq*(i+.5))); e+=rt(ax*dk,w_(A[1]+dk*(i+.5)))
+    lw=c+rt(f-(A[None]+ax[None]*(sy-A[1])[:,None]),w_(sy))+(K2-e)[None]*ss(A[1],K[1],sy)[:,None]; th=K2+rt(q-K,R[1]); r=lw*(1-wt[:,None])+th*wt[:,None]
     hm=(1-ss(hem,hem+5,q[:,1])) if part_i==2 else np.zeros(len(q)); r=r+np.array(P['W'][:2])*(hm*hm)[:,None]; up=np.clip((q[:,1]-.3)/max(1,K[1]),0,1.2); return np.c_[P['x']+P['sd']*(p[:,0]+P['W'][2]*up*up+1.75*ss(3.,11.,q[:,1])), -P['z']+r[:,0], r[:,1]]
 OBS={}
 def near(x0):

@@ -79,6 +79,10 @@ for p in PLACE['arm']:
         for q in AR: c=q.copy(); sc.collection.objects.link(c); c.location=p; c['grp']='x'; c['ref']=0
 exec(open('/home/claude/super-fungo/tools/plane/stuff.py').read())
 exec(open('/home/claude/super-fungo/tools/plane/end.py').read())
+bpy.context.view_layer.update()      # (v1245, Eric: "no abnormal space between chair and armrest") every armrest stands tight against its seat, or this stops
+for p in PLACE['arm']:
+    q=[(o.matrix_world@V(c)).x for o in sc.objects if o.type=='MESH' and o.name.startswith('arm') and abs(o.matrix_world.translation.y-p[1])<.1 for c in o.bound_box if abs((o.matrix_world@V(o.bound_box[0])).x-p[0])<1.6]
+    assert q and abs((min(q)+max(q))/2-p[0])<.25,('armrest off its place',p,q[:2])
 json.dump(dict(goff=GOFF,place=PLACE),open(W+'goff.json','w'))
 # ---------- light: sun low through the right-hand windows, sky from both sides, soft light overhead
 l=bpy.data.lights.new('sun','SUN'); l.energy=8; l.angle=.03; l.color=(1,.94,.84); lo=bpy.data.objects.new('sun',l); sc.collection.objects.link(lo); lo.rotation_euler=V((-.78,.22,-.52)).to_track_quat('-Z','Y').to_euler()

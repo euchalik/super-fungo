@@ -118,7 +118,7 @@ def arm(x):                              # after the third photo: a slim silver 
     o=pr_('sm',[(13.9,10.9),(14.62,10.6),(14.35,11.8),(13.9,11.8)],-.3,.3,.05,'dark'); O.append(o)
     for y in (0.0,):                  # the cast legs on their floor fittings, one set under each armrest
         for pf,w in (([(12.4,8.7),(13.9,8.7),(13.5,6.2),(13.9,3.0),(14.7,.55),(13.6,.55),(12.9,3.0),(12.6,6.0)],.24),([(5.0,8.7),(6.6,8.7),(6.0,6.0),(5.6,3.0),(5.5,.55),(4.5,.55),(4.7,3.2),(4.9,6.2)],.24),([(5.6,1.2),(6.3,.95),(12.9,7.9),(12.2,8.3)],.15)): O.append(pr_('leg',pf,y-w,y+w,.12,'alu'))
-        for x in (5.0,14.1): O.append(giv(suv(box('fit',(x,y,.30),(.85,.42,.24),.1,3)),M_('dark'))); O.append(giv(suv(cyl('fb',(x,y,.5),(x,y,.72),.22,6)),M_('steel')))
+        for fx in (5.0,14.1): O.append(giv(suv(box('fit',(fx,y,.30),(.85,.42,.24),.1,3)),M_('dark'))); O.append(giv(suv(cyl('fb',(fx,y,.5),(fx,y,.72),.22,6)),M_('steel')))
     for o in O: o.data.transform(Matrix.Translation((x,8,0))@Matrix.Rotation(-math.pi/2,4,'Z')); o.data.update(); suv(o)
     return hi_(O,.62,.30,.06)
 def hang_belt(xw,xa,z0=14.0,z1=1.9,seed=1): # a belt let down in the aisle: a steel hook bolted to the arm's side (at x=xa), its bar out over x=xw, the webbing sewn round it and hanging to its buckle

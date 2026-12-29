@@ -275,7 +275,7 @@ def hoodie(i):
     bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(o.data); bm.free()
     if sum(p.normal.y*p.area for p in list(o.data.polygons)[nbk:])>0: o.data.flip_normals()
     for p in list(o.data.polygons)[:nbk]:
-        for l in p.loop_indices: o.data.uv_layers[0].data[l].uv=o.data.uv_layers[0].data[l].uv*.03      # the back layer: a corner of the picture
+        for l in p.loop_indices: uv_=o.data.uv_layers[0].data[l].uv; o.data.uv_layers[0].data[l].uv=(1.03+uv_[0]*.40,uv_[1]*.40)      # the back layer: a corner of the picture
     vg=o.vertex_groups.new(name='pin'); 
     for q,(x,y) in enumerate(uvx):
         w=max(0,1-max(0,abs(x)-2.4)/1.4)*max(0,1-abs(y)/.8) if abs(x)<3.8 else 0
@@ -299,13 +299,29 @@ def hoodie(i):
     sl=np.abs((X-2.0)*.802-(4.1-Y)*.597*1.0)+9*((X<2.0)|(X>3.9)|(Y<1.5)|(Y>4.15)); line(C,H,sl,y,(104,108,120),.10,.07); H+=.03*(t1&(Y>0)&(Y<4.1)); C*=(1-.22*np.exp(-(sl/.16)**2))[:,:,None]
     q=(np.abs(x-3.05)<.32)&(np.abs(y+11.35)<.20); C[q]=(196,66,50); H[q]+=.02
     giv(o,pmat('jersey',C.clip(0,255),H,.93,bump=1.3,sheen=.25)); o['sheet']=1; o['sw']=21.4; o['sh']=14.9; out=[o]; BV=bvh(o); fy=lambda X_,Z:(lambda r:r[0].y if r[0] else 3.0)(BV.ray_cast(V((X_,-8,Z)),V((0,1,0))))
-    # the hood, fallen open: its thick edge comes up from the zip round both sides of the neck and goes back over the seat
-    P=lp([(c0-2.55,7.6,27.7),(c0-2.85,5.6,28.05),(c0-2.80,3.7,27.75),(c0-2.35,2.2,27.0),(c0-1.35,1.75,26.15),(c0-.28,1.75,25.62)],70); h2,w2=700,420; ml=rn(h2,w2,6,1.4,311); C2=np.ones((h2,w2,3),np.float32)*np.array(GY,np.float32)*(1+.055*ml+.03*rn(h2,w2,2,2,312))[:,:,None]
+    # the hood (v1245, Eric: "The hoody shouldn't have this strange cut in on the hood"): one soft collar of doubled jersey. It crosses over at the zip, climbs both sides of the neck, thick and
+    # rolled, and goes back over the seat top; between the two sides the inside of the hood, one unbroken piece of cloth lying on the seat, with its neck tape and label
+    P=lp([(c0-1.9,10.4,26.6),(c0-2.35,8.4,27.62),(c0-2.65,6.2,27.80),(c0-2.92,4.1,27.62),(c0-2.86,2.8,26.85),(c0-2.05,1.95,26.0),(c0-1.0,1.55,25.45),(c0+.10,1.35,25.12)],84); h2,w2=700,420; ml=rn(h2,w2,6,1.4,311); C2=np.ones((h2,w2,3),np.float32)*np.array(GY,np.float32)*(1+.055*ml+.03*rn(h2,w2,2,2,312))[:,:,None]
+    yy,xx=np.mgrid[:h2,:w2].astype(np.float32); H2=.0025*ml
+    for u0 in (.17,.205,.62,.655): dd=np.abs(xx/w2-u0)*4.6; q_=(yy%9)<5.5; C2*=(1-.30*np.exp(-(dd/.03)**2)*q_-.10*np.exp(-(dd/.07)**2))[:,:,None]; H2-=.02*np.exp(-(dd/.05)**2)      # twin rows of stitching along the hood's edge
     for sg in (-1,1):
-        Q=[V((c0+(p.x-c0)*(1 if sg<0 else -1),p.y,p.z)) for p in P]; rf=lambda t:(1.12-.62*max(0,(t-.5)/.5)**1.4)*(.42+.58*min(1,max(0,(t-.12)/.36))**1.2); o=tube('hroll',Q,rf,36,lambda t,a:(.70+.30*abs(math.cos(a-.5)))*(1+.16*math.sin(a*3+t*7+sg)+.14*fb((math.cos(a)*1.2,math.sin(a)*1.2,t*4+sg*3),3))); mod(o,'SMOOTH',factor=.4,iterations=2); out.append(giv(o,pmat('hr'+str(sg),C2,.0025*ml,.93,bump=1.3,sheen=.25)))
-        D_=lp([(c0+sg*.62,1.05,25.9),(c0+sg*.72,.80,25.55),(c0+sg*.80,fy(c0+sg*.8,24.2)-.12,24.4),(c0+sg*.92,fy(c0+sg*.9,22.8)-.12,22.9),(c0+sg*.80,fy(c0+sg*.8,21.4)-.12,21.5-(sg>0)*.6)],40); out.append(giv(suv(tube('dstr',D_,lambda t:.095,9)),metal('dstr',(226,226,220),.9,0,.02,50))); e=D_[-1]; out.append(giv(suv(cyl('dtip',tuple(e),(e.x,e.y,e.z-.42),.105,10)),M_('steel'))); out.append(giv(suv(tube('eye',[V((c0+sg*.62+.15*math.cos(a),1.02,25.9+.15*math.sin(a))) for a in np.linspace(0,2*math.pi,18)],lambda t:.045,6)),M_('steel')))
-    rows=[[V((c0-2.5+5.0*k/20,5.0+3.4*r/12-.9*math.sin(math.pi*k/20),28.15-.10*math.cos(k/20*2*math.pi)-(r/12)**2*2.2+.12*fb((k*.3,r*.3,2),2))) for k in range(21)] for r in range(13)]; o=grid('hbag',rows,False,[(k/20,r/12) for r in range(13) for k in range(21)]); mod(o,'SOLIDIFY',thickness=.2); out.append(giv(smooth(o),pmat('hb',(C2*.8),None,.93)))
-    rows=[[V((c0-2.3+4.6*k/20,4.55-.5*math.sin(math.pi*k/20)*(1-r/10),25.2+r*.33)) for k in range(21)] for r in range(11)]; o=grid('lining',rows,False,[(k/20,r/10) for r in range(11) for k in range(21)]); out.append(giv(smooth(o),pmat('hl',(C2*.62),None,.95)))
+        Q=[V((c0+(p.x-c0)*(1 if sg<0 else -1),p.y-(.16 if sg>0 else 0)*max(0,min(1,(t/84-.8)/.12)),p.z)) for t,p in enumerate(P)]; sm_1=lambda a,b,t:(lambda u:u*u*(3-2*u))(max(0,min(1,(t-a)/(b-a)))); rf=lambda t:(.56+.30*sm_1(.40,.66,t))*(1-.50*sm_1(.72,1.0,t)); o=tube('hroll',Q,rf,44,lambda t,a:(.66+.34*abs(math.cos(a-.5-.7*t)))*(1+.13*math.sin(a*2+t*5+sg)*sm_1(.3,.6,t)+(.06+.14*sm_1(.35,.6,t))*fb((math.cos(a)*1.1,math.sin(a)*1.1,t*5+sg*3),3))); mod(o,'SMOOTH',factor=.45,iterations=4); out.append(tubeuv(giv(smooth(suv(o)),pmat('hr'+str(sg),C2,H2,.93,bump=1.3,sheen=.25)),4.6,10.5))
+        D_=lp([(c0+sg*.95,.86,25.55),(c0+sg*.98,.42,25.35),(c0+sg*.98,.42,24.85),(c0+sg*.94,min(.9,fy(c0+sg*.9,23.6)-.12),23.7),(c0+sg*.92,fy(c0+sg*.9,22.8)-.12,22.9),(c0+sg*.80,fy(c0+sg*.8,21.4)-.12,21.5-(sg>0)*.6)],40); out.append(giv(suv(tube('dstr',D_,lambda t:.095,9)),metal('dstr',(226,226,220),.9,0,.02,50))); e=D_[-1]; out.append(giv(suv(cyl('dtip',tuple(e),(e.x,e.y,e.z-.42),.105,10)),M_('steel'))); out.append(giv(suv(tube('eye',[V((c0+sg*.95+.15*math.cos(a),.80,25.55+.15*math.sin(a))) for a in np.linspace(0,2*math.pi,18)],lambda t:.045,6)),M_('steel')))
+    def seatz(X_,Y): h=L.ray_cast(V((c0+X_,Y,34)),V((0,0,-1)))[0]; return h.z if h else 27.6
+    NR,NC=46,34; path=[]                       # the lining: up the front of the headrest, over the top, down behind
+    for r in range(NR):
+        t=r/(NR-1); row=[]
+        for k in range(NC):
+            q_=k/(NC-1)*2-1; X_=q_*((2.95-.35*min(1,max(0,(t-.55)/.3))) if t>.35 else 1.0+1.95*(t/.35)**.7); sag=.10*math.sin(q_*5+t*6)*(1-q_*q_)+.05*fb((q_*3,t*5,1.),2)
+            if t<.62: z=24.55+t/.62*2.95; y=ys(X_*.98,min(z,26.9))-.24-.50*(1-min(1,t/.55))**.5-.5*max(0,abs(q_)-.55)**2-sag*.5
+            else:
+                u=(t-.62)/.38; y0=ys(X_*.98,26.9)-.24; y=y0+u*5.2; zt=seatz(X_,max(y,4.4)); z=27.5+(max(zt+.16,27.5)-27.5)*min(1,u*3.2) if y<4.6 else zt+.16; z=min(z,28.12)-.10*q_**6
+            row.append(V((c0+X_,y,z)))
+        path.append(row)
+    o=grid('lining',path,False,[(k/(NC-1),r/(NR-1)) for r in range(NR) for k in range(NC)]); mod(o,'SMOOTH',factor=.5,iterations=6); h3,w3=1100,760; ml=rn(h3,w3,6,1.4,331); C3=np.ones((h3,w3,3),np.float32)*np.array((112,116,127),np.float32)*(1+.05*ml+.03*rn(h3,w3,2,2,332))[:,:,None]; yy,xx=np.mgrid[:h3,:w3].astype(np.float32); vv=yy/h3; uu=xx/w3; H3=.0025*ml
+    tp=np.abs(vv-(.50+.05*(2*uu-1)**2)); m=np.clip((.018-tp)/.002,0,1)[:,:,None]; hb_=(((xx+np.abs((yy%26)-13)*1.0)%18)<9)[:,:,None]; C3=C3*(1-m)+m*np.where(hb_,(86,90,102),(70,74,86)); H3+=.03*m[:,:,0]
+    m=((np.abs(uu-.5)<.085)&(np.abs(vv-.435)<.036)); C3[m]=(236,236,230); q_=((np.abs(uu-.5)<.055)&(np.abs(vv-.445)<.004))|((np.abs(uu-.5)<.035)&(np.abs(vv-.425)<.003)); C3[q_]=(196,66,50); H3[m]+=.02
+    out.append(giv(smooth(suv(o)),pmat('hl',C3.clip(0,255),H3,.94,bump=1.2,sheen=.2))); o['sheet']=1; o['sw']=5.9; o['sh']=8.2
     z=22.4; out.append(giv(suv(box('zpl',(c0,fy(c0,z)-.09,z),(.13,.05,.20),.04,3)),M_('steel'))); out.append(giv(suv(box('zpl2',(c0,fy(c0,z-.45)-.10,z-.45),(.08,.03,.30),.03,3)),M_('steel'))); return out
 def bvh_leather(i): o=seatcol(i); b=BVHTree.FromPolygons([v.co[:] for v in o.data.vertices],[list(p.vertices) for p in o.data.polygons]); bpy.data.objects.remove(o); return b
 if dt('hoodie'):
