@@ -705,8 +705,8 @@ try{ for(let i=localStorage.length-1;i>=0;i--){ const k=localStorage.key(i); if(
   <div id="buildName"></div>
   <div id="levelRow"></div>
   <div class="lvname hidden" id="lvName"></div>
-  <div class="tabs hidden" id="charTabs" aria-label="Play as"><button data-c="fungo">Fungo</button><button data-c="scout">Hood</button><button data-c="sword">Sword</button><button data-c="hood">Classic</button><button data-c="jawa3">Colorful</button><button data-c="turtle">Turtle</button></div>
-  <label class="charDrop hidden"><select id="charSel" aria-label="Play as"><option value="fungo">Fungo</option><option value="scout">Hood</option><option value="sword">Sword</option><option value="hood">Classic</option><option value="jawa3">Colorful</option><option value="turtle">Turtle</option></select></label>
+  <div class="tabs hidden" id="charTabs" aria-label="Play as"><button data-c="fungo">Fungo</button><button data-c="junie">Junie</button><button data-c="scout">Hood</button><button data-c="sword">Sword</button><button data-c="hood">Classic</button><button data-c="jawa3">Colorful</button><button data-c="turtle">Turtle</button></div>
+  <label class="charDrop hidden"><select id="charSel" aria-label="Play as"><option value="fungo">Fungo</option><option value="junie">Junie</option><option value="scout">Hood</option><option value="sword">Sword</option><option value="hood">Classic</option><option value="jawa3">Colorful</option><option value="turtle">Turtle</option></select></label>
   <button class="play" id="playBtn">Play</button>
   <div class="minirow"><button class="opt hidden" id="setBtn">&#9881;&#xFE0E; Settings</button><button class="opt sndIco" id="soundBtn" aria-label="Sound on"></button><button class="opt sndIco" id="missBtn" aria-label="Air swipe sparkle"></button><button class="opt sndIco" id="npcBtn" aria-label="Friends"></button><button class="opt sndIco" id="recBtn" aria-label="Recording mode"></button></div>
 </div>
@@ -16474,7 +16474,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1259 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1260 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -48908,6 +48908,10 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
   let zfPreC=window.__charId, zfPre = (!zfInline(zfPreC) && zfCanFetch()) ? zfFetch(zfPreC) : null;
   if(zfPre) zfPre.catch(()=>{});
   /* switch character (from the level screen): the old model is dropped and the new one loads when the level starts */
+  /* (v1260) Junie is Fungo in her own colors: a pick on the start screen, not another model. The game's own switches (Fungo 64 and back) leave the pick alone */
+  window.__junie=(()=>{ try{ return localStorage.getItem("fungoJunie")==="1"; }catch(e){ return false; } })();
+  window.__pickId=()=>window.__charId==="fungo" && window.__junie ? "junie" : window.__charId;
+  window.__pickChar=(c)=>{ window.__junie=c==="junie"; try{ localStorage.setItem("fungoJunie", window.__junie?"1":"0"); }catch(e){} window.__zfSwitch(c==="junie" ? "fungo" : c); try{ window.__palSync && window.__palSync(); }catch(e){} };
   window.__zfSwitch=(c)=>{ if(!ZF_CHARS[c]) return; try{ localStorage.setItem("fungoChar", c); }catch(e){}
     if(c===window.__charId) return; window.__charId=c;
     if(ZF && ZF.grp){ const g=ZF.grp; if(g.parent) g.parent.remove(g); g.traverse(o=>{ if(o.geometry) try{ o.geometry.dispose(); }catch(e){} const M=Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []); for(const m of M){ try{ for(const k in m){ if(m[k] && m[k].isTexture) m[k].dispose(); } if(m.uniforms) for(const k in m.uniforms){ const v=m.uniforms[k] && m.uniforms[k].value; if(v && v.isTexture) v.dispose(); } }catch(e){} } }); }   /* (v1003) his pictures too, not just his meshes */
@@ -51716,7 +51720,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
      a tap switches to the next character. When a level starts, the model goes back into the level's scene. */
   (function(){
     const cv=()=>document.getElementById("menuCharCv"); let MR=null, MS=null, MC=null, raf=null, yaw0=null;
-    const ORDER=["fungo","scout","sword","hood","jawa3","turtle"];   /* (Eric) Fungo, then Hood, then Sword, then Classic */
+    const ORDER=["fungo","junie","scout","sword","hood","jawa3","turtle"];   /* (Eric) Fungo, then Hood, then Sword, then Classic */
     function setup(){ if(MR) return true; if(!three() || !cv()) return false;
       try{ MR=new T3.WebGLRenderer({canvas:cv(), antialias:true, alpha:true}); MR.setClearColor(0x000000, 0); }catch(e){ MR=null; return false; }
       MS=new T3.Scene(); MC=new T3.PerspectiveCamera(24, 1, 1, 4000);
@@ -51782,15 +51786,15 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     }
     window.__menuCharStart=()=>{ if(!raf) raf=requestAnimationFrame(frame); };
     const doSwitch=(n)=>{ if(ZF && ZF.tpS) for(const q of ZF.tpS.sp){ q.life=0; if(q.s.parent) q.s.parent.remove(q.s); }
-      if(window.__zfSwitch) window.__zfSwitch(n); const sel=document.getElementById("charSel"); if(sel) sel.value=n;
+      if(window.__pickChar) window.__pickChar(n); const sel=document.getElementById("charSel"); if(sel) sel.value=n;
       try{ window.__menuCharSync && window.__menuCharSync(); }catch(e){} };
-    window.__menuCharNext=(dir)=>{ const i=ORDER.indexOf(window.__charId); const n=ORDER[(i+(dir<0 ? ORDER.length-1 : 1))%ORDER.length];   /* (v859) dir -1: the one before (the left arrow) */
+    window.__menuCharNext=(dir)=>{ const i=ORDER.indexOf(window.__pickId()); const n=ORDER[(i+(dir<0 ? ORDER.length-1 : 1))%ORDER.length];   /* (v859) dir -1: the one before (the left arrow) */
       if(window.__menuTP){ window.__menuCharQ=dir<0 ? -1 : 1; return; }   /* one switch at a time; (v861) the tap waits its turn instead of being lost */
       if(state==="menu" && ZF && ZF.state==="ready") window.__menuTP={ ph:"out", t:0, next:n };   /* sparkles away first */
       else doSwitch(n);
       window.__menuCharStart(); };
     /* the model goes back to the level when one starts */
-    window.__menuCharRelease=()=>{ window.__menuCharOn=false; window.__menuCharQ=0; if(MS) MS.userData.fresh=false; if(window.__menuTP && window.__menuTP.ph!=="in" && window.__menuTP.next) window.__zfSwitch && window.__zfSwitch(window.__menuTP.next); window.__menuTP=null; if(ZF) ZF.lastT=null; if(ZF && ZF.grp && scene && ZF.grp.parent===MS) scene.add(ZF.grp); };
+    window.__menuCharRelease=()=>{ window.__menuCharOn=false; window.__menuCharQ=0; if(MS) MS.userData.fresh=false; if(window.__menuTP && window.__menuTP.ph!=="in" && window.__menuTP.next) window.__pickChar && window.__pickChar(window.__menuTP.next); window.__menuTP=null; if(ZF) ZF.lastT=null; if(ZF && ZF.grp && scene && ZF.grp.parent===MS) scene.add(ZF.grp); };
   })();
   function fungoSolid(t){
     if(window.__zfFreeze && ZF && ZF.grp && ZF.grp.visible) return true;
@@ -54771,18 +54775,20 @@ document.getElementById("backBtn").addEventListener("click", toMenu);
   const hxUp=(x)=>"#"+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(x.slice(i,i+2),16)*1.5+13)).toString(16).padStart(2,"0")).join("");
   const hxDn=(x)=>"#"+[1,3,5].map(i=>Math.round(parseInt(x.slice(i,i+2),16)*0.58).toString(16).padStart(2,"0")).join("");
   const swGrad=(k)=>{ const g=(st.grad||{})[k]; if(g && g[0] && g[1]) return g.slice(0,2); const c=Object.assign({}, SWORD_PAL.parts, st.parts||{})[k]||"#888888"; return [hxUp(c), hxDn(c)]; };
-  let AUTO=1; const rdAuto=()=>{ AUTO = CHK()==="_hood" ? 0 : 1; try{ const v=localStorage.getItem("fungoGradAuto"+CHK()+(CHK()==="_sword"?"_v820":"")); if(v!=null) AUTO=+v; }catch(e){} }; rdAuto();
+  const isJ=()=>!CHK() && !!window.__junie, KEY=()=>isJ() ? "_junie" : CHK();
+  let AUTO=1; const rdAuto=()=>{ AUTO = CHK()==="_hood" || isJ() ? 0 : 1; try{ const v=localStorage.getItem("fungoGradAuto"+KEY()+(CHK()==="_sword"?"_v820":"")); if(v!=null) AUTO=+v; }catch(e){} }; rdAuto();
   for(const k in PRE){ if(k!=="Classic") PRE[k]={v:2, on:1, dir:0, soft:1, stops:REPOS(PRE[k].stops)}; }
   delete PRE.Toy;
   /* (Eric) Hood's color combos from his renders: horns, head, belly (top to bottom) */
+  PRE["Junie"]={v:2,on:1,dir:0,soft:1,stops:[[0.659,"#ff9ad0"],[0.417,"#a98bff"],[1,"#38f7ff"],[0,"#7822ff"]],ring:"#1903ff"};   /* (v1260) Eric's own code */
   PRE["Hood Sunset"]={v:2,on:1,dir:0,soft:1,stops:[[0.18,"#2d2aa6"],[0.42,"#f0943c"],[0.62,"#f07a6a"],[0.82,"#ec5fa8"]]};
   PRE["Hood Peach"]={v:2,on:1,dir:0,soft:1,stops:[[0.22,"#f6b8c4"],[0.45,"#f6a65c"],[0.66,"#ee8a3c"],[0.84,"#2d2f8f"]]};
   PRE["Hood Berry"]={v:2,on:1,dir:0,soft:1,stops:[[0.22,"#e0287e"],[0.42,"#f07a3c"],[0.66,"#f0882e"],[0.84,"#2a2a96"]]};
   let st=JSON.parse(JSON.stringify(PRE.Classic)), sel=0;
   try{ window.ZF_INK_ON = localStorage.getItem("fungoInk")==="1"; }catch(e){ window.ZF_INK_ON=false; } (window.ZF_INKM||[]).forEach(m=>{ m.visible=window.ZF_INK_ON; });   /* (Eric) the outline is off unless switched on */
-  const rdSt=()=>{ st=JSON.parse(JSON.stringify(PRE.Classic)); if(CHK()) st.stops=[[0,"#b86a48"],[1,"#b86a48"]]; if(CHK()==="_sword") st=JSON.parse(JSON.stringify(SWORD_PAL));
-    try{ const v=JSON.parse(localStorage.getItem("fungoGrad1"+CHK())||"null"); if(v && v.v===2 && v.stops && v.stops.length>=1) st=v; }catch(e){} }; rdSt();
-  let curCh=window.__charId;
+  const rdSt=()=>{ st=JSON.parse(JSON.stringify(PRE.Classic)); if(CHK()) st.stops=[[0,"#b86a48"],[1,"#b86a48"]]; if(CHK()==="_sword") st=JSON.parse(JSON.stringify(SWORD_PAL)); if(isJ()){ st=JSON.parse(JSON.stringify(PRE.Junie)); st.look="Junie"; }
+    try{ const v=JSON.parse(localStorage.getItem("fungoGrad1"+KEY())||"null"); if(v && v.v===2 && v.stops && v.stops.length>=1) st=v; }catch(e){} }; rdSt();
+  let curCh=window.__pickId ? window.__pickId() : window.__charId;
   const hx=(h)=>{ const n=parseInt(h.slice(1),16); return [((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255]; };
   const apply=()=>{ const G=window.ZFGR; if(!G) return; st.v=2; st.soft=1; st.dir=0; const S=st.stops.slice().sort((a,b)=>a[0]-b[0]);
     window.__hornPlain = CHK()==="_scout" && !st.on; G.uHMag.value=window.__hornPlain ? -1 : (window.__hMag==null ? 1 : window.__hMag);   /* (v1231) his plain red has no horn light, only a deeper red toward the tips */
@@ -54793,7 +54799,7 @@ document.getElementById("backBtn").addEventListener("click", toMenu);
        lighter than his mask, the eyes a step lighter again, all one tone */
     if(CHK()==="_sword"){ const mk=hx(st.mask||"#0b0b14"), up=(a,d)=>a.map(v=>Math.min(1, v+d)); G.uRingOn.value=1; G.uRingC.value=up(mk,0.085); G.uDomeC.value=up(mk,0.16); };
     if(CHK()==="_scout"){ window.__hoodEyeCol = st.eye ? hx(st.eye) : null; if(G.uHoodE.value>0.5) G.uEyC.value = window.__hoodEyeCol || [0.56,0.85,0.92]; }
-    try{ localStorage.setItem("fungoGrad1"+CHK(), JSON.stringify(st)); }catch(e){} };
+    try{ localStorage.setItem("fungoGrad1"+KEY(), JSON.stringify(st)); }catch(e){} };
   const css=()=>{ const S=st.stops.slice().sort((a,b)=>a[0]-b[0]); if(S.length===1) return S[0][1];
     if(st.soft<0.5){ const parts=[]; for(let i=0;i<S.length;i++){ const a=i? (S[i-1][0]+S[i][0])/2 : 0, b=i<S.length-1 ? (S[i][0]+S[i+1][0])/2 : 1; parts.push(S[i][1]+" "+(a*100)+"%", S[i][1]+" "+(b*100)+"%"); } return "linear-gradient(90deg,"+parts.join(",")+")"; }
     return "linear-gradient(90deg,"+S.map(k=>k[1]+" "+(k[0]*100).toFixed(0)+"%").join(",")+")"; };
@@ -54818,7 +54824,7 @@ document.getElementById("backBtn").addEventListener("click", toMenu);
     const col=P.querySelector(".gcol"); col.value=st.stops[Math.min(sel,st.stops.length-1)][1];
     col.addEventListener("input",()=>{ st.on=1; st.look=""; st.stops[sel][1]=col.value; apply(); refresh(); });
     if(CHK()==="_sword") for(const q of [".glab",".gbar",".grow"]){ const el=P.querySelector(q); if(el) el.style.display="none"; }   /* (v817) Sword is colored by part: no top-to-hem bar */
-    const own=()=>{ AUTO=0; st.look="Custom"; try{ localStorage.setItem("fungoGradAuto"+CHK()+(CHK()==="_sword"?"_v820":""),"0"); }catch(err){} const ab=P.querySelector('[data-a="auto"]'); if(ab) ab.textContent="By level: off"; const lv=P.querySelector('[data-sw="swlook"]'); if(lv && lv.nextElementSibling) lv.nextElementSibling.textContent="Custom"; };
+    const own=()=>{ AUTO=0; st.look="Custom"; try{ localStorage.setItem("fungoGradAuto"+KEY()+(CHK()==="_sword"?"_v820":""),"0"); }catch(err){} const ab=P.querySelector('[data-a="auto"]'); if(ab) ab.textContent="By level: off"; const lv=P.querySelector('[data-sw="swlook"]'); if(lv && lv.nextElementSibling) lv.nextElementSibling.textContent="Custom"; };
     P.querySelectorAll(".gpart").forEach(el=>el.addEventListener("input",(e)=>{ const k=e.target.dataset.k, ei=+e.target.dataset.e, v=e.target.value;
       if(k==="mask") st.mask=v; else { const g=swGrad(k); g[ei]=v; st.grad=Object.assign({}, st.grad||{}); st.grad[k]=g; }
       const pv=e.target.closest(".gpr") && e.target.closest(".gpr").querySelector(".gprev"); if(pv){ if(k==="mask") pv.style.background=v; else { const g=swGrad(k); pv.style.background="linear-gradient(180deg,"+g[0]+","+g[1]+")"; } }
@@ -54865,8 +54871,8 @@ document.getElementById("backBtn").addEventListener("click", toMenu);
   const lvlApply=(force)=>{ if(typeof LEVELS==="undefined" || typeof levelIdx==="undefined") return; const L=window.__lvlTest ? {name:window.__lvlTest} : LEVELS[levelIdx]; if(!L) return;
     if(!force && L.name===lastLvl) return; lastLvl=L.name; if(CHK()==="_turtle"){ st.on=0; st.look="Turtle"; apply(); return; } if(!AUTO) return; const pal=CHK()==="_scout" ? hoodPalFor(L.name) : CHK()==="_sword" ? swordPalFor(L.name) : LEVEL_PAL[L.name]; if(!pal || (CHK()==="_jawa3" && !(pal.stops && pal.stops.length))){ if(CHK()==="_jawa3"){ st.on=0; st.look=L.name; apply(); } return; }   /* (v931, Eric) Colorful on Practice Path: his own colors, as he was made */
     st=JSON.parse(JSON.stringify(pal)); st.look=(CHK()==="_sword" && pal===SWORD_PAL) ? "Sword" : L.name; sel=0; apply(); if(!P.classList.contains("hidden")) build(); };
-  setInterval(()=>{ if(window.__charId!==curCh){ curCh=window.__charId; rdAuto(); rdSt(); sel=0; lastLvl=null; apply(); if(!P.classList.contains("hidden")) build(); }
-    lvlApply(false); skSync(); }, 400);
+  const palSync=()=>{ const id_=window.__pickId ? window.__pickId() : window.__charId; if(id_!==curCh){ curCh=id_; rdAuto(); rdSt(); sel=0; lastLvl=null; apply(); if(!P.classList.contains("hidden")) build(); }
+    lvlApply(false); skSync(); }; window.__palSync=palSync; setInterval(palSync, 400);
   P.addEventListener("click",(e)=>{ const b=e.target.closest("button"); if(!b) return; e.stopPropagation();
     if(b.dataset.a==="close"){ P.classList.add("hidden"); return; }
     if(b.dataset.a==="add" && st.stops.length<4){ const S=st.stops.slice().sort((a,b)=>a[0]-b[0]); let gi=0, gw=-1; for(let i=0;i<S.length-1;i++){ const w=S[i+1][0]-S[i][0]; if(w>gw){ gw=w; gi=i; } }
@@ -54889,7 +54895,7 @@ document.getElementById("backBtn").addEventListener("click", toMenu);
     if(b.dataset.sw==="skf"){ SKF=Math.max(0, Math.min(SKF_.length-1, SKF+(+b.dataset.d))); try{ localStorage.setItem("fungoSkF", String(SKF)); }catch(err){} skSync(); }
     if(b.dataset.sw==="sks"){ SKS=Math.max(0, Math.min(SKS_.length-1, SKS+(+b.dataset.d))); try{ localStorage.setItem("fungoSkS", String(SKS)); }catch(err){} skSync(); }
     if(b.dataset.sw==="sk"){ SK=(SK+(+b.dataset.d)+3)%3; try{ localStorage.setItem("fungoSketch", String(SK)); }catch(err){} skSync(); }
-    if(b.dataset.a==="auto"){ AUTO=AUTO?0:1; try{ localStorage.setItem("fungoGradAuto"+CHK()+(CHK()==="_sword"?"_v820":""), String(AUTO)); }catch(err){} if(AUTO) lvlApply(true); }
+    if(b.dataset.a==="auto"){ AUTO=AUTO?0:1; try{ localStorage.setItem("fungoGradAuto"+KEY()+(CHK()==="_sword"?"_v820":""), String(AUTO)); }catch(err){} if(AUTO) lvlApply(true); }
     if(b.dataset.a==="code"){ const code=btoa(JSON.stringify(st)); try{ navigator.clipboard.writeText(code); b.textContent="Copied!"; setTimeout(()=>b.textContent="Copy code",1200); }catch(err){ window.prompt("Fungo colors code", code); } return; }
     if(b.dataset.a==="paste"){ const v=window.prompt("Paste a Fungo colors code"); if(v){ try{ const o=JSON.parse(atob(v.trim())); if(o && (o.stops || o.parts || o.grad)){ st=Object.assign(CHK()==="_sword" ? JSON.parse(JSON.stringify(SWORD_PAL)) : {}, o); sel=0; if(CHK()==="_sword"){ AUTO=0; try{ localStorage.setItem("fungoGradAuto_sword_v820","0"); }catch(err){} } } }catch(err){} } }
     if(b.dataset.dir!=null){ st.dir=+b.dataset.dir; st.on=1; }
@@ -56141,12 +56147,12 @@ addEventListener("load", ()=>{ const _sgL=startGame; startGame=function(){
 /* (v380, Eric) PLAY AS: Fungo or Classic (the hooded toy), picked under the level name */
 (function(){ const row=document.getElementById("charTabs"); if(!row) return;
   const sel=document.getElementById("charSel");
-  const sync=()=>{ row.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.c===window.__charId)); if(sel && window.__charId) sel.value=window.__charId; }; window.__menuCharSync=sync;
+  const sync=()=>{ row.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.c===window.__pickId())); if(sel && window.__charId) sel.value=window.__pickId(); }; window.__menuCharSync=sync;
   { const mc=document.getElementById("menuChar"); if(mc){ ["pointerdown","touchstart"].forEach(ev=>mc.addEventListener(ev, e=>e.stopPropagation(), {passive:true}));
       mc.addEventListener("click", e=>{ e.preventDefault(); e.stopPropagation(); let d=1; try{ const a=e.target && e.target.closest && e.target.closest(".mcArr"), r=mc.getBoundingClientRect(); if((a && a.dataset.d==="-1") || (e.clientX && e.clientX<r.left+8)) d=-1; }catch(_){}   /* (v859) the left arrow goes back; him and the right arrow go on */
         if(window.__menuCharNext) window.__menuCharNext(d); sync(); }); } }
   if(sel){ ["pointerdown","touchstart","click"].forEach(ev=>sel.addEventListener(ev, e=>e.stopPropagation(), {passive:true}));
-    sel.addEventListener("change", ()=>{ if(window.__zfSwitch) window.__zfSwitch(sel.value); sync(); }); }
+    sel.addEventListener("change", ()=>{ if(window.__pickChar) window.__pickChar(sel.value); sync(); }); }
   /* the build's name under the logo (the corner tag's version) */
   const bn=document.getElementById("buildName"), bt=()=>{ const t=document.getElementById("buildTag"); const v=t && t.textContent.split(" ")[0]; if(bn && v && /^v\d/.test(v)){ bn.textContent="Testing build "+v; refreshBtn(bn); return true; } return false; };
   /* it fetches the page and the game's scripts past the saved copies, then reloads. Only where the game is its own page (its site, a Home
@@ -56163,7 +56169,7 @@ addEventListener("load", ()=>{ const _sgL=startGame; startGame=function(){
       Promise.all(jobs).then(()=>location.reload(), ()=>{ busy=false; if(an) an.cancel(); say.textContent="No connection"; setTimeout(()=>{ say.textContent=was; },2500); }); });
     bn.appendChild(b); }
   if(!bt()){ const iv=setInterval(()=>{ if(bt()) clearInterval(iv); }, 500); }
-  row.querySelectorAll("button").forEach(b=>b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); if(window.__zfSwitch) window.__zfSwitch(b.dataset.c); sync(); }));
+  row.querySelectorAll("button").forEach(b=>b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); if(window.__pickChar) window.__pickChar(b.dataset.c); sync(); }));
   sync(); })();
 document.getElementById("againBtn").addEventListener("click",()=>{ window.__hideHero=false; startGame(); });
 /* CONTINUE: out of hearts, he gets them all back and carries on from the last
