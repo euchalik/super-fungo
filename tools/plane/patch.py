@@ -70,5 +70,5 @@ c='/home/claude/work/pl/card.jpg'
 if os.path.exists(c): import base64; R('const PORTAL_CARDS = {','const PORTAL_CARDS = {"Airplane":"data:image/jpeg;base64,%s",'%base64.b64encode(open(c,'rb').read()).decode())
 R('el.textContent = PORTAL.open ? "✦" : PORTAL.need; }','el.textContent = PORTAL.open ? "✦" : (typeof PLN!=="undefined" && PLN.on && !PLN.wing) ? (PLN.ok ? "✦" : plnNeed()) : PORTAL.need; }')      # (v1252) in the cabin: what the window asks
 R('    if(PORTAL.on && gate){\n','    if(typeof PLN!=="undefined" && PLN.on && !PLN.wing && PLN.lk){ const P=PLANE_PARAMS, px=P.port[0]*TILE, py=(P.GR-P.port[1])*TILE; if(PLN.lkT>0 || Math.hypot(player.x-px, player.y-py)/TILE<10) bubble((n=>n+(n===1 ? " more orb" : " more orbs"))(Math.max(1,plnNeed()-collected)), px-1.2*TILE, py-3.2*TILE, 0.95, "#5a2a8a"); }\n    if(PORTAL.on && gate){\n')
-s=s.replace('v1232 · models','v1252 · models'); n=s.count('v1232'); print('left v1232',n,[s[m.start()-40:m.start()+20] for m in re.finditer('v1232',s)][:6])
+s=s.replace('v1232 · models','v1253 · models'); n=s.count('v1232'); print('left v1232',n,[s[m.start()-40:m.start()+20] for m in re.finditer('v1232',s)][:6])
 open('/home/claude/super-fungo/index.html','w').write(s); print('ok',len(s)//1024)

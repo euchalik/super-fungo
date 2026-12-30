@@ -83,6 +83,6 @@ def build():
         sh=D[k+'-shoe']
         if k=='oxford':      # (v1247) the scan's collar stood open like ears round the trouser: drawn in to the ankle
             p=np.array(sh['pos'],float); dx,dz=p[:,0]-CX[k],-p[:,2]-6.2; t=ss(2.05,2.95,p[:,1])*ss(2.9,2.0,np.hypot(dx,dz)); p[:,0]-=dx*.24*t; p[:,2]+=dz*.20*t; p[:,1]-=.22*t; sh=dict(sh,pos=p.astype(np.float32))
-        sk=sock(k,sh); out+=[sh,sk,cuff(k,D[k+'-cloth'],sh,sk)]
+        sk=sock(k,sh); out+=[sh,sk,np.load(L+f'pants_{k}.npy',allow_pickle=True)[0]]      # (v1253) pants.py makes the trousers now
     B2=list(np.load(L+'bare2.npy',allow_pickle=True)); B2[0]['col']=np.tile(np.array([.56,.55,.58,1.],np.float32),(len(B2[0]['pos']),1)); out+=B2; np.save(L+'feet2.npy',np.array(out,object),allow_pickle=True); return out
 if __name__=='__main__': build()

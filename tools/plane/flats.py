@@ -24,7 +24,7 @@ c=d<1.05; dt_=(edt(c)-edt(~c))*h-1.05; wy=np.clip((3.4-(lo[1]+np.arange(n[1])*h)
 top=np.interp(y,[-.5,1.55,1.9,2.3,3.0,4.2,5.6,6.6,7.4,8.4],[9,9,2.0,1.28,1.08,.98,1.12,1.5,1.92,2.02])[None,:,None]      # the top line: a round throat over the toes, low at the arch, high at the heel
 xm=np.interp(y,[0,2,4,7],[.45,.56,.6,.35])[None,:,None]; thr=(X-xm)**2/.95**2+np.clip(Y-2.95,-9,0)**2/1.25**2
 outer=last+.17; inner=last+.055; wall=np.minimum(outer,-inner); keep=top-Z; ton=np.minimum(np.maximum(-.35*(1-thr),0),1) # inside the throat's ellipse: open above .9
-opn=np.where((thr<1)|(Y>2.95),(1.0 if 0 else top-Z),9.0); wall=np.minimum(wall,gf(np.minimum(opn,.6),1.2)); wall=np.minimum(wall,Z+.02)
+opn=np.where((thr<1)|(Y>2.95),(1.0 if 0 else top-Z),9.0); wall=np.minimum(wall,gf(np.minimum(opn,.6),1.2)); wall=np.minimum(wall,Z-.07)
 def mc(f): v,fc,nn,_=marching_cubes(np.pad(f,1,constant_values=-1),0,spacing=(h,h,h)); return v+lo-h,fc[:,::-1]
 parts=[]
 def obj(nm,f,col,tris):
