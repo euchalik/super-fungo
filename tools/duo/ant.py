@@ -1,0 +1,136 @@
+# ant.py : Eric's ant, the bad guy. His own armature in Blender (20 bones + the face), legs planted by IK, ten moves -> models/bd_ant.json, work/duo/ant_rig.blend
+import bpy,numpy as np,math,cv2; from mathutils import Matrix,Vector as V; import bdout,sys
+W='/home/claude/work/duo/'; Z=np.load(W+'ant_low.npz'); P=Z['P'].astype(float); N=Z['N']; UV=Z['UV']; T=Z['T']; x,y,z=P.T; ax=np.abs(x)
+JT=dict(hips=(0,.035,.300),chest=(0,.035,.395),head=(0,.028,.570)); PAR=dict(hips=None,chest='hips',head='chest')
+for s,S in ((1,'.L'),(-1,'.R')):
+    JT.update({'ant1'+S:(.130*s,.045,.805),'ant2'+S:(.166*s,.062,.888),'mand'+S:(.066*s,-.128,.606),'uarm'+S:(.108*s,.038,.505),'farm'+S:(.270*s,.036,.503),'hand'+S:(.392*s,.012,.500),'thigh'+S:(.080*s,.042,.292),'shin'+S:(.080*s,.042,.195),'foot'+S:(.082*s,.038,.105)})
+    PAR.update({'ant1'+S:'head','ant2'+S:'ant1'+S,'mand'+S:'head','uarm'+S:'chest','farm'+S:'uarm'+S,'hand'+S:'farm'+S,'thigh'+S:'hips','shin'+S:'thigh'+S,'foot'+S:'shin'+S})
+B=list(JT); JT={k:np.array(v,float) for k,v in JT.items()}
+# ---- weights by the model's own segments
+ss=lambda a,b,q:(lambda t:t*t*(3-2*t))(np.clip((q-a)/(b-a),0,1)); w={b:np.zeros(len(P)) for b in B}
+hd=np.where((z>.625)|((z>.525)&(y<-.050)),1.,ss(.555,.590,z)*(ax<.13)); NZ=N[:,2]; side=(ax>.095)&(z>.520)&(z<.640)&(y>-.075); hd=np.where(((ax>.095)|((ax>.055)&(y<-.02)))&(z>.535)&(z<.66)&(NZ<.05),1.,hd); hd=np.where(side&(NZ>=.05)&(z<.600)&(y>-.032),0.,hd); hd=np.where((y<=-.032)&(z>.535)&(ax<.18),1.,hd); hd=np.where((ax>.172)&(z<.60)&(y>-.032),0.,hd)      # where his cheek hangs over his shoulder: the underside is the head's, the top of the shoulder the arm's
+hd=np.where((ax>.185)&(z<.60),0.,hd); arm=ss(.100,.150,ax)*(1-hd)*ss(.42,.455,z); arm=np.where((ax>.150)&(z>.36),1-hd,arm); lg=(1-ss(.262,.322,z)); bd=np.clip(1-hd-arm,0,1); leg=bd*lg*np.where(z<.262,1,ss(.02,.06,ax)); bd=bd-leg
+ch=ss(.335,.425,z); w['chest']=bd*ch; w['hips']=bd*(1-ch)
+for s,S in ((1,'.L'),(-1,'.R')):
+    m=x*s>0; a=arm*m; f=ss(.252,.290,ax); h=ss(.375,.412,ax); w['uarm'+S]=a*(1-f); w['farm'+S]=a*f*(1-h); w['hand'+S]=a*f*h
+    l=leg*m; sh=1-ss(.180,.212,z); ft=1-ss(.092,.128,z); ft=np.where((y<-.02)&(z<.13),1,ft); w['thigh'+S]=l*(1-sh); w['shin'+S]=l*sh*(1-ft); w['foot'+S]=l*sh*ft
+    # up the antenna: distance along it from the head
+    a1=ss(.790,.826,z)*m*(ax>.085); a1=np.where(z>.84,1.*m,a1); a2=ss(.872,.900,z)*a1; md=np.exp(-(((ax-.066)/.034)**4+((z-.568)/.052)**4))*(y<-.112)*m; md=np.clip(md*1.4,0,1)
+    w['ant1'+S]=hd*a1*(1-a2); w['ant2'+S]=hd*a2; w['mand'+S]=hd*(1-a1)*md; w['head']+=hd*m*(1-a1)*(1-md)
+w['head']+=hd*(x==0)
+WM=np.array([w[b] for b in B]).T
+import scipy.sparse as sp
+_,f,iv=np.unique(np.round(P,5),axis=0,return_index=True,return_inverse=True); iv=iv.ravel(); t=iv[T]; e=np.r_[t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]; e=np.r_[e,e[:,::-1]]; A=sp.coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(len(f),)*2).tocsr(); A.data[:]=1; q=WM[f]; q0=q.copy(); lock=((ax[f]>.09)|(y[f]<-.03))&(z[f]>.535)&(z[f]<.60)&(y[f]>-.112)&(ax[f]<.180); D=1/np.asarray(A.sum(1)).ravel()
+for _ in range(5): q=.5*q+.5*(D[:,None]*(A@q)); q[lock]=q0[lock]
+WM=q[iv]; WM/=WM.sum(1,keepdims=True)
+# ---- pose: turns (degrees, his own axes: +x his left, -y forward, z up) of each part on its parent; feet by IK
+S_=math.sin; C_=math.cos; pi2=2*math.pi
+def R(rx=0,ry=0,rz=0): return np.array(Matrix.Rotation(math.radians(rz),3,'Z')@Matrix.Rotation(math.radians(ry),3,'Y')@Matrix.Rotation(math.radians(rx),3,'X'))
+FT={S:JT['foot'+S].copy() for S in ('.L','.R')}; L1=np.linalg.norm(JT['shin.L']-JT['thigh.L']); L2=np.linalg.norm(JT['foot.L']-JT['shin.L'])
+def pose(p,feet=None,free=False):
+    """p: {bone:(rx,ry,rz)}; 'body':(dx,dy,dz); feet {S:(dx,dy,dz,pitch,yaw)} from rest"""
+    W_={}; M={}
+    for b in B:
+        r=R(*p.get(b,(0,0,0))); par=PAR[b]; 
+        if par is None: Rw=r; o=JT[b]+np.array(p.get('body',(0,0,0)))
+        else: Rw=W_[par]@r; o=M[par][:3,:3]@JT[b]+M[par][:3,3]
+        W_[b]=Rw; m=np.eye(4); m[:3,:3]=Rw; m[:3,3]=o-Rw@JT[b]; M[b]=m
+    if not free:
+        for S in ('.L','.R'):
+            q=(feet or {}).get(S,(0,0,0,0,0)); tg=FT[S]+np.array(q[:3]); hp=M['hips'][:3,:3]@JT['thigh'+S]+M['hips'][:3,3]; d=tg-hp; L=min(np.linalg.norm(d),(L1+L2)*.9995); d_=d/np.linalg.norm(d); tg=hp+d_*L
+            ca=(L1*L1+L*L-L2*L2)/(2*L1*L); ca=max(-1,min(1,ca)); fw=np.array([(.25 if S=='.L' else -.25),-1,0]); fw=fw-d_*(fw@d_); fw/=np.linalg.norm(fw); kn=hp+d_*L1*ca+fw*L1*math.sqrt(max(0,1-ca*ca))
+            for b,a0,a1,c0,c1 in (('thigh'+S,JT['thigh'+S],JT['shin'+S],hp,kn),('shin'+S,JT['shin'+S],JT['foot'+S],kn,tg)):
+                r=np.array(V((a1-a0)).rotation_difference(V((c1-c0))).to_matrix()); m=np.eye(4); m[:3,:3]=r; m[:3,3]=c0-r@a0; M[b]=m
+            r=R(q[3],0,q[4]); m=np.eye(4); m[:3,:3]=r; m[:3,3]=tg-r@JT['foot'+S]; M['foot'+S]=m
+    return M
+def kf(t,P_):      # eased between keys (t,value or tuple)
+    for (a,u),(b,v) in zip(P_,P_[1:]):
+        if t<=b: k=max(0,(t-a)/(b-a)); k=k*k*(3-2*k); return tuple(np.array(u)*(1-k)+np.array(v)*k) if hasattr(u,'__len__') else u*(1-k)+v*k
+    return P_[-1][1]
+def arms(p,dn=62,fw=0,el=30,hd=0,l=None,r=None):      # hanging: dn down from the T, fw forward swing, el elbow bend forward
+    for s,S,o in ((1,'.L',l),(-1,'.R',r)): d,fo,e,h=o or (dn,fw,el,hd); q=R(0,s*d,0); p['uarm'+S]=None; p['_'+S]=(d,fo,e,h,s)
+def fin(p):
+    for S in ('.L','.R'):
+        k=p.pop('_'+S,None)
+        if k is None: continue
+        d,fo,e,h,s=k; m=Matrix.Rotation(math.radians(-fo),3,'X')@Matrix.Rotation(math.radians(s*d),3,'Y'); p['uarm'+S]=tuple(math.degrees(v) for v in m.to_euler('XYZ')); m=Matrix.Rotation(math.radians(-s*e),3,'Z'); p['farm'+S]=tuple(math.degrees(v) for v in m.to_euler('XYZ')); p['hand'+S]=(0,s*h*.4,-s*h)
+    return p
+def ant(p,a=0,b=0,sp=0,wob=0):      # antennae: a back/forward, sp spread, b tip follow
+    for s,S in ((1,'.L'),(-1,'.R')): p['ant1'+S]=(a+wob*s,s*sp,0); p['ant2'+S]=(b+wob*1.4*s,s*sp*.8,0)
+def jaw(p,o): p['mand.L']=(0,0,o); p['mand.R']=(0,0,-o)
+CL={}
+def clip(nm,n,fps,fn): CL[nm]=(fps,[fn(i/n) for i in range(n)])
+def c_idle(t):
+    b=S_(t*pi2*2); g=S_(t*pi2); p={'body':(.010*g,0,-.006+.005*b),'hips':(0,1.5*g,2*g),'chest':(5+2*b,-1.5*g,-1*g),'head':(-6-2*b,3*g,9*S_(t*pi2+.6))}; arms(p,64+2*b,4+3*b,34+4*b,10+8*S_(t*pi2*2+1)); ant(p,4*S_(t*pi2*3),7*S_(t*pi2*3-.8),3*b,3*S_(t*pi2*5)); jaw(p,6+7*max(0,S_(t*pi2*4))**2); return pose(fin(p))
+def stepf(t,ph,st,lift,ro=22):
+    u=(t+ph)%1
+    if u<.55: k=u/.55; return (0,-st+2*st*k,0 if k<.72 else .018*((k-.72)/.28)**2,0 if k<.72 else ro*((k-.72)/.28)**2,0)
+    k=(u-.55)/.45; e=k*k*(3-2*k); return (0,st-2*st*e,lift*S_(k*math.pi)+.018*(1-k)**2,ro*(1-k)**2*1.0-ro*.9*S_(k*math.pi)*k,0)
+def c_walk(t):      # a swagger: chest out, shoulders rolling over the foot he stands on
+    a=t*pi2; f={'.L':stepf(t,0,.085,.052),'.R':stepf(t,.5,.085,.052)}; p={'body':(.018*S_(a+.4),0,-.012+.011*C_(2*a+.6)),'hips':(4,-5*S_(a+.4),-9*C_(a)),'chest':(-6,7*S_(a+.4),17*C_(a)),'head':(4+2*C_(2*a),-4*S_(a+.4),-9*C_(a))}
+    arms(p,l=(58,-30*C_(a),40+14*C_(a),14),r=(58,30*C_(a),40-14*C_(a),14)); ant(p,6*C_(2*a-.7),11*C_(2*a-1.5),2,4*S_(a)); jaw(p,5+5*C_(2*a)); return pose(fin(p),f)
+def c_run(t):       # the charge: head down, claws out in front
+    a=t*pi2; f={'.L':stepf(t,0,.135,.085,38),'.R':stepf(t,.5,.135,.085,38)}; p={'body':(0,-.03,-.022+.024*abs(S_(a+.7))),'hips':(20,-4*S_(a),-11*C_(a)),'chest':(14,5*S_(a),18*C_(a)),'head':(-34+4*C_(2*a),0,-8*C_(a))}
+    arms(p,l=(16,74+12*C_(a),38+12*S_(a),20),r=(16,74-12*C_(a),38-12*S_(a),20)); ant(p,34+5*C_(2*a),26+9*C_(2*a-.9),0,4*S_(2*a)); jaw(p,20+12*S_(2*a)); return pose(fin(p),f)
+def c_spot(t):      # sees him: a start back, up on his toes with his claws high, down with a stamp
+    up=kf(t,[(0,0),(.12,-.5),(.34,1),(.62,.85),(.76,-.35),(.88,.1),(1,0)]); sh=S_(t*pi2*9)*max(0,1-abs(t-.48)/.2); toe=max(0,up); fL=kf(t,[(0,0),(.56,0),(.68,1),(.76,0),(1,0)])
+    p={'body':(0,.02*max(0,-up)+.012*toe,.040*toe-.045*max(0,-up)),'hips':(-6*toe+14*max(0,-up),0,0),'chest':(-14*toe+18*max(0,-up),3*sh,0),'head':(-6*toe+6*max(0,-up),4*sh,3*sh)}
+    arms(p,kf(t,[(0,60),(.12,74),(.34,-46),(.62,-40),(.78,38),(1,56)]),kf(t,[(0,4),(.34,14),(.62,20),(.78,44),(1,14)]),kf(t,[(0,34),(.34,52),(.62,62),(1,40)]),12+20*sh); ant(p,-16*toe+18*max(0,-up),-14*toe+14*max(0,-up)+7*sh,-7*toe,4*sh); jaw(p,24*toe+8); return pose(fin(p),{'.L':(0,-.02*fL,.026*toe+.075*fL,24*toe-20*fL,0),'.R':(0,0,.026*toe,24*toe,0)})
+def c_swipe(t):     # winds up, rakes across, hangs on it, comes back
+    k=kf(t,[(0,0),(.30,-1),(.46,1),(.66,.9),(1,0)]); st=kf(t,[(0,0),(.30,0),(.46,1),(.68,1),(1,0)]); lf=S_(min(1,max(0,(t-.30)/.16))*math.pi)
+    p={'body':(0,.012*max(0,-k)-.060*st,-.012-.030*st),'hips':(2+9*st,0,-10*k),'chest':(4+13*st,0,-34*k),'head':(-10*st,0,24*k)}
+    arms(p,l=(kf(t,[(0,60),(1,60)]),-24*k,44,10),r=(kf(t,[(0,58),(.30,-22),(.46,22),(.66,30),(1,58)]),kf(t,[(0,4),(.30,-32),(.46,92),(.66,98),(1,4)]),kf(t,[(0,34),(.30,74),(.46,14),(.66,30),(1,34)]),kf(t,[(0,8),(.30,-22),(.46,30),(1,8)]))); ant(p,-16*k,-26*k,2,0); jaw(p,kf(t,[(0,6),(.30,30),(.46,-4),(1,6)])); return pose(fin(p),{'.R':(0,-.115*st,.050*lf,-16*lf,0),'.L':(0,.02*st,0,10*st,0)})
+def c_laugh(t):     # hands on his belly, head back, shoulders jumping
+    h=abs(S_(t*pi2*3)); g=S_(t*pi2); p={'body':(0,.012,-.014+.016*h),'hips':(-5,0,0),'chest':(-9-5*h,3*g,0),'head':(-20+13*h,5*g,8*g)}
+    arms(p,54-7*h,48+4*h,96,26); ant(p,-9+13*h,-12+20*h,0,3*g); jaw(p,9+17*h); return pose(fin(p))
+def c_pant(t):      # out of breath after a charge that missed
+    b=S_(t*pi2*2); p={'body':(0,.022,-.040+.005*b),'hips':(18,0,0),'chest':(20+5*b,0,0),'head':(-10+8*b,2*S_(t*pi2),0)}; arms(p,50,56,22+3*b,-6); ant(p,24+3*b,30+6*b,4,0); jaw(p,14+9*b); return pose(fin(p))
+def c_fall(t):      # knocked: a tumble, everything flailing
+    a=t*pi2; p={'body':(0,0,.02),'hips':(-14+6*S_(a),0,0),'chest':(-14,8*S_(a),0),'head':(-16+10*S_(a+1),0,10*S_(a)),'thigh.L':(-58+32*S_(a),0,14),'thigh.R':(-58-32*S_(a),0,-14),'shin.L':(58+24*C_(a),0,0),'shin.R':(58-24*C_(a),0,0),'foot.L':(16,0,0),'foot.R':(16,0,0)}
+    arms(p,l=(-24+40*S_(a),20*C_(a),26,14),r=(-24-40*S_(a),-20*C_(a),26,14)); ant(p,20*S_(a+.5),30*S_(a-.4),10,0); jaw(p,28); return pose(fin(p),free=True)
+def c_flee(t):      # runs off with his arms in the air
+    a=t*pi2; f={'.L':stepf(t,0,.110,.080,32),'.R':stepf(t,.5,.110,.080,32)}; p={'body':(0,-.012,-.018+.022*abs(S_(a+.7))),'hips':(9,-4*S_(a),-9*C_(a)),'chest':(3,5*S_(a),10*C_(a)),'head':(-7,4*S_(a),12*S_(a))}
+    arms(p,l=(-50+15*S_(2*a),12,34+22*S_(2*a+1),14*S_(2*a)),r=(-50-15*S_(2*a),12,34-22*S_(2*a+1),-14*S_(2*a))); ant(p,16+8*C_(2*a),22+12*C_(2*a-.8),4,5*S_(2*a)); jaw(p,24+6*S_(2*a)); return pose(fin(p),f)
+def c_dazed(t):     # sat down seeing stars, head going round
+    a=t*pi2; p={'body':(0,.030,-.150),'hips':(-10,0,0),'chest':(8,4*S_(a),0),'head':(6+9*C_(a),9*S_(a),0),'thigh.L':(-88,0,16),'thigh.R':(-88,0,-16),'shin.L':(20,0,0),'shin.R':(20,0,0),'foot.L':(-12,0,0),'foot.R':(-12,0,0)}
+    arms(p,52,-14,14,0); ant(p,16*C_(a-.6),24*C_(a-1.2),6*S_(a),6*S_(a)); jaw(p,12); return pose(fin(p),free=True)
+clip('idle',48,20,c_idle); clip('walk',24,26,c_walk); clip('run',14,26,c_run); clip('spot',26,24,c_spot); clip('swipe',20,24,c_swipe); clip('laugh',30,24,c_laugh); clip('pant',30,20,c_pant); clip('fall',12,24,c_fall); clip('flee',12,26,c_flee); clip('dazed',30,20,c_dazed)
+# ---- into Blender
+bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; ar=bpy.data.armatures.new('ant_rig'); ao=bpy.data.objects.new('ant_rig',ar); sc.collection.objects.link(ao); bpy.context.view_layer.objects.active=ao; ao.select_set(True); bpy.ops.object.mode_set(mode='EDIT')
+for b in B:
+    eb=ar.edit_bones.new(b); eb.head=JT[b]; ch=[c for c in B if PAR[c]==b]; eb.tail=JT[ch[0]] if ch and b not in ('head','hips') else JT[b]+(np.array([0,-.09,-.02]) if b[:4] in('foot','mand') else [.09*np.sign(JT[b][0]),0,0] if b[:4]=='hand' else [0,0,.09])
+    if PAR[b]: eb.parent=ar.edit_bones[PAR[b]]
+bpy.ops.object.mode_set(mode='OBJECT'); RM={b:ar.bones[b].matrix_local.copy() for b in B}
+def ob(nm,p,q,t,uv=None,col=None,ro=.42,w=None):
+    me=bpy.data.meshes.new(nm); me.from_pydata(p.tolist(),[],t.tolist()); o=bpy.data.objects.new(nm,me); sc.collection.objects.link(o); me.polygons.foreach_set('use_smooth',[True]*len(t)); me.normals_split_custom_set_from_vertices(q.tolist()); m=bpy.data.materials.new(nm); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=ro
+    if col: b.inputs[0].default_value=(*[((c/255+.055)/1.055)**2.4 for c in col],1)
+    else: ul=me.uv_layers.new(name='uv'); lv=np.empty(len(me.loops),int); me.loops.foreach_get('vertex_index',lv); ul.data.foreach_set('uv',uv[lv].ravel()); ti=m.node_tree.nodes.new('ShaderNodeTexImage'); ti.image=bpy.data.images.load(W+'ant_tex.png'); m.node_tree.links.new(ti.outputs[0],b.inputs[0])
+    me.materials.append(m); o.parent=ao; md=o.modifiers.new('a','ARMATURE'); md.object=ao
+    for i,bn in enumerate(B if w is not None else ['head']):
+        g=o.vertex_groups.new(name=bn); ww=w[:,i] if w is not None else np.ones(len(p))
+        for v in np.flatnonzero(ww>.003): g.add([int(v)],float(ww[v]),'REPLACE')
+    return o
+ob('body',P,N,T,uv=UV,w=WM); ey=lambda k:(np.r_[Z[k+'L_P'],Z[k+'R_P']],np.r_[Z[k+'L_N'],Z[k+'R_N']],np.r_[Z[k+'L_T'],Z[k+'R_T']+len(Z[k+'L_P'])]); ob('eyes',*ey('ball'),col=(14,14,17),ro=.06); ob('rims',*ey('ring'),col=(80,190,190)); ob('gA',*ey('glA'),col=(250,250,250)); ob('gB',*ey('glB'),col=(250,250,250)); AC={}
+for nm,(fps,fr) in CL.items():
+    a=bpy.data.actions.new(nm); ao.animation_data_create(); ao.animation_data.action=a; AC[nm]=a; a.use_fake_user=True
+    for i,D in enumerate(fr):
+        for b in B:
+            pb=ao.pose.bones[b]; pb.rotation_mode='QUATERNION'; M=Matrix(D[b].tolist())@RM[b]
+            if PAR[b]: pm=Matrix(D[PAR[b]].tolist())@RM[PAR[b]]; bas=(RM[PAR[b]].inverted()@RM[b]).inverted()@pm.inverted()@M
+            else: bas=RM[b].inverted()@M
+            pb.matrix_basis=bas; pb.keyframe_insert('location',frame=i); pb.keyframe_insert('rotation_quaternion',frame=i)
+def setf(k,f):
+    ao.animation_data.action=AC[k]
+    if AC[k].slots: ao.animation_data.action_slot=AC[k].slots[0]
+    sc.frame_set(f); bpy.context.view_layer.update()
+bpy.ops.wm.save_as_mainfile(filepath=W+'ant_rig.blend')
+out={}      # read back off the rig
+for nm,(fps,fr) in CL.items():
+    F=[]
+    for i in range(len(fr)): setf(nm,i); F.append({b:np.array(ao.pose.bones[b].matrix@RM[b].inverted()) for b in B})
+    out[nm]=(fps,F)
+bdout.write('ant',1.86,P,N,UV,T,WM,B,out,Z,[0,0,0],dict(lid=(128,68,46),ring=(80,190,190)))
+sc.render.engine='CYCLES'; sc.cycles.samples=10; sc.render.resolution_x=sc.render.resolution_y=300; sc.view_settings.view_transform='Standard'; w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.78,.82,.88,1); l=bpy.data.lights.new('l','SUN'); l.energy=2.6; lo=bpy.data.objects.new('l',l); lo.rotation_euler=(.8,.25,-.5); sc.collection.objects.link(lo); bpy.ops.mesh.primitive_plane_add(size=8); cd=bpy.data.cameras.new('c'); cd.type='ORTHO'; cd.ortho_scale=1.35; co=bpy.data.objects.new('c',cd); sc.collection.objects.link(co); sc.camera=co; im=[]
+for k,f,a in (('idle',5,-35),('idle',5,140),('walk',0,-70),('walk',6,-70),('walk',12,-70),('walk',18,-25),('run',0,-70),('run',4,-70),('spot',9,-45),('spot',17,-60),('swipe',6,-55),('swipe',9,-55),('swipe',12,-75),('laugh',2,-35),('laugh',5,-70),('pant',4,-70),('fall',3,-60),('flee',3,-70),('flee',8,-40),('dazed',6,-45),('dazed',6,-90)):
+    setf(k,f); a=math.radians(a); c=V((0,0,.48)); co.location=c+V((S_(a)*4,-C_(a)*4,.9)); co.rotation_euler=(c-co.location).to_track_quat('-Z','Y').to_euler(); sc.render.filepath='/tmp/tp2.png'; bpy.ops.render.render(write_still=True); q=cv2.imread('/tmp/tp2.png'); cv2.putText(q,k,(6,20),0,.55,(0,0,0),1,cv2.LINE_AA); im.append(q)
+cv2.imwrite('/tmp/ant_poses.jpg',np.vstack([np.hstack(im[i:i+7]) for i in range(0,len(im),7)]))

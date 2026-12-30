@@ -10,7 +10,7 @@ try{ for(let i=localStorage.length-1;i>=0;i--){ const k=localStorage.key(i); if(
 </script>
 <script>/* (v1065) the big model files are stored gzipped (as .gz.wasm, a binary type the artifact serves) to keep the game small: a request for one of them fetches the
    packed file and unpacks it here, before the code that asked for it sees it */
-(function(){ const of=window.fetch.bind(window), GZ=new Set(["models/pl_set","models/pl_feet","models/pl_heads","models/bd_trash","models/bd_trashp","models/pl_back","models/pl_land","models/pl_seat","models/pl_stuff","models/pl_hood","models/pl_aisle","models/pl_soft","models/pl_end","models/pl_cup","models/pl_roof","models/pl_lid","models/bth2_set","models/bd_bubble","models/bd_flame","models/bd_coal","models/stk2","models/stk2_env","models/cr_spin","models/cr_static","models/cr_animals","fsword_add","fungo64_add","fungo_zb","hood_zb","jawa3_zb","jawa_zb","models/accord","models/art_brush","models/art_kit","models/art_props","models/art_ride","models/art_world","models/b2_castle","models/b2_drinkumb","models/b2_grove","models/b2_gull_fly","models/b2_gull_stand","models/b2_hammock","models/b2_interior","models/b2_life","models/b2_lounge","models/b2_palms","models/b2_party","models/b2_sanderling","models/b2_spots","models/b2_towelset","models/b2_toys","models/bd_frog","models/bd_fuzz","models/bd_hedge","models/bd_snail","models/bd_zatb","models/bd_zatg","models/bd_zato","models/bq_lib","models/bq_room","models/bq_stems","models/bth_plant","models/bth_towel","models/bth_tub","models/bx_chest","models/bx_dolphin","models/bx_fish","models/bx_hermitA","models/bx_hermitB","models/bx_whale","models/car_cabin","models/car_int","models/console_tv","models/cookie_table","models/couch","models/couch_toy","models/frog","models/lv_ambx","models/lv_bd","models/lv_crown","models/lv_drift","models/lv_fwk","models/lv_gate","models/lv_goldnut","models/lv_nest","models/lv_pile","models/lv_rake","models/lv_run","models/lv_shed","models/lv_sq","models/lv_yt","models/mk_bananas","models/mk_checkout","models/mk_freezer","models/mk_gum","models/mk_items","models/mk_produce","models/mk_scale","models/mk_store","models/mold_broom","models/mold_cane","models/mold_deer","models/mold_gingerbread","models/mold_santa","models/mold_snowman","models/mold_soldier","models/ob_deco","models/ob_fx","models/ob_isles","models/ob_parts","models/ob_turtle","models/pie","models/recliner","models/rf2_crust","models/rf2_fish","models/rf2_props","models/rf_coral","models/rf3_reef","models/rf3_fish","models/rf3_cave","models/rf3_treasure","models/rf3_oak","models/rf3_oaktree","models/rf3_oakbirds","models/rocking_horse","models/roof_snow","models/rt2_tv","models/rt3_chair","models/rt3_n64","models/rt3_nes","models/rt3_snes","models/rt3_snescon","models/rt3_wires","models/rw_squirrel","models/sp_clouds","models/sp_land","models/sp_props","models/sp_rocks","models/tg_candle","models/tg_center","models/tg_cran","models/tg_gravy","models/tg_ladle","models/tg_mash","models/tg_plates","models/tg_rolls","models/tg_setting","models/tg_turkey","models/tree_gifts","models/tree_maple","models/tv_clip","models/wn_babies","models/wn_far","models/wn_fx","models/wn_needles_b","models/wn_needles_p","models/wn_pines","models/wn_props","models/wn_terrain","models/xm_bow","models/xm_clock","models/xm_pinecone","models/xm_stand"]);
+(function(){ const of=window.fetch.bind(window), GZ=new Set(["turtle_zb","models/bd_ant","models/bd_turtle","models/pl_set","models/pl_feet","models/pl_heads","models/bd_trash","models/bd_trashp","models/pl_back","models/pl_land","models/pl_seat","models/pl_stuff","models/pl_hood","models/pl_aisle","models/pl_soft","models/pl_end","models/pl_cup","models/pl_roof","models/pl_lid","models/bth2_set","models/bd_bubble","models/bd_flame","models/bd_coal","models/stk2","models/stk2_env","models/cr_spin","models/cr_static","models/cr_animals","fsword_add","fungo64_add","fungo_zb","hood_zb","jawa3_zb","jawa_zb","models/accord","models/art_brush","models/art_kit","models/art_props","models/art_ride","models/art_world","models/b2_castle","models/b2_drinkumb","models/b2_grove","models/b2_gull_fly","models/b2_gull_stand","models/b2_hammock","models/b2_interior","models/b2_life","models/b2_lounge","models/b2_palms","models/b2_party","models/b2_sanderling","models/b2_spots","models/b2_towelset","models/b2_toys","models/bd_frog","models/bd_fuzz","models/bd_hedge","models/bd_snail","models/bd_zatb","models/bd_zatg","models/bd_zato","models/bq_lib","models/bq_room","models/bq_stems","models/bth_plant","models/bth_towel","models/bth_tub","models/bx_chest","models/bx_dolphin","models/bx_fish","models/bx_hermitA","models/bx_hermitB","models/bx_whale","models/car_cabin","models/car_int","models/console_tv","models/cookie_table","models/couch","models/couch_toy","models/frog","models/lv_ambx","models/lv_bd","models/lv_crown","models/lv_drift","models/lv_fwk","models/lv_gate","models/lv_goldnut","models/lv_nest","models/lv_pile","models/lv_rake","models/lv_run","models/lv_shed","models/lv_sq","models/lv_yt","models/mk_bananas","models/mk_checkout","models/mk_freezer","models/mk_gum","models/mk_items","models/mk_produce","models/mk_scale","models/mk_store","models/mold_broom","models/mold_cane","models/mold_deer","models/mold_gingerbread","models/mold_santa","models/mold_snowman","models/mold_soldier","models/ob_deco","models/ob_fx","models/ob_isles","models/ob_parts","models/ob_turtle","models/pie","models/recliner","models/rf2_crust","models/rf2_fish","models/rf2_props","models/rf_coral","models/rf3_reef","models/rf3_fish","models/rf3_cave","models/rf3_treasure","models/rf3_oak","models/rf3_oaktree","models/rf3_oakbirds","models/rocking_horse","models/roof_snow","models/rt2_tv","models/rt3_chair","models/rt3_n64","models/rt3_nes","models/rt3_snes","models/rt3_snescon","models/rt3_wires","models/rw_squirrel","models/sp_clouds","models/sp_land","models/sp_props","models/sp_rocks","models/tg_candle","models/tg_center","models/tg_cran","models/tg_gravy","models/tg_ladle","models/tg_mash","models/tg_plates","models/tg_rolls","models/tg_setting","models/tg_turkey","models/tree_gifts","models/tree_maple","models/tv_clip","models/wn_babies","models/wn_far","models/wn_fx","models/wn_needles_b","models/wn_needles_p","models/wn_pines","models/wn_props","models/wn_terrain","models/xm_bow","models/xm_clock","models/xm_pinecone","models/xm_stand"]);
   window.fetch=function(u,o){ const s=typeof u==="string" ? u : (u && u.url) || ""; const m=s.match(/^([^?#]*)\.json([?#].*)?$/);
     if(!m || !GZ.has(m[1].replace(/^\.?\//,""))) return of(u,o);
     return of(m[1]+".gz.wasm"+(m[2]||""),o).then(async (r)=>{ if(!r.ok) return of(u,o);
@@ -705,8 +705,8 @@ try{ for(let i=localStorage.length-1;i>=0;i--){ const k=localStorage.key(i); if(
   <div id="buildName"></div>
   <div id="levelRow"></div>
   <div class="lvname hidden" id="lvName"></div>
-  <div class="tabs hidden" id="charTabs" aria-label="Play as"><button data-c="fungo">Fungo</button><button data-c="scout">Hood</button><button data-c="sword">Sword</button><button data-c="hood">Classic</button><button data-c="jawa3">Colorful</button></div>
-  <label class="charDrop hidden"><select id="charSel" aria-label="Play as"><option value="fungo">Fungo</option><option value="scout">Hood</option><option value="sword">Sword</option><option value="hood">Classic</option><option value="jawa3">Colorful</option></select></label>
+  <div class="tabs hidden" id="charTabs" aria-label="Play as"><button data-c="fungo">Fungo</button><button data-c="scout">Hood</button><button data-c="sword">Sword</button><button data-c="hood">Classic</button><button data-c="jawa3">Colorful</button><button data-c="turtle">Turtle</button></div>
+  <label class="charDrop hidden"><select id="charSel" aria-label="Play as"><option value="fungo">Fungo</option><option value="scout">Hood</option><option value="sword">Sword</option><option value="hood">Classic</option><option value="jawa3">Colorful</option><option value="turtle">Turtle</option></select></label>
   <button class="play" id="playBtn">Play</button>
   <div class="minirow"><button class="opt hidden" id="setBtn">&#9881;&#xFE0E; Settings</button><button class="opt sndIco" id="soundBtn" aria-label="Sound on"></button><button class="opt sndIco" id="missBtn" aria-label="Air swipe sparkle"></button><button class="opt sndIco" id="npcBtn" aria-label="Friends"></button><button class="opt sndIco" id="recBtn" aria-label="Recording mode"></button></div>
 </div>
@@ -15129,6 +15129,7 @@ function bdPose(o, c, t, once, c2, t2, w){ const R=o.R, A=R.clips[c]; if(!A) ret
   const fr=(q,tt,on)=>{ let f=tt*q.fps; if(on) f=Math.max(0,Math.min(q.n-1.001,f)); else f=((f%q.n)+q.n)%q.n; const i=Math.floor(f); return [i, on ? Math.min(q.n-1,i+1) : (i+1)%q.n, f-i]; };
   const [a0,a1,af]=fr(A,t,once); for(let i=0;i<Z;i++) M[i]=A.m[a0*Z+i]*(1-af)+A.m[a1*Z+i]*af;
   if(c2 && w>0.001 && R.clips[c2]){ const B=R.clips[c2], [b0,b1,bf]=fr(B,t2,false); for(let i=0;i<Z;i++){ const v=B.m[b0*Z+i]*(1-bf)+B.m[b1*Z+i]*bf; M[i]+=(v-M[i])*w; } }
+  if(o.face) duoFacePose(o);
   const P=o.m.geometry.attributes.position.array, N=o.m.geometry.attributes.normal.array, sp=R.pos, sn=R.nrm, J=R.sj, W=R.sw;
   for(let v=0;v<n;v++){ const v3=v*3, v4=v*4, x=sp[v3], y=sp[v3+1], z=sp[v3+2], nx=sn[v3], ny=sn[v3+1], nz=sn[v3+2]; let px=0,py=0,pz=0,qx=0,qy=0,qz=0;
     for(let k=0;k<4;k++){ const ww=W[v4+k]; if(!ww) continue; const f=ww/255, b=J[v4+k]*16;
@@ -15155,7 +15156,10 @@ function bdPlace(){ const L=LEVELS[levelIdx]; if(!L || !L.three) return; const t
      lesson bug, as a snail. Nothing else is placed there (no zats either). */
   /* (v1175, Eric: "No land creatures in the reef") the reef keeps only its own sea life (its crabs): no snails, frogs, hedgehogs or zats */
   if(th==="reef"){ window.__bdPlaced=0; window.__zatPlaced=0; return; }
-  if(prac){ const keep=enemies.slice().sort((p,q)=>p.x-q.x)[0]; enemies=keep ? [keep] : []; if(keep){ keep.bd="snail"; bdSize(keep); keep.vx=keep.vx||-30; } window.__bdPlaced=0; window.__zatPlaced=0; return; }
+  if(prac){ const keep=enemies.slice().sort((p,q)=>p.x-q.x)[0]; enemies=keep ? [keep] : []; if(keep){ keep.bd="snail"; bdSize(keep); keep.vx=keep.vx||-30; }
+    /* (v1258) the turtle says hello by the first stone; the ant holds the last one */
+    if(window.__charId!=="turtle"){ const y=PRACTICE_INFO.R0*TILE-46, e={ x:7.6*TILE-15, y, w:30, h:46, vx:0, dead:0, plane:0, bd:"turtle", duo:1, friend:1, rwD:0.95 }; enemies.push(e); }
+    { const e={ x:166*TILE-18, y:PRACTICE_INFO.R2*TILE-50, w:36, h:50, vx:-46, dead:0, plane:0, bd:"ant", duo:1, rg:5.5*TILE, rwD:0 }; enemies.push(e); } window.__bdPlaced=0; window.__zatPlaced=0; return; }
   /* (v1233, Eric: "Just like the fire dudes add this trash guy along with dust bunnies under the seats") no snails or frogs on a plane */
   if(th==="plane"){ const P=PLANE_PARAMS, y=P.GR*TILE-22; [18.5,32,72.5,76.5,91,124.5,130.5].forEach((x,i)=>{ const e={ x:x*TILE-10, y, w:20, h:22, vx:0, dead:0, plane:0, bd:"fuzz", emb:1, tr:1+i%2, fs:1.35, lit:0, out:9, nest:0, rwD:0, home:x*TILE, wk:1.5+srnd(x*7)*2.5 }; bdSize(e); enemies.push(e); });
     [28,44.5,74.5,88.5,102,120.5,127.5,133.5].forEach((x,i)=>{ const e={ x:x*TILE-10, y, w:20, h:22, vx:0, dead:0, plane:0, bd:"fuzz", fs:1 }; bdSize(e); enemies.push(e); }); window.__bdPlaced=enemies.length; window.__zatPlaced=0; return; }
@@ -15270,6 +15274,7 @@ function bdFly(e, dt){
    kicking; back on land it hops again. Snails and hedgehogs turn round at the water's edge. */
 function bdWater(e){ if(typeof npcRaw!=="function") return null; const c=Math.floor((e.x+e.w/2)/TILE); let r=Math.floor((e.y+e.h-4)/TILE); if(npcRaw(c,r)!=="~") return null; if(typeof STORK!=="undefined" && STORK.on) return STORK.waterY; while(r>0 && npcRaw(c,r-1)==="~") r--; return r*TILE; }
 function bdPre(e, dt){ e.bdT=(e.bdT||0)+dt; if(e.sd===undefined) e.sd=Math.sign(e.vx)||1;
+  if(e.duo){ if(e.bd==="ant") antTick(e, dt); else turtleTick(e, dt); return; }
   /* (v1100, Eric: "if a frog is in the water it should be able to jump out onto land. it should also allow for jump off / rolling into")
      A LEAP between water and land: from the water up onto a bank ahead (after it has swum a while), and from a bank's edge off into the
      water below (a big flipping leap, tumbling in). The frog's place is carried along the arc; it lands standing (or swimming). */
@@ -15408,6 +15413,63 @@ function bdKoTick(e, dt){ const K=e.ko; K.t+=dt;
 function bdS(e, name, p, gap){ if(e.plane!==player.plane) return; const dx=(e.x+e.w/2)-(player.x+player.w/2), dy=(e.y+e.h)-(player.y+player.h); if(Math.abs(dx)>9*TILE || Math.abs(dy)>6*TILE) return; try{ sfx(name, p, gap||0.12); }catch(_){} }
 function bdPost(e){ if(e.bd!=="frog" && e.vx && typeof npcRaw==="function"){ const ax=e.vx>0 ? e.x+e.w+4 : e.x-4; if(npcRaw(Math.floor(ax/TILE), Math.floor((e.y+e.h-4)/TILE))==="~"){ e.x-=e.vx*0.02; e.vx=-e.vx; e.sd=Math.sign(e.vx)||e.sd; } }
   if(!e.bnc && bdBlocked(e)){ e.x-=e.vx*0.02; e.vx=-e.vx; e.sd=Math.sign(e.vx)||e.sd; if(e.hd) e.hd=e.sd; } if(e.vx){ e.sd=Math.sign(e.vx); if(e.hopT>=0) e.hd=e.sd; } }
+/* DUO_START */
+/* (v1258, Eric: "Need both these guys rigged and added to the tutorial level. Both need eye expressions similar to fungo range or actions. The Ant is going to be a bad dude. The turtle may be playable like fungo.")
+   THE ANT AND THE TURTLE in a level. Bodies and moves are Blender's (tools/duo). Their faces are live: real balls with an upper and a lower lid and two gleams, each on its own bone, worn with the same table of expressions
+   Fungo has (window.__ZF_EXPR), springing from one to the next, blinking, and looking at things. */
+const DUO_K={ ant:1, turtle:1 };
+function duoEx(){ return window.__ZF_EXPR||{ Neutral:{} }; }
+/* each frame: ease the face toward what he feels. F: {ex, lx, ly} */
+function duoFaceTick(o, ex, lx, ly, dt){ const F=o.fc||(o.fc={ p:{}, v:{}, bl:-1, nb:1.5+Math.random()*2, lx:0, ly:0 }), E=duoEx()[ex]||{};
+  if(F.ex!==ex){ if(F.ex!==undefined){ F.v.top=(F.v.top||0)+2.4; F.v.bot=(F.v.bot||0)+1.2; if(F.bl<0 && F.nb<1.6 && ex!=="Surprised") F.nb=0.02; } F.ex=ex; }
+  for(const [k,s,c] of [["top",340,20],["bot",340,20],["ts",220,17],["big",200,13],["dotsBig",240,14],["dotsSmall",240,14],["topR",340,20],["tsR",220,17],["bigL",200,13]]){ const q=F.p[k]||0; F.v[k]=(F.v[k]||0)+(s*((E[k]||0)-q)-c*(F.v[k]||0))*dt; F.p[k]=q+F.v[k]*dt; }
+  F.nb-=dt; if(F.bl<0 && F.nb<=0){ F.bl=0; F.nb=ex==="Sleepy" ? 1.2+Math.random()*1.6 : 2.2+Math.random()*3; }
+  let sh=0; if(F.bl>=0){ F.bl+=dt; const a=0.06, h=0.05, b=ex==="Sleepy" ? 0.4 : 0.15; sh=F.bl<a ? Math.pow(F.bl/a,2) : F.bl<a+h ? 1 : Math.max(0,Math.pow(1-(F.bl-a-h)/b,2)); if(F.bl>a+h+b){ F.bl=-1; sh=0; } } F.sh=sh;
+  const k=Math.min(1,dt*13); F.lx+=(Math.max(-1,Math.min(1,lx))-F.lx)*k; F.ly+=(Math.max(-1,Math.min(1,ly))-F.ly)*k; }
+/* called by bdPose once the bones stand: lids and gleams go where the face puts them, riding the head */
+function duoFacePose(o){ const D=o.face, F=o.fc, M=o.M; if(!D || !F) return; const H=D.head*16, P=F.p, sm=(v)=>Math.max(0,Math.min(1,v));
+  const rot=(u,a)=>{ const c=Math.cos(a), s=Math.sin(a), t=1-c, [x,y,z]=u; return [t*x*x+c,t*x*y-s*z,t*x*z+s*y, t*x*y+s*z,t*y*y+c,t*y*z-s*x, t*x*z-s*y,t*y*z+s*x,t*z*z+c]; }, mul=(A,B)=>{ const R=[]; for(let i=0;i<3;i++) for(let j=0;j<3;j++) R.push(A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j]); return R; };
+  D.eyes.forEach((E,i)=>{ const sd=i ? -1 : 1, R_=i===1, top=sm(((P.top||0)+(R_ ? (P.topR||0) : 0)-0.10*F.ly)/0.56), bot=sm(((P.bot||0)+0.05*F.ly)/0.5), sh=F.sh||0, up=top+(1-top)*sh, dn=bot+(1-bot)*sh, sl=((P.ts||0)+(R_ ? (P.tsR||0) : 0))*(1-0.5*sh)*Math.PI/180*sd;
+    const big=1+0.09*((P.big||0)+(R_ ? 0 : (P.bigL||0))), gs=Math.max(0.5,1+0.25*(P.dotsBig||0)-0.35*(P.dotsSmall||0));
+    const set=(b,A,s,c)=>{ /* turn A about the ball's middle (scaled s about c), then with the head */ const o_=E.o, w=[0,0,0], B=(D.b+i*3+b)*16; for(let r=0;r<3;r++) w[r]=o_[r]-(A[r*3]*o_[0]+A[r*3+1]*o_[1]+A[r*3+2]*o_[2])*s+(c ? c[r]*(0) : 0);
+      for(let col=0;col<4;col++) for(let r=0;r<3;r++){ const v0=col<3 ? A[col]*s : w[0], v1=col<3 ? A[3+col]*s : w[1], v2=col<3 ? A[6+col]*s : w[2]; M[B+col*4+r]=M[H+r]*v0+M[H+4+r]*v1+M[H+8+r]*v2+(col===3 ? M[H+12+r] : 0); } M[B+3]=M[B+7]=M[B+11]=0; M[B+15]=1; };
+    const open=72*(1+0.05*Math.max(0,big-1)*10);
+    set(0, mul(rot(E.n, sl), rot(E.rt, -(1-up)*open*Math.PI/180)), 1);
+    set(1, mul(rot(E.n, sl*0.25), rot(E.rt, (1-dn)*66*Math.PI/180)), 1);
+    set(2, mul(rot(E.up, F.lx*0.26), rot(E.rt, -F.ly*0.20)), 1+0.004*(gs-1)); }); }
+/* ---- the turtle by the start stone: waves when he comes, watches him, sits, dances, naps when nobody is about */
+function turtleTick(e, dt){ const dx=(player.x+player.w/2)-(e.x+e.w/2), ad=Math.abs(dx)/TILE, near=ad<9 && Math.abs(player.y+player.h-e.y-e.h)<5*TILE; e.vx=0; e.stT=(e.stT||0)+dt; const go=(s)=>{ if(e.ds!==s){ e.pds=e.ds; e.ds=s; e.stT=0; } };
+  if(!e.ds){ e.ds="idle"; e.greet=0; } e.away=near ? 0 : (e.away||0)+dt; e.cd=(e.cd||0)-dt;
+  if(e.ds==="sleep"){ if(near){ go("idle"); e.wk=0.8; e.greet=0; } }
+  else if(e.ds==="sit"){ if(e.away>16) go("sleep"); else if(near && ad<6) go("idle"); }
+  else if(e.away>7){ go("sit"); }
+  else if(e.ds==="idle"){ if(near && !e.greet && e.stT>0.5){ go("wave"); e.greet=1; bdS(e,"snailCoo",0.4,1); } else if(near && e.stT>5.5 && e.cd<=0){ go(Math.random()<0.5 ? "dance" : Math.random()<0.5 ? "cheer" : "wave"); e.cd=6; } }
+  else if(e.ds==="wave"){ if(e.stT>1.95) go("idle"); }
+  else if(e.stT>3.2) go("idle");
+  if(e.wk>0) e.wk-=dt; e.ex = e.ds==="sleep" ? "Blink" : e.wk>0 ? "Surprised" : e.ds==="sit" ? (e.away>11 ? "Sleepy" : "Neutral") : e.ds==="wave" || e.ds==="dance" || e.ds==="cheer" ? "Joy" : player.rolling>0 || player.launched ? "Excited" : near && ad<3 ? "Happy" : (e.stT%7)>5 ? "Curious" : "Neutral";
+  e.sd=dx<0 ? -1 : 1; e.yw=(e.ds==="idle" || e.ds==="wave") && near ? e.sd*Math.min(1,0.35+ad*0.12) : 0.25*e.sd; e.lx=near ? Math.max(-1,Math.min(1,dx/TILE/5)) : Math.sin(e.bdT*0.6)*0.6; e.ly=near ? Math.max(-0.7,Math.min(0.9,(e.y+e.h-player.y-player.h)/TILE/4)) : 0; }
+/* ---- the ant: struts his stretch, rears up when he sees him, charges with his claws out, rakes at him, gloats if it lands and stands panting if it misses. A bop leaves him sitting in stars; the second one sends him packing */
+function antTick(e, dt){ const cx=e.x+e.w/2, dx=(player.x+player.w/2)-cx, ad=Math.abs(dx)/TILE, dy=(player.y+player.h-e.y-e.h)/TILE, S=player.plane===e.plane && !player.dead; e.stT=(e.stT||0)+dt; const go=(s)=>{ e.pds=e.ds; e.ds=s; e.stT=0; }; if(!e.ds){ e.ds="walk"; e.nx=3; e.hp=2; }
+  if(!e.home) e.home=cx; e.cool=(e.cool||0)-dt; const sees=S && ad<8.5 && Math.abs(dy)<2.6 && (dx*e.sd>0 || ad<2.6) && (player.invuln||0)<=0.4;
+  if(e.vx && Math.sign(e.vx)!==e.sd && e.ds==="run"){ e.sd=Math.sign(e.vx); go("pant"); }      /* an edge or a wall */
+  if(e.ds==="walk"){ e.sd=Math.sign(e.vx)||e.sd; if(cx-e.home>e.rg) e.sd=-1; else if(cx-e.home<-e.rg) e.sd=1; e.vx=e.sd*46; if(sees && e.cool<=0){ go("spot"); e.sd=Math.sign(dx)||e.sd; bdS(e,"hedgeHuff",0,0.3); } else if(e.stT>e.nx){ go("idle"); e.nx=1.6+Math.random()*1.2; } }
+  else if(e.ds==="idle"){ e.vx=0; if(sees && e.cool<=0){ go("spot"); e.sd=Math.sign(dx)||e.sd; bdS(e,"hedgeHuff",0,0.3); } else if(e.stT>e.nx){ go("walk"); e.nx=2.5+Math.random()*3; if(Math.random()<0.4) e.sd=-e.sd; } }
+  else if(e.ds==="spot"){ e.vx=0; if(e.stT>1.06){ e.sd=Math.sign(dx)||e.sd; go("run"); } }
+  else if(e.ds==="run"){ const k=Math.min(1,e.stT/0.35); e.vx=e.sd*(60+125*k); if(S && dx*e.sd>0 && ad<1.95 && Math.abs(dy)<2.2) { go("swipe"); e.did=0; } else if(e.stT>2.3 || dx*e.sd<-1.2*TILE) go("pant"); }
+  else if(e.ds==="swipe"){ const u=e.stT/0.833; e.vx=u<0.3 ? e.vx*Math.exp(-dt*6) : u<0.5 ? e.sd*90 : e.vx*Math.exp(-dt*12);
+    if(!e.did && u>0.38 && u<0.62 && S && dx*e.sd>-0.3*TILE && ad<1.75 && dy>-1.5 && dy<0.8 && (player.invuln||0)<=0 && !(player.rolling>0) && !player.launched){ e.did=1; hurt(); player.vx=e.sd*300; player.vy=-300; player.grounded=false; } if(u===u && u>0.4 && !e.sw){ e.sw=1; bdS(e,"woosh",0,0.2); } if(u>=1){ e.sw=0; go(e.did ? "laugh" : "pant"); } }
+  else if(e.ds==="laugh"){ e.vx=0; if(e.stT>2.2){ e.cool=1.2; go("walk"); } }
+  else if(e.ds==="pant"){ e.vx*=Math.exp(-dt*7); if(e.stT>1.7){ e.cool=0.5; go("walk"); e.nx=3; } }
+  else if(e.ds==="dazed"){ e.vx=0; if(e.stT>2.1){ e.cool=0; go("spot"); e.sd=Math.sign(dx)||e.sd; } }
+  const thr=S && (player.rolling>0 || player.launched) && ad<5 && dx*e.sd>0;
+  e.ex = e.ds==="dazed" ? (e.stT<0.5 ? "Wince" : "Sleepy") : thr && e.ds!=="run" ? "Scared" : e.ds==="spot" ? (e.stT<0.3 ? "Surprised" : "Angry") : e.ds==="run" ? "Angry" : e.ds==="swipe" ? "Angry" : e.ds==="laugh" ? "Joy" : e.ds==="pant" ? "Sad" : e.ds==="idle" ? "Curious" : "Smug";
+  if(e.ds==="dazed"){ e.lx=Math.cos(e.stT*7); e.ly=Math.sin(e.stT*7)*0.8; } else if(S && ad<9){ e.lx=0.5; e.ly=Math.max(-0.8,Math.min(0.8,-dy/3)); } else { e.lx=Math.sin(e.bdT*1.1)*0.8; e.ly=0; } }
+/* he touched the ant. true: dealt with here */
+function antHit(e, prevBottom, ey){ const dir=player.x+player.w/2<e.x+e.w/2 ? 1 : -1, roll=player.rolling>0 || player.launched, stomp=player.vy>0 && prevBottom<=ey+14;
+  if(roll || stomp){ if(e.hitC && e.bdT-e.hitC<0.35) return true; e.hitC=e.bdT; if(stomp){ player.vy=STOMP_V; player.cuttable=false; squashKick(-10); sfx("stomp"); } else { squashKick(7); sfx("rollKill"); if(player.rolling>0){ player.vx=-dir*230; } } e.hp--; if(e.hp>0){ e.ds="dazed"; e.stT=0; e.vx=0; e.sq=1; } else bdKnock(e, stomp ? (player.dir||1) : dir); return true; }
+  if(e.ds==="dazed" || e.ds==="pant" || e.ds==="laugh") return true;
+  if(player.invuln<=0){ hurt(); e.ds="laugh"; e.stT=0; e.vx=0; } return true; }
+/* DUO_END */
 function REEFY(){ const L=LEVELS[levelIdx]; return !!(L && L.three && L.theme==="reef"); }
 function reefCrabTick(dt){
   const px=player.x+player.w/2, py=player.y+player.h;
@@ -16404,7 +16466,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* glTF as JSON with its buffer inlined (base64): the page's host serves .json */
   /* (v192) a level built before its models arrived is built again once the last one lands (a big one can take a
      few seconds on a phone); window.__modelsMissed holds the names a build asked for while they were on their way */
-  const NMS=["pl_set","pl_feet","pl_heads","bd_trash","bd_trashp","pl_back","pl_land","pl_seat","pl_stuff","pl_hood","pl_aisle","pl_soft","pl_end","pl_cup","pl_roof","pl_lid","bth2_set","bd_bubble","bd_flame","bd_coal","bd_frog","bd_snail","bd_hedge","bd_fuzz","bd_zatb","bd_zatg","bd_zato","wn_terrain","wn_pines","wn_babies","wn_props","wn_far","ob_isles","ob_parts","ob_deco","ob_turtle","sp_rocks","sp_props","sp_land","sp_clouds","sp_fly","rf3_reef","rf3_fish","rf3_cave","rf3_treasure","rf3_oak","rf3_oaktree","rf3_oakbirds","rf2_props","rf2_fish","rf2_crust","bq_lib","bq_room","bq_stems","b2_palms","b2_hammock","b2_party","pie","bth_lever","mold_broom","art_brush","xm_stand","xm_bow","rocking_horse","recliner","console_tv","tree_gifts","mold_deer","mold_cane","mold_santa","couch","cookie_table","couch_toy","c9_big","roof_snow","mold_snowman","mold_gingerbread","mold_soldier","xm_pinecone","frog","tv_clip","accord","tree_pine","tree_maple","car_cabin","art_props","art_ride","art_kit","art_world","xm_clock","b2_towelset","b2_lounge","b2_grove","b2_spots","b2_life","b2_toys","b2_gull_stand","b2_gull_fly","b2_sanderling","b2_castle","acc_sun_wayfarer","b2_drinkumb","b2_interior","mk_store","mk_produce","mk_freezer","mk_checkout","mk_items","mk_scale","mk_bananas","mk_dinobox","mk_gum","tg_mash","tg_rolls","tg_gravy","tg_turkey","tg_cran","tg_candle","tg_plates","tg_center","tg_ladle","tg_setting","lv_pile","rw_squirrel","lv_bd","lv_yt","lv_yard","lv_run","lv_shed","lv_rake","lv_gate","lv_goldnut","lv_drift","lv_ambx","lv_tuft","lv_tuft","lv_snt"];
+  const NMS=["bd_ant","bd_turtle","pl_set","pl_feet","pl_heads","bd_trash","bd_trashp","pl_back","pl_land","pl_seat","pl_stuff","pl_hood","pl_aisle","pl_soft","pl_end","pl_cup","pl_roof","pl_lid","bth2_set","bd_bubble","bd_flame","bd_coal","bd_frog","bd_snail","bd_hedge","bd_fuzz","bd_zatb","bd_zatg","bd_zato","wn_terrain","wn_pines","wn_babies","wn_props","wn_far","ob_isles","ob_parts","ob_deco","ob_turtle","sp_rocks","sp_props","sp_land","sp_clouds","sp_fly","rf3_reef","rf3_fish","rf3_cave","rf3_treasure","rf3_oak","rf3_oaktree","rf3_oakbirds","rf2_props","rf2_fish","rf2_crust","bq_lib","bq_room","bq_stems","b2_palms","b2_hammock","b2_party","pie","bth_lever","mold_broom","art_brush","xm_stand","xm_bow","rocking_horse","recliner","console_tv","tree_gifts","mold_deer","mold_cane","mold_santa","couch","cookie_table","couch_toy","c9_big","roof_snow","mold_snowman","mold_gingerbread","mold_soldier","xm_pinecone","frog","tv_clip","accord","tree_pine","tree_maple","car_cabin","art_props","art_ride","art_kit","art_world","xm_clock","b2_towelset","b2_lounge","b2_grove","b2_spots","b2_life","b2_toys","b2_gull_stand","b2_gull_fly","b2_sanderling","b2_castle","acc_sun_wayfarer","b2_drinkumb","b2_interior","mk_store","mk_produce","mk_freezer","mk_checkout","mk_items","mk_scale","mk_bananas","mk_dinobox","mk_gum","tg_mash","tg_rolls","tg_gravy","tg_turkey","tg_cran","tg_candle","tg_plates","tg_center","tg_ladle","tg_setting","lv_pile","rw_squirrel","lv_bd","lv_yt","lv_yard","lv_run","lv_shed","lv_rake","lv_gate","lv_goldnut","lv_drift","lv_ambx","lv_tuft","lv_tuft","lv_snt"];
   /* (v1090, Eric: "Offload carousel as much as possible, I'm not going to work on it right now") the carousel's models (about 8 MB)
      are never fetched in the background: only when the Carousel level itself is started (its loading card waits for them) */
   const ONDEMAND={ carousel:["cr_static","cr_spin","cr_animals"], stork:["stk2","stk2_env"] };
@@ -16412,7 +16474,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1257 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1258 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -16424,7 +16486,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v322, Eric: the Art level crashed loading, once came up stale) the models came down ALL AT ONCE (about 60 MB of JSON
      parsed and decoded at the same moment: a phone ran out of memory). Now ONE AT A TIME, and the level being played first:
      startGame moves its models to the front of the queue (window.__modelsFirst) */
-  const GROUPS={ plane:["pl_set","pl_feet","pl_heads","bd_trash","bd_trashp","pl_back","pl_land","pl_seat","pl_stuff","pl_hood","pl_aisle","pl_soft","pl_end","pl_cup","pl_roof","pl_lid"], oak:["rf3_oak","rf3_oaktree","rf3_oakbirds"], carousel:["cr_static","cr_spin","cr_animals"], stork:["stk2","stk2_env"], snow:["wn_terrain","wn_pines","wn_babies","wn_props","wn_far"], orbit:["ob_isles","ob_parts","ob_deco","ob_turtle"], leaves:["lv_pile","lv_bd","lv_yard","lv_run","lv_shed","lv_rake","lv_gate","lv_goldnut","lv_drift","lv_ambx","lv_snt"], reef:["rf3_reef","rf3_fish","rf3_cave","rf3_treasure","rf2_props","rf2_fish","rf2_crust"], vase:["bq_lib","bq_room","bq_stems","pie","tg_mash","tg_rolls","tg_gravy","tg_turkey","tg_cran","tg_candle","tg_plates","tg_center","tg_ladle","tg_setting"], market:["mk_store","mk_produce","mk_freezer","mk_checkout","mk_items","mk_scale","mk_bananas","mk_dinobox","mk_gum"], bath:["bth2_set","bth_lever","bd_bubble"], art:["art_world","art_props","art_ride","art_kit","art_brush"], car:["car_cabin","accord","tree_pine","tree_maple","tv_clip"], practice:["frog","sp_rocks","sp_props","sp_land","sp_clouds","sp_fly"],
+  const GROUPS={ plane:["pl_set","pl_feet","pl_heads","bd_trash","bd_trashp","pl_back","pl_land","pl_seat","pl_stuff","pl_hood","pl_aisle","pl_soft","pl_end","pl_cup","pl_roof","pl_lid"], oak:["rf3_oak","rf3_oaktree","rf3_oakbirds"], carousel:["cr_static","cr_spin","cr_animals"], stork:["stk2","stk2_env"], snow:["wn_terrain","wn_pines","wn_babies","wn_props","wn_far"], orbit:["ob_isles","ob_parts","ob_deco","ob_turtle"], leaves:["lv_pile","lv_bd","lv_yard","lv_run","lv_shed","lv_rake","lv_gate","lv_goldnut","lv_drift","lv_ambx","lv_snt"], reef:["rf3_reef","rf3_fish","rf3_cave","rf3_treasure","rf2_props","rf2_fish","rf2_crust"], vase:["bq_lib","bq_room","bq_stems","pie","tg_mash","tg_rolls","tg_gravy","tg_turkey","tg_cran","tg_candle","tg_plates","tg_center","tg_ladle","tg_setting"], market:["mk_store","mk_produce","mk_freezer","mk_checkout","mk_items","mk_scale","mk_bananas","mk_dinobox","mk_gum"], bath:["bth2_set","bth_lever","bd_bubble"], art:["art_world","art_props","art_ride","art_kit","art_brush"], car:["car_cabin","accord","tree_pine","tree_maple","tv_clip"], practice:["bd_turtle","bd_ant","frog","sp_rocks","sp_props","sp_land","sp_clouds","sp_fly"],
     retro:[], xmas:["bd_flame","bd_coal","pie","mold_broom","xm_stand","xm_bow","xm_clock","couch","recliner","console_tv","tree_gifts","rocking_horse","cookie_table","couch_toy","c9_big","roof_snow","mold_deer","mold_cane","mold_santa","mold_snowman","mold_gingerbread","mold_soldier","xm_pinecone"], beach2:["b2_towelset","b2_lounge","b2_grove","b2_palms","b2_hammock","b2_party","b2_spots","b2_life","b2_toys","b2_gull_stand","b2_gull_fly","b2_sanderling","b2_castle","acc_sun_wayfarer","b2_drinkumb","b2_interior"] };
   window.__modelGroups=GROUPS; window.__modelsFailed=new Set();
   /* (v661, Eric: "loading time on models has been way too long on the load level screen") the level's own models come down
@@ -18319,6 +18381,7 @@ function updatePlayer(dt){
     const hit = player.x+player.w>e.x && player.x<e.x+e.w &&
                 player.y+player.h>ey && player.y<ey+e.h;
     if(!hit) continue;
+    if(e.bd==="ant" && antHit(e, prevBottom, ey)) continue;
     /* (v1071, Eric: "For dust bunnies. They never die just go flat then pop up. They don't hurt fungo.") a fuzzy is never knocked out
        and never hurts him: bopped, rolled into or launched into, it goes flat, then pops back up and carries on */
     if(e.emb && ((e.rwD||0)>0.9 || (e.out<0.35 && !e.lit))) continue;   /* (v1220) still back under the grate, or only just knocked */
@@ -48831,7 +48894,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
   const zfB64=(s,T)=>{ const b=atob(s), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new T(u.buffer); };
   /* SF6: start downloading him the moment the page opens (it is about 7 MB), not when the first level starts */
   /* (v380, Eric) WHO YOU PLAY: picked on the level screen (Fungo or the Hooded Toy), kept between visits */
-  const ZF_CHARS={ fungo:{file:"fungo_zb.json", name:"Fungo"}, hood:{file:"jawa_zb.json", name:"Classic"}, jawa3:{file:"jawa3_zb.json", name:"Colorful"}, scout:{file:"hood_zb.json", name:"Hood"}, sword:{file:"fungo_zb.json", add:"fsword_add.json", name:"Sword"}, f64:{file:"fungo_zb.json", add:"fungo64_add.json", name:"Fungo 64", hidden:true}, h64:{file:"hood_zb.json", add:"hood64_add.json", name:"Hood 64", hidden:true} };   /* (v1219) h64: Hood re-modeled at an N64 triangle count (tools/fungo64/hood64.py), on his own bones and clips */
+  const ZF_CHARS={ fungo:{file:"fungo_zb.json", name:"Fungo"}, hood:{file:"jawa_zb.json", name:"Classic"}, jawa3:{file:"jawa3_zb.json", name:"Colorful"}, turtle:{file:"turtle_zb.json", name:"Turtle"}, scout:{file:"hood_zb.json", name:"Hood"}, sword:{file:"fungo_zb.json", add:"fsword_add.json", name:"Sword"}, f64:{file:"fungo_zb.json", add:"fungo64_add.json", name:"Fungo 64", hidden:true}, h64:{file:"hood_zb.json", add:"hood64_add.json", name:"Hood 64", hidden:true} };   /* (v1219) h64: Hood re-modeled at an N64 triangle count (tools/fungo64/hood64.py), on his own bones and clips */
   window.__isHd=()=>window.__charId==="scout" || window.__charId==="h64"; window.__is64=()=>window.__charId==="f64" || window.__charId==="h64";   /* (v847, Eric: "take the hood and the horns from Sword ... fits on top of the Fungo face ... the face is dark") Sword is now Fungo in Sword's hood and horns (refit in Blender, fsword_add.json laid over fungo_zb.json); the old Sword stays in sword_zb.json */
   window.__charId = (()=>{ let c="fungo"; try{ c=localStorage.getItem("fungoChar")||"fungo"; }catch(e){} return ZF_CHARS[c] ? c : "fungo"; })();
   window.__charName = (c)=>(ZF_CHARS[c||window.__charId]||ZF_CHARS.fungo).name;
@@ -48943,7 +49006,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
         const fill=new T3.ShaderMaterial({ vertexShader:ZF_VS, fragmentShader:ZF_FS, extensions:{derivatives:true},
           uniforms:{ uCol:{value:new T3.Vector3(c[0],c[1],c[2])}, uRough:{value:c[3]}, uNM:{value:nTex}, uUseNM:{value:BAKED[m.name]?1:0}, uTP:ZFTP.uTP, uTT:ZFTP.uTT,
             ...ZFGR, uGlow:{value:0}, uGlC:{value:new T3.Vector3(0.6,0.4,1.0)}, uAura:{value:(m.name==='fh_hood')?1:0}, uBallP:{value:m.paint?1:0}, uBallU:{value:/^fh_ball/.test(m.name)?1:0}, uBallUn:{value:new T3.Vector3(0.5,0.2,0.2)}, uBallDk:{value:new T3.Vector3(0.08,0.04,0.16)}, uKnobC:{value:new T3.Vector3(1.0,0.85,0.2)}, uHoodG:{value:(m.mat==='fh_hood' && !/cord|aglet|eyelet/.test(m.name))?1:0}, uHT:{value:new T3.Vector3(0.35,0.43,0.96)}, uHB:{value:new T3.Vector3(0.10,0.13,0.40)}, uBodyG:{value:m.mat==='vinyl_red'?1:0}, uRingM:{value:m.mat==='eye_teal'?1:0}, uDomeOn:{value:(meta.parts && m.mat==='eye_dome')?1:0},
-            uGloss:{value:/^(visor_black|eye_teal|eye_white|eye_dome)$/.test(m.mat)?1:0}, uShine:{value:m.mat==='eye_dome'?1:0}, uSnkG:{value:0}, uMap:{value:(m.texImg ? zfOwnTex(m.texImg) : null)||cTex||nTex}, uUseMap:{value:m.texImg ? 1 : (cTex && (m.tex || !meta.meshes.some(q=>q.tex)))?1:0}, uTexG:{value:(meta.alt && !/foot|boot/.test(m.name) && !(meta.parts && /^eye_/.test(m.mat)))?1:0}, uFullT:{value:(meta.fullTint && /body/.test(m.name))?1:0}, uParts:{value:meta.parts ? (/body/.test(m.name)?1:/arm/.test(m.name)?2:0) : 0}, uRain:{value:m.rain?2:(m.mat==='snk_logo'?1:0)}, uShineL:{value:1}, uShineR:{value:1}, uLook:{value:new T3.Vector2(0,0)}, uLid:{value:0}, uTop:{value:0}, uTS:{value:0}, uBot:{value:0}, uArc:{value:0}, uSide:{value:1} } });
+            uGloss:{value:/^(visor_black|eye_teal|eye_white|eye_dome)$/.test(m.mat)?1:0}, uShine:{value:m.mat==='eye_dome'?1:0}, uSnkG:{value:0}, uMap:{value:(m.texImg ? zfOwnTex(m.texImg) : null)||cTex||nTex}, uUseMap:{value:m.texImg ? 1 : (cTex && (m.tex || !meta.meshes.some(q=>q.tex)))?1:0}, uTexG:{value:(meta.alt && !meta.plain && !/foot|boot/.test(m.name) && !(meta.parts && /^eye_/.test(m.mat)))?1:0}, uFullT:{value:(meta.fullTint && /body/.test(m.name))?1:0}, uParts:{value:meta.parts ? (/body/.test(m.name)?1:/arm/.test(m.name)?2:0) : 0}, uRain:{value:m.rain?2:(m.mat==='snk_logo'?1:0)}, uShineL:{value:1}, uShineR:{value:1}, uLook:{value:new T3.Vector2(0,0)}, uLid:{value:0}, uTop:{value:0}, uTS:{value:0}, uBot:{value:0}, uArc:{value:0}, uSide:{value:1} } });
         if(m.acc || m.hat){ fill.uniforms.uHoodE={value:0}; fill.uniforms.uTexG={value:0}; }
         if(meta.hoodFungo && m.mat==='eye_teal'){ fill.uniforms.uRingOn={value:1}; fill.uniforms.uRingC={value:[0.03,0.03,0.045]}; }   /* (v872, Eric) the hooded Fungo's eye rings: his dark face's color */
         if(meta.hoodFungo && m.mat==='eye_dome'){ fill.uniforms.uDomeOn={value:1}; fill.uniforms.uDomeC={value:[0.86,0.86,0.9]}; }   /* (v872, Eric) his eyes light, a pale tint of his hood (zfHoodTint) */
@@ -49762,7 +49825,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     Curious:{bigL:0.7, topR:0.26, tsR:8, tilt:9},
     Smug:{top:0.46, ts:-4, bot:0.18, cheeks:0.6, tilt:-6},
     Wince:{top:0.6, ts:22, bot:0.45, brow:1.2, cheeks:1.0, squash:0.8} };
-  const ZF_EXPR_N=Object.keys(ZF_EXPR);
+  const ZF_EXPR_N=Object.keys(ZF_EXPR); window.__ZF_EXPR=ZF_EXPR;
   window.ZF_EXPR_N=ZF_EXPR_N;
   /* ---- FACE PERFORMANCE CLIPS (Eric: act it, don't swap it). Authored at 60fps and reviewed in Blender first
      (sf6/face/face_clips.json, faceAnimN.py renders the same curves on the rig). Each channel is a list of keys
@@ -49854,9 +49917,9 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
       const g=new T3.BufferGeometry(); const pos=new T3.BufferAttribute(new Float32Array(Pf),3), nor=new T3.BufferAttribute(new Float32Array(Nf),3);
       g.setAttribute("position",pos); g.setAttribute("normal",nor); g.setAttribute("uv",new T3.BufferAttribute(new Float32Array(nv*2),2)); g.setAttribute("aEL",new T3.BufferAttribute(new Float32Array(EL),2)); g.setAttribute("aRest",new T3.BufferAttribute(new Float32Array(Pf),3)); g.setAttribute("aTip",new T3.BufferAttribute(new Float32Array(nv),1));
       g.setIndex(new T3.BufferAttribute(new Uint16Array(I),1));
-      const cc=meta.hoodFungo ? [0.028,0.028,0.042,0.6] : COL.vinyl_red;   /* (v847) the hooded Fungo blinks with his dark face's lids */
+      const cc=meta.lidCol ? meta.lidCol : meta.hoodFungo ? [0.028,0.028,0.042,0.6] : COL.vinyl_red;   /* (v847) the hooded Fungo blinks with his dark face's lids */
       const mat=new T3.ShaderMaterial({ vertexShader:ZF_VS, fragmentShader:ZF_FS, extensions:{derivatives:true}, side:T3.DoubleSide,
-        uniforms:{ uCol:{value:new T3.Vector3(cc[0],cc[1],cc[2])}, uRough:{value:cc[3]}, uNM:{value:nTex}, uUseNM:{value:0}, uTP:ZFTP.uTP, uTT:ZFTP.uTT, ...ZFGR, uBodyG:{value:(meta.parts||meta.hoodFungo)?0:1}, uRingM:{value:meta.parts?1:0},   /* (v831, Eric) Sword's lids: his eye-outline color, with its gloss */
+        uniforms:{ uCol:{value:new T3.Vector3(cc[0],cc[1],cc[2])}, uRough:{value:cc[3]}, uNM:{value:nTex}, uUseNM:{value:0}, uTP:ZFTP.uTP, uTT:ZFTP.uTT, ...ZFGR, uBodyG:{value:(meta.parts||meta.hoodFungo||meta.lidCol)?0:1}, uRingM:{value:meta.parts?1:0},   /* (v831, Eric) Sword's lids: his eye-outline color, with its gloss */
           uGloss:{value:meta.parts?1:0}, uLid:{value:1}, uTop:{value:0}, uTS:{value:0}, uBot:{value:0}, uArc:{value:0}, uSide:{value:(c[0]>0?-1:1)*(rt[0]>=0?1:-1)} } });
       mat.stencilWrite=true; mat.stencilRef=1; mat.stencilFunc=519; mat.stencilZPass=7681;
       const mesh=new T3.Mesh(g,mat); mesh.frustumCulled=false; inner.add(mesh);
@@ -49866,11 +49929,11 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     const zc=0.80, yc=-0.05, sm=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
     const EYEP={sf_eye_rings:1, sf_pupils:1, sf_eye_bits:1, sf_eye_dome:1, sf_lid_L:1, sf_lid_R:1};
     for(const pt of parts){
-      if(!/^sf_(head|face|frond_|eye_|pupils|lid_)/.test(pt.name)) continue;
+      if(!/^sf_(head|face|frond_|eye_|pupils|lid_)/.test(pt.name) && !(meta.faceZ && pt.name==="tt_body")) continue;
       const n=pt.n, P=pt.P, M={squash:new Float32Array(n*3), stretch:new Float32Array(n*3), brow:new Float32Array(n*3), cheeks:new Float32Array(n*3)};
       const eye=EYEP[pt.name]; if(eye){ M.bigL=new Float32Array(n*3); M.bigR=new Float32Array(n*3); }
       if(pt.name==="sf_eye_bits"){ M.dotsBig=new Float32Array(n*3); M.dotsSmall=new Float32Array(n*3); }
-      for(let v=0;v<n;v++){ const x=P[v*3], y=P[v*3+1], z=P[v*3+2], i=v*3;
+      for(let v=0;v<n;v++){ const x=P[v*3], y=P[v*3+1], fz=meta.faceZ, z=fz ? 0.62+(P[v*3+2]-fz[0])*1.45 : P[v*3+2], i=v*3; if(fz && !eye && (P[v*3+2]<=fz[0] || y>0.02)) continue;      /* (v1258) the turtle: only his head moves with his face */
         M.squash[i]=x*0.06; M.squash[i+1]=(y-yc)*0.04; M.squash[i+2]=-(z-zc)*0.11;
         M.stretch[i]=-x*0.05; M.stretch[i+1]=-(y-yc)*0.03; M.stretch[i+2]=(z-zc)*0.1;
         if(!eye){ const front=sm(0.0,-0.09,y);
@@ -49878,7 +49941,8 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
           let ed=9; for(const sd of [1,-1]){ const Es=E[sd]; if(!Es) continue; const q=[x-Es.c[0], y-Es.c[1], z-Es.c[2]], u=(q[0]*Es.rt[0]+q[1]*Es.rt[1]+q[2]*Es.rt[2])/Es.a, w2=(q[0]*Es.up[0]+q[1]*Es.up[1]+q[2]*Es.up[2])/Es.b; ed=Math.min(ed, Math.hypot(u,w2)); }
           const keep=sm(1.12, 1.7, ed);
           M.brow[i+2]=-0.03*front*sm(0.84,0.92,z)*(1-sm(1.0,1.06,z))*keep; M.brow[i]=-0.012*front*sm(0.84,0.92,z)*Math.sign(x)*sm(0.0,0.12,Math.abs(x))*keep;
-          M.cheeks[i+2]=0.026*front*sm(0.62,0.72,z)*(1-sm(0.78,0.84,z))*keep; M.cheeks[i+1]=-0.01*front*sm(0.62,0.72,z)*(1-sm(0.78,0.84,z))*keep; }
+          if(fz){ const g=sm(fz[0],fz[1],P[v*3+2])*(1-sm(-0.06,0.02,y)); for(const K_ of [M.squash,M.stretch]) for(let j=0;j<3;j++) K_[i+j]*=g; for(let j=0;j<3;j++) M.brow[i+j]*=0.15*g; }
+          M.cheeks[i+2]=(fz ? 0.006 : 0.026)*front*sm(0.62,0.72,z)*(1-sm(0.78,0.84,z))*keep; M.cheeks[i+1]=(fz ? -0.002 : -0.01)*front*sm(0.62,0.72,z)*(1-sm(0.78,0.84,z))*keep; }
         if(eye){ const Es=E[x>0?1:-1], K=x>0?M.bigL:M.bigR; for(let j=0;j<3;j++) K[i+j]=0.12*(P[i+j]-Es.piv[j]); }
         if(M.dotsBig){ const Es=E[x>0?1:-1]; for(let j=0;j<3;j++){ M.dotsBig[i+j]=0.45*(P[i+j]-Es.hc[j]); M.dotsSmall[i+j]=-0.4*(P[i+j]-Es.hc[j]); } } }
       if(!eye){ M.browL=new Float32Array(n*3); M.browR=new Float32Array(n*3); for(let v=0;v<n;v++){ const K=P[v*3]>0?M.browL:M.browR; for(let j=0;j<3;j++) K[v*3+j]=M.brow[v*3+j]; } }
@@ -50044,7 +50108,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
   try{ Object.defineProperty(window,"__zfHornRig",{configurable:true, get(){ return window.__isHd() || !!window.__zfHornRigM; }}); }catch(e){}
   window.GAIT_F=["fwd","up","point","turn","roll","knee","hip","aSwing","aOut","aElbow","aStretch","aGrow","hNod","hTilt","hTurn","hrBack","hrSpread","hrTip","hrTwist"];
   window.GLAB = window.GLAB || (()=>{ const blank=()=>window.GAIT_KEYS.map(()=>{ const o={}; for(const f of window.GAIT_F) o[f]=0; return o; });
-    const o={}; for(const c of ["fungo","hood","scout","sword","jawa3"]) o[c]={ kneeFwd: c==="scout"?1:0, lock: 0, at:{Walk:null,Run:null}, Walk:blank(), Run:blank() };
+    const o={}; for(const c of ["fungo","hood","scout","sword","jawa3","turtle"]) o[c]={ kneeFwd: c==="scout"?1:0, lock: 0, at:{Walk:null,Run:null}, Walk:blank(), Run:blank() };
     /* (v620, Eric) baked defaults: Hood's walk as he set it in the Gait editor (his pasted code); his own edits still ride on top */
     /* (v641, Eric) Hood's walk baked in from his pasted Gait code; his own edits still ride on top */
     /* (v798, Eric) Hood's walk, run and jump from his pasted Gait code of Dec 1 */
@@ -51455,7 +51519,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     const prof = fdir>=0 ? -0.62 : Math.PI+0.62-(window.__isHd() ? (window.ZF3D.hoodL||0)*Math.PI/180 : 0), fz=(1-sR)*((window.__zfHold && window.__zfHold!=="Idle" && window.__zfHold!=="Wave") ? 0 : Math.max(0,Math.min(1,player.front||0))*(1-w.walk)*(1-(w.teeter||0)));   /* a held pose shows from the side, the way it plays; on the edge he faces the drop */
     let dpf=-Math.PI/2-prof; while(dpf>Math.PI) dpf-=2*Math.PI; while(dpf<-Math.PI) dpf+=2*Math.PI;
     const TS=window.ZF3D, stepOn=TS.turnStep>0;
-    let want = prof + dpf*(stepOn ? (fz>0.5?1:0) : fz);
+    let want = prof + dpf*(stepOn ? (fz>0.5?1:0) : fz)*(Z.meta && Z.meta.sideEyes ? 1-Z.meta.sideEyes : 1);
     if(window.__oakWalkIn===1) want=Math.PI/2; else if(window.__oakWalkIn===-1) want=-Math.PI/2;   /* (v1194) his back to us going in, toward us coming out */
     if((window.__zfHold==='ChargeFacing' || (Math.round(window.ZF3D.chargePose||0)===2 && !/^Charge/.test(window.__zfHold||''))) && (w.crouch||0)>0.05) want = prof + dpf*Math.max(fz, Math.min(1, w.crouch*1.2));   /* (Eric) 'facing us': he squares up to the camera while he holds */   /* with the turn step on, he turns all the way round in two steps (below) */
     { const cv = Math.max(Z.w.vine||0, window.__zfHold==="Climb" ? 1 : 0)*(window.__climbBack() ? (window.ZF3D.cBack!=null ? window.ZF3D.cBack : 1) : window.ZF3D.cAway);   /* (Eric) vines: back to us; the side of things: side-on */
@@ -51652,7 +51716,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
      a tap switches to the next character. When a level starts, the model goes back into the level's scene. */
   (function(){
     const cv=()=>document.getElementById("menuCharCv"); let MR=null, MS=null, MC=null, raf=null, yaw0=null;
-    const ORDER=["fungo","scout","sword","hood","jawa3"];   /* (Eric) Fungo, then Hood, then Sword, then Classic */
+    const ORDER=["fungo","scout","sword","hood","jawa3","turtle"];   /* (Eric) Fungo, then Hood, then Sword, then Classic */
     function setup(){ if(MR) return true; if(!three() || !cv()) return false;
       try{ MR=new T3.WebGLRenderer({canvas:cv(), antialias:true, alpha:true}); MR.setClearColor(0x000000, 0); }catch(e){ MR=null; return false; }
       MS=new T3.Scene(); MC=new T3.PerspectiveCamera(24, 1, 1, 4000);
@@ -52057,6 +52121,23 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
   function trMake(v){ const kn=v===2 && bdData("trashp") ? "trashp" : "trash", M0=window.__models["bd_"+kn].rig, r=bdMake(kn, null, T3, 0), EMM=TRM[kn]||(TRM[kn]={}); if(!EMM.tr){ const cv=document.createElement("canvas"); cv.width=cv.height=768; const x=cv.getContext("2d"); x.fillStyle="#ecebe6"; x.fillRect(0,0,768,768); const t=EMM.trT=cvTex(cv); const im=new Image(); im.onload=()=>{ x.drawImage(im,0,0); t.generateMipmaps=true; t.minFilter=T3.LinearMipmapLinearFilter; try{ t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(e){} t.needsUpdate=true; }; im.src=M0.tex; EMM.tr=lit({clay:1, vcol:true, uvtex:true, tex:t, sheen:-0.25, bump:0.1, tint:[0.92,0.92,0.91]}); }
     if(!EMM.trUV){ const s=atob(M0.mesh.uv), b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); const q=new Uint16Array(b.buffer), u=EMM.trUV=new Float32Array(q.length); for(let i=0;i<q.length;i++) u[i]=q[i]/65535; }
     const ua=new T3.BufferAttribute(EMM.trUV,2); r.m.geometry.setAttribute("uv",ua); r.m.geometry.setAttribute("auv",ua); r.m.material=EMM.tr; return r; }
+  /* (v1258) the ant and the turtle: own picture, own face, moves that fade into one another */
+  const DUOM={};
+  function duoMake(kn){ const M0=window.__models["bd_"+kn].rig, r=bdMake(kn, null, T3, 0); if(!r) return null; const Q=DUOM[kn]||(DUOM[kn]={}); if(!Q.m){ const cv=document.createElement("canvas"); cv.width=1024; cv.height=1088; const x=cv.getContext("2d"); x.fillStyle=kn==="ant" ? "#5a3226" : "#4d8a3c"; x.fillRect(0,0,1024,1088); const t=cvTex(cv); const im=new Image(); im.onload=()=>{ x.drawImage(im,0,0); try{ t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(e){} t.needsUpdate=true; }; im.src=M0.tex;
+      Q.m=lit({clay:1, vcol:true, uvtex:true, tex:t, sheen:kn==="ant" ? 0.05 : -0.1, bump:0.08, gloss:kn==="ant" ? 0.5 : 0.2, tint:kn==="ant" ? [1.95,1.8,1.75] : [1.5,1.42,1.35]});
+      const s=atob(M0.mesh.uv), b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); const q=new Uint16Array(b.buffer), u=Q.uv=new Float32Array(q.length); for(let i=0;i<q.length;i++) u[i]=q[i]/65535; for(let i=1;i<u.length;i+=2) u[i]=true ? 1-u[i] : u[i]; }
+    const ua=new T3.BufferAttribute(Q.uv,2); r.m.geometry.setAttribute("uv",ua); r.m.geometry.setAttribute("auv",ua); r.m.material=Q.m; r.face=M0.face; return r; }
+  function duoReady(a, g){ if(a.rig) return true; if(!bdData(a.bd)){ g.visible=false; return false; } const r=duoMake(a.bd); if(!r){ g.visible=false; return false; } a.rig=r; g.add(r.m); g.visible=true; return true; }
+  function duoYaw(a, o){ return a.bd==="turtle" ? -0.5*Math.PI+(o.yw||0) : (o.ds==="laugh" || o.ds==="dazed" || o.ds==="idle") ? (a.face<0 ? 1.5*Math.PI-0.55 : -0.5*Math.PI+0.55) : a.face<0 ? Math.PI+0.22 : -0.22; }      /* a touch toward us, so both eyes read */
+  function duoAnim(a, o, t){ const dt=a.lt===undefined ? 1/60 : Math.min(0.05, Math.max(0, t-a.lt)); a.lt=t; let cl="idle", tm=t, once=false; const s=o.stT||0;
+    if(a.bd==="turtle"){ const d=o.ds||"idle"; cl=({ idle:"idle", wave:"wave", sit:"sit", sleep:"sleep", dance:"dance", cheer:"cheer" })[d]||"idle"; if(d==="wave"){ tm=s; once=true; } }
+    else if(o.ko){ cl=o.ko.st==="fly" ? "fall" : "flee"; o.ex="Scared"; o.lx=0; o.ly=0.3; }
+    else if(o.ds==="walk"){ cl="walk"; a.ct=(a.ct||0)+dt*Math.abs(o.vx||0)/(0.31*1.86*TL)*0.923*0.5; tm=a.ct; }
+    else if(o.ds==="run"){ cl="run"; a.ct=(a.ct||0)+dt*Math.abs(o.vx||0)/185; tm=a.ct; }
+    else if(o.ds==="spot" || o.ds==="swipe"){ cl=o.ds; tm=s; once=true; } else if(o.ds) cl=o.ds;
+    if(a.cl!==cl){ a.pc=a.cl; a.ptm=a.ctm||0; a.bw=a.cl ? 1 : 0; a.cl=cl; } a.ctm=tm; a.bw=Math.max(0,(a.bw||0)-dt/0.16); a.ptm=(a.ptm||0)+dt*0.6; const bw=a.bw*a.bw*(3-2*a.bw);
+    duoFaceTick(a.rig, o.ex||"Neutral", (o.lx||0), (o.ly||0), dt); bdPose(a.rig, cl, tm, once, a.pc, a.ptm, bw);
+    if(o.sq>0){ o.sq=Math.max(0,o.sq-dt/0.28); const q=1-0.30*Math.sin(o.sq*Math.PI); a.rig.m.scale.set(TL/Math.sqrt(q),TL*q,TL/Math.sqrt(q)); } else a.rig.m.scale.set(TL,TL,TL); }
   function emScrap(k){ TEX.trS=TEX.trS||[]; if(TEX.trS[k]) return TEX.trS[k]; const c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d"); let sd=k*9.1+5; const r=()=>{ sd=(sd*16807+11)%2147483647; return (sd%1000)/1000; }; const P=[], n=6+k%3; for(let i=0;i<n;i++){ const an=i/n*6.283+r()*0.5, q=17+r()*12; P.push([32+Math.cos(an)*q, 32+Math.sin(an)*q*0.8]); } x.beginPath(); P.forEach((p,i)=>i ? x.lineTo(p[0],p[1]) : x.moveTo(p[0],p[1])); x.closePath(); x.save(); x.clip(); x.fillStyle="#f3f2ee"; x.fillRect(0,0,64,64); for(let i=0;i<5;i++){ x.fillStyle=i%2 ? "rgba(120,126,140,0.22)" : "rgba(255,255,255,0.7)"; x.beginPath(); x.moveTo(r()*64,r()*64); x.lineTo(r()*64,r()*64); x.lineTo(r()*64,r()*64); x.fill(); } if(k===1){ x.fillStyle="#24305c"; x.fillRect(16,28,26,5); x.fillRect(20,38,18,5); } if(k===2){ x.strokeStyle="#c8323a"; x.lineWidth=3; x.beginPath(); x.moveTo(10,40); x.lineTo(54,34); x.stroke(); } x.restore(); return (TEX.trS[k]=cvTex(c)); }
   function emPose(a, o, g, t){ if(!a.rF){ if(o.tr){ if(!bdData("trash")){ g.visible=false; return false; } } else if(!bdData("flame") || !bdData("coal")){ g.visible=false; return false; } emMat();
       if(o.tr) a.rF=a.rC=trMake(o.tr); else { a.rF=bdMake("flame", EMM.emF, T3, 0); a.rC=bdMake("coal", EMM.emC, T3, 0); const C=a.rC.m.geometry.attributes.acol.array; for(let i=0;i<C.length;i++) C[i]=Math.min(1,C[i]*2.1+0.03); }   /* a night room: lifted so the coal still reads as a little someone */ g.add(a.rF.m); g.add(a.rC.m); a.pt=-1;
@@ -52203,6 +52284,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
       const g=new T3.Group(), k=e.w/TL;
       const body=new T3.Group(); body.scale.set(k,k,k);
       /* (v1054) his creatures, placed on open ground by bdPlace */
+      if(e.duo){ add(g); ACT.list.push({kind:"bug", duo:1, bd:e.bd, o:e, g, body, legs:[], face:e.vx<0?-1:1, pt:-1}); continue; }
       if(e.emb){ add(g); ACT.list.push({kind:"bug", emb:1, addF:add, bd:"fuzz", o:e, g, body, legs:[], face:e.vx<0?-1:1, pt:-1, pf:e.puff||0}); continue; }   /* (v1220) an ember: built when its two models land */
       if(e.bd && !bdData(e.bd) && (e.bd==="fuzz" || e.zat)){ if(!M.bdMat) M.bdMat=lit({clay:1, vcol:true}); add(g); ACT.list.push({kind:"bug", bdWait:e.bd, mat:M.bdMat, o:e, g, body, legs:[], face:e.vx<0?-1:1}); continue; }   /* (v1066) its model not landed yet: it appears when it does */
       if(e.bd && bdData(e.bd)){ if(!M.bdMat) M.bdMat=lit({clay:1, vcol:true}); if(!window.__bdHatMat) window.__bdHatMat=lit({vcol:true, gloss:0.35});   /* (v1202) the hats keep their colours */ let rig=null; if(e.cv===undefined) e.cv=Math.floor(srnd(Math.floor(e.x/TILE)*31+Math.floor(e.y/TILE)*17+5)*997); try{ rig=bdMake(e.bd, M.bdMat, T3, e.cv); }catch(_){ rig=null; }
@@ -52427,9 +52509,10 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
           if(o.cv===undefined) o.cv=Math.floor(srnd(Math.floor(o.x/TILE)*31+Math.floor(o.y/TILE)*17+5)*997);
           let rig=null; try{ rig=bdMake(a.bdWait, a.mat, T3, o.cv); }catch(_){ rig=null; } if(!rig){ g.visible=false; continue; } g.add(rig.m); a.rig=rig; a.bd=a.bdWait; a.bdWait=null; a.pt=-1; g.visible=true; }
         if(a.emb && !emPose(a, o, g, t)) continue;
+        if(a.duo && !duoReady(a, g)) continue;
         if(a.bd && o.zfly && o.wait>0){ g.visible=false; continue; }
         if(a.bd){ /* (v1050) his baddies: face the way they go, posed from what they are doing */
-          if(o.vx) a.face=o.vx<0?-1:1; else if(o.cs==="alert" || o.fz || o.zs==="float") a.face=o.sd||a.face; a.ry=(a.ry===undefined ? (a.face<0?Math.PI:0) : a.ry); const ty=(a.bd==="fuzz" && !o.ko) ? -0.5*Math.PI+(o.fz==="walk" ? (a.face||1)*0.6 : 0) : o.look ? (a.face<0 ? 1.5*Math.PI : -0.5*Math.PI) : (a.face<0?Math.PI:0); a.ry+=(ty-a.ry)*(o.look!==undefined ? 0.12 : 0.25); g.rotation.set(0, a.ry, 0);   /* (v1060) a hedgehog stopped to look turns its face to you */
+          if(o.vx) a.face=o.vx<0?-1:1; else if(o.cs==="alert" || o.fz || o.zs==="float") a.face=o.sd||a.face; a.ry=(a.ry===undefined ? (a.face<0?Math.PI:0) : a.ry); if(a.duo && !o.vx && o.sd) a.face=o.sd; const ty=a.duo ? duoYaw(a, o) : (a.bd==="fuzz" && !o.ko) ? -0.5*Math.PI+(o.fz==="walk" ? (a.face||1)*0.6 : 0) : o.look ? (a.face<0 ? 1.5*Math.PI : -0.5*Math.PI) : (a.face<0?Math.PI:0); a.ry+=(ty-a.ry)*(o.look!==undefined ? 0.12 : 0.25); g.rotation.set(0, a.ry, 0);   /* (v1060) a hedgehog stopped to look turns its face to you */
           /* (v1053) grounded like him: the real, visible surface under it (sand, clay, a branch), and tilted to its slope */
           if(!o.zfly){ const cx=o.x+o.w/2, fy0=o.y+o.h; let surf=null;
             /* (v1068) a long zat or a big fuzzy can have its middle over a gap while its feet are on the edge: look under its middle, then its ends */
@@ -52451,7 +52534,8 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
           g.position.y += (o.hy||0);
           if(o.ko){ if(o.ko.st==="fly" || o.ko.st==="slide" || o.ko.st==="sink") g.rotation.z+=o.ko.spin; else { const f=Math.max(0,1-Math.max(0,o.ko.t-1.6)/0.6); g.scale.set(f,f,f); } if(o.ko.vx) a.face=o.ko.away; }
           if(Math.abs(o.x-player.x)<16*TL){
-            if(a.bd==="snail") bdPose(a.rig, "slide", (o.bdT||0)%1.2, false, "idle", t, (o.bdT||0)%1.2>0.75 ? 0 : 0);
+            if(a.duo) duoAnim(a, o, t);
+            else if(a.bd==="snail") bdPose(a.rig, "slide", (o.bdT||0)%1.2, false, "idle", t, (o.bdT||0)%1.2>0.75 ? 0 : 0);
             else if(a.bd==="frog"){ if(o.swim!=null && !o.ko){ bdPose(a.rig, "hop", 0.42+0.1*Math.sin(t*7+o.x*0.1), true); a.rig.m.scale.set(TL,TL,TL); }
               else if(o.hopT>=0 && !o.ko){ const u=Math.min(1,o.hopT/(o.hd2||0.75)); bdPose(a.rig, "hop", 0.29+u*0.42, true);
                 const st=u<0.35 ? 1+0.22*Math.sin(u/0.35*Math.PI) : 1; a.rig.m.scale.set(TL/Math.sqrt(st), TL*st, TL/Math.sqrt(st));
@@ -54678,7 +54762,7 @@ document.getElementById("backBtn").addEventListener("click", toMenu);
   let MAT=0; try{ const v=parseInt(localStorage.getItem("fungoMat1")); if(v>=0 && v<MATS_.length) MAT=v; }catch(e){}
   /* (v389, Eric) each character keeps its own colors: Classic's are saved apart, start as his own brown and don't follow
      the levels' palettes unless switched on */
-  const CHK=()=>window.__charId==="jawa3" ? "_jawa3" : window.__charId==="hood" ? "_hood" : window.__isHd() ? "_scout" : "";   /* (v847) the hooded Fungo (the Sword slot) keeps Fungo's own colors; his hood has its own gradient */
+  const CHK=()=>window.__charId==="turtle" ? "_turtle" : window.__charId==="jawa3" ? "_jawa3" : window.__charId==="hood" ? "_hood" : window.__isHd() ? "_scout" : "";   /* (v847) the hooded Fungo (the Sword slot) keeps Fungo's own colors; his hood has its own gradient */
   /* (v815, Eric) Sword: cool colors head to hem, his mask dark; the 🎨 panel changes both (By level off keeps your own) */
   const SWORD_PAL={v:2,on:1,dir:0,soft:1,mask:"#0b0b14",ring:"#57d6f2",look:"Sword",parts:{horns:"#6a3fe0",hood:"#1c2a86",tunic:"#2f86e6",belt:"#8fd0e6",arms:"#2f86e6",pants:"#2f86e6",shoes:"#14163a"},stops:[[0.15,"#4a3fd0"],[0.42,"#2f7fe8"],[0.68,"#24c4da"],[0.9,"#3b2c9a"]]};
   /* (v830) Sword's parts, each a gradient: [top, bottom]. A part with no gradient of its own runs from a light tint of its color
@@ -54779,7 +54863,7 @@ document.getElementById("backBtn").addEventListener("click", toMenu);
       parts:{hood,tunic:body,arms:body,horns:ring,belt:hxMix(ring,"#ffffff",0.55),pants:body,shoes:hxK(hood,0.38)}}; };
   window.__swordPalFor=swordPalFor;
   const lvlApply=(force)=>{ if(typeof LEVELS==="undefined" || typeof levelIdx==="undefined") return; const L=window.__lvlTest ? {name:window.__lvlTest} : LEVELS[levelIdx]; if(!L) return;
-    if(!force && L.name===lastLvl) return; lastLvl=L.name; if(!AUTO) return; const pal=CHK()==="_scout" ? hoodPalFor(L.name) : CHK()==="_sword" ? swordPalFor(L.name) : LEVEL_PAL[L.name]; if(!pal || (CHK()==="_jawa3" && !(pal.stops && pal.stops.length))){ if(CHK()==="_jawa3"){ st.on=0; st.look=L.name; apply(); } return; }   /* (v931, Eric) Colorful on Practice Path: his own colors, as he was made */
+    if(!force && L.name===lastLvl) return; lastLvl=L.name; if(CHK()==="_turtle"){ st.on=0; st.look="Turtle"; apply(); return; } if(!AUTO) return; const pal=CHK()==="_scout" ? hoodPalFor(L.name) : CHK()==="_sword" ? swordPalFor(L.name) : LEVEL_PAL[L.name]; if(!pal || (CHK()==="_jawa3" && !(pal.stops && pal.stops.length))){ if(CHK()==="_jawa3"){ st.on=0; st.look=L.name; apply(); } return; }   /* (v931, Eric) Colorful on Practice Path: his own colors, as he was made */
     st=JSON.parse(JSON.stringify(pal)); st.look=(CHK()==="_sword" && pal===SWORD_PAL) ? "Sword" : L.name; sel=0; apply(); if(!P.classList.contains("hidden")) build(); };
   setInterval(()=>{ if(window.__charId!==curCh){ curCh=window.__charId; rdAuto(); rdSt(); sel=0; lastLvl=null; apply(); if(!P.classList.contains("hidden")) build(); }
     lvlApply(false); skSync(); }, 400);

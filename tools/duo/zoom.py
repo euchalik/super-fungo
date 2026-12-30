@@ -1,0 +1,5 @@
+import bpy,sys,math; from mathutils import Vector as V
+n=sys.argv[-1]; U='/mnt/user-data/uploads/'; src=dict(turtle='8d6ac0de-Meshy_AI_Emerald_Shellwalker_20261230_texture_2.glb',ant='b5947c62-Meshy_AI_Bronze_Bunny_Bot_20261230_texture.glb')[n]
+bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=U+src); s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.samples=20; s.render.resolution_x=s.render.resolution_y=560; s.view_settings.view_transform='Standard'; w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.85,.85,.9,1)
+c=V((0,-.15,.55 if n=='turtle' else .4)); cd=bpy.data.cameras.new('c'); cd.type='ORTHO'; cd.ortho_scale=.75; co=bpy.data.objects.new('c',cd); s.collection.objects.link(co); s.camera=co
+for i,d in enumerate(((0,-1,.05),(-.8,-.6,.1))): d=V(d).normalized(); co.location=c+d*4; co.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler(); s.render.filepath=f'/tmp/zz{i}.png'; bpy.ops.render.render(write_still=True)
