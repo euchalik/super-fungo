@@ -16412,7 +16412,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1255 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1256 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -16855,7 +16855,7 @@ function monSfx(){ try{ rexSfx(); }catch(e){} if(typeof SFX==="undefined" || (SF
   SFX.monScreech=(c,d,t)=>{ for(const [a,b,q] of [[520,760,0.10],[790,1130,0.07]]){ const o=c.createOscillator(), g=c.createGain(), l=c.createOscillator(), lg=c.createGain(); o.type="sawtooth"; o.frequency.setValueAtTime(a,t+0.1); o.frequency.linearRampToValueAtTime(b,t+0.5); o.frequency.exponentialRampToValueAtTime(a*0.6,t+2.1); l.frequency.value=31; lg.gain.value=60; l.connect(lg); lg.connect(o.frequency);
       g.gain.setValueAtTime(0.0001,t+0.1); g.gain.linearRampToValueAtTime(q,t+0.35); g.gain.exponentialRampToValueAtTime(0.0004,t+2.1); o.connect(g); g.connect(d); o.start(t+0.1); l.start(t+0.1); o.stop(t+2.2); l.stop(t+2.2); } };
   SFX.monSlap=(c,d,t)=>{ sNoise(c,d,t,"bandpass",1700,0.7,1.1,0.001,0.09); sNoise(c,d,t,"highpass",3800,0.7,0.5,0.001,0.035); sOsc(c,d,t,"sine",150,0.8,0.002,0.16,{to:55}); };
-  for(const n of ["hey1","rude1","what1","hey2","rude2","what2"]) SFX["monV"+n]=(c,d,t)=>{ const b=MONV.buf[n]; if(!b){ SFX.monOw(c,d,t); return; } const s=c.createBufferSource(), g=c.createGain(); s.buffer=b; s.playbackRate.value=0.98+0.04*Math.random(); g.gain.value=1.15; s.connect(g); g.connect(d); s.start(t); };
+  for(const n of ["hey1","rude1","what1","hey2","rude2","what2"]) SFX["monV"+n]=(c,d,t)=>{ const b=MONV.buf[n]; if(!b){ SFX.monOw(c,d,t); return; } const s=c.createBufferSource(), g=c.createGain(); s.buffer=b; s.playbackRate.value=0.99+0.02*Math.random(); g.gain.value=1.2; s.connect(g); g.connect(d); s.start(t); };
   if(MONV.src) for(const n in MONV.src) try{ const a=atob(MONV.src[n]), u=new Uint8Array(a.length); for(let i=0;i<a.length;i++) u[i]=a.charCodeAt(i); const p=sfxCtx().decodeAudioData(u.buffer, b=>{ MONV.buf[n]=b; }, ()=>{}); if(p && p.catch) p.catch(()=>{}); }catch(e){}
   SFX.monCan=(c,d,t)=>{ for(const [f,g,l] of [[1240,0.20,0.16],[2310,0.14,0.22],[3480,0.10,0.12]]) sOsc(c,d,t,"triangle",f*(0.96+0.08*Math.random()),g,0.002,l,{to:f*0.94}); sNoise(c,d,t,"bandpass",4200,2.2,0.30,0.001,0.06); };
   SFX.monPlop=(c,d,t)=>{ sOsc(c,d,t,"sine",190,0.55,0.003,0.16,{to:80}); sNoise(c,d,t,"bandpass",1500,1.4,0.28,0.002,0.07); }; }
