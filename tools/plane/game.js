@@ -43,6 +43,12 @@ function plnOrbDepth(px, py){ const P=PLANE_PARAMS, x=px/TILE, z=P.GR-py/TILE-0.
 function plnTop(xp){ const P=PLANE_PARAMS, x=xp/TILE; const tab=P.surf, i=Math.floor(x-P.sx0-0.5), f=x-P.sx0-0.5-i;
   if(i<0 || i+1>=tab.length) return null; const a=tab[i], b=tab[i+1]; if(a==null || b==null) return null;
   return (Math.abs(b-a)>1.6 ? (f<0.5?a:b) : a+(b-a)*f)*TILE; }
+/* (v1257, Eric: "Trying to walk or run outside on wing makes strange bumps in surface") the wing is one smooth floor, as the dunes are on the beach: its tiles do not hold him while he is at or above its skin. From
+   under the wing they still do */
+function plnSkin(c){ if(!PLN.on || !PLN.wing) return false; const x=Math.max(player.x, Math.min(player.x+player.w, (c+0.5)*TILE)), t=plnTop(player.x+player.w/2); return t!=null && plnTop(x)!=null && player.y+player.h<t+1.5*TILE; }
+function plnFloor(wg){ const cx=player.x+player.w/2, t=plnTop(cx), foot=player.y+player.h; if(t==null || foot>t+1.5*TILE) return;
+  if(foot>=t-0.01){ if(player.vy>=0 || foot>t+2){ player.y=t-player.h; if(player.vy>=0){ player.vy=0; player.grounded=true; } } }
+  else if(wg && player.vy>=0 && t-foot<=0.7*TILE){ player.y=t-player.h; player.vy=0; player.grounded=true; } }
 { const _su=curveStepUp;
   curveStepUp=function(c, r){
     if(_su(c, r)) return true;
