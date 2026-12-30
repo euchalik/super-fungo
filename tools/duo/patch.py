@@ -29,4 +29,4 @@ R("const ty=(a.bd===\"fuzz\" && !o.ko)","if(a.duo && !o.vx && o.sd) a.face=o.sd;
 R('            if(a.bd==="snail") bdPose(a.rig, "slide"','            if(a.duo) duoAnim(a, o, t);\n            else if(a.bd==="snail") bdPose(a.rig, "slide"')
 R('  function emScrap(k){',open(D2+'duo_draw.js').read().replace('DUO_FLIP','true')+'  function emScrap(k){')
 R('let want = prof + dpf*(stepOn ? (fz>0.5?1:0) : fz);','let want = prof + dpf*(stepOn ? (fz>0.5?1:0) : fz)*(Z.meta && Z.meta.sideEyes ? 1-Z.meta.sideEyes : 1);')      # his eyes are on the sides of his head: he stands three-quarter on
-s=s.replace('v1257 · models','v1258 · models')
+s=s.replace('v1257 · models','v1259 · models')

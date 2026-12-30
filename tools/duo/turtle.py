@@ -126,6 +126,7 @@ for k,c in CL.items():
     clips[k]=dict({q:v for q,v in c.items() if q!='w'},f=fr)
 cv2.imwrite(W+'turtle_tex.webp',cv2.imread(W+'turtle_tex.png'),[cv2.IMWRITE_WEBP_QUALITY,90]); bones=[dict(n=b,p=-1,m=[round(float(v),6) for v in M1[b].ravel()]) for b in BN]
 tune={k:v for k,v in SRC['tune'].items() if not k.startswith('ck')}; tune.update(ckOn=0,ckBall=0,rollSize=1.0,size=1.10)
+tune.update({"ZP3D.Idle.legN.turn": -71, "ZP3D.Idle.legF.fwd": -0.04, "ZP3D.Idle.legF.turn": -37})   # Eric's tune, Dec 30 (v1259): how his feet stand
 out=dict(v=8,flat=1,baked=1,alt=1,plain=1,face=1,sideEyes=.78,hatFit=[.95,.018,-.008,.967,0,-.105,.945,1,1,1],faceZ=[.70,.79],lidCol=[.27,.52,.20,.6],tune=tune,rollC=[0,.055,.50],bones=bones,clips=clips,normalMap=SRC['normalMap'],tex='data:image/webp;base64,'+base64.b64encode(open(W+'turtle_tex.webp','rb').read()).decode(),meshes=MS)
 json.dump(out,open(G+'turtle_zb.json','w'),separators=(',',':')); print('KB',os.path.getsize(G+'turtle_zb.json')//1024,'gz',len(gzip.compress(open(G+'turtle_zb.json','rb').read()))//1024); np.savez(W+'turtle_skin.npz',W=WM,B=np.array(B),DY=DY)
 
