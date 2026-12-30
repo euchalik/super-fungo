@@ -11,7 +11,7 @@ if(window.POSTFX && !window.POSTFX.plane) window.POSTFX.plane={ exp:1.00, con:1.
 function PLY(){ const L=LEVELS[levelIdx]; return !!(L && L.three && L.theme==="plane"); }
 { const _items=themedItems;
   themedItems=function(L){ _items(L); const was=PLN.on; PLN.on=PLY();
-    if(PLN.on){ const P=PLANE_PARAMS; for(const [x,z] of P.beltorbs) spores.push({ x:x*TILE, y:(P.GR-z)*TILE, got:false, ph:x+z, plane:0, belt:true }); }      /* (v1251, Eric: "Add a orb to show you can climb down on belts") */
+    if(PLN.on){ const P=PLANE_PARAMS; for(const [x,z,rt] of P.orbs) spores.push({ x:x*TILE, y:(P.GR-z)*TILE, got:false, ph:x+z, plane:0, pl:1, rt }); for(const L of letters) L.rwD=plnOrbDepth(L.x,L.y+0.0*TILE); }      /* (v1254, Eric: "Relay all orbs in the level and make it make sense for jumping or crawling or showing a place to climb or swing": tools/plane/orbs.py) */
     if(!PLN.on){ if(was){ window.__plMixAdd=0; } PLN.yaw=PLN.pit=PLN.dz=PLN.roll=0; return; }
     const P=PLANE_PARAMS;
     Object.assign(PLN, { t:0, wing:false, wy:0, lane:0, roll:0, turb:0, tw:9, sl:0, slv:0, port:0, pt:0, white:0, gustT:2.5, push:0, bump:0, arrived:0 });
@@ -36,6 +36,10 @@ function plnVis(xs, surf){ const P=PLANE_PARAMS, xp=xs[xs.length>>1], x=xp/TILE;
 /* the wing's top (in rows) under x (px): what he walks on is the skin itself */
 /* how deep the cloth's front lies where he hangs on it (measured off the model, tools/plane/ground.py), a hand's breadth in front of it */
 function plnCloth(x,z){ const P=PLANE_PARAMS; for(const q of P.cloth||[]){ if(x<q.x-0.6 || x>q.x+q.nx*0.5+0.6) continue; const u=Math.max(0,Math.min(q.nx-1.001,(x-q.x)*2)), v=Math.max(0,Math.min(q.nz-1.001,(z+0.6-q.z)*2)), i=Math.floor(u), j=Math.floor(v), a=u-i, b=v-j, d=q.d, n=q.nx; return (d[j*n+i]*(1-a)+d[j*n+i+1]*a)*(1-b)+(d[(j+1)*n+i]*(1-a)+d[(j+1)*n+i+1]*a)*b; } return 2.1; }
+/* (v1254, Eric: "Something is wrong with orb placement. For example why is this one not collected?") an orb hangs at the depth he has when he is there. They all hung at the front, so over the seat tops, on
+   the cloths and in the bins, where he goes further back, one could look as if it lay on him and be two tiles away */
+function plnOrbDepth(px, py){ const P=PLANE_PARAMS, x=px/TILE, z=P.GR-py/TILE-0.7; if(x>P.split) return 0; if(Math.abs(x-P.belt0-0.5)<1 && z<P.cush-0.5) return -9; const tw=x>P.tow[0]-0.6 && x<P.tow[1]+0.6 && z>P.tow[2]-0.4; if(tw) return plnCloth(x,z); if(z>37.5) return 7.2; if(z>P.top-1.2) return 6.6;
+  if(z>P.cush+0.4){ if(P.belts.some(b=>Math.abs(x-b-0.5)<1.2)) return 0; for(const k in P.vines){ const c=P.sc[k]; if(Math.abs(x-c)<0.9 && z>P.cush+1.2) return P.fab.some(w=>x>w[0]-0.3 && x<w[1]+0.3) ? plnCloth(x,z) : +k===8 && z<19.4 ? 0.9 : 2.1; } } return z>P.top-6 ? 2.6 : 0; }
 function plnTop(xp){ const P=PLANE_PARAMS, x=xp/TILE; const tab=P.surf, i=Math.floor(x-P.sx0-0.5), f=x-P.sx0-0.5-i;
   if(i<0 || i+1>=tab.length) return null; const a=tab[i], b=tab[i+1]; if(a==null || b==null) return null;
   return (Math.abs(b-a)>1.6 ? (f<0.5?a:b) : a+(b-a)*f)*TILE; }

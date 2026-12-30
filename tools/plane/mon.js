@@ -16,7 +16,7 @@ function monSfx(){ try{ rexSfx(); }catch(e){} if(typeof SFX==="undefined" || SFX
       g.gain.setValueAtTime(0.0001,t+0.1); g.gain.linearRampToValueAtTime(q,t+0.35); g.gain.exponentialRampToValueAtTime(0.0004,t+2.1); o.connect(g); g.connect(d); o.start(t+0.1); l.start(t+0.1); o.stop(t+2.2); l.stop(t+2.2); } };
   SFX.monPlop=(c,d,t)=>{ sOsc(c,d,t,"sine",190,0.55,0.003,0.16,{to:80}); sNoise(c,d,t,"bandpass",1500,1.4,0.28,0.002,0.07); }; }
 /* the orbs he needs at the little portal on the window: what the last gate asks, less what still lies out on the wing */
-function plnNeed(){ if(!PLN.on || !PORTAL.on) return 0; const sp=PLANE_PARAMS.split*TILE; let out=0; for(const s of spores) if(!s.got && !s.hid && s.plane===0 && s.x>sp) out++; return Math.max(1, PORTAL.need-out); }
+function plnNeed(){ return PLN.on && PORTAL.on ? PLN.nc||50 : 0; }
 function plnLocked(){ return PLN.on && !PLN.wing && collected<plnNeed(); }
 function monTop(f, x, z0){ const T=PLANE_PARAMS.shoe[5], u=(x-f.x)*f.sd, back=-f.y; if(back<0 || Math.abs(u-0.3)>2.6) return null; const k=Math.min(6, Math.floor(back/0.5)); let h=0; for(let i=0;i<21;i++){ const v=T[k][i]; if(v>0) h=Math.max(h, v-1.6*Math.max(0, Math.abs(u-(-1.6+0.2*i))-0.35)); } return h>0.04 ? h+f.lf : null; }
 /* the kicked case: straight out from under the seat first, and only in the open does it rise and tumble */
@@ -86,7 +86,7 @@ function monTick(dt, x, z, entry){ const M=PLN.mon, A=MON_A; if(!M || PLN.wing) 
   { const on=M.st!=="wait" && M.st!=="done" && low; M.q+=((on?1:0)-M.q)*Math.min(1,dt*(on?2.6:1.6)); } if(M.cut){ player.invuln=Math.max(player.invuln||0,0.2); player.vx*=Math.max(0,1-dt*9); } }
 function monRelease(M, g){ const left=M.orbs.filter(s=>s.hid), need=M.rel ? Math.max(8, M.want-M.rel) : 0; if(!M.rel){ M.want=Math.min(60, Math.max(18, plnNeed()-collected)); } const n=Math.min(left.length, M.rel ? need : Math.ceil(M.want/2)); M.rel+=n;
   for(let k=0;k<n;k++){ const s=left[k], a=Math.PI*(0.18+0.64*(k+Math.random())/n); s.hid=false; s.at=-0.02*k; s.x=g.x*TILE; s.y=(PLANE_PARAMS.GR-3.4)*TILE; s.vx2=Math.cos(a)*(120+Math.random()*70); s.vy2=-(230+Math.random()*170); } }
-{ const _ps=portalSetup; portalSetup=function(){ _ps(); if(PLN.on && PORTAL.on){ const n=spores.filter(s=>s.plane===0 && !s.hid && !s.belt).length; PORTAL.need=Math.max(1, Math.round(n*(LEVELS[levelIdx].portalShare||0.5))); } }; }
+{ const _ps=portalSetup; portalSetup=function(){ _ps(); if(PLN.on && PORTAL.on){ const sp=PLANE_PARAMS.split*TILE, out=spores.filter(s=>s.plane===0 && !s.hid && s.x>sp).length; PLN.nc=50; PORTAL.need=PLN.nc+Math.round(out*0.6); } }; }      /* (v1254) 50 for the window, and most, not all, of those on the wing for the last gate */
 { const _si=syncInput; syncInput=function(){ _si.apply(this,arguments); if(PLN.on && PLN.mon && PLN.mon.cut && !PLN.wing){ for(const k of ["left","right","up","down","jump","run"]) if(k in input) input[k]=false; } }; }
 { const _zb=window.__zfBrace; window.__zfBrace=function(){ const r=_zb ? _zb() : null; if(r) return r; const M=PLN.on && PLN.mon; if(!M || !M.cut || (M.st!=="burst" && M.st!=="roar")) return null; return { dx:153.6*TILE-(player.x+player.w/2), dy:-70 }; }; }
 { const _cf=window.__camFocus; window.__camFocus=function(){ const r=_cf ? _cf() : null; if(r && r.k>0) return r; const M=PLN.on && !PLN.wing && PLN.mon; if(!M || M.q<0.01) return r; const px=(player.x+player.w/2)/TILE; return { x:(M.cut ? (M.st==="beaten" ? 154.2 : 151.0) : 0.55*154.4+0.45*px)*TILE, y:(PLANE_PARAMS.GR-5.6)*TILE, k:M.q*M.q*(3-2*M.q), zk:0 }; }; }

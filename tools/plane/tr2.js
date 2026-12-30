@@ -1,0 +1,13 @@
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+(async()=>{ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}); const p=await b.newPage({viewport:{width:393,height:800},deviceScaleFactor:+(process.env.S||1)}); p.setDefaultTimeout(280000); p.on('pageerror',e=>console.log('ERR',String(e.stack||e).slice(0,500))); p.on('console',m=>{ if(m.type()==='error'&&!/404|Failed/.test(m.text())) console.log('C',m.text().slice(0,400)); });
+ await p.goto('http://localhost:8798/index.html?v='+Date.now(),{waitUntil:'domcontentloaded'}); await p.waitForTimeout(2500);
+ await p.evaluate(()=>{ RSTORY.mode="free"; levelIdx=LEVELS.findIndex(L=>L.name==="Airplane"); startGame(); });
+ await p.waitForFunction(()=>state==="play" && !(typeof ENTRY!=="undefined" && ENTRY.on)); await p.waitForTimeout(6000);
+ await p.evaluate(()=>{ const T=TILE; window.D=1/60; for(const e of enemies) if(e.x/T>140) e.x=100*T; window.clr=()=>{ keys.left=keys.right=keys.up=keys.down=keys.jump=false; }; window.__u=updatePlayer; updatePlayer=(dt)=>{}; window.st=()=>{ syncInput(); window.__u(D); portalTick(D); camUpdate(D,false); }; window.put=(x,z)=>{ clr(); player.onVine=false; player.vineLock=0.5; player.x=x*T-player.w/2; player.y=(48-z)*T-player.h; player.vx=player.vy=0; for(let i=0;i<10;i++) st(); };
+ });
+ console.log(await p.evaluate(()=>{ PLN.mon.st='done'; enemies.length=0; const o=[], X=()=>(player.x+player.w/2)/TILE, Z=()=>48-(player.y+player.h)/TILE;
+ const left=(rn)=>{ const r=PLANE_PARAMS.routes.indexOf(rn); const q=spores.filter(s=>s.rt===r); return rn+' '+q.filter(s=>s.got).length+'/'+q.length; };
+ put(38,36); keys.up=true; for(let k=0;k<400 && !(player.grounded&&k>60);k++){ st(); } clr(); keys.left=true; for(let k=0;k<30;k++) st(); o.push(left('towel up')+' '+left('into the bin')+' at '+X().toFixed(1)+','+Z().toFixed(1));
+ put(23.2,42.1); clr(); keys.shift=keys.left=true; let j=0; for(let k=0;k<90;k++){ if(!j&&X()<21.9){ j=1; player.vy=JUMP_V; player.grounded=false; player.cuttable=false; } st(); } o.push(left('bin 1')+' (from the hat box on)');
+ put(44.6,15.2); clr(); keys.shift=keys.right=true; j=0; for(let k=0;k<200;k++){ player.invuln=99; if(!j&&X()>45.4){ j=1; player.vy=JUMP_V; player.grounded=false; player.cuttable=false; } if(j===1&&X()>55.2&&player.grounded){ j=2; player.vy=JUMP_V; player.grounded=false; player.cuttable=false; } st(); } o.push(left('to the case')+' at '+X().toFixed(1)+','+Z().toFixed(1));
+ return o.join('\n'); })); await b.close(); })();
