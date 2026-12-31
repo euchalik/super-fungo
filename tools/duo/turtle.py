@@ -1,13 +1,17 @@
 # turtle.py [look] : Eric's turtle on Fungo's 60-bone skeleton, in Blender -> turtle_zb.json (playable), work/duo/turtle_rig.blend, turtle_skin.npz (for the one who stands in the tutorial, npc.py)
 # Legs, hips and spine keep the family's joints and moves exactly; neck and arms have his own joints, so every move is chained again through them. Shell, belly plate and collar are one hard piece. Roll: he pulls into his shell.
+import sys; sys.path.insert(0,'/home/claude/super-fungo/tools/duo'); import gait
 import bpy,numpy as np,sys,json,gzip,base64,math,cv2,os; from mathutils import Matrix,Vector as V,Quaternion
 look='look' in sys.argv; G='/home/claude/super-fungo/'; W='/home/claude/work/duo/'; Z=np.load(W+'turtle_low.npz')
 load=lambda n:json.load(open(G+n+'.json')) if os.path.exists(G+n+'.json') else json.loads(gzip.open(G+n+'.gz.wasm').read())
 SRC=load('jawa3_zb'); HD=load('hood_zb'); BN=[b['n'] for b in SRC['bones']]; BI={n:i for i,n in enumerate(BN)}; M0={b['n']:np.array(b['m'],float).reshape(4,4) for b in SRC['bones']}
-DY=-.05; P=Z['P']+[0,DY,0]; N=Z['N']; UV=Z['UV']; T=Z['T']
+DY=-.05; P,N,UV,T=gait.refine(Z['P']+[0,DY,0],Z['N'],Z['UV'],Z['T'],lambda p:(p[:,2]<.33)&(np.abs(p[:,0])<.16)&(p[:,2]>.10)&(p[:,1]<.07),rounds=2); print('verts',len(Z['P']),'->',len(P))
 # ---- joints
 M1={k:v.copy() for k,v in M0.items()}; J=dict(head=(0,-.045,.705))
 for s,S in ((1,'L'),(-1,'R')): J.update({'upper_arm.'+S:(.135*s,-.015,.640),'forearm.'+S:(.290*s,-.022,.638),'hand.'+S:(.405*s,-.045,.636),'thumb.'+S:(.455*s,-.10,.615)})
+# (v1262) his own hips, knees, ankles and the ball of the foot: the family's ankle sits on the floor inside his foot
+for s,S in ((1,'L'),(-1,'R')): J.update({'thigh.'+S:(.095*s,-.012,.360),'shin.'+S:(.097*s,-.015,.250),'foot.'+S:(.100*s,-.004,.157),'toe.'+S:((.100+.125*math.sin(math.radians(33)))*s,-.004-.125*math.cos(math.radians(33)),.012)})
+J={k:np.array(v,float) for k,v in J.items()}
 for k,v in J.items(): M1[k][:3,3]=v
 inv=np.linalg.inv
 def trs(r):
@@ -21,11 +25,11 @@ x,y,z=P.T; ax=np.abs(x); WT={}
 def add(b,w): WT[b]=WT.get(b,0)+w
 arm=ss(.125,.185,ax)*ss(.52,.57,z)*(1-ss(.715,.74,z))*green; arm=np.where((ax>.200)&(z>.5),1.,arm)
 headw=ss(.690,.735,z)*(y<.12); headw=np.where((ax<.15)&green&(z>.72)&(y<.10),np.maximum(headw,ss(.70,.74,z)),headw*green); headw*=1-arm; headw=np.where((z<.82)&(y>.028),0,headw); headw=np.where((z>.80)&(y<.075),1.,headw)
-leg=(1-ss(.235,.335,z))*np.where(green,1,0.); leg=np.where(z<.20,1.,leg); leg*=1-arm
+leg=(1-ss(.275,.360,z))*np.where(green,1,0.); leg=np.where(z<.20,1.,leg); leg*=1-arm
 body=np.clip(1-arm-headw-leg,0,1); add('spine',body); add('head',headw)
 for s,S in ((1,'L'),(-1,'R')):
     m=(x*s>0); a=arm*m; fe=ss(.255,.325,ax); ha=ss(.375,.435,ax); add('upper_arm.'+S,a*(1-fe)); add('forearm.'+S,a*fe*(1-ha)); add('hand.'+S,a*fe*ha)
-    l=leg*m; sh=1-ss(.175,.255,z); ft=1-ss(.085,.165,z); fwd=-(y*math.cos(math.radians(33))-(x*s-.095)*math.sin(math.radians(33))); ft=np.maximum(ft,ss(.055,.10,fwd)*(z<.19)); to=ft*ss(.075,.135,fwd); hp=ss(.27,.335,z)
+    l=leg*m; sh=1-ss(.215,.285,z); ft=1-ss(.148,.180,z); fwd=-(y*math.cos(math.radians(33))-(x*s-.095)*math.sin(math.radians(33))); ft=np.maximum(ft,ss(.045,.075,fwd)*(z<.19)); to=ft*ss(.085,.165,fwd); hp=0*z
     add('hips',l*hp*.6); l2=l*(1-hp*.6); add('thigh.'+S,l2*(1-sh)); add('shin.'+S,l2*sh*(1-ft)); add('foot.'+S,l2*sh*(ft-to)); add('toe.'+S,l2*sh*to)
 B=list(WT); WM=np.array([WT[b]*np.ones(len(P)) for b in B]).T
 # smooth over the welded surface, but never across onto the hard shell
@@ -48,6 +52,8 @@ def chain(D):
         if keep: tgt=tgt+(ap(D[b],jo)-ap(D[par],jo))*keep
         r=np.eye(4); r[:3,:3]=D[b][:3,:3]; r[:3,3]=tgt-r[:3,:3]@jn; O[b]=r
     put('head','spine',1.)
+    for s,S in ((1,'L'),(-1,'R')):      # legs from his own hips to his own ankles; the knee goes the way it went, or forward
+        O['foot.'+S]=O['toe.'+S]=D['foot.'+S].copy(); H,K,A=[ap(D[b+S],M0[b+S][:3,3]) for b in ('thigh.','shin.','foot.')]; u=(A-H)/max(1e-6,np.linalg.norm(A-H)); n=K-H; n=n-u*(n@u); fw=orot(D['hips'])@np.array([0,-1.,0]); w=min(1,np.linalg.norm(n)/.03); gait.leg(O,J,S,D['hips'],D['foot.'+S],(n/max(1e-6,np.linalg.norm(n))*w if n@fw>-.01 else 0)+fw*.6)
     for s,S in ((1,'L'),(-1,'R')):
         put('upper_arm.'+S,'spine',.6)
         # he is broad: the arm never hangs through the shell's edge or the plate
@@ -74,6 +80,12 @@ def tuck(D,k):
         for b in ('thigh.','shin.','foot.','toe.','leg.'): 
             for q in ([b+S] if b!='leg.' else [f'leg.{S}.{i}' for i in (1,2,3,4)]): sq(q,(.07*s,.02,.345),.26,(.095*s,-.01,.28))
     return O
+UP=[b for b in BN if b!='root' and not b.startswith(('thigh','shin','foot','toe','leg.','knee_pole','hips'))]
+for k in ('Walk','Run','Sprint'):
+    g=gait.G[k]; W_=gait.frames(k,J,CL[k]['w'],UP,M1['hips'][:3,3]); 
+    for f in W_:
+        for b in BN: f.setdefault(b,np.eye(4))
+    CL[k]=dict(CL[k],n=g['n'],speed=g['D']*24/g['n'],w=W_)
 CL['Roll']['w']=[tuck(CL['Roll']['w'][0],1)]
 # ---- into Blender: armature, skin, actions
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; ar=bpy.data.armatures.new('turtle_rig'); ao=bpy.data.objects.new('turtle_rig',ar); sc.collection.objects.link(ao); bpy.context.view_layer.objects.active=ao; ao.select_set(True); bpy.ops.object.mode_set(mode='EDIT')
@@ -105,7 +117,7 @@ def setf(k,f):
     sc.frame_set(f); bpy.context.view_layer.update()
 bpy.ops.wm.save_as_mainfile(filepath=W+'turtle_rig.blend')
 sc.render.engine='CYCLES'; sc.cycles.samples=10; sc.render.resolution_x=sc.render.resolution_y=300; sc.view_settings.view_transform='Standard'; w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.78,.82,.88,1); l=bpy.data.lights.new('l','SUN'); l.energy=2.2; lo=bpy.data.objects.new('l',l); lo.rotation_euler=(.8,.25,-.5); sc.collection.objects.link(lo); bpy.ops.mesh.primitive_plane_add(size=8); cd=bpy.data.cameras.new('c'); cd.type='ORTHO'; cd.ortho_scale=1.45; co=bpy.data.objects.new('c',cd); sc.collection.objects.link(co); sc.camera=co
-S_=[('Idle',0,-35),('Idle',0,-90),('Idle',0,150),('Walk',0,-80),('Walk',6,-80),('Walk',13,-80),('Run',2,-80),('Run',9,-80),('Wave',18,-25),('Air',2,-70),('Crouch',0,-70),('Climb',4,-90),('LHang',5,-60),('Roll',0,-60),('Dive',0,-80),('Sit',10,-40),('DanceArmsUp',8,-20),('FallA',0,-60),('LSwingF',0,-80),('ChargeA',0,-70),('Teeter',6,-60)]; im=[]
+S_=[('Walk',i,-90) for i in range(0,28,4)]+[('Walk',i,-55) for i in range(0,28,4)]+[('Run',i,-90) for i in range(0,20,3)]+[('Run',i,-55) for i in range(0,20,3)]+[('Idle',0,-35),('Idle',0,-90),('Idle',0,150),('Walk',0,-80),('Walk',6,-80),('Walk',13,-80),('Run',2,-80),('Run',9,-80),('Wave',18,-25),('Air',2,-70),('Crouch',0,-70),('Climb',4,-90),('LHang',5,-60),('Roll',0,-60),('Dive',0,-80),('Sit',10,-40),('DanceArmsUp',8,-20),('FallA',0,-60),('LSwingF',0,-80),('ChargeA',0,-70),('Teeter',6,-60)]; im=[]
 for i,(k,f,a) in enumerate(S_):
     if k not in AC: continue
     setf(k,min(f,len(CL[k]['w'])-1)); a=math.radians(a); c=V((0,0,.5)); co.location=c+V((math.sin(a)*4,-math.cos(a)*4,.9)); co.rotation_euler=(c-co.location).to_track_quat('-Z','Y').to_euler(); sc.render.filepath='/tmp/tp.png'; bpy.ops.render.render(write_still=True); q=cv2.imread('/tmp/tp.png'); cv2.putText(q,k,(6,20),0,.55,(0,0,0),1,cv2.LINE_AA); im.append(q)
@@ -126,6 +138,9 @@ for k,c in CL.items():
     clips[k]=dict({q:v for q,v in c.items() if q!='w'},f=fr)
 cv2.imwrite(W+'turtle_tex.webp',cv2.imread(W+'turtle_tex.png'),[cv2.IMWRITE_WEBP_QUALITY,90]); bones=[dict(n=b,p=-1,m=[round(float(v),6) for v in M1[b].ravel()]) for b in BN]
 tune={k:v for k,v in SRC['tune'].items() if not k.startswith('ck')}; tune.update(ckOn=0,ckBall=0,rollSize=1.0,size=1.10)
+# the clips are his own now: none of the family's stretching of steps, hops and heels on top
+for q in ('','r_','s_'): tune.update({q+'stride':1,q+'lift':1,q+'bounce':1,q+'hop':0,q+'heel':0})
+tune.update(squash=1.0,r_squash=1.6,s_squash=1.6,r_lean=14,s_lean=14,nod=5)
 tune.update({"ZP3D.Idle.legN.turn": -71, "ZP3D.Idle.legF.fwd": -0.04, "ZP3D.Idle.legF.turn": -37})   # Eric's tune, Dec 30 (v1259): how his feet stand
 out=dict(v=8,flat=1,baked=1,alt=1,plain=1,face=1,sideEyes=.78,hatFit=[.95,.018,-.008,.967,0,-.105,.945,1,1,1],faceZ=[.70,.79],lidCol=[.27,.52,.20,.6],tune=tune,rollC=[0,.055,.50],bones=bones,clips=clips,normalMap=SRC['normalMap'],tex='data:image/webp;base64,'+base64.b64encode(open(W+'turtle_tex.webp','rb').read()).decode(),meshes=MS)
 json.dump(out,open(G+'turtle_zb.json','w'),separators=(',',':')); print('KB',os.path.getsize(G+'turtle_zb.json')//1024,'gz',len(gzip.compress(open(G+'turtle_zb.json','rb').read()))//1024); np.savez(W+'turtle_skin.npz',W=WM,B=np.array(B),DY=DY)

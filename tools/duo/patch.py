@@ -31,4 +31,4 @@ R('  function emScrap(k){',open(D2+'duo_draw.js').read().replace('DUO_FLIP','tru
 R('let want = prof + dpf*(stepOn ? (fz>0.5?1:0) : fz);','let want = prof + dpf*(stepOn ? (fz>0.5?1:0) : fz)*(Z.meta && Z.meta.sideEyes ? 1-Z.meta.sideEyes : 1);')      # his eyes are on the sides of his head: he stands three-quarter on
 # (v1261, Eric: "In the color settings preset no on start screen") Junie: a Look in the colors panel, right after Classic; nothing on the start screen
 R('  delete PRE.Toy;\n','  delete PRE.Toy;\n  { const o=Object.assign({}, PRE); for(const k in PRE) delete PRE[k]; PRE.Classic=o.Classic; PRE.Junie={v:2,on:1,dir:0,soft:1,stops:[[0.659,"#ff9ad0"],[0.417,"#a98bff"],[1,"#38f7ff"],[0,"#7822ff"]],ring:"#1903ff"}; for(const k in o) if(k!=="Classic") PRE[k]=o[k]; }   /* (v1261) Eric\'s own code */\n')
-s=s.replace('v1257 · models','v1261 · models')
+s=s.replace('v1257 · models','v1262 · models')
