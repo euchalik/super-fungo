@@ -96,6 +96,21 @@ for i in range(6000):
     d=17.5+132*U(r,0,1)**1.35; x=U(r,-60-d*.9,W+60+d*.9); c=int(r.choice(8,p=[.17,.17,.14,.16,.12,.10,.03,.11])); w=min(CELL[c][0],.11*(d+24))*(.5 if c!=6 else .25)
     if any(math.hypot(x-a,(d-b)*2.2)<(w+e)*.50 for a,b,e in pts): continue
     pts.append((x,d,w)); CARD.append((x,d,c,min(U(r,.72,1.12),U(r,.055,.115)*(d+24)/(CELL[c][0]*.80)),bool(r.integers(2))))
+# ---- (v1276) the ants' sand: the heap he hides in, the hole he leaves, crumbs (each made at its own bare spot, moved about by the game)
+def heap(R,rim,rw,h,floor,sd,dark):
+    r=rnd(sd); K,M=44,17; ph=r.uniform(0,6.28,6); rr=np.linspace(0,1,M)**.85*R; V=[]; C=[]
+    for q in rr:
+        for k in range(K):
+            a=k/K*TAU; w=1+.10*math.sin(2*a+ph[0])+.07*math.sin(3*a+ph[1])+.04*math.sin(7*a+ph[2]); g=q/w; z=h*(1+.28*math.sin(a+ph[3])+.14*math.sin(3*a+ph[4]))*math.exp(-(abs(g-rim)/rw)**2.2)+(floor*(1-min(1,g/rim)**2) if g<rim else 0)-.05*(q/R)**6; z+=.035*h/.3*math.sin(9*a+g*11+ph[5])*math.sin(g*17+a*4)*math.exp(-((g-rim)/(rw*1.3))**2); V.append([q*math.cos(a),q*math.sin(a),z-.015]); C.append(mix((.735,.655,.545),(.36,.30,.24),dark*max(0,1-(g/(rim*.80))**3) if g<rim*.8 else 0))
+    F=[]
+    for i in range(M-1):
+        for k in range(K): a,b=i*K+k,i*K+(k+1)%K; F+=[[a,a+K,b+K],[a,b+K,b]]
+    o=Dish(); o.put('soil',np.array(V),np.array(F),None,np.array(C))
+    for i in range(26): a=U(r,0,TAU); q=rim*U(r,.75,1.75); z=U(r,.035,.095); zz=h*math.exp(-(abs(q-rim)/rw)**2.2); s=rock(z*1.25,z,z,int(r.integers(30)),tris=44)['rock'][0]; o.put('soil',s['P']@rot_z(U(r,0,6)).T+[q*math.cos(a),q*math.sin(a),max(-.02,zz-.03)],s['F'],s['N'],(.735,.655,.545))
+    return o
+HX=dict(mound=-30.,crater=-36.,crumb=-42.)
+for nm,o in dict(mound=heap(1.42,.60,.36,.40,.10,601,.55),crater=heap(1.55,.86,.32,.25,-.0,602,1.)).items(): LEAF[nm]=Dish(); LEAF[nm].add(o,np.eye(3),(HX[nm],0,0))
+LEAF['crumb']=Dish(); LEAF['crumb'].put('soil',*(lambda q:(q['P']+[HX['crumb'],0,.0],q['F'],q['N']))(rock(.125,.10,.10,611,tris=60)['rock'][0]),(.735,.655,.545))
 pickle.dump(dict(S={m:l for m,l in S.items()},LEAF=LEAF,CARD=CARD,CELL=CELL),open('/home/claude/work/ct/scene.pkl','wb')); json.dump(MK,open('/home/claude/work/ct/marks.json','w')); tt=0
 for m,l in S.items(): n=sum(len(q['F']) for q in l); tt+=n; print(m,n,end='; ')
 print('\ntotal',tt,'leaf',sum(len(q['F']) for o in LEAF.values() for l in o.values() for q in l),'cards',len(CARD),'fl',len(MK['flowers']),round(time.time()-t0))

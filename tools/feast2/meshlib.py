@@ -203,4 +203,4 @@ def tube(path,radii,n=8,section=None,caps=True):
     """the old tube, its faces always looking out"""
     p=_tube0(path,radii,n,section,caps); P=np.asarray(path,float); a,b,c=p.V[p.F[:,0]],p.V[p.F[:,1]],p.V[p.F[:,2]]; N=np.cross(b-a,c-a); m=(a+b+c)/3
     seg=P[1:]-P[:-1]; L2=(seg**2).sum(1)+1e-12; t=np.clip(((m[:,None]-P[None,:-1])*seg[None]).sum(2)/L2,0,1); q=P[None,:-1]+t[...,None]*seg[None]; dd=((m[:,None]-q)**2).sum(2); k=dd.argmin(1); o=m-q[np.arange(len(m)),k]
-    bad=(N*o).sum(1)<0; ends=np.abs((N*o).sum(1))<1e-9; bad&=~ends; p.F[bad]=p.F[bad][:,::-1]; return p
+    bad=(N*o).sum(1)<0; ends=np.abs((N*o).sum(1))<1e-9; bad&=~ends; tn=lambda v:v/(np.linalg.norm(v)+1e-12); e0,e1=tn(P[0]-P[1]),tn(P[-1]-P[-2]); nr=((m-P[0])**2).sum(1)<((m-P[-1])**2).sum(1); bad|=ends&(np.where(nr,N@e0,N@e1)<0); p.F[bad]=p.F[bad][:,::-1]; return p

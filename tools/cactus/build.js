@@ -2,6 +2,7 @@
     { const CM=/*MARKS*/, set=xmModel("ct_set", new Proxy({}, {get:(o,k)=>typeof k==="string" ? ctMat(k.split("@")[0]) : undefined}));
       if(set){ const lv={}; for(const m of set.children.slice()){ const i=(m.userData.mat||"").indexOf("@"); if(i>0){ const nm=m.userData.mat.slice(i+1); set.remove(m); (lv[nm]=lv[nm]||[]).push(m); } }
         set.scale.setScalar(TL); set.traverse(o=>{ if(o.isMesh){ o.frustumCulled=true; if(o.userData.mat==="card") o.renderOrder=1; } }); scene.add(set);
+        TH.ctSand={ src:{ mound:lv.mound, crater:lv.crater, crumb:lv.crumb }, live:new Map(), cr:[], pf:[] };
         for(const L of CM.leaves){ const piv=V3(L.piv[0]*TL, (L.piv[2]-GR)*TL, -L.piv[1]*TL), grp=new T3.Group(), hold=new T3.Group(); grp.position.copy(piv); hold.scale.setScalar(TL); hold.position.copy(piv).multiplyScalar(-1); grp.add(hold); for(const m of lv[L.nm]||[]) hold.add(m); scene.add(grp); PATHLEAF.push({grp, piv, c0:L.c0, c1:L.c1, row:L.row, y:0, v:0, on:false}); } }
       for(const f of CM.flowers) FLOWERS.push({p:[f.p[0], f.p[1], f.p[2]-GR], out:f.out}); for(const q of CM.perch) PERCH.push([q[0], q[1], q[2]-GR]); }
     for(const sp of SP) backGlint((sp.x0+sp.x1)/2, -sp.top+2.4, DB);
