@@ -1,0 +1,2 @@
+# all.sh : the whole Cactus level again, from the photos to the page
+cd /home/claude/super-fungo/tools/cactus; python3 backdrop.py >/dev/null 2>&1; python3.13 scene.py 2>&1 | grep "total\|rror\|creosote"; python3.13 light.py | tail -1; python3.13 pack.py; [ "$1" = cards ] && python3.13 cards.py >/dev/null 2>&1; python3 texpack.py; cd ../plane; python3 patch.py | tail -1; cd /home/claude/work; node syn.js

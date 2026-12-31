@@ -1,0 +1,29 @@
+  /* ================= (v1275, Eric: "For cactus level lets use Palm Springs Mountains and to improve the quality of the level") =================
+     The sky and the mountains are his own photograph of the San Jacintos; all that stands in front is modeled in Blender from his two photos
+     and what grows there: agaves and yuccas, cholla, barrel cactus, beavertail, ocotillo, creosote, brittlebush, dry brush, granite, a rusty
+     barbed fence. Sun and sky are traced to every corner: rgb = light x color, a = the light alone (tools/cactus). */
+  const CT_VS=`attribute vec3 acol; attribute float aao; attribute vec2 auv; varying vec3 vW, vN, vC; varying float vL; varying vec2 vU; uniform vec4 uPu; uniform float uBend, uTime;
+    void main(){ vec4 w=modelMatrix*vec4(position,1.0); float h=clamp((w.y/32.0+44.0),0.0,3.0);
+      if(uBend>0.0){ float g=uBend*h*h; w.x+=(sin(uTime*1.7+w.x*0.021+w.z*0.017)*0.6+sin(uTime*3.9+w.x*0.05)*0.25)*g*1.4; if(uPu.w>0.5 && uBend>0.5){ vec2 d=w.xz-uPu.xz; float r=length(d)/32.0, k=(1.0-smoothstep(0.25,1.5,r))*(1.0-smoothstep(0.8,2.2,abs(w.y-uPu.y)/32.0-0.4)); w.xz+=normalize(d+vec2(0.01,0.0))*k*h*20.0; w.y-=k*h*11.0; } }
+      vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); vC=acol; vL=aao; vU=auv; gl_Position=projectionMatrix*viewMatrix*w; }`;
+  const CT_FS=`varying vec3 vW, vN, vC; varying float vL; varying vec2 vU; uniform float uK, uTx, uAmt, uSpec; uniform sampler2D uA, uB; uniform vec4 uShP; uniform vec2 uShR; uniform float uShZ;
+    float h1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+    float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h1(i),h1(i+vec2(1.0,0.0)),f.x), mix(h1(i+vec2(0.0,1.0)),h1(i+vec2(1.0,1.0)),f.x), f.y); }
+    void main(){ vec3 p=vW/32.0; float dc=distance(cameraPosition,vW)/32.0; vec3 n=normalize(vN), V=normalize(cameraPosition-vW); if(!gl_FrontFacing) n=-n; float lum=vL*2.0; vec3 T=vC*vC*4.0/max(lum,0.03); lum=lum*1.18/(1.0+0.52*lum); vec3 col;
+      if(uK>2.5){ vec4 t=texture2D(uA,vU); float a=(t.a-0.42)/max(fwidth(t.a),0.02)+0.5; if(a<0.5) discard; col=pow(t.rgb,vec3(2.2))*(vC.r*2.0); }
+      else if(uK>1.5){ vec2 q=vec2(p.x,-p.z); float d=q.y; float far=smoothstep(18.0,80.0,dc);
+        vec3 s1=texture2D(uA,q/7.3).rgb, s2=texture2D(uA,vec2(q.y,-q.x)/2.1+0.37).rgb; float nr=1.0-smoothstep(16.0,46.0,dc); vec3 sand=vec3(0.62,0.50,0.355)*pow(s1*2.0,vec3(1.3))*mix(1.0,pow(s2.g*2.0,1.7),nr)*(0.86+0.28*vn(q*0.22));
+        float g3=h1(floor(q*19.0+vn(q*7.0))); sand*=1.0+(vn(q*17.0)-0.5)*0.35*nr+(step(0.93,g3)*-0.35+step(g3,0.05)*0.30)*nr;
+        vec3 g1=texture2D(uB,q/mix(6.5,15.0,smoothstep(20.0,60.0,dc))).rgb, g2=texture2D(uB,vec2(q.y,q.x)/41.0+0.21).rgb; vec3 gr=pow(mix(g1,g2,0.15+0.5*far)*1.42,vec3(2.0))*vec3(1.10,1.02,0.86); gr*=0.75+0.5*vn(q*0.07+3.0);
+        float nz=vn(q*0.33)*0.6+vn(q*1.1)*0.4; float w=smoothstep(2.2,6.4,d+(nz-0.5)*7.0); w=max(w, 0.62*smoothstep(4.0,8.0,-d+(nz-0.5)*13.0)); T*=mix(sand,gr,w); T=mix(T, vec3(0.42,0.36,0.23)*(0.7+0.6*vn(q*0.05)), far*0.45); col=T*lum; }
+      else { if(uK>0.5){ T*=pow(texture2D(uA,vU).rgb,vec3(2.2))*1.55; }
+        else if(uAmt>0.0){ vec3 a=abs(n); vec3 q=p*uTx; vec3 t=a.z>a.x&&a.z>a.y ? texture2D(uA,q.xy).rgb : a.y>a.x ? texture2D(uA,q.xz).rgb : texture2D(uA,q.zy).rgb; T*=mix(vec3(1.0),pow(t*2.0,vec3(1.5)),uAmt); }
+        col=T*lum; float sun=smoothstep(0.75,1.25,lum); vec3 H=normalize(V+vec3(-0.60,0.655,0.46)); float ndv=clamp(dot(n,V),0.0,1.0); col+=vec3(1.0,0.88,0.70)*uSpec*(pow(max(dot(n,H),0.0),28.0)*sun*0.9)+vec3(0.55,0.68,0.95)*uSpec*0.22*pow(1.0-ndv,3.0)*(0.4+0.6*lum); }
+      if(uShP.w>0.0){ float dy=uShP.y-vW.y; float band=smoothstep(-6.0,-1.0,dy)*(1.0-smoothstep(16.0,70.0,dy)); vec2 k=vec2(vW.x-uShP.x-dy*0.25, vW.z-uShZ)/(uShR*(1.0+uShP.z/220.0)); float s2=(1.0-smoothstep(0.12,1.0,length(k)))*band*uShP.w/(1.0+uShP.z/140.0); col*=1.0-0.66*s2*smoothstep(0.0,0.5,n.y); }
+      col=mix(col, vec3(0.50,0.55,0.60), 1.0-exp(-max(0.0,dc-70.0)/420.0));
+      vec3 x=max(col*0.86,0.0); x=mix(x, 0.55+0.45*(1.0-exp(-(x-0.55)/0.45)), step(0.55,x)); gl_FragColor=vec4(pow(x,vec3(1.0/2.2)),1.0); }`;
+  const CT_K={ /* kind, picture, scale, how much, gloss, sway, both sides */
+    agave:[1,"agave",0,0,.16], agave_:[0,"skin",.8,.6,.10], horn:[0,"",0,0,.20], stem:[0,"bark",.55,.55,.08], leafk:[0,"skin",1.4,.5,.05,.02,1], petal:[0,"",0,0,.04,.02,1], cact:[0,"skin",1.1,.7,.12], spine:[0,"",0,0,.0,0,1], bark:[0,"bark",.62,.85,.0], wool:[0,"skin",3.,1,.0], pad:[0,"skin",.9,.8,.07], rock:[0,"rock",.26,1,.0], grass:[0,"",0,0,.02,1.,1], rust:[0,"rock",.7,.7,.10], soil:[0,"sand",.3,1,.0], ground:[2,"sand",0,0,.0], card:[3,"cards",0,0,.0,0,1] };
+  const CTM={}; function ctTex(n, a){ const S=CTM.__t&&CTM.__t.s===scene ? CTM.__t : (CTM.__t={s:scene}); if(S[n]) return S[n]; const cv=document.createElement("canvas"); cv.width=cv.height=4; const c=cv.getContext("2d"); if(!a){ c.fillStyle="#808080"; c.fillRect(0,0,4,4); } const t=new T3.CanvasTexture(cv); t.flipY=false; t.wrapS=t.wrapT=a?T3.ClampToEdgeWrapping:T3.RepeatWrapping; t.anisotropy=n==="sand"||n==="scrub"?8:4;
+    const src=(window.CT_TEX||{})[n]; if(src){ const im=new Image(); im.onload=()=>{ t.dispose(); t.image=im; t.needsUpdate=true; }; im.src=src; } return S[n]=t; }
+  function ctMat(k){ if(CTM[k] && CTM[k].__s===scene) return CTM[k]; const q=CT_K[k]||[0,"",0,0,0]; const m=CTM[k]=new T3.ShaderMaterial({ vertexShader:CT_VS, fragmentShader:CT_FS, extensions:{derivatives:true}, side:q[6]?T3.DoubleSide:T3.FrontSide, uniforms:{ uK:{value:q[0]}, uTx:{value:q[2]}, uAmt:{value:q[3]}, uSpec:{value:q[4]}, uBend:{value:q[5]||0}, uTime:FOGU.time, uPu:PUSHU.value?PUSHU:{value:new T3.Vector4()}, uA:{value:ctTex(q[1]||"skin", k==="card")}, uB:{value:ctTex(k==="ground"?"scrub":"skin")}, uShP:SHU.p, uShR:SHU.r, uShZ:SHU.z } }); m.__s=scene; return m; }
