@@ -43,7 +43,7 @@ R('const BQM=new T3.ShaderMaterial({ vertexShader:BQ_VS, fragmentShader:BQ_FS, s
     const BQM=new T3.ShaderMaterial({ vertexShader:BQ_VS, fragmentShader:BQ_FS, side:T3.DoubleSide, extensions:{ derivatives:true },
       uniforms:{ uLfC:BQ4T("LC"), uLfN:BQ4T("LN"), uStm:BQ4T("ST",0,1), uTL4:{value:((window.__models||{}).bq4_plant||{}).json ? 1 : 0}, ''')
 R('stem(bat("stem"), [b, b.clone().add(T(sg*0.9,0.2,0.35)), b.clone().add(T(sg*1.7,0.3,0.1))], 0.06, 0.03, 4)','stem(bat("stem"), crr([b, b.clone().add(T(sg*0.9,0.2,0.35)), b.clone().add(T(sg*1.7,0.3,0.1))],5), 0.06, 0.02, 5)')
-R('data_bq3.js?v=1272','data_bq3.js?v=1273'); s=s.replace('v1272 · models','v1273 · models')
+R('data_bq3.js?v=1272','data_bq3.js?v=1274'); s=s.replace('v1272 · models','v1274 · models')
 # the turned-up leaf beside the glass is one wall all the way up, no ledges on it
 R('''      if(q.c1<wl-1) for(let r=q.r-3; r<=q.r; r++) if(g[r] && g[r][wl-1]===".") g[r][wl-1]="#"; } }catch(e){}''','''      }
       const dr=P.plats.filter(q=>q.k==="drape"&&q.pl===0).map(q=>q.r); if(dr.length) for(let r=Math.min(...dr); r<=Math.max(...dr); r++) if(g[r] && g[r][wl-1]===".") g[r][wl-1]="#"; }catch(e){}''')

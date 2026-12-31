@@ -4,7 +4,7 @@ import numpy as np, math
 from meshlib import *; from meshlib import densify
 G={}
 def add(m,p,c=None):
-    p=p.copy(); p.C=np.broadcast_to(np.array(c if c is not None else (1,1,1),float),(len(p.V),3)).copy() if np.ndim(c)<2 else np.asarray(c); G.setdefault(m,[]).append(p)
+    p=p.copy(); p.C=np.broadcast_to(np.array(c if c is not None else (1,1,1),float),(len(p.V),3)).copy(); G.setdefault(m,[]).append(p)
 def grid(o,a,b,na,nb,flip=False):
     """a flat patch o + s a + t b, cut fine enough to hold the light"""
     o,a,b=map(lambda v:np.array(v,float),(o,a,b)); p=sheet(lambda s,t:o+s[...,None]*a+t[...,None]*b,na+1,nb+1); p.F=p.F[:,::-1] if flip else p.F; return p
@@ -14,7 +14,7 @@ def slab(x0,x1,d0,d1,u0,u1,bv=.25,st=6.):
     for ax in range(3):
         a1,a2=(ax+1)%3,(ax+2)%3
         for sg in (-1,1):
-            def ls(h): n=max(1,int(round(2*(h-bv)/st))); return np.r_[-h,np.linspace(-(h-bv),h-bv,n+1),h]
+            def ls(h): n=max(1,int(round(2*(h-bv)/st))); e=[] if bv<.12 else [h-bv*.45]; return np.r_[-h,[-v for v in e],np.linspace(-(h-bv),h-bv,n+1),e,h]
             A,B=np.meshgrid(ls(H[a1]),ls(H[a2]),indexing='ij'); q=np.zeros(A.shape+(3,)); q[...,ax]=sg*H[ax]; q[...,a1]=A; q[...,a2]=B; q=q.reshape(-1,3); inn=H-bv; k=np.clip(q,-inn,inn); d=q-k; L=np.linalg.norm(d,axis=1,keepdims=True); q=k+np.where(L>1e-9,d/np.maximum(L,1e-9),0)*bv
             F=grid_faces(*A.shape,False); N=np.cross(q[F[:,1]]-q[F[:,0]],q[F[:,2]]-q[F[:,0]]); F=F if (N[:,ax].sum()*sg)>0 else F[:,::-1]; o.append(Part(q+c,F,UV=np.c_[(A.ravel()/H[a1]+1)/2,(B.ravel()/H[a2]+1)/2]))
     return join(o)
@@ -116,7 +116,7 @@ def things():
     def tw(u,v): z=5.0-26*v; return np.stack([194+(u-.5)*(8.4-1.4*np.sin(v*3)),CF-1.5-.5*np.sin(u*15+v*3)-.8*v,z],-1)
     t_=sheet(tw,30,30); st=(np.sin(t_.V[:,2]*1.6)>.72); add('cloth',t_,np.where(st[:,None],np.array([.34,.42,.48]),np.array([.88,.87,.84])))
 def build():
-    G.clear(); room(); things(); return {k:join(v) for k,v in G.items()}
+    import counter; counter.G is G or (_ for _ in ()).throw(Exception('two kitchens')); G.clear(); room(); counter.things(); return {k:join(v) for k,v in G.items()}
 if __name__=='__main__':
     o=build(); t=0
     for k,p in o.items(): t+=len(p.F); print(k,len(p.V),len(p.F))

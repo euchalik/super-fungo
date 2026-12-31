@@ -1,13 +1,13 @@
 """The Thanksgiving table, remade (v1272, Eric: "All the food sucks"). Local tiles, each dish round its own middle, u = 0 the table, d away. Matte, chunky, handmade. python3.13"""
-import sys; sys.path.insert(0,'.'); from meshlib import *; from meshlib import densify; from sdf import *; import oldglb
+import sys; sys.path.insert(0,'.'); from meshlib import *; from meshlib import densify; from sdf import *; import oldglb; from fine import curve,bend,spl
 LOD=1.      # the far side of the table is made lighter
 _solid,_box,_tube,_revolve=solid,box,tube,revolve
-def solid(f,lo,hi,st,tris): return _solid(f,lo,hi,st if LOD==1 else st*1.35,tris if LOD==1 else max(60,int(tris*.24)))
+def solid(f,lo,hi,st,tris): return _solid(f,lo,hi,st if LOD==1 else st*1.12,tris if LOD==1 else max(90,int(tris*.32)))
 def box(a,b,c,bv=0.): return _box(a,b,c,bv if LOD==1 or a>.5 else 0.)
 def tube(P,r,n=8,section=None,caps=True):
     if LOD<1:
-        P=np.asarray(P,float); k=len(P); r=np.broadcast_to(np.asarray(r,float),(k,)); n=max(4,int(n*.62))
-        if k>7: i=np.unique(np.r_[np.arange(0,k,2),k-1]); P,r=P[i],r[i]
+        P=np.asarray(P,float); k=len(P); r=np.broadcast_to(np.asarray(r,float),(k,)); n=max(5,int(n*.8))
+        if k>16: i=np.unique(np.r_[np.arange(0,k,2),k-1]); P,r=P[i],r[i]
     return _tube(P,r,n,section,caps)
 MD='/home/claude/super-fungo/models/'
 def U(r,a,b): return float(r.uniform(a,b))
@@ -26,7 +26,7 @@ class Dish(dict):
             for q in l: X[0].append(q['P']);X[1].append(q['N']);X[2].append(q['C']);X[3].append(q['F']+b); b+=len(q['P'])
             o[m]=tuple(np.vstack(x) for x in X)
         return o
-rv=lambda pr,n=48,st=.25,rad=None:_revolve(densify(pr,st if LOD==1 else st*2.6),n if LOD==1 else max(8,int(n*.55)),rad); mix=lerp
+rv=lambda pr,n=48,st=.25,rad=None:_revolve(densify(pr,st) if st>1.5 else curve(pr,st if LOD==1 else st*2.4,mn=3 if LOD==1 else 2),n if LOD==1 else max(10,int(n*.62)),rad); mix=lerp
 def nz(P,sd,f): return smooth_noise(P,sd,f)
 def rnd(s): return rng(s)
 def leaf(L,w,bend=.3,fold=.25,n=9,wav=0.,lobes=0):
@@ -54,7 +54,8 @@ def rolls():
         C=mix(C,(.97,.94,.86),np.clip(nz(P,20+i,2.6)-.45,0,1)*(N[:,2]>.35)*.8); o.put('roll',P,F,N,C); d.add(o,M,c); o=Dish()
     for x,y,R,k in ((-6.95,-.10,1.15,31),(6.75,.05,1.10,32)):   # the ones that rolled out: a step up to the basket's rim, each side
         P,N,F=solid(rollshape(r,R),(-R*1.1,)*2+(-R*.7,),(R*1.1,)*2+(R*1.05,),.085,3000); d.put('roll',P+[x,y,R*.50],F,N,crust(P,N,sd=k))
-    b=box(.46,.40,.15,.06); P=b.V; d.put('butter',P@euler(.4,.08,.05).T+[.12,-.10,5.30],b.F,None,(.98,.84,.42)); m=rv([(0,.09),(.55,.08),(.82,.03),(.90,-.03)],30,.2,lambda th,t,R,z:1+.14*np.sin(3*th+1)+.07*np.sin(5*th)); V=m.V.copy(); V[:,2]-=.16*np.hypot(V[:,0],V[:,1])**2*.9; d.put('melt',V+[.12,-.10,5.17],m.F,None,(.97,.80,.36))
+    top=lambda x,y:3.95+.15*1.52+1.52*.80*np.sqrt(np.clip(1-(x*x+y*y)/1.52**2,0,1))+.012
+    pat(d,(.10,-.12,top(.1,-.12)+.10),(.50,.42,.17),euler(.45,.05,-.10)); melt(d,top,(.10,-.12),.98,3)
     # the basket: seven rounds of willow woven over and under stout stakes, a plaited rim
     ns=30; a=np.linspace(0,2*np.pi,ns*6+1); rx=lambda z:4.25+.42*z-.05*z*z; ry=lambda z:2.65+.36*z-.05*z*z
     for k in range(6):
@@ -68,16 +69,24 @@ def rolls():
         t=u*2*np.pi; hang=.95+.45*np.sin(2*t+ph[0])+.28*np.sin(3*t+ph[1]); s=v*3.2; fo=(.13*np.sin(11*t+ph[2])+.08*np.sin(17*t+ph[3]))*sstep(1.4,3.2,s); inn=np.clip(s/1.25,0,1); ov=np.clip((s-1.25)/.5,0,1); dn=np.clip((s-1.75)/1.45,0,1); off=-.62*(1-inn)-.20+ov*.62+.07*dn+fo; z=1.75+.95*np.sin(inn*np.pi/2)+.06*np.sin(ov*np.pi)-dn*hang+.03*np.sin(5*t)
         return np.stack([(rx(2.3)+off)*np.cos(t),(ry(2.3)+off)*np.sin(t),z],-1)
     p=sheet(cl,181,26,double=True); v=p.v; band=np.exp(-((v-.93)/.012)**2)+np.exp(-((v-.88)/.020)**2); d.put('linen',p.V,p.F,None,mix(np.ones((len(v),3))*[.93,.90,.83],(.70,.13,.10),np.clip(band,0,1))); return d
+def pat(d,c,h,M):
+    """a pat of butter, its edges gone soft"""
+    P,N,F=solid(lambda p:rbox(p,h,min(h)*.75)+.02*np.sin(p[...,0]*7)*np.sin(p[...,1]*8),tuple(-q*1.25 for q in h),tuple(q*1.25 for q in h),min(h)*.28,1500); d.put('butter',P@np.asarray(M).T+np.array(c),F,N@np.asarray(M).T,mix((.99,.88,.50),(.97,.80,.36),np.clip(.4-.5*N[:,2],0,1)))
+def melt(d,top,c,R,sd):
+    """what has melted: a thin pool that follows what it lies on, runs further downhill, thick at its edge"""
+    ph=rnd(sd).uniform(0,6.28,4)
+    def f(u,v): t=v*2*np.pi; r=R*u*(1+.22*np.sin(2*t+ph[0])+.16*np.sin(3*t+ph[1])+.10*np.sin(5*t+ph[2])); x,y=c[0]+r*np.cos(t),c[1]+r*np.sin(t); return np.stack([x,y,top(x,y)+.055*np.sin(np.pi*np.clip(u,0,1)**2.2)**.6+.012-.05*sstep(.96,1.,u)],-1)
+    p=sheet(f,22,73); n=np.cross(p.V[p.F[300,1]]-p.V[p.F[300,0]],p.V[p.F[300,2]]-p.V[p.F[300,0]]); p.F=p.F if n[2]>0 else p.F[:,::-1]; d.put('melt',p.V,p.F,None,(.98,.80,.34))
 # -------- cranberry
 def berry(d,c,R,sd,sug=.0,m='berry'):
-    r=rnd(sd); s=rv([(0,-1),(.5,-.88),(.86,-.5),(1,0),(.86,.52),(.5,.88),(.16,.97),(0,.90)],20,.3); P=s.V*R; N=smooth_normals(P,s.F); C=np.array((.52,.03,.06))*(1+.25*U(r,-1,1)); C=mix(np.tile(C,(len(P),1)),(.93,.86,.88),np.clip(sug*(1.1+nz(P/R,sd,6.)),0,.92)); d.put(m,P@euler(U(r,0,6),U(r,-1,1),U(r,-1,1)).T+np.array(c),s.F,None,C)
+    r=rnd(sd); s=rv([(0,-1),(.5,-.88),(.86,-.5),(1,0),(.86,.52),(.5,.88),(.16,.97),(0,.90)],16 if LOD==1 else 10,3.); P=s.V*R; N=smooth_normals(P,s.F); C=np.array((.52,.03,.06))*(1+.25*U(r,-1,1)); C=mix(np.tile(C,(len(P),1)),(.90,.74,.78),np.clip(sug*(.92+.25*nz(P/R,sd,3.)),0,.85)*(.55+.45*np.clip(N[:,2]+.4,0,1))); d.put(m,P@euler(U(r,0,6),U(r,-1,1),U(r,-1,1)).T+np.array(c),s.F,None,C)
 def blob(P,sd):      # whole berries hanging in it, just under the surface
     r=rnd(sd); c=P[r.integers(0,len(P),150)]; g=np.min(np.stack([np.linalg.norm(P-q,axis=1) for q in c]),0); return mix(np.ones((len(P),3))*[.70,.05,.09],(.56,.03,.06),np.exp(-(g/.22)**4))
 def cran():
     d=Dish(); d.add(plate(6.75,(.36,.44,.52),.62),t=(-1.2,0,0)); r=rnd(7); fl=lambda a:1+.045*np.abs(np.cos(a*8))**.6
     def ring(p):
         x,y,z=p[...,0]-1.0+1.35,p[...,1],p[...,2]-.30; x=x-.0; a=np.arctan2(y,x); rr=np.hypot(x,y); b=1+.05*np.cos(16*a)*sstep(1.2,3.8,rr); q=np.hypot((rr/b-2.35)/1.95,np.maximum(z-1.35,0)/2.62); s=(q-1)*1.95; s=smax(s,(rr/b-(4.28-.10*z)),.25); s=smax(s,-(rr-(.62+.10*z)),.22); s=smax(s,-z,.18); cut=smax(-(x*math.cos(.0)*-1-.0),np.abs(y)-1.5,.1); return s
-    P,N,F=solid(ring,(-5,-4.8,.2),(4.4,4.8,4.6),.10,17000); C=blob(P,5); d.put('jelly',P,F,N,C)
+    P,N,F=solid(ring,(-5,-4.8,.2),(4.4,4.8,4.6),.085,30000); C=blob(P,5); d.put('jelly',P,F,N,C)
     # the slice, laid back against it
     M=rot_y(-.55); c0=np.array([-6.75,0,1.72])
     def sl(p): q=inv(p,c0,M); x,y,z=q[...,0],q[...,1],q[...,2]; w=2.35+.10*np.cos(y*0+x*5.5); s=smax(np.abs(z)-.50,np.abs(x)-2.75,.22); return smax(smax(s,np.abs(y)-w*np.sqrt(np.clip(1-((x-2.0)/6.2)**2,0,1)),.25),-(p[...,2]-.34),.12)
@@ -85,7 +94,7 @@ def cran():
     for i in range(15): a=i*2.4; q=.62*math.sqrt(i/15); berry(d,(-.35+q*math.cos(a),q*math.sin(a),1.75+.5*(i/15)+.2),.30,i,.75 if i%3 else .15)
     for i,(x,y) in enumerate(((4.6,1.6),(5.0,.9),(4.3,2.5),(-4.2,3.9),(-3.4,4.5),(-4.9,3.2),(3.2,-3.6),(3.9,-3.0),(-8.0,3.0),(4.75,-1.7))): berry(d,(x-.2,y,.70),.33,30+i,.8 if i%2 else .1)
     for i in range(9): sp=rosemary(40+i,1.7); d.add(sp,rot_z(U(r,0,6))@rot_x(U(r,-.2,.2)),((4.4,3.3,.62),(-4.0,4.3,.62),(3.0,-3.9,.62))[i%3])
-    for i in range(16): a=r.uniform(0,6.28); t=np.linspace(0,U(r,2.5,5),14); R0=U(r,.14,.26); c=(-.35+2.25*math.cos(a),2.25*math.sin(a)); q=tube(np.c_[c[0]+R0*np.cos(t)+t*.05,c[1]+R0*np.sin(t),4.36+.10*t/4],.055,5); d.part('zest',q,(.95,.52,.09))
+    for i in range(16): a=r.uniform(0,6.28); t=np.linspace(0,U(r,2.5,5),14); R0=U(r,.14,.26); c=(-.35+2.25*math.cos(a),2.25*math.sin(a)); q=tube(np.c_[c[0]+R0*np.cos(t)+t*.05,c[1]+R0*np.sin(t),0*t],.06,7); q.V[:,2]+=.03; zz=np.linspace(4.7,3.4,60); G_=np.stack([np.repeat(q.V[:,0:1],60,1),np.repeat(q.V[:,1:2],60,1),np.repeat(zz[None],len(q.V),0)],-1); q.V[:,2]+=zz[(ring(G_)<0).argmax(1)]; d.part('zest',q,(.95,.50,.08))
     return d
 def rosemary(sd,L=2.):
     d=Dish(); r=rnd(sd); t=np.linspace(0,1,8); B=np.c_[t*L,.12*L*np.sin(t*2+sd),.10*L*t*(1-t)]; s=tube(B,np.linspace(.055,.03,8),6); d.part('stem',s,(.33,.24,.13))
@@ -107,20 +116,20 @@ def mash():
     def f(u,v): r=R*u**.8; a=v*2*np.pi; x,y=r*np.cos(a),r*np.sin(a); return np.stack([x,y,np.maximum(mashh(x,y),2.7)],-1)
     p=sheet(f,84,170); k=nz(p.V,3,7.); C=np.ones((len(p.V),3))*[.96,.90,.72]; C=C*(1+.035*nz(p.V,4,2.))[:,None]; C=mix(C,(.70,.47,.26),np.clip(k-1.05,0,1)*2.2); C=mix(C,(.99,.86,.42),.62*np.exp(-((p.V[:,0]+.25)**2+(p.V[:,1]+.7)**2)/1.5)); d.put('mash',p.V,p.F[:,::-1] if np.cross(p.V[p.F[900,1]]-p.V[p.F[900,0]],p.V[p.F[900,2]]-p.V[p.F[900,0]])[2]<0 else p.F,None,C)
     b=rv([(0,0),(2.2,0),(2.35,.10),(2.45,.35),(3.4,1.0),(4.25,2.0),(4.62,2.86),(4.66,2.98),(4.60,3.08),(4.46,3.02),(4.1,2.1),(3.2,1.2),(0,.6)],84,.16); z=b.V[:,2]; C=mix((.80,.76,.68),(.36,.47,.55),sstep(1.70,1.85,z+.07*np.sin(np.arctan2(b.V[:,1],b.V[:,0])*5)+.03*np.sin(np.arctan2(b.V[:,1],b.V[:,0])*13))); C=mix(C,(.42,.27,.16),sstep(2.93,3.05,z)); C=mix(C,(.40,.30,.22),np.clip(nz(b.V,8,6.)-1.05,0,1)*2); d.put('stone',b.V,b.F,None,C)
-    q=box(.62,.52,.20,.07); d.put('butter',q.V@euler(.5,.14,-.10).T+[-.25,-.68,5.22],q.F,None,(.99,.85,.44)); m=rv([(0,.02),(.8,.02),(1.02,-.04)],34,.2,lambda th,t,R,z:1+.20*np.sin(2*th+1)+.10*np.sin(5*th)); d.put('melt',m.V+[-.22,-.72,5.02],m.F,None,(.98,.78,.26)); r=rnd(9)
+    mt=lambda x,y:mashh(x,y); pat(d,(-.25,-.70,float(mashh(-.25,-.70))+.16),(.60,.50,.20),euler(.5,.10,-.08)); melt(d,mt,(-.22,-.75),1.15,5); r=rnd(9)
     for i in range(70):
         a=r.uniform(0,6.28); q=3.9*math.sqrt(r.uniform()); x,y=q*math.cos(a),q*math.sin(a); z=mashh(x,y); t=tube([[0,0,-.05],[0,0,.05]],.085,8,caps=False); t2=rv([(.045,-.05),(.085,-.05),(.085,.05),(.045,.05)],9,1.); d.put('herb',t2.V@euler(U(r,0,6),U(r,-1.2,1.2),U(r,-1.2,1.2)).T+[x,y,z+.04],t2.F,None,mix((.20,.42,.12),(.42,.60,.22),r.uniform()))
-    for i in range(120): a=r.uniform(0,6.28); q=4.0*math.sqrt(r.uniform()); x,y=q*math.cos(a),q*math.sin(a); s=box(.022,.026,.018); d.put('herb',s.V*U(r,.8,1.6)+[x,y,mashh(x,y)+.015],s.F,None,(.08,.06,.05))
+    for i in range(120): a=r.uniform(0,6.28); q=4.0*math.sqrt(r.uniform()); x,y=q*math.cos(a),q*math.sin(a); s=_revolve([(0,-.018),(.022,0),(0,.02)],5); d.put('herb',(s.V*[1,U(r,.5,1.),1]*U(r,.45,1.05))@euler(U(r,0,6),U(r,-1,1),0).T+[x,y,mashh(x,y)+.006],s.F,None,mix((.10,.07,.05),(.30,.22,.15),r.uniform()))
     return d
 # -------- gravy in a glass boat: you see him swimming because it is glass
 BK=.54
 def gravy():
     d=Dish(); P,N,F=solid(rollshape(rnd(8),1.18),(-1.3,-1.3,-.83),(1.3,1.3,1.24),.085,3000); d.put('roll',P+[7.75,-.05,.60],F,N,crust(P,N,sd=41)); FZ,A=1.65,5.6;   # a roll by the boat: the way back up
-    prof=lambda v:.42+.58*np.sin(np.minimum(1,v*1.25)*np.pi/2)**.9
+    prof=lambda v:.34+.64*np.sin(np.clip(v,0,1)*np.pi*.62)**.62/np.sin(np.pi*.5)**.62*(1-.06*np.clip(v-.8,0,1)/.2)+.04*np.clip((v-.86)/.14,0,1)**2
     def wall(o,top=1.):
-        def f(u,v): t=u*2*np.pi; v=v*top; c,s=np.cos(t),np.sin(t); w=np.where(c<0,A,A+3.6*v**2.6)*prof(v)-o; e=np.clip(c,0,1)**2; return np.stack([w*c,(3.55*prof(v)-o)*s*(1-.45*np.clip(c,0,1)**2*v**2),FZ+o*.6*(1-v)+(7.6-FZ+2.15*e)*v],-1)*BK
+        def f(u,v): t=u*2*np.pi; v=v*top; c,s=np.cos(t),np.sin(t); w=np.where(c<0,A,A+2.6*v**3.2*np.clip(c,0,1)**1.5)*prof(v)-o; e=np.clip(c,0,1)**2; return np.stack([w*c,(3.55*prof(v)-o)*s*(1-.45*np.clip(c,0,1)**2*v**2),FZ+o*.6*(1-v)+(7.6-FZ+1.35*e*v**2)*v],-1)*BK
         return f
-    a=sheet(wall(0),97,26); b=sheet(wall(.34),97,26); b.F=b.F[:,::-1]; d.part('glass',a,(.90,.95,.92)); d.part('glass',b,(.90,.95,.92)); t=np.linspace(0,1,98)[:,None]; w0=wall(0)(t[:,0],np.ones(98)); w1=wall(.34)(t[:,0],np.ones(98)); d.part('glass',tube((w0+w1)/2,.12,8,caps=False),(.95,.98,.96)); d.part('glass',rv([(0,.02),(2.6*BK*1.9,.02),(2.75*BK*1.9,.12),(2.3*BK*1.7,.24),(1.2*BK,.55),(1.6*BK,FZ*BK),(0,FZ*BK)],56,.2).xf(s=(1,.7,1)),(.92,.96,.94))
+    a=sheet(wall(0),121,40); b=sheet(wall(.34),121,40); b.F=b.F[:,::-1]; d.part('glass',a,(.90,.95,.92)); d.part('glass',b,(.90,.95,.92)); t=np.linspace(0,1,98)[:,None]; w0=wall(0)(t[:,0],np.ones(98)); w1=wall(.34)(t[:,0],np.ones(98)); d.part('glass',tube((w0+w1)/2,.12,8,caps=False),(.95,.98,.96)); d.part('glass',rv([(0,.02),(2.6*BK*1.9,.02),(2.75*BK*1.9,.12),(2.3*BK*1.7,.24),(1.2*BK,.55),(1.6*BK,FZ*BK),(0,FZ*BK)],56,.2).xf(s=(1,.7,1)),(.92,.96,.94))
     h=np.array([[-4.9,0,7.3],[-6.6,0,8.4],[-8.6,0,7.9],[-9.0,0,6.0],[-8.0,0,4.2],[-6.2,0,3.4],[-4.6,0,3.6]])*BK; from scipy.interpolate import CubicSpline as CS; q=CS(np.linspace(0,1,7),h)(np.linspace(0,1,34)); d.part('glass',tube(q,.23+.05*np.cos(np.linspace(0,2*np.pi,34)),12),(.92,.96,.94)); s=wall(.40,.94)
     def lev(o,z1):       # the gravy itself, up to its level: only its far half, he swims in the near one
         def f(u,v): t=u*np.pi; zt=(z1/BK-FZ)/(7.6-FZ); q=s(t/(2*np.pi),np.clip(v*zt,0,1)/.94); return q
@@ -136,7 +145,25 @@ def old(name,sc,maps,fx=1):
         P=q['P'][:,[0,2,1]]*[sc*fx,-sc,sc]; N=q['N'][:,[0,2,1]]*[fx,-1,1]; F=q['F'] if fx>0 else q['F'][:,::-1]; C=m[1] if len(m)>1 else q['C'][:,:3]; d.put(m[0],P,F,N,C)
     return d
 def ladle(): return old('tg_ladle',.54,dict(silver=('silver',(.93,.92,.89))))
-def candle(): return old('tg_candle',.36,dict(brass=('brass',(.90,.66,.30)),wax=('wax',(.95,.90,.78)),wick=('dark',(.05,.04,.03)),flame=('flame',)))
+def candle():
+    """polished brass, turned and scrolled: a stepped foot, a stem of knops, a flat bar he walks along, five cups, five tapers that have been burning a while"""
+    d=Dish(); BR=(.95,.74,.36); r=rnd(6); FL=((152.544,104.8),(154.236,104.224),(156.,103.288),(157.764,104.44),(159.456,104.944))
+    d.part('brass',rv([(0,.02),(2.05,0),(2.15,.06),(2.16,.16),(2.02,.24),(1.9,.27),(1.86,.36),(1.55,.44),(1.0,.62),(.62,.92),(.44,1.25),(.40,1.4),(.60,1.5),(.62,1.62),(.42,1.74),(.30,1.95),(.36,2.4),(.60,2.9),(.66,3.15),(.52,3.45),(.32,3.62),(.30,3.72),(.52,3.80),(.53,3.92),(.30,4.02),(.24,4.35),(.30,4.75),(.46,5.0),(.47,5.12),(.30,5.2),(0,5.2)],72,.07),BR)
+    for a in range(16): t=a*math.pi/8; s=rv([(0,0),(.09,.03),(.12,.09),(.08,.15),(0,.17)],10,.05); d.part('brass',s.xf(t=(1.70*math.cos(t),1.70*math.sin(t),.36)),BR)
+    P,N,F=solid(lambda p:smax(smax(np.hypot(np.maximum(np.abs(p[...,0])-3.95,0),p[...,1])-.52,np.abs(p[...,2]-5.36)-.13,.07),-99*np.ones(p.shape[:-1]),.01)+.03*np.exp(-((p[...,2]-5.36)/.035)**2),(-4.7,-.75,5.1),(4.7,.75,5.6),.06,5200); d.put('brass',P,F,N,BR)
+    for i in range(41):
+        for q in(-1,1): s=_revolve([(0,-.055),(.045,-.03),(.055,0),(.045,.03),(0,.055)],7); d.part('brass',s.xf(t=(-3.9+i*.195,q*.53,5.36)),BR)
+    for q in(-1,1):
+        for pts,w in (([[.28,0,3.86],[.9,0,3.35],[1.7,0,3.35],[2.5,0,4.0],[3.3,0,4.75],[3.75,0,5.22]],.17),([[.30,0,4.6],[.75,0,4.35],[1.25,0,4.55],[1.55,0,5.0],[1.78,0,5.22]],.13)): p=spl(np.array(pts)*[q,1,1],40); d.part('brass',tube(p,w*(1+.25*np.sin(np.linspace(0,np.pi,40))),14),BR)
+        for cx,cz,R0,s0,m in ((1.35,3.95,.52,1,1),(2.85,3.72,.60,-1,1),(3.55,4.45,.36,1,-1)): t=np.linspace(0,4.3*np.pi,64); rr=R0*(1-t/t[-1]*.86); p=np.c_[q*(cx+rr*np.cos(t*s0+1.2*m)),0*t,cz+rr*np.sin(t*s0+1.2*m)]; d.part('brass',tube(p,np.linspace(.095,.055,64),10),BR); d.part('brass',rv([(0,-.11),(.08,-.08),(.11,0),(.08,.08),(0,.11)],12,.05).xf(t=p[-1]),BR)
+    for i,(x,row) in enumerate(FL):
+        x-=156; h=112-row; cup=rv([(0,5.46),(.20,5.46),(.17,5.60),(.24,5.68),(.62,5.80),(.70,5.90),(.68,5.94),(.44,5.90),(.30,5.94),(.33,6.08),(.36,6.30),(.40,6.36),(.38,6.40),(.29,6.38),(0,6.2)],44,.05,lambda th,t,R,z:1+.05*np.cos(th*8)*((z>5.74)&(z<5.96))); d.part('brass',cup.xf(t=(x,0,0)),BR); ph=r.uniform(0,6.28,6); H=h-6.2
+        def wx(p):
+            a=np.arctan2(p[...,1],p[...,0]); z=p[...,2]-6.2; rr=np.hypot(p[...,0],p[...,1]); w=.265-.03*z/H; k=np.zeros(rr.shape)
+            for q in range(4): l=H*(.35+.6*((ph[q]*1.7)%1)); da=np.abs(np.angle(np.exp(1j*(a-ph[q]-.12*np.sin(z*3+q))))); e=np.exp(-(da/.30)**2); k=np.maximum(k,e*(.075*sstep(H-l-.10,H-l+.05,z)+.05*np.exp(-((z-(H-l))/.12)**2)))
+            s=smax(rr-w-k,np.abs(z-H/2)-H/2,.07); return smax(s,-ell(p,(0,0,h+.02),(.17,.17,.12)),.05)
+        P,N,F=solid(wx,(-.45,-.45,6.1),(.45,.45,h+.1),.045,2600); C=mix((.95,.90,.78),(1.,.90,.66),sstep(h-.9,h,P[:,2])); d.put('wax',P+[x,0,0],F,N,C); w=tube([[x,0,h-.12],[x+.01,0,h+.08],[x+.04,0,h+.17]],.026,6); d.put('dark',w.V,w.F,None,(.06,.04,.03)); s=rv([(0,h+.06),(.10,h+.16),(.155,h+.36),(.125,h+.62),(.055,h+.98),(0,h+1.22)],18,.06); d.put('flame',s.V+[x+.02,0,0],s.F,None,mix((1,.55,.12),(1,.95,.72),np.clip((s.V[:,2]-h-.12)/.5,0,1)))
+    return d
 # -------- the bird
 TK=.432
 def bird():
@@ -160,7 +187,7 @@ def bird():
     d.add(rosemary(3,2.6),rot_z(2.9),(1.4,.55,6.0)); 
     # the platter and what is roasted round it
     pl=plate(21,(.36,.44,.52),1.5,96); [q.update(P=q['P']*[1,.62,1]*TK) for q in pl['china']]; d.add(pl)
-    def pot(R,sd): rr=rnd(sd); ph=rr.uniform(0,6,3); P,N,F=solid(lambda p:smax(smax(ell(p,(0,0,0),(R*1.3,R*1.05,R*.95))+.05*np.sin(p[...,0]*4+ph[0])*np.sin(p[...,1]*4+ph[1]),p@np.array([.25,.35,.9])-R*.42,.07),p@np.array([-.2,-.93,.3])-R*.55,.07),(-R*1.4,)*3,(R*1.4,)*3,R*.13,900); o=Dish(); o.put('spud',P,F,N,mix(mix((.93,.76,.40),(.80,.52,.18),np.clip(.5+.8*nz(P,sd,2.),0,1)),(.46,.24,.09),np.clip(sstep(.80,.55,np.max(np.stack([N@np.array([.25,.35,.9]),N@np.array([-.2,-.93,.3])]),0))*1.0,0,1)*.8)); return o
+    def pot(R,sd): rr=rnd(sd); ph=rr.uniform(0,6,3); P,N,F=solid(lambda p:smax(smax(ell(p,(0,0,0),(R*1.3,R*1.05,R*.95))+.03*np.sin(p[...,0]*4+ph[0])*np.sin(p[...,1]*4+ph[1]),p@np.array([.25,.35,.9])-R*.42,.07),p@np.array([-.2,-.93,.3])-R*.55,.07),(-R*1.4,)*3,(R*1.4,)*3,R*.075,2600); o=Dish(); o.put('spud',P,F,N,mix(mix((.93,.76,.40),(.80,.52,.18),np.clip(.5+.8*nz(P,sd,2.),0,1)),(.46,.24,.09),np.clip(sstep(.80,.55,np.max(np.stack([N@np.array([.25,.35,.9]),N@np.array([-.2,-.93,.3])]),0))*1.0,0,1)*.8)); return o
     def slice_(R,c0,c1,c2):
         o=Dish(); p=rv([(0,-.10),(R*.97,-.10),(R,-.06),(R,.06),(R*.97,.10),(0,.10)],36,.12); rr=np.hypot(p.V[:,0],p.V[:,1])/R; a=np.arctan2(p.V[:,1],p.V[:,0]); C=mix((1,1,1),c1,sstep(.86,.80,rr)); C=np.where(rr[:,None]>.90,c0,C); sp=np.abs(np.sin(a*4.5)); C=mix(C,c2,(sp<.16)*(rr<.82)*(rr>.08)*.8); o.put('fruit',p.V,p.F,None,C); return o
     for i,(x,y,z,R) in enumerate(((-7.0,-.6,1.55,1.05),(-6.9,1.6,1.35,.85),(-6.2,-2.6,1.25,.80),(7.2,2.7,1.3,.82),(5.9,-3.5,1.2,.78),(3.7,-4.2,1.15,.72),(-4.6,-3.8,1.15,.74),(-5.4,3.4,1.2,.8),(4.6,3.9,1.2,.78),(7.75,-1.5,1.3,.74))): d.add(pot(R,i),euler(i*1.3,.2,.3),(x,y,z*.86+.30))
@@ -229,10 +256,12 @@ def corn(L=7.0,R=.98,sd=0):
     return d
 def husk(L,w,sd,up=.9):
     r=rnd(sd); ph=r.uniform(0,6.28,3); f=lambda u,v:np.stack([-u*L,(v-.5)*2*w*np.sin(np.pi*np.clip(u*.86+.12,0,1))**.6+.25*np.sin(u*3+ph[0])*u,up*L*(u**1.7)*.42+.30*w*((v-.5)*2)**2+.05*np.sin(v*25+u*3)+.12*np.sin(u*6+ph[1])*u],-1); p=sheet(f,22,13,double=True); o=Dish(); o.put('husk',p.V,p.F,None,mix((.88,.80,.52),(.66,.70,.36),np.clip(.4+.6*nz(p.V*[.3,2,1],sd,1.5),0,1)*(1-.5*p.u)+.0)); return o
+MH=np.array([(1.,0),(.84,.07),(.80,.17),(.68,.12),(.52,.13),(.54,.27),(.72,.46),(.60,.47),(.56,.60),(.40,.50),(.24,.29),(.16,.36),(.20,.55),(.06,.52),(-.02,.72),(-.14,.55),(-.32,.56),(-.25,.40),(-.38,.27),(-.22,.17),(-.13,.03)])
 def mleaf(sd,R=1.4,c=None):
-    r=rnd(sd); o=Dish(); a=np.linspace(-np.pi*.90,np.pi*.90,64); lob=(.42+.58*np.abs(np.cos(a*2.5*.98))**1.3)*(1-.18*np.abs(a)/np.pi)*(1+.10*np.abs(np.sin(a*12))); 
-    def f(u,v): i=v*63; q=np.interp(i,np.arange(64),lob)*u*R; t=np.interp(i,np.arange(64),a); return np.stack([q*np.cos(t),q*np.sin(t),.10*np.sin(q*3+t*2+sd)+.10*q*q/R*np.cos(t*3)],-1)
-    p=sheet(f,9 if LOD==1 else 4,64 if LOD==1 else 40,double=True); c=c or ((.74,.22,.06),(.86,.48,.09),(.60,.14,.05),(.78,.62,.16))[sd%4]; o.put('fleaf',p.V,p.F,None,mix(np.array(c),np.array(c)*.55,np.clip(.3+.6*nz(p.V,sd,2.),0,1)*p.u)); o.part('stem',tube([[0,0,0],[-R*.5,.05,.05],[-R*.95,-.1,.02]],.045,5),(.45,.28,.12)); return o
+    """a maple leaf: five toothed lobes, creased along its veins, curling as it dries"""
+    r=rnd(sd); o=Dish(); B=np.vstack([MH,MH[::-1]*[1,-1]]); n=8 if LOD==1 else 5; m=len(B); q=r.uniform(0,6.28,4); k=3 if LOD==1 else 2; B=np.vstack([B[a]*(1-s)+B[(a+1)%m]*s for a in range(m) for s in np.arange(k)/k]+[B[0]]); m=len(B); c0=np.array([.04,0]); cu=U(r,.14,.34)
+    def f(u,v): i=v*(m-1); b=np.stack([np.interp(i,np.arange(m),B[:,0]),np.interp(i,np.arange(m),B[:,1])],-1); p=c0+(b-c0)*(u[...,None]**.85); x,y=p[...,0]*R,p[...,1]*R; a=np.arctan2(y,x+.10*R); rr=np.hypot(x,y); va=np.min([np.abs(np.angle(np.exp(1j*(a-t)))) for t in(0,.72,-.72,1.75,-1.75)],0); return np.stack([x,y,cu*rr*rr/R*(.6+.4*np.cos(a*2+q[0]))+.16*np.minimum(va,.5)*rr+.05*np.sin(x*4+q[1])*np.sin(y*5+q[2])*rr/R],-1)
+    p=sheet(f,n+1,m,double=True); c=np.array(c or ((.74,.20,.05),(.88,.47,.08),(.58,.12,.05),(.82,.62,.14))[sd%4]); a=np.arctan2(p.V[:,1],p.V[:,0]+.10*R); va=np.min([np.abs(np.angle(np.exp(1j*(a-t)))) for t in(0,.72,-.72,1.75,-1.75)],0)*np.hypot(p.V[:,0],p.V[:,1]); C=mix(c*1.05,c*.55,np.clip(.25+.55*nz(p.V,sd,1.4/R*1.4),0,1)*p.u); C=mix(C,mix(c,(.95,.80,.42),.5),np.exp(-(va/(.035*R))**2)*.7*(1-p.u*.6)); o.put('fleaf',p.V,p.F,None,np.clip(C,0,1)); o.part('stem',tube(spl([[-.08*R,0,0],[-.45*R,.05,.04],[-.85*R,.02,.12]],7),np.linspace(.035,.05,7),5),(.50,.26,.12)); return o
 def center():
     d=Dish(); d.add(pumpkin(4.15,5.25,12,sd=2,stem=1.55),t=(10.5,0,0)); d.add(corn(7.3,1.02,1),rot_z(.03),(-9.9,0,1.02)); d.add(corn(6.6,.96,2),rot_z(-.05),(-1.72,0,.96)); r=rnd(5)
     for i in range(4): d.add(husk(3.4-.3*i,.95,i,1.55-.45*i),rot_z((i-1.5)*.16),(-13.0,(i-1.5)*.28,.7)); d.add(husk(2.6,.75,9+i,1.5-.5*i),rot_z((i-1.5)*.2),(-4.7,(i-1.5)*.24,.65))
@@ -244,10 +273,10 @@ def center():
 # -------- the far side of the table: places laid, and everything else there is to eat
 def glassware(kind,sd=0):
     o=Dish()
-    if kind=='wine': pr=[(0,.02),(1.05,.02),(1.10,.07),(.30,.16),(.11,.35),(.10,2.3),(.30,2.55),(.98,3.3),(1.16,4.2),(1.02,5.4),(.90,6.1)]; o.part('glass',rv(pr,44,.2),(.95,.97,.97)); o.part('wine',rv([(0,2.62),(.28,2.62),(.93,3.32),(1.09,4.05),(0,4.05)],40,.15),(.30,.02,.05))
+    if kind=='wine': pr=[(0,.02),(1.05,.02),(1.10,.07),(.30,.16),(.11,.35),(.10,2.3),(.30,2.55),(.98,3.3),(1.16,4.2),(1.02,5.4),(.90,6.1),(.875,6.12),(.865,6.05)]; o.part('glass',rv(pr,56,.16),(.95,.97,.97)); o.part('wine',rv([(0,2.62),(.28,2.62),(.93,3.32),(1.10,4.10),(1.06,4.06),(.95,4.03),(0,4.02)],52,.12),(.30,.02,.05))
     else: o.part('glass',rv([(0,.05),(.86,.05),(.90,.12),(1.05,3.4),(1.0,3.4),(.86,.35),(0,.30)],40,.2),(.94,.97,.98)); o.part('water',rv([(0,.32),(.85,.36),(.97,2.6),(0,2.6)],36,.3),(.86,.93,.95))
     return o
-def votive(): o=Dish(); o.part('votive',rv([(0,.08),(.72,.08),(.80,.16),(.92,1.5),(.86,1.52),(.76,.3),(0,.26)],36,.12),(.98,.62,.28)); o.part('wax',rv([(0,.80),(.76,.80),(.76,.27)],28,.2),(1,.92,.76)); f=rv([(0,.90),(.10,.98),(.15,1.14),(.09,1.40),(0,1.62)],12,.06); o.put('flame',f.V,f.F,None,mix((1,.55,.12),(1,.93,.66),np.clip((f.V[:,2]-.9)/.4,0,1))); return o
+def votive(): o=Dish(); o.part('votive',rv([(0,.08),(.72,.08),(.80,.16),(.92,1.5),(.86,1.52),(.76,.3),(0,.26)],36,.12),(.98,.62,.28)); o.part('wax',rv([(0,.80),(.76,.80),(.76,.27)],28,.2),(1,.92,.76)); o.part('dark',tube([[0,0,.78],[.01,0,.92],[.03,0,1.0]],.028,6),(.05,.04,.03)); f=rv([(0,.94),(.12,1.02),(.185,1.20),(.15,1.42),(.07,1.72),(0,1.98)],18,.06); o.put('flame',f.V,f.F,None,mix((1,.55,.12),(1,.93,.66),np.clip((f.V[:,2]-.95)/.45,0,1))); return o
 def setting(sd):
     o=Dish(); r=rnd(sd); o.add(plate(3.9,(.52,.36,.16),.34,64,(.44,.33,.22))); o.add(plate(3.2,(.36,.44,.52),.40,64),t=(.05,-.05,.26)); o.add(helping(sd*3+1,2.1),rot_z(U(r,-.6,.6)),(0,.1,.44)); o.add(napkin(sd,1.7,3.0,((.62,.20,.14),(.30,.36,.30))[sd%2]),rot_z(U(r,-.1,.1)),(-5.3,0,0)); o.add(fork(3.9),rot_z(math.pi/2+U(r,-.05,.05)),(-5.35,-1.9,.42)); o.add(fork(3.9,False),rot_z(-math.pi/2+U(r,-.05,.05)),(4.8,1.6,.05)); o.add(glassware('wine'),t=(4.9,3.0,0)); o.add(glassware('water'),t=(3.0,4.3,0)); return o
 def pie(cut=True,kind=0):
@@ -274,7 +303,10 @@ def casserole(kind=0):
     return o
 def carrots():
     o=Dish(); pl=plate(5.2,(.36,.44,.52),.55); [q.update(P=q['P']*[1,.62,1]) for q in pl['china']]; o.add(pl); r=rnd(3)
-    for i in range(13): L=U(r,4.,5.4); t=np.linspace(0,1,12); q=np.c_[(t-.5)*L,.25*np.sin(t*3+i),0*t]; s=tube(q,.34*(1-.80*t**1.1)+.03,12,lambda th:1+.03*np.cos(5*th)); s.V+=(nz(s.V,i,3.)*.02)[:,None]; o.put('fruit',s.V@(rot_z(U(r,-.25,.25)+(math.pi if i%2 else 0))).T+[U(r,-.4,.4),((i%6)-2.5)*.62,.62+.42*(i//6)],s.F,None,mix((.90,.42,.08),(.55,.22,.05),np.clip(.3+.6*nz(s.V,i,2.2),0,1))) 
+    for i in range(11):
+        L=U(r,5.2,6.6); t=np.linspace(0,1,30); b=U(r,-.35,.35); q=np.c_[(t-.5)*L,b*np.sin(t*3.1),.05*np.sin(t*6+i)]; R0=U(r,.36,.46); rd=R0*np.clip(1-t,0,1)**.42*(1-.30*t)*np.clip(t/.035,.35,1)**.5+.015; s=tube(q,rd,16); s.V+=(.018*np.sin(s.V[:,0]*U(r,14,18)+2*np.sin(s.V[:,0]*3)))[:,None]*np.array([0,0,1.]); C=mix((.93,.42,.07),(.82,.30,.05),np.clip(.5+.7*nz(s.V,i,1.6),0,1)); C=C*U(r,.74,1.10); C=C*(1-.45*np.clip(-smooth_normals(s.V,s.F)[:,2]+.15,0,1))[:,None]; C=mix(C,(.26,.11,.05),np.clip(nz(s.V,i+20,1.1)-.35,0,1)*.75); C=mix(C,(.55,.42,.14),np.exp(-((s.V[:,0]+L/2)/.16)**2)); M=rot_z(U(r,-.10,.10)+(math.pi if i%2 else 0)); c=np.array([U(r,-.35,.35),((i%6)-2.5)*.84,.62+.62*(i//6)]); o.put('glazed',s.V@M.T+c,s.F,None,C)
+        for k in range(4): g=tube(spl([[-L/2,0,0],[-L/2-.35,U(r,-.10,.10),.10],[-L/2-U(r,.6,.95),U(r,-.30,.30),U(r,.05,.35)]],7),np.linspace(.075,.03,7),6); o.put('herb',g.V@M.T+c,g.F,None,(.36,.48,.16))
+    for i in range(40): a,q=U(r,0,6.28),2.4*math.sqrt(U(r,0,1)); l=leaf(.26,.12,.3,.2,3); o.put('herb',l.V@euler(U(r,0,6),U(r,-.5,.5),0).T+[1.1*q*math.cos(a),q*math.sin(a)*.9,1.52-.10*(abs(q)>1.6)*4],l.F,None,mix((.18,.38,.10),(.34,.54,.18),r.uniform()))
     for i in range(4): o.add(rosemary(90+i,2.),rot_z(U(r,0,6)),(U(r,-1.5,1.5),U(r,-.8,.8),1.35))
     return o
 def cornbread():
@@ -282,7 +314,10 @@ def cornbread():
     for i,(x,y,z) in enumerate(((-2.2,.2,0),(-.4,.5,0),(1.5,.1,0),(-1.2,.35,1.12),(.6,.3,1.12),(2.9,-1.0,0))): P,N,F=solid(lambda p:rbox(p,(.86,.86,.55),.14)+.03*np.sin(p[...,0]*6)*np.sin(p[...,1]*7),(-1.1,)*3,(1.1,)*3,.075,1300); C=mix((.95,.77,.36),(.70,.40,.13),sstep(.42,.55,P[:,2])); C=C*(1+.10*nz(P,i,7.))[:,None]; o.put('crumb',P@rot_z(U(r,-.3,.3)).T+[x,y,1.0+z],F,N,C)
     return o
 def vino(): o=Dish(); H,R=11.,1.35; o.part('gloss',rv([(0,.1),(R*.7,.25),(R*.94,0),(R,.3),(R,H*.60),(R*.93,H*.66),(R*.55,H*.735),(R*.37,H*.79),(R*.345,H*.955),(R*.42,H*.957),(R*.42,H*.985),(R*.33,H)],40,.4),(.035,.05,.03)); o.part('foil',rv([(R*.36,H*.80),(R*.37,H*.955),(R*.43,H*.956),(R*.43,H*.99),(0,H*1.002)],28,.4),(.42,.10,.10)); w=sheet(lambda u,v:np.stack([R*1.01*np.sin((u-.5)*2.8),-R*1.01*np.cos((u-.5)*2.8),H*(.16+.34*v)],-1),17,4); o['label']=[dict(P=w.V,F=w.F,N=smooth_normals(w.V,w.F),C=np.ones((len(w.V),3))*(.92,.87,.74))]; return o
-def shaker(c): o=Dish(); o.part('stone',rv([(0,0),(.72,0),(.80,.12),(.78,1.0),(.52,1.7),(.56,2.1),(.52,2.5),(.25,2.72),(0,2.76)],34,.1),c); return o
+def shaker(c):
+    o=Dish(); b=rv([(0,0),(.70,0),(.78,.05),(.80,.18),(.80,.95),(.72,1.35),(.60,1.72),(.565,2.0)],48,.10); C=mix(np.ones((len(b.V),3))*c,np.array(c)*.72,sstep(.30,.26,b.V[:,2])*.6); o.put('stone',b.V,b.F,None,C); o.part('silver',rv([(.60,1.98),(.62,2.02),(.62,2.34),(.58,2.50),(.42,2.66),(.20,2.74),(0,2.76)],44,.06,lambda th,t,R,z:1+.012*np.cos(th*28)*((z>2.05)&(z<2.32))),(.90,.89,.87))
+    for k in range(7): a=k*1.047; q=0 if k==6 else .24; o.part('dark',rv([(0,.012),(.035,.010),(.045,0)],8,.05),(.03,.03,.03)) if 0 else o.put('dark',_revolve([(.045,-.01),(.038,.012),(0,.014)],9).V+[q*math.cos(a),q*math.sin(a),2.752-.10*(q>0)*.55],_revolve([(.045,-.01),(.038,.012),(0,.014)],9).F,None,(.03,.03,.03))
+    return o
 def table():
     global LOD
     LOD=.5
