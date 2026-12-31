@@ -141,6 +141,8 @@ tune={k:v for k,v in SRC['tune'].items() if not k.startswith('ck')}; tune.update
 # the clips are his own now: none of the family's stretching of steps, hops and heels on top
 for q in ('','r_','s_'): tune.update({q+'stride':1,q+'lift':1,q+'bounce':1,q+'hop':0,q+'heel':0})
 tune.update(squash=1.0,r_squash=1.6,s_squash=1.6,r_lean=14,s_lean=14,nod=5)
+tune.update({"r_bounce": 1.6, "r_lean": 24, "r_rock": 13.25, "r_elbK": 1.25, "r_arms": 81})   # Eric's run, Dec 30 (v1263)
+tune.update({"s_bounce": 1.6, "s_lean": 24, "s_rock": 13.25, "s_arms": 81})   # the sprint follows his run
 tune.update({"ZP3D.Idle.legN.turn": -71, "ZP3D.Idle.legF.fwd": -0.04, "ZP3D.Idle.legF.turn": -37})   # Eric's tune, Dec 30 (v1259): how his feet stand
 out=dict(v=8,flat=1,baked=1,alt=1,plain=1,face=1,sideEyes=.78,hatFit=[.95,.018,-.008,.967,0,-.105,.945,1,1,1],faceZ=[.70,.79],lidCol=[.27,.52,.20,.6],tune=tune,rollC=[0,.055,.50],bones=bones,clips=clips,normalMap=SRC['normalMap'],tex='data:image/webp;base64,'+base64.b64encode(open(W+'turtle_tex.webp','rb').read()).decode(),meshes=MS)
 json.dump(out,open(G+'turtle_zb.json','w'),separators=(',',':')); print('KB',os.path.getsize(G+'turtle_zb.json')//1024,'gz',len(gzip.compress(open(G+'turtle_zb.json','rb').read()))//1024); np.savez(W+'turtle_skin.npz',W=WM,B=np.array(B),DY=DY)
