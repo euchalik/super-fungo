@@ -40,4 +40,12 @@ R("const kc=Z.curlKind==='roll' ? Math.max(0,Math.min(1,w.curl||0)) : 0, bc=","c
 R('sc=1+(rz-1)*kc*kc*(3-2*kc);\n','sc=(1+(rz-1)*kc*kc*(3-2*kc))*(Z.shOn ? Z.shPop : 1);\n')
 R('    for(const pt of Z.parts){\n      if(pt.hat){','    for(const pt of Z.parts){\n      if(Z.meta.rollMesh){ const v_=(pt.name===Z.meta.rollMesh)===!!Z.shOn; pt.mesh.visible=v_; if(pt.hull && !v_) pt.hull.visible=false; if(!v_) continue; }   /* (v1264) rolling: only the shell */\n      if(pt.hat){')
 R('Z.grp.position.y += py_*(sc-1); Z.rollPY=py_*sc; } } }','Z.grp.position.y += py_*(sc-1); Z.rollPY=py_*sc; }\n        if(Z.shOn && Z.meta.rollSup){ const H=Z.meta.rollSup, n=H.length, u=((((Z.shA||0)*(player.dir>=0?1:-1)/(2*Math.PI))%1)+1)%1*n, i=Math.floor(u)%n, h=H[i]+(H[(i+1)%n]-H[i])*(u-Math.floor(u)), dy=(h/Z.meta.rollC[2]-1)*py_*sc; Z.grp.position.y+=dy; Z.rollPY+=dy; } } }   /* whichever part of the shell is lowest rests on the ground */')
-s=s.replace('v1257 · models','v1264 · models')
+# (v1265, Eric: "Why ... is there a shit bug in the super market level? These are not allowed in the game") the old bug is gone from the game: a creature whose model has not landed yet waits unseen (and cannot hurt) and appears when it does
+R('(e.bd==="fuzz" || e.zat)){ if(!M.bdMat)','true){ e.noShow=1; if(!M.bdMat)')
+R('a.rig=rig; a.bd=a.bdWait; a.bdWait=null;','a.rig=rig; a.bd=a.bdWait; a.bdWait=null; o.noShow=0;')
+i=s.index('      const bugM = reef ? actMat('); j=s.index('      g.add(body); add(g); ACT.list.push({kind:"bug", o:e, g, body, legs}); }\n',i); k=s.index('\n',j)+1; s=s[:i]+'      e.noShow=1; }      /* (v1265) nothing of ours to draw: nothing is drawn, never a bug */\n'+s[k:]
+R('G.shroom=shroomModel(); G.beetle=beetleModel(); }','G.shroom=shroomModel(); }')
+i=s.index('  function beetleModel(){'); j=s.index('\n  }\n',i)+5; s=s[:i]+s[j:]
+R('    if(e.bd && e.ko){ bdKoTick(e, dt); continue; }\n','    if(e.noShow) continue;\n    if(e.bd && e.ko){ bdKoTick(e, dt); continue; }\n')
+R('try{ bdPlace(); }catch(e){ window.__bdErr=String(e&&e.stack||e); } return r;','try{ bdPlace(); }catch(e){ window.__bdErr=String(e&&e.stack||e); } try{ const L_=LEVELS[levelIdx], t_=(L_&&L_.theme)||""; if(t_!=="retro") enemies=enemies.filter(e=>e.bd || (L_ && L_.three && (t_==="reef" || t_==="redwood"))); }catch(e){} return r;')
+s=s.replace('v1257 · models','v1266 · models')
