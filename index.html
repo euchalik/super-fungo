@@ -16474,7 +16474,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1266 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1267 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -48983,6 +48983,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
         for(const hm of window.FUNGO_HAT.meshes){ const J=new Uint8Array(hm.nv*4), W=new Float32Array(hm.nv*4); for(let v=0;v<hm.nv;v++){ J[v*4]=bi["head"]; W[v*4]=1; }
           let P_=hm.P; const hf=meta.hatFit; if(hf){ const a=zfB64(hm.P,Float32Array), o2=new Float32Array(a.length); for(let v=0;v<a.length;v+=3) for(let k=0;k<3;k++) o2[v+k]=(a[v+k]-hf[1+k])*hf[0]*(hf[7+k]||1)+hf[4+k]; P_=b64(o2); }   /* (Eric) the winter hat sized and seated on Hood's head */
           meta.meshes.push({ name:hm.name, mat:hm.mat, nv:hm.nv, P:P_, N:hm.N, UV:hm.UV, J:b64(J), W:b64(W), I:hm.I, hat:hm.PW }); } }
+      if(meta.rollPart && !meta.meshes.some(m=>m.name===meta.rollPart.name)) meta.meshes.push(meta.rollPart);   /* (v1267) the rolling shell comes apart from his body, so a page that does not know it never shows it */
       for(const m of meta.meshes){
         const P=zfB64(m.P,Float32Array), N=zfB64(m.N,Float32Array), UV=zfB64(m.UV,Float32Array), J=zfB64(m.J,Uint8Array), W=zfB64(m.W,Float32Array), I=zfB64(m.I,Uint16Array);
         if(m.name==="sf_body" && bi["foot.L"]!=null){   /* (Eric) THE LEG GOES INTO THE SHOE: the end of each leg (the part that rides the shin) runs on down

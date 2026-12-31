@@ -35,8 +35,10 @@ B=list(WT); WM=np.array([WT[b]*np.ones(len(P)) for b in B]).T
 # smooth over the welded surface, but never across onto the hard shell
 from scipy.spatial import cKDTree; import scipy.sparse as sp
 _,f,iv=np.unique(np.round(P,5),axis=0,return_index=True,return_inverse=True); iv=iv.ravel(); t=iv[T]; e=np.r_[t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]; e=np.r_[e,e[:,::-1]]; A=sp.coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(len(f),)*2).tocsr(); A.data[:]=1; w=WM[f]; hard=((~green[f])&(z[f]>.24))|((z[f]>.60)&(z[f]<.82)&(y[f]>.028)&(ax[f]<.20)); w0=w.copy(); D=1/np.asarray(A.sum(1)).ravel()
-hard&=~((z[f]>.72)&(y[f]<.075)); hard&=ax[f]<.205; hard&=~((ax[f]>.12)&(y[f]<.06)&(z[f]>.59)&(z[f]<.69)&(green[f])); w0[hard]=0; w0[hard,B.index('spine')]=1; w[hard]=w0[hard]
-for _ in range(10): w=.5*w+.5*(D[:,None]*(A@w)); w[hard]=w0[hard]
+hard&=~((z[f]>.72)&(y[f]<.075)); hard&=ax[f]<.205; hard&=~((ax[f]>.12)&(y[f]<.06)&(z[f]>.59)&(z[f]<.69)&(green[f])); w0[hard]=0; w0[hard,B.index('spine')]=1
+# (v1267) where a leg comes out of the shell its skin holds on to the shell and lets go over a hand's breadth: no fringe of spikes when he leans far back
+lg=[B.index(b+S) for b in ('thigh.','shin.') for S in 'LR']; pf=P[f]; hz=hard&(z[f]<.42); dh,_=cKDTree(pf[hz]).query(pf); kf=ss(.0,.060,dh); kf=np.where(z[f]>.215,kf,1.); cut=w0[:,lg]*(1-kf)[:,None]; w0[:,lg]-=cut; w0[:,B.index('spine')]+=cut.sum(1); w=w0.copy(); w[hard]=w0[hard]
+for _ in range(16): w=.5*w+.5*(D[:,None]*(A@w)); w[hard]=w0[hard]
 WM=w[iv]; WM/=WM.sum(1,keepdims=True)
 # ---- the moves: world turn of every bone, chained through his joints
 def world(src,name):
@@ -132,7 +134,7 @@ for nm,k,mt_,col in (('sf_eye_rings','ring','tt_ring',[.13,.36,.11,.5]),('sf_eye
     if col: d['col']=col
     MS.append(d)
 rP,rN,rU,rT,rC,rS=rollshell.build(P,N,UV,T,WM,B,tex.astype(np.uint8))      # (v1264) his shell, shut, on the root bone
-MS.append(dict(name='tt_roll',mat='tt_tex',nv=len(rP),P=b64(rP.astype(np.float32)),N=b64(rN.astype(np.float32)),UV=b64(np.c_[rU[:,0],1-rU[:,1]].astype(np.float32)),J=b64(np.tile(np.array([BI['root'],0,0,0],np.uint8),(len(rP),1))),W=b64(np.tile(np.array([1,0,0,0],np.float32),(len(rP),1))),I=b64(rT.astype(np.uint16)),tex=1,col=[1,1,1,.93]))
+ROLLP=(dict(name='tt_roll',mat='tt_tex',nv=len(rP),P=b64(rP.astype(np.float32)),N=b64(rN.astype(np.float32)),UV=b64(np.c_[rU[:,0],1-rU[:,1]].astype(np.float32)),J=b64(np.tile(np.array([BI['root'],0,0,0],np.uint8),(len(rP),1))),W=b64(np.tile(np.array([1,0,0,0],np.float32),(len(rP),1))),I=b64(rT.astype(np.uint16)),tex=1,col=[1,1,1,.93]))
 clips={}; r5=lambda v:round(float(v),5)
 for k,c in CL.items():
     fr=[]
@@ -146,8 +148,9 @@ for q in ('','r_','s_'): tune.update({q+'stride':1,q+'lift':1,q+'bounce':1,q+'ho
 tune.update(squash=1.0,r_squash=1.6,s_squash=1.6,r_lean=14,s_lean=14,nod=5)
 tune.update({"r_bounce": 1.6, "r_lean": 24, "r_rock": 13.25, "r_elbK": 1.25, "r_arms": 81})   # Eric's run, Dec 30 (v1263)
 tune.update({"s_bounce": 1.6, "s_lean": 24, "s_rock": 13.25, "s_arms": 81})   # the sprint follows his run
+tune.update({"ZP3D.Apex.body.lean": -31, "ZP3D.Apex.armN.swing": -54, "ZP3D.Apex.armN.out": 45, "ZP3D.Apex.armN.elbow": -36, "ZP3D.Apex.armN.turn": -122, "ZP3D.Apex.armF.swing": -39, "ZP3D.Apex.armF.out": 17, "ZP3D.Apex.armF.elbow": -43, "ZP3D.Apex.armF.turn": -88, "ZP3D.Apex.armF.hand": 14, "ZP3D.Apex.legN.fwd": -0.06, "ZP3D.Apex.legN.up": 0.26, "ZP3D.Apex.legN.point": -139, "ZP3D.Apex.legF.turn": 1})   # Eric's jump, Dec 30 (v1267)
 tune.update({"ZP3D.Idle.legN.turn": -71, "ZP3D.Idle.legF.fwd": -0.04, "ZP3D.Idle.legF.turn": -37})   # Eric's tune, Dec 30 (v1259): how his feet stand
-out=dict(v=8,flat=1,baked=1,alt=1,plain=1,face=1,sideEyes=.78,hatFit=[.95,.018,-.008,.967,0,-.105,.945,1,1,1],faceZ=[.70,.79],lidCol=[.27,.52,.20,.6],tune=tune,rollC=[float(v) for v in rC],rollMesh='tt_roll',rollSup=rS,bones=bones,clips=clips,normalMap=SRC['normalMap'],tex='data:image/webp;base64,'+base64.b64encode(open(W+'turtle_tex.webp','rb').read()).decode(),meshes=MS)
+out=dict(v=8,flat=1,baked=1,alt=1,plain=1,face=1,sideEyes=.78,hatFit=[.95,.018,-.008,.967,0,-.105,.945,1,1,1],faceZ=[.70,.79],lidCol=[.27,.52,.20,.6],tune=tune,rollC=[float(v) for v in rC],rollMesh='tt_roll',rollPart=ROLLP,rollSup=rS,bones=bones,clips=clips,normalMap=SRC['normalMap'],tex='data:image/webp;base64,'+base64.b64encode(open(W+'turtle_tex.webp','rb').read()).decode(),meshes=MS)
 json.dump(out,open(G+'turtle_zb.json','w'),separators=(',',':')); print('KB',os.path.getsize(G+'turtle_zb.json')//1024,'gz',len(gzip.compress(open(G+'turtle_zb.json','rb').read()))//1024); np.savez(W+'turtle_skin.npz',W=WM,B=np.array(B),DY=DY)
 
 import bdout; F0=lambda k:[{b:O[b] for b in B} for O in CL[k]['w']]
