@@ -50,3 +50,4 @@ R('    if(e.bd && e.ko){ bdKoTick(e, dt); continue; }\n','    if(e.noShow) conti
 R('try{ bdPlace(); }catch(e){ window.__bdErr=String(e&&e.stack||e); } return r;','try{ bdPlace(); }catch(e){ window.__bdErr=String(e&&e.stack||e); } try{ const L_=LEVELS[levelIdx], t_=(L_&&L_.theme)||""; if(t_!=="retro") enemies=enemies.filter(e=>e.bd || (L_ && L_.three && (t_==="reef" || t_==="redwood"))); }catch(e){} return r;')
 R('      for(const m of meta.meshes){\n','      if(meta.rollPart && !meta.meshes.some(m=>m.name===meta.rollPart.name)) meta.meshes.push(meta.rollPart);   /* (v1267) the rolling shell comes apart from his body, so a page that does not know it never shows it */\n      for(const m of meta.meshes){\n')
 s=s.replace('v1257 · models','v1269 · models')
+exec(open('/home/claude/super-fungo/tools/market3/patch.py').read())
