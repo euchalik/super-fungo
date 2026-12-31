@@ -43,7 +43,7 @@ def carton(w,h,dp,front,side=None,top=None,lod=1,e=None,ssub=(0,0,1,1),fsub=(0,0
     return o
 def fr(r): return -math.pi/2-2*math.pi*(.5 if r==G(0,2,2) else .25)
 def can(r,R=.9,H=2.7,lod=1,soda=False,v0=.06,v1=.94,yaw=0,glass=None):
-    n=28 if lod else 12
+    n={2:56,1:28}.get(lod,12)
     if soda: pr=[(0,.18),(R*.6,.10),(R*.78,0),(R*.92,.04),(R,.2),(R,H-.5),(R*.95,H-.34),(R*.83,H-.16),(R*.80,H-.05),(R*.82,H),(R*.76,H),(R*.72,H-.07),(0,H-.07)]; a,b=.2,H-.5
     else: pr=[(0,.05),(R*.9,.05),(R*.98,0),(R*1.02,.05),(R*.985,.13),(R*.985,H-.13),(R*1.02,H-.05),(R*.98,H),(R*.92,H-.05),(0,H-.06)]; a,b=.13,H-.13
     if not lod: pr=[(0,0),(R,0),(R,a),(R,b)]+([(R*.82,H)] if soda else [(R,H)])+[(0,H)]

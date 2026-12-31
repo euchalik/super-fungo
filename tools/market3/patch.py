@@ -28,3 +28,4 @@ s=s[:i]+'''    if(t==="market") return {   /* (v1270) warm lamps over a dim stor
 '''+s[j:]
 exec(open(M3+'patch2.py').read())
 s=s.replace('v1269 · models','v1270 · models')
+exec(open(M3+'patch3.py').read())

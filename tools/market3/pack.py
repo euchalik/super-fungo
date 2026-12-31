@@ -6,7 +6,9 @@ for key,p in W_.build().items():      # colors and skins can be retouched withou
     if key in O and len(O[key]['P'])==len(p.V) and np.abs(O[key]['P']-p.V).max()<1e-6: O[key]['UV']=p.UV; O[key]['C']=p.C
     else: print('not the baked shape',key)
 DYN=('items','scale','dinobox'); LM=4.0; by={}
+_OLD=('can','soda','cereal','milk','eggs','bread','jar','cheese')      # the belt has its own now (belt.py)
 for (m,k),d in O.items():
+    if m=='items' and k.split('__')[0][3:] in _OLD: continue
     P,F=d['P'],d['F']; F=F[d['keep']] if 'keep' in d else F
     if not len(F): continue
     raw=k in('fglass','glassd') or k.endswith('glass'); C=np.clip(d['C'],0,4); N=d.get('N')
