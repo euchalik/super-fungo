@@ -91,9 +91,15 @@ def c_fall(t):      # knocked: a tumble, everything flailing
 def c_flee(t):      # runs off with his arms in the air
     a=t*pi2; f={'.L':stepf(t,0,.110,.080,32),'.R':stepf(t,.5,.110,.080,32)}; p={'body':(0,-.012,-.018+.022*abs(S_(a+.7))),'hips':(9,-4*S_(a),-9*C_(a)),'chest':(3,5*S_(a),10*C_(a)),'head':(-7,4*S_(a),12*S_(a))}
     arms(p,l=(-50+15*S_(2*a),12,34+22*S_(2*a+1),14*S_(2*a)),r=(-50-15*S_(2*a),12,34-22*S_(2*a+1),-14*S_(2*a))); ant(p,16+8*C_(2*a),22+12*C_(2*a-.8),4,5*S_(2*a)); jaw(p,24+6*S_(2*a)); return pose(fin(p),f)
-def c_dazed(t):     # sat down seeing stars, head going round
-    a=t*pi2; p={'body':(0,.030,-.150),'hips':(-10,0,0),'chest':(8,4*S_(a),0),'head':(6+9*C_(a),9*S_(a),0),'thigh.L':(-88,0,16),'thigh.R':(-88,0,-16),'shin.L':(20,0,0),'shin.R':(20,0,0),'foot.L':(-12,0,0),'foot.R':(-12,0,0)}
-    arms(p,52,-14,14,0); ant(p,16*C_(a-.6),24*C_(a-1.2),6*S_(a),6*S_(a)); jaw(p,12); return pose(fin(p),free=True)
+def low(D,bs):      # the lowest point of the skin those bones hold
+    ix=[B.index(b) for b in bs]; k=WM[:,ix].sum(1)>.6; q=P[k]; h=np.c_[q,np.ones(len(q))]; return min(1e9,(sum((h@D[b].T)[:,2]*WM[k,n] for n,b in enumerate(B) if WM[k,n].max()>0)/WM[k].sum(1)).min())
+SIT=dict(z=-.15,th=-88.,dn=52.,ft=-12.)
+def c_dazed(t):     # sat down seeing stars, head going round (v1269: really sat: seat, heels and hands on the ground)
+    a=t*pi2; p={'body':(0,.030,SIT['z']),'hips':(-10,0,0),'chest':(8,4*S_(a),0),'head':(6+9*C_(a),9*S_(a),0),'thigh.L':(SIT['th'],0,16),'thigh.R':(SIT['th'],0,-16),'shin.L':(6,0,0),'shin.R':(6,0,0),'foot.L':(SIT['ft'],0,0),'foot.R':(SIT['ft'],0,0)}
+    arms(p,SIT['dn'],-14,14,0); ant(p,16*C_(a-.6),24*C_(a-1.2),6*S_(a),6*S_(a)); jaw(p,12); return pose(fin(p),free=True)
+for _ in range(14):
+    D=c_dazed(0); SIT['z']-=low(D,['hips','thigh.L','thigh.R'])+.004; D=c_dazed(0); h=low(D,['foot.L','foot.R']); SIT['th']+=float(np.clip(h*160,-8,8)); D=c_dazed(0); h=low(D,['hand.L','hand.R','farm.L','farm.R']); SIT['dn']+=float(np.clip(h*170,-9,9))
+D=c_dazed(0); print('sits',{k:round(v,3) for k,v in SIT.items()},'seat',low(D,['hips','thigh.L','thigh.R']).round(3),'heels',low(D,['foot.L','foot.R']).round(3),'hands',low(D,['hand.L','hand.R','farm.L','farm.R']).round(3))
 clip('idle',48,20,c_idle); clip('walk',24,26,c_walk); clip('run',14,26,c_run); clip('spot',26,24,c_spot); clip('swipe',20,24,c_swipe); clip('laugh',30,24,c_laugh); clip('pant',30,20,c_pant); clip('fall',12,24,c_fall); clip('flee',12,26,c_flee); clip('dazed',30,20,c_dazed)
 # ---- into Blender
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; ar=bpy.data.armatures.new('ant_rig'); ao=bpy.data.objects.new('ant_rig',ar); sc.collection.objects.link(ao); bpy.context.view_layer.objects.active=ao; ao.select_set(True); bpy.ops.object.mode_set(mode='EDIT')
@@ -131,6 +137,6 @@ for nm,(fps,fr) in CL.items():
     out[nm]=(fps,F)
 bdout.write('ant',1.86,P,N,UV,T,WM,B,out,Z,[0,0,0],dict(lid=(128,68,46),ring=(80,190,190)))
 sc.render.engine='CYCLES'; sc.cycles.samples=10; sc.render.resolution_x=sc.render.resolution_y=300; sc.view_settings.view_transform='Standard'; w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.78,.82,.88,1); l=bpy.data.lights.new('l','SUN'); l.energy=2.6; lo=bpy.data.objects.new('l',l); lo.rotation_euler=(.8,.25,-.5); sc.collection.objects.link(lo); bpy.ops.mesh.primitive_plane_add(size=8); cd=bpy.data.cameras.new('c'); cd.type='ORTHO'; cd.ortho_scale=1.35; co=bpy.data.objects.new('c',cd); sc.collection.objects.link(co); sc.camera=co; im=[]
-for k,f,a in (('idle',5,-35),('idle',5,140),('walk',0,-70),('walk',6,-70),('walk',12,-70),('walk',18,-25),('run',0,-70),('run',4,-70),('spot',9,-45),('spot',17,-60),('swipe',6,-55),('swipe',9,-55),('swipe',12,-75),('laugh',2,-35),('laugh',5,-70),('pant',4,-70),('fall',3,-60),('flee',3,-70),('flee',8,-40),('dazed',6,-45),('dazed',6,-90)):
+for k,f,a in (('idle',5,-35),('idle',5,140),('walk',0,-70),('walk',6,-70),('walk',12,-70),('walk',18,-25),('run',0,-70),('run',4,-70),('spot',9,-45),('spot',17,-60),('swipe',6,-55),('swipe',9,-55),('swipe',12,-75),('laugh',2,-35),('laugh',5,-70),('pant',4,-70),('fall',3,-60),('flee',3,-70),('flee',8,-40),('dazed',6,-45),('dazed',20,-90)):
     setf(k,f); a=math.radians(a); c=V((0,0,.48)); co.location=c+V((S_(a)*4,-C_(a)*4,.9)); co.rotation_euler=(c-co.location).to_track_quat('-Z','Y').to_euler(); sc.render.filepath='/tmp/tp2.png'; bpy.ops.render.render(write_still=True); q=cv2.imread('/tmp/tp2.png'); cv2.putText(q,k,(6,20),0,.55,(0,0,0),1,cv2.LINE_AA); im.append(q)
 cv2.imwrite('/tmp/ant_poses.jpg',np.vstack([np.hstack(im[i:i+7]) for i in range(0,len(im),7)]))
