@@ -41,3 +41,5 @@ s=s.replace('v1271 · models','v1272 · models')
 
 # the portal picture
 import re as _re, base64 as _b; s,_n=_re.subn(r'("Bouquet":"data:image/jpeg;base64,)[^"]+"',lambda m:m[1]+_b.b64encode(open('/home/claude/work/fe/card.jpg','rb').read()).decode()+'"',s); assert _n==1
+
+exec(open('/home/claude/super-fungo/tools/plant4/patch.py').read())

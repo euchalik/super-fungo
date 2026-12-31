@@ -1,0 +1,3 @@
+import cv2,base64,json; F='/home/claude/work/fe/'
+def u(p,ext,q): return 'data:image/%s;base64,'%ext+base64.b64encode(cv2.imencode('.'+ext,cv2.imread(F+p),[cv2.IMWRITE_WEBP_QUALITY,q])[1].tobytes()).decode()
+o=dict(L=u('labels.png','webp',82),R=u('reflect.png','webp',85),LC=u('lf_c.jpg','webp',84),LN=u('lf_n.jpg','webp',82),ST=u('stem.jpg','webp',84)); t='/* Bouquet (v1273): labels, the kitchen as the table sees it, the leaves and stems (tools/feast2, tools/plant4) */\nwindow.BQ3_TEX='+json.dumps(o,separators=(',',':'))+';\n'; open('/home/claude/super-fungo/data_bq3.js','w').write(t); print(len(t)//1024,'KB')

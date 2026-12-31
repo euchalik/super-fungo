@@ -52,6 +52,8 @@ def rolls():
         if i in (0,2,4):   # scored crosses, opened in the oven
             g=np.minimum(np.abs(P[:,0]+.04*np.sin(P[:,1]*4)),np.abs(P[:,1]+.04*np.sin(P[:,0]*5))); w=np.exp(-(g/.10)**2)*sstep(R*.95,R*.55,np.hypot(P[:,0],P[:,1]))*(N[:,2]>.1); P=P-N*(w*.09)[:,None]; C=mix(C,(.97,.86,.63),w*.85); N=smooth_normals(P,F)
         C=mix(C,(.97,.94,.86),np.clip(nz(P,20+i,2.6)-.45,0,1)*(N[:,2]>.35)*.8); o.put('roll',P,F,N,C); d.add(o,M,c); o=Dish()
+    for x,y,R,k in ((-6.95,-.10,1.15,31),(6.75,.05,1.10,32)):   # the ones that rolled out: a step up to the basket's rim, each side
+        P,N,F=solid(rollshape(r,R),(-R*1.1,)*2+(-R*.7,),(R*1.1,)*2+(R*1.05,),.085,3000); d.put('roll',P+[x,y,R*.50],F,N,crust(P,N,sd=k))
     b=box(.46,.40,.15,.06); P=b.V; d.put('butter',P@euler(.4,.08,.05).T+[.12,-.10,5.30],b.F,None,(.98,.84,.42)); m=rv([(0,.09),(.55,.08),(.82,.03),(.90,-.03)],30,.2,lambda th,t,R,z:1+.14*np.sin(3*th+1)+.07*np.sin(5*th)); V=m.V.copy(); V[:,2]-=.16*np.hypot(V[:,0],V[:,1])**2*.9; d.put('melt',V+[.12,-.10,5.17],m.F,None,(.97,.80,.36))
     # the basket: seven rounds of willow woven over and under stout stakes, a plaited rim
     ns=30; a=np.linspace(0,2*np.pi,ns*6+1); rx=lambda z:4.25+.42*z-.05*z*z; ry=lambda z:2.65+.36*z-.05*z*z
@@ -113,7 +115,8 @@ def mash():
 # -------- gravy in a glass boat: you see him swimming because it is glass
 BK=.54
 def gravy():
-    d=Dish(); FZ,A=1.65,5.6; prof=lambda v:.42+.58*np.sin(np.minimum(1,v*1.25)*np.pi/2)**.9
+    d=Dish(); P,N,F=solid(rollshape(rnd(8),1.18),(-1.3,-1.3,-.83),(1.3,1.3,1.24),.085,3000); d.put('roll',P+[7.75,-.05,.60],F,N,crust(P,N,sd=41)); FZ,A=1.65,5.6;   # a roll by the boat: the way back up
+    prof=lambda v:.42+.58*np.sin(np.minimum(1,v*1.25)*np.pi/2)**.9
     def wall(o,top=1.):
         def f(u,v): t=u*2*np.pi; v=v*top; c,s=np.cos(t),np.sin(t); w=np.where(c<0,A,A+3.6*v**2.6)*prof(v)-o; e=np.clip(c,0,1)**2; return np.stack([w*c,(3.55*prof(v)-o)*s*(1-.45*np.clip(c,0,1)**2*v**2),FZ+o*.6*(1-v)+(7.6-FZ+2.15*e)*v],-1)*BK
         return f
@@ -234,6 +237,7 @@ def center():
     d=Dish(); d.add(pumpkin(4.15,5.25,12,sd=2,stem=1.55),t=(10.5,0,0)); d.add(corn(7.3,1.02,1),rot_z(.03),(-9.9,0,1.02)); d.add(corn(6.6,.96,2),rot_z(-.05),(-1.72,0,.96)); r=rnd(5)
     for i in range(4): d.add(husk(3.4-.3*i,.95,i,1.55-.45*i),rot_z((i-1.5)*.16),(-13.0,(i-1.5)*.28,.7)); d.add(husk(2.6,.75,9+i,1.5-.5*i),rot_z((i-1.5)*.2),(-4.7,(i-1.5)*.24,.65))
     d.add(pumpkin(2.7,3.3,9,((.90,.86,.74),(.74,.72,.58)),4,1.1),euler(.4,0,.08),(2.9,4.9,0)); d.add(pumpkin(1.9,2.2,8,((.80,.34,.08),(.62,.22,.04)),6,.8),euler(1.4,.10,0),(16.6,2.2,0)); d.add(pumpkin(1.5,2.9,7,((.45,.50,.24),(.86,.74,.36)),7,.9),euler(2,-.12,.1),(6.0,-2.9,0)); d.add(pumpkin(2.2,2.5,10,((.52,.58,.44),(.36,.44,.33)),8,.9),euler(.7,0,-.06),(-6.2,4.2,0))
+    d.add(pumpkin(1.38,1.9,8,((.86,.44,.12),(.70,.28,.06)),12,.55),euler(.9,0,0),(3.85,0,0))   # the way up onto the big one
     for i in range(14): d.add(mleaf(i,U(r,1.1,1.9)),euler(U(r,0,6),U(r,-.1,.12),U(r,-.1,.1)),(U(r,-14,17),U(r,1.8,5.6) if i%3 else U(r,-3.6,-2.0),.14))
     for i in range(16): berry(d,(U(r,-3,17),U(r,-3.4,-1.9),.30),.28,80+i,.1)
     return d
@@ -287,7 +291,7 @@ def table():
 def table_():
     d=Dish(); r=rnd(77); X=(-12,8,22,36,104,118,132,146,160,174,216,230,244,258)
     for i,x in enumerate(X): d.add(setting(i),rot_z(U(r,-.04,.04)),(x,10.4,0))
-    E=[(-3,20,lambda:vino()),(2,22,lambda:casserole(1)),(15,19.5,lambda:pie()),(29,20.5,lambda:carrots()),(39,21,lambda:vino()),(97,20,lambda:pumpkin(3.0,3.6,11,sd=21,stem=1.2)),(103,24,lambda:pie(False,1)),(111,20.5,lambda:casserole(0)),(125,21,lambda:cornbread()),(137,20,lambda:vino()),(140.5,23,lambda:vino()),(153,21,lambda:carrots()),(167,20,lambda:pie()),(181,21,lambda:casserole(1)),(192,22,lambda:pumpkin(2.6,3.0,9,((.90,.86,.74),(.74,.72,.58)),23,1.)),(197,20.5,lambda:cornbread()),(209,20.5,lambda:pie(True,1)),(223,21,lambda:casserole(0)),(238,21,lambda:carrots()),(249,20,lambda:vino()),(254,23,lambda:pie())]
+    E=[(2,22,lambda:casserole(1)),(15,19.5,lambda:pie()),(29,20.5,lambda:carrots()),(97,20,lambda:pumpkin(3.0,3.6,11,sd=21,stem=1.2)),(103,24,lambda:pie(False,1)),(111,20.5,lambda:casserole(0)),(125,21,lambda:cornbread()),(153,21,lambda:carrots()),(167,20,lambda:pie()),(181,21,lambda:casserole(1)),(192,22,lambda:pumpkin(2.6,3.0,9,((.90,.86,.74),(.74,.72,.58)),23,1.)),(197,20.5,lambda:cornbread()),(209,20.5,lambda:pie(True,1)),(223,21,lambda:casserole(0)),(238,21,lambda:carrots()),(254,23,lambda:pie())]
     for x,y,f in E: d.add(f(),rot_z(U(r,-.15,.15)),(x,y,0))
     for i,x in enumerate(VOT): d.add(votive(),t=(x,VD[i],0))
     for i,x in enumerate((-1,29.5,111.5,139.5,167,195.5,223.5,251)): d.add(shaker(((.90,.88,.82),(.20,.19,.19))[i%2]),t=(x+.9,15.2,0)); d.add(shaker(((.20,.19,.19),(.90,.88,.82))[i%2]),t=(x-.9,15.6,0))
