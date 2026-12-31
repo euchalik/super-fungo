@@ -122,6 +122,23 @@ def c_side(t):      # flat things and long things: pulls it out, twirls it, coil
 def c_miss(t):      # it went by: both fists down, stamps one foot, then the other, turns his face up and howls
     a=t*pi2; k=kf(t,[(0,0),(.12,1),(.78,1),(1,0)]); q=S_(a*4); fl=max(0,q)*k; fr=max(0,-q)*k; h=kf(t,[(0,0),(.50,0),(.62,1),(.86,1),(1,0)])
     p={'body':(.012*q*k,0,-.022*k+.010*abs(q)*k),'hips':(8*k,4*q*k,0),'chest':(12*k-24*h,-5*q*k,7*q*k),'head':(10*k-46*h,0,10*q*k*(1-h))}; arms(p,l=(kf(t,[(0,60),(.12,44),(1,60)])-22*fl,18*k+34*fl,74*k+30*(1-k),16),r=(kf(t,[(0,60),(.12,44),(1,60)])-22*fr,18*k+34*fr,74*k+30*(1-k),16)); ant(p,16*k-20*h,20*k-24*h+6*q,4*k,6*q*k); jaw(p,8+26*h); return pose(fin(p),{'.L':(0,0,.070*fl,-14*fl,0),'.R':(0,0,.070*fr,-14*fr,0)})
+# ---- (v1272, Eric: "Add ant guys. Both in flower and out. They don't have to just throw stuff they can have other interactions we can reuse")
+def c_carry(t):     # marches with his dinner held up over his head: knees up, arms braced, the load rocking
+    a=t*pi2; f={'.L':stepf(t,0,.080,.075,20),'.R':stepf(t,.5,.080,.075,20)}; b=C_(2*a+.6); p={'body':(.020*S_(a+.4),0,-.030+.014*b),'hips':(2,-6*S_(a+.4),-7*C_(a)),'chest':(-7,5*S_(a+.4),9*C_(a)),'head':(-4+3*C_(2*a),4*S_(a+.4),-3*C_(a))}
+    arms(p,l=(-60+3*b,-6,34-5*b,-14),r=(-60-3*b,-6,34+5*b,-14)); ant(p,30+5*C_(2*a-.7),36+9*C_(2*a-1.5),14,3*S_(a)); jaw(p,9+6*b); return pose(fin(p),f)
+def c_hold(t):      # stands under it, legs shaking a little, blowing
+    b=S_(t*pi2*2); q=S_(t*pi2*11)*.5; p={'body':(.006*q,0,-.040+.010*b),'hips':(3,1.5*q,0),'chest':(-6,-1.5*q,0),'head':(-8+4*b,0,8*S_(t*pi2))}; arms(p,-60+2*q,-6,34-6*b,-14); ant(p,30+3*b,38+6*b,14,2*q); jaw(p,8+9*max(0,b)); return pose(fin(p))
+def c_stomp(t):     # bounces his flower: crouch, both feet up, slam down with his fists, shake it off
+    cr=kf(t,[(0,0),(.16,1),(.26,.1),(.50,0),(.56,1.15),(.70,.7),(1,0)]); up=max(0,S_(min(1,max(0,(t-.24)/.31))*math.pi)); ar=kf(t,[(0,58),(.16,70),(.34,-52),(.48,-46),(.57,66),(.72,60),(1,58)]); fw=kf(t,[(0,4),(.16,-34),(.34,10),(.48,14),(.57,48),(.72,40),(1,4)])
+    p={'body':(0,.015*cr,-.085*cr+.200*up),'hips':(20*cr-8*up,0,0),'chest':(20*cr-12*up,0,0),'head':(-22*cr+8*up,0,0)}; arms(p,ar,fw,34+20*up,14); ant(p,22*cr-26*up,30*cr-34*up,6*up,0); jaw(p,6+22*up+10*cr); k=.200*up; return pose(fin(p),{'.L':(.020*up,-.030*up,k+.030*up,-26*up,0),'.R':(-.020*up,.010*up,k+.012*up,20*up,0)})
+def c_kick(t):      # sets it down, steps back, looks at you, a run-up and a big swing of the leg
+    bk=kf(t,[(0,0),(.22,1),(.44,1),(.56,.2),(.70,0),(1,0)]); sw=kf(t,[(0,0),(.40,0),(.55,-1),(.64,1),(.76,.8),(1,0)]); hop=max(0,S_(min(1,max(0,(t-.60)/.16))*math.pi))
+    p={'body':(0,.075*bk-.030*max(0,sw),-.020*abs(sw)+.022*hop),'hips':(8*max(0,-sw)-14*max(0,sw),0,-10*sw),'chest':(10*max(0,-sw)-14*max(0,sw),0,24*sw),'head':(-6+10*max(0,sw),0,-14*sw)}; arms(p,l=(kf(t,[(0,60),(.4,40),(.55,16),(.64,30),(1,60)]),-46*sw,30,10),r=(kf(t,[(0,60),(.4,40),(.55,16),(.64,30),(1,60)]),46*sw,30,10)); ant(p,-16*sw,-26*sw,3,0); jaw(p,6+16*max(0,sw))
+    s1=S_(min(1,max(0,t/.12))*math.pi)*.030; return pose(fin(p),{'.L':(0,.075*bk,s1,0,0),'.R':(0,.075*bk+.125*max(0,-sw)-.170*max(0,sw),.050*max(0,-sw)+.120*max(0,sw)+s1*.6,40*max(0,-sw)-34*max(0,sw),0)})
+def c_nap(t):       # asleep sitting up: the head sinks, he snores it back up
+    a=t*pi2; b=S_(a); p={'body':(0,.030,SIT['z']),'hips':(-6,0,0),'chest':(14+4*b,0,3),'head':(26-9*b,8,6),'thigh.L':(SIT['th'],0,20),'thigh.R':(SIT['th'],0,-20),'shin.L':(6,0,0),'shin.R':(6,0,0),'foot.L':(SIT['ft'],0,8),'foot.R':(SIT['ft'],0,-8)}
+    arms(p,SIT['dn']+2,10,30,0); ant(p,34-6*b,44-9*b,4,0); jaw(p,4+12*max(0,b)); return pose(fin(p),free=True)
+clip('carry',24,24,c_carry); clip('hold',40,20,c_hold); clip('stomp',34,25,c_stomp); clip('kick',40,25,c_kick); clip('nap',56,16,c_nap)
 clip('heave',66,25,c_heave); clip('shot',62,25,c_shot); clip('side',58,25,c_side); clip('miss',38,25,c_miss)
 clip('idle',48,20,c_idle); clip('walk',24,26,c_walk); clip('run',14,26,c_run); clip('spot',26,24,c_spot); clip('swipe',20,24,c_swipe); clip('laugh',30,24,c_laugh); clip('pant',30,20,c_pant); clip('fall',12,24,c_fall); clip('flee',12,26,c_flee); clip('dazed',30,20,c_dazed)
 # ---- into Blender
@@ -171,6 +188,6 @@ if os.environ.get('THROW'):
             if h is not None: bo.location=h; r_=dict(heave=.54,shot=.43,side=.24,miss=.1)[k]; bo.scale=(r_,)*3
             sc.render.filepath='/tmp/tp2.png'; bpy.ops.render.render(write_still=True); q=cv2.imread('/tmp/tp2.png'); cv2.putText(q,'%s %.2f'%(k,f/n),(6,20),0,.55,(0,0,0),1,cv2.LINE_AA); im.append(q)
     cv2.imwrite('/tmp/ant_throw.jpg',np.vstack([np.hstack(im[i:i+12]) for i in range(0,len(im),12)])); raise SystemExit
-for k,f,a in (('idle',5,-35),('idle',5,140),('walk',0,-70),('walk',6,-70),('walk',12,-70),('walk',18,-25),('run',0,-70),('run',4,-70),('spot',9,-45),('spot',17,-60),('swipe',6,-55),('swipe',9,-55),('swipe',12,-75),('laugh',2,-35),('laugh',5,-70),('pant',4,-70),('fall',3,-60),('flee',3,-70),('flee',8,-40),('dazed',6,-45),('dazed',20,-90)):
+for k,f,a in (('carry',0,-70),('carry',6,-70),('carry',12,-40),('hold',5,-35),('stomp',5,-60),('stomp',10,-60),('stomp',19,-60),('kick',10,-80),('kick',21,-80),('kick',25,-80),('kick',30,-80),('nap',10,-40),('nap',40,-80),('walk',3,-40),('idle',5,-35),('idle',5,140),('walk',0,-70),('walk',6,-70),('walk',12,-70),('walk',18,-25),('run',0,-70),('run',4,-70),('spot',9,-45),('spot',17,-60),('swipe',6,-55),('swipe',9,-55),('swipe',12,-75),('laugh',2,-35),('laugh',5,-70),('pant',4,-70),('fall',3,-60),('flee',3,-70),('flee',8,-40),('dazed',6,-45),('dazed',20,-90)):
     setf(k,f); a=math.radians(a); c=V((0,0,.48)); co.location=c+V((S_(a)*4,-C_(a)*4,.9)); co.rotation_euler=(c-co.location).to_track_quat('-Z','Y').to_euler(); sc.render.filepath='/tmp/tp2.png'; bpy.ops.render.render(write_still=True); q=cv2.imread('/tmp/tp2.png'); cv2.putText(q,k,(6,20),0,.55,(0,0,0),1,cv2.LINE_AA); im.append(q)
 cv2.imwrite('/tmp/ant_poses.jpg',np.vstack([np.hstack(im[i:i+7]) for i in range(0,len(im),7)]))
