@@ -16474,7 +16474,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1263 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1264 · models "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -51464,6 +51464,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     const newShoe = !window.__isHd() && (artT || shoeSel===0);   /* (v838) the Art Table puts him in its white-and-gray pair */
     const shoeK = (window.__isHd() && (window.__hoodSnk||0)>0) ? window.__hoodSnk-1 : artT ? 5 : Math.max(0, shoeSel-1);   /* (v614) Hood in Fungo's sneakers: his own pick */   /* Tune > Walk 3D > Shoes: 0 the boots, 1-5 sneakers A-E (E = Eric's emblem court shoe) */
     for(const pt of Z.parts){
+      if(Z.meta.rollMesh){ const v_=(pt.name===Z.meta.rollMesh)===!!Z.shOn; pt.mesh.visible=v_; if(pt.hull && !v_) pt.hull.visible=false; if(!v_) continue; }   /* (v1264) rolling: only the shell */
       if(pt.hat){ const HT=zfHat(Z, SK, t, dt, fwdA, upA); pt.mesh.visible=HT.on; if(pt.hull) pt.hull.visible=HT.on; if(!HT.on) continue;
         const m=HT.m, w=HT.w, P=pt.P, N=pt.N, PW=pt.hat, op=pt.pos.array, on=pt.nor.array;
         for(let v=0;v<pt.n;v++){ const k=PW[v], x=P[v*3]+w[0]*k, y=P[v*3+1]+w[1]*k, z=P[v*3+2]+w[2]*k, nx=N[v*3], ny=N[v*3+1], nz=N[v*3+2];
@@ -51614,14 +51615,16 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
           q.s.position.x+=q.vx*dt; q.s.position.y+=q.vy*dt; q.s.scale.setScalar(S*(q.kd===1 ? 0.36+0.2*(q.big||0) : 0.4+0.25*(q.big||0))*Math.sin(a*Math.PI)); q.s.material.opacity=Math.min(1, a*3)*(q.kd===2 ? 0.6+0.4*Math.sin(q.life*40) : 1);
           if(q.kd===1) q.s.material.rotation=Math.sin(q.life*5+q.L*40)*0.35; else if(q.kd!==2) q.s.material.rotation+=dt*3;   /* the logos only rock, as on the loading screen */ if(q.life<=0) q.s.visible=false; } } }
     const roped3 = typeof lasso!=="undefined" && !!lasso && lasso.state==="attached";
-    let spin = (!leaping && !roped3 && (player.spin || player.spinAng)) ? -player.spinAng : 0;   /* (v234) no flip spin while he hangs on the rope (he span round his middle) */   /* the 2D forward flip (off only when Tune picks the dive) */
+    { const on=!!Z.meta.rollMesh && !leaping && !roped3 && (window.__zfHold==="Roll" || (Z.curlKind==="roll" && (player.rolling>0 || (Z.shOn && (w.curl||0)>0.35)))), k=Math.max(0,Math.min(1,((w.curl||0)-0.1)/0.7));   /* (v1264) the shell */
+      if(on && !Z.shOn) Z.shA=0; Z.shOn=on; if(on){ const rs=0.24*S*(+window.ZF3D.rollSize||1); Z.shA=(Z.shA||0)-(player.vx||0)*dt/rs*0.6; Z.shPop=0.9+0.1*k*k*(3-2*k); } }
+    let spin = Z.shOn ? (Z.shA||1e-5) : (!leaping && !roped3 && (player.spin || player.spinAng) && !(Z.meta.rollMesh && Z.curlKind==="roll")) ? -player.spinAng : 0;   /* (v234) no flip spin while he hangs on the rope (he span round his middle) */   /* the 2D forward flip (off only when Tune picks the dive) */
     /* the 2D game drops the spin to 0 the moment he lands; in 3D he finishes the turn to upright instead of snapping back */
     if(spin) Z.spinV=spin; else if(Z.spinV){ const tg=Math.round(Z.spinV/(2*Math.PI))*2*Math.PI; Z.spinV+=(tg-Z.spinV)*Math.min(1,dt*14); if(Math.abs(tg-Z.spinV)<0.02) Z.spinV=0; else spin=Z.spinV-tg; }
     /* DIVE: the whole of him tips to fly along the leap — upright going straight up, flat going across, head-down falling */
     { const T_=window.ZF3D, dv=w.dive||0; const fa = window.__zfHold==="Dive" ? 0.35 : Math.atan2(-vy, Math.abs(player.vx)+1e-3);
       const tilt=Math.max(0.1, Math.min(1.75, Math.PI/2-fa))*T_.diveTip;   /* at most a little past flat, so he can still land on his feet */
       Z.diveRot=(Z.diveRot||0)+((-(player.dir>=0?1:-1)*tilt*dv*(Z.diveK==null?1:Z.diveK))-(Z.diveRot||0))*Math.min(1,dt*14); }
-    Z.inner.matrix.premultiply(new T3.Matrix4().makeRotationY(Z.yaw));
+    Z.inner.matrix.premultiply(new T3.Matrix4().makeRotationY(Z.shOn ? (player.dir>=0 ? -0.16 : Math.PI+0.16) : Z.yaw));
     /* LASSO: his whole body turns about his middle so the fist sits on the line to the hook (the way a hanging body
        does: fist over his middle). phi = where the fist already is, seen from his middle; rope = where the hook is. */
     { const T_=window.ZF3D, k=Math.max(w.lhang||0, (w.lthrow||0)*0.6)*(T_.lasso3d>0?1:0), Bh=B[player.dir<0 ? "hand.R" : "hand.L"];
@@ -51636,13 +51639,14 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
     if(spin){ const r=ROLL_R*Math.max(player.curl,0.35);
       /* (Eric) curled into the ball he turns about the ball's own middle (measured on the Blender pose, rollN.py), so he rolls
          like a wheel and never sinks into the ground; part-curled it eases from the old pivot */
-      const kc=Z.curlKind==='roll' ? Math.max(0,Math.min(1,w.curl||0)) : 0, bc=new T3.Vector3(...((Z.meta&&Z.meta.rollC)||[0,-0.177,0.358])).applyMatrix4(Z.inner.matrix);   /* (v378) an alternate character brings its own ball's middle */
+      const kc=Z.shOn ? 1 : Z.curlKind==='roll' ? Math.max(0,Math.min(1,w.curl||0)) : 0, bc=new T3.Vector3(...((Z.meta&&Z.meta.rollC)||[0,-0.177,0.358])).applyMatrix4(Z.inner.matrix);   /* (v378) an alternate character brings its own ball's middle */
       const px_=bc.x*kc, py_=r*(1-kc)+bc.y*kc;
       Z.inner.matrix.premultiply(new T3.Matrix4().makeTranslation(-px_,-py_,0)); Z.grp.position.x += px_; Z.grp.position.y += py_; Z.rollPX=px_; Z.rollPY=py_;
       /* (v950, Eric: "I want a slider bar so I can make it look bigger the entire roll") ROLL SIZE: the whole of him, curled, is drawn
          bigger or smaller about the ball's middle and lifted so the ball's bottom stays on the ground. Tune > Roll > Roll size × */
-      { const rz=+(window.ZF3D.rollSize==null||isNaN(window.ZF3D.rollSize) ? 1 : window.ZF3D.rollSize), sc=1+(rz-1)*kc*kc*(3-2*kc);
-        if(Math.abs(sc-1)>1e-4){ Z.inner.matrix.premultiply(new T3.Matrix4().makeScale(sc,sc,sc)); Z.grp.position.y += py_*(sc-1); Z.rollPY=py_*sc; } } }
+      { const rz=+(window.ZF3D.rollSize==null||isNaN(window.ZF3D.rollSize) ? 1 : window.ZF3D.rollSize), sc=(1+(rz-1)*kc*kc*(3-2*kc))*(Z.shOn ? Z.shPop : 1);
+        if(Math.abs(sc-1)>1e-4){ Z.inner.matrix.premultiply(new T3.Matrix4().makeScale(sc,sc,sc)); Z.grp.position.y += py_*(sc-1); Z.rollPY=py_*sc; }
+        if(Z.shOn && Z.meta.rollSup){ const H=Z.meta.rollSup, n=H.length, u=((((Z.shA||0)*(player.dir>=0?1:-1)/(2*Math.PI))%1)+1)%1*n, i=Math.floor(u)%n, h=H[i]+(H[(i+1)%n]-H[i])*(u-Math.floor(u)), dy=(h/Z.meta.rollC[2]-1)*py_*sc; Z.grp.position.y+=dy; Z.rollPY+=dy; } } }   /* whichever part of the shell is lowest rests on the ground */
     else if(Math.abs(Z.diveRot||0)>1e-4){ const r=window.ZF3D.divePivot*S*Math.min(1,(w.dive||0)*1.5+0.0);   /* turn about his middle, not his feet */
       Z.inner.matrix.premultiply(new T3.Matrix4().makeTranslation(0,-r,0)); Z.grp.position.y += r; }
     else if(Math.abs(Z.lRot||0)>1e-4){ const r=0.5*S;   /* the lasso turns him about his middle too */

@@ -1,6 +1,6 @@
 # turtle.py [look] : Eric's turtle on Fungo's 60-bone skeleton, in Blender -> turtle_zb.json (playable), work/duo/turtle_rig.blend, turtle_skin.npz (for the one who stands in the tutorial, npc.py)
 # Legs, hips and spine keep the family's joints and moves exactly; neck and arms have his own joints, so every move is chained again through them. Shell, belly plate and collar are one hard piece. Roll: he pulls into his shell.
-import sys; sys.path.insert(0,'/home/claude/super-fungo/tools/duo'); import gait
+import sys; sys.path.insert(0,'/home/claude/super-fungo/tools/duo'); import gait,rollshell
 import bpy,numpy as np,sys,json,gzip,base64,math,cv2,os; from mathutils import Matrix,Vector as V,Quaternion
 look='look' in sys.argv; G='/home/claude/super-fungo/'; W='/home/claude/work/duo/'; Z=np.load(W+'turtle_low.npz')
 load=lambda n:json.load(open(G+n+'.json')) if os.path.exists(G+n+'.json') else json.loads(gzip.open(G+n+'.gz.wasm').read())
@@ -86,7 +86,8 @@ for k in ('Walk','Run','Sprint'):
     for f in W_:
         for b in BN: f.setdefault(b,np.eye(4))
     CL[k]=dict(CL[k],n=g['n'],speed=g['D']*24/g['n'],w=W_)
-CL['Roll']['w']=[tuck(CL['Roll']['w'][0],1)]
+q_=np.eye(4); q_[:3,:3]*=.55; q_[:3,3]=np.array([0,0,.235])-.55*np.array([0,.02,.53])      # drawn down to where the shell rolls
+CL['Roll']['w']=[{b:q_@m for b,m in tuck(CL['Roll']['w'][0],1).items()}]; CL['Roll']['w'][0]['root']=np.eye(4)      # (the family's roll lifted him off the ground)
 # ---- into Blender: armature, skin, actions
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; ar=bpy.data.armatures.new('turtle_rig'); ao=bpy.data.objects.new('turtle_rig',ar); sc.collection.objects.link(ao); bpy.context.view_layer.objects.active=ao; ao.select_set(True); bpy.ops.object.mode_set(mode='EDIT')
 for b in BN: eb=ar.edit_bones.new(b); eb.head=(0,0,0); eb.tail=(0,.06,0); eb.matrix=Matrix(M1[b].tolist()); eb.length=.06
@@ -130,6 +131,8 @@ for nm,k,mt_,col in (('sf_eye_rings','ring','tt_ring',[.13,.36,.11,.5]),('sf_eye
     p,q,t=ey(k); uv=np.r_[Z['ballL_UV'],Z['ballR_UV']] if k=='ball' else np.zeros((len(p),2)); d=dict(name=nm,mat=mt_,nv=len(p),P=b64(p.astype(np.float32)),N=b64(q.astype(np.float32)),UV=b64(uv.astype(np.float32)),J=b64(np.tile(np.array([BI['head'],0,0,0],np.uint8),(len(p),1))),W=b64(np.tile(np.array([1,0,0,0],np.float32),(len(p),1))),I=b64(t.astype(np.uint16)))
     if col: d['col']=col
     MS.append(d)
+rP,rN,rU,rT,rC,rS=rollshell.build(P,N,UV,T,WM,B,tex.astype(np.uint8))      # (v1264) his shell, shut, on the root bone
+MS.append(dict(name='tt_roll',mat='tt_tex',nv=len(rP),P=b64(rP.astype(np.float32)),N=b64(rN.astype(np.float32)),UV=b64(np.c_[rU[:,0],1-rU[:,1]].astype(np.float32)),J=b64(np.tile(np.array([BI['root'],0,0,0],np.uint8),(len(rP),1))),W=b64(np.tile(np.array([1,0,0,0],np.float32),(len(rP),1))),I=b64(rT.astype(np.uint16)),tex=1,col=[1,1,1,.93]))
 clips={}; r5=lambda v:round(float(v),5)
 for k,c in CL.items():
     fr=[]
@@ -144,7 +147,7 @@ tune.update(squash=1.0,r_squash=1.6,s_squash=1.6,r_lean=14,s_lean=14,nod=5)
 tune.update({"r_bounce": 1.6, "r_lean": 24, "r_rock": 13.25, "r_elbK": 1.25, "r_arms": 81})   # Eric's run, Dec 30 (v1263)
 tune.update({"s_bounce": 1.6, "s_lean": 24, "s_rock": 13.25, "s_arms": 81})   # the sprint follows his run
 tune.update({"ZP3D.Idle.legN.turn": -71, "ZP3D.Idle.legF.fwd": -0.04, "ZP3D.Idle.legF.turn": -37})   # Eric's tune, Dec 30 (v1259): how his feet stand
-out=dict(v=8,flat=1,baked=1,alt=1,plain=1,face=1,sideEyes=.78,hatFit=[.95,.018,-.008,.967,0,-.105,.945,1,1,1],faceZ=[.70,.79],lidCol=[.27,.52,.20,.6],tune=tune,rollC=[0,.055,.50],bones=bones,clips=clips,normalMap=SRC['normalMap'],tex='data:image/webp;base64,'+base64.b64encode(open(W+'turtle_tex.webp','rb').read()).decode(),meshes=MS)
+out=dict(v=8,flat=1,baked=1,alt=1,plain=1,face=1,sideEyes=.78,hatFit=[.95,.018,-.008,.967,0,-.105,.945,1,1,1],faceZ=[.70,.79],lidCol=[.27,.52,.20,.6],tune=tune,rollC=[float(v) for v in rC],rollMesh='tt_roll',rollSup=rS,bones=bones,clips=clips,normalMap=SRC['normalMap'],tex='data:image/webp;base64,'+base64.b64encode(open(W+'turtle_tex.webp','rb').read()).decode(),meshes=MS)
 json.dump(out,open(G+'turtle_zb.json','w'),separators=(',',':')); print('KB',os.path.getsize(G+'turtle_zb.json')//1024,'gz',len(gzip.compress(open(G+'turtle_zb.json','rb').read()))//1024); np.savez(W+'turtle_skin.npz',W=WM,B=np.array(B),DY=DY)
 
 import bdout; F0=lambda k:[{b:O[b] for b in B} for O in CL[k]['w']]
