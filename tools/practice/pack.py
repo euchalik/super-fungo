@@ -1,10 +1,10 @@
 """-> models/pr_set.json, data_pr.js. Vertex: r sun (with its angle), g open sky, b cliff or wear; uv: place in the beds, or on the leaf"""
 import pickle,json,base64,gzip,types,numpy as np,cv2; import rocks as RK
-glq=types.ModuleType('glq'); exec(open('/home/claude/super-fungo/tools/cactus/glqc.py').read().replace('np.round(n*127/8)*8','np.round(n*127/2)*2').replace('cc*255/CS_','cc*255').replace('.round(','.round(') .replace('*CS_)','*1)'),glq.__dict__)
+glq=types.ModuleType('glq'); exec(open('/home/claude/super-fungo/tools/cactus/glqc.py').read().replace('np.round(n*127/8)*8','np.round(n*127/2)*2').replace('cc*255/CS_','cc*255').replace('.round(','.round(') .replace('*CS_)','*1)').replace('lo=pos.min(0); hi=pos.max(0);','lo,hi=p["box"];'),glq.__dict__)
 W='/home/claude/work/pr/'; G='/home/claude/super-fungo/'; g=lambda V:np.stack([V[:,0],V[:,2],-V[:,1]],1); parts=[]; ld=lambda n:pickle.load(open(W+n+'.pkl','rb')); R,A,P_,L=ld('rocks'),ld('wood'),ld('parts'),ld('land')
 def out(n,a,uv=None,b=None,wrap=0.):
     P,N,F=a['P'],a['N'],a['F']; nl=N@RK.SUN; s=np.clip((nl+wrap)/(1+wrap),0,1)*a['sun'] if wrap==0 else np.abs(nl)*.0+np.clip(np.abs(nl)*.7+.3,0,1)*a['sun']; C=np.c_[s**.5,a['sky'],np.zeros(len(P)) if b is None else b]; fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); F=F[np.linalg.norm(fn,axis=1)>1e-9]
-    for q in range(0,len(F),21000): f=F[q:q+21000]; u,i=np.unique(f,return_inverse=True); parts.append(dict(name=n,mat=n,pos=g(P[u]),nrm=g(N[u]),col=np.c_[np.clip(C[u],0,1),np.ones(len(u))],idx=i.reshape(-1,3),uv=None if uv is None else uv[u]))
+    for q in range(0,len(F),21000): f=F[q:q+21000]; u,i=np.unique(f,return_inverse=True); parts.append(dict(name=n,mat=n,box=(g(P).min(0),g(P).max(0)),pos=g(P[u]),nrm=g(N[u]),col=np.c_[np.clip(C[u],0,1),np.ones(len(u))],idx=i.reshape(-1,3),uv=None if uv is None else uv[u]))
 bands=lambda P,sd:np.c_[(P[:,2]+.45*RK.smooth_noise(P*[.16,.16,0],sd+4,1.)+.0075*P[:,0]+75)/105,np.full(len(P),.5)]
 for m in RK.MASS: a=R[m.n]; out(m.n,a,bands(a['P'],m.sd))
 out('boulders',P_['boulders'],bands(P_['boulders']['P'],5)); out('ground',L,b=L['cl'])

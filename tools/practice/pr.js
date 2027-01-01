@@ -24,7 +24,7 @@
         #ifdef FAR
         vec3 t=vec3(0.5), t2=t, f=t;
         #else
-        vec3 an=abs(n); vec2 q2=an.y>an.x&&an.y>an.z?p.xz:an.x>an.z?p.zy:p.xy, sw=an.y>an.x&&an.y>an.z?p.zy:an.x>an.z?p.xy:(an.x>an.y?p.zy:p.xz); float m1=max(an.x,max(an.y,an.z)), m2=an.x+an.y+an.z-m1-min(an.x,min(an.y,an.z)), bw=smoothstep(0.72,1.0,m2/m1)*0.5; vec3 t=mix(texture2D(uStone,q2*0.155).rgb,texture2D(uStone,sw*0.155).rgb,bw), t2=mix(texture2D(uStone,(q2+vec2(0.022,0.026))*0.155).rgb,texture2D(uStone,(sw+vec2(0.022,0.026))*0.155).rgb,bw), f=texture2D(uStone,q2*0.61).rgb;
+        vec3 b=pow(abs(n),vec3(4.0)); b/=b.x+b.y+b.z; float sx=b.x/(b.x+b.z+0.0001); vec3 zy=texture2D(uStone,p.zy*0.155).rgb, xy=texture2D(uStone,p.xy*0.155).rgb; vec3 t=mix(mix(xy,zy,sx),texture2D(uStone,p.xz*0.155).rgb,b.y), t2=mix(mix(texture2D(uStone,(p.xy+vec2(0.022,0.026))*0.155).rgb,texture2D(uStone,(p.zy+vec2(0.022,0.026))*0.155).rgb,sx),t,b.y), f=mix(texture2D(uStone,p.xy*0.61).rgb,texture2D(uStone,p.xz*0.61).rgb,b.y);
         #endif
         float em=(t.r*1.1+t.g*0.30)-(t2.r*1.1+t2.g*0.30);
         
@@ -34,7 +34,7 @@
         float bu=vU.x+(t.g-0.5)*0.0012;
       #endif
         a=pow(texture2D(uBand,vec2(bu,0.5)).rgb,vec3(1.55))*1.02; float top=smoothstep(0.62,0.93,n.y); a=mix(a, vec3(0.80,0.54,0.37), top*0.70);
-        a*=1.0+((t.r-0.5)*0.55*(1.0-top)+(t.g-0.5)*0.35+(f.g-0.5)*0.30)*nr_; float vst=vn(vec2(p.x*1.7+p.z*1.7,p.y*0.16)); a*=mix(1.0,0.66,smoothstep(0.58,0.86,vst)*(1.0-top)*0.45); sun*=clamp(1.0+em*1.5*nr_,0.45,1.5); sky=sky*0.74+0.26; sun=sun*0.80+0.13*sky; a=mix(a*vec3(0.80,0.66,0.68),a,smoothstep(0.1,0.6,sky));
+        a*=1.0+((t.r-0.5)*0.55*(1.0-top)+(t.g-0.5)*0.35+(f.g-0.5)*0.30)*nr_; float vst=vn(vec2(p.x*1.7+p.z*1.7,p.y*0.16)); a*=mix(1.0,0.66,smoothstep(0.58,0.86,vst)*(1.0-top)*0.45); sun*=clamp(1.0+em*1.5*nr_,0.45,1.5); sky=sky*0.56+0.44; sun=sun*0.56+0.34*sky; a=mix(a*vec3(0.80,0.66,0.68),a,smoothstep(0.1,0.6,sky));
       #ifdef GLYPH
         float fc=smoothstep(0.55,0.85,n.z), gm=texture2D(uGlyph,vec2((uGi+clamp(vU.x*1.10-0.05,0.01,0.99))/3.0, 1.0-vU.y)).r*fc; a=mix(a,vec3(0.34,0.14,0.085)*(0.8+0.5*t.g),0.80*fc); a=mix(a,vec3(0.97,0.76,0.56),gm*0.92); th=gm*uGl;
       #endif
