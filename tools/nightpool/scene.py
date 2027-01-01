@@ -7,7 +7,7 @@ def flat_(m,xs,ds,z,keep,col=(1,1,1),zf=None):
     X,Q=np.meshgrid(xs,ds,indexing='ij'); n=len(ds); i,j=np.meshgrid(np.arange(len(xs)-1),np.arange(n-1),indexing='ij'); a=(i*n+j).ravel(); cx=(X[:-1,:-1]+X[1:,1:])/2; cd=(Q[:-1,:-1]+Q[1:,1:])/2; a=a[keep(cx,cd).ravel()]; F=np.vstack([np.c_[a,a+n,a+n+1],np.c_[a,a+n+1,a+1]]); Z_=np.full_like(X,z) if zf is None else zf(X,Q); P=np.stack([X,Q,Z_],-1).reshape(-1,3); u,iv=np.unique(F,return_inverse=True); S.put(m,P[u],iv.reshape(-1,3),np.tile([0,0,1.],(len(u),1)),col)
 def coping(x0,d0,x1,d1,w,z,th,out,L=7.2,bev=.16):      # cast slabs laid end to end: (x0,d0)-(x1,d1) is the inner edge, out the way they lie
     v=np.array([x1-x0,d1-d0],float); n=max(1,round(np.linalg.norm(v)/L)); e=v/n; ln=np.linalg.norm(e); ang=math.atan2(e[1],e[0]); o=np.array(out,float); x0-=o[0]*.17; x1-=o[0]*.17; d0-=o[1]*.17; d1-=o[1]*.17; w+=.17; th=min(th,.62) if z<1 else th
-    for i in range(n): c=np.array([x0,d0])+e*(i+.5)+o*w/2; k=U(rr,.92,1.05); bx(S,'conc',(c[0],c[1],z-th/2),(ln/2-.015,w/2,th/2),tuple(q*k for q in CON),min(bev,.11),rot_z(ang+U(rr,-.002,.002)),3)
+    for i in range(n): c=np.array([x0,d0])+e*(i+.5)+o*w/2; k=U(rr,.92,1.05); bx(S,'conc',(c[0],c[1],z-th/2),(ln/2-.012,w/2,th/2),tuple(q*k for q in CON),min(bev,.075),rot_z(ang+U(rr,-.002,.002)),3)
 # ---------------------------------------------------------------- the ground
 SB=lambda x,d:(x>91.7)&(x<129.3)&(d>-6.5)&(d<11.3)
 pool_=lambda x,d:inpool(x,d)
@@ -22,11 +22,11 @@ PAV+=[(203,212,7.2,11.5),(214.5,224,8.2,12.5)]
 for a,b,c,d in PAV: bx(S,'conc',((a+b)/2,(c+d)/2,-.22),((b-a)/2,(d-c)/2,.24),tuple(q*U(rr,.9,1.04) for q in CON),.10,rot_z(U(rr,-.012,.012)),2)
 # ---------------------------------------------------------------- the pool: floor, walls, the steps, its stone edge
 BOT=-12.
-flat_('shell',np.arange(100,192,1.5),np.arange(-26,9.6,1.5)[:-1].tolist()+[9.5],BOT,lambda x,d:(x<191)&((x>129)|(d<-5)))
+flat_('shell',np.arange(100,189,1.5),np.arange(-26,9.6,1.5)[:-1].tolist()+[9.5],BOT,lambda x,d:(x<188)&((x>129)|(d<-5)))
 def W2(x0,d0,x1,d1,n,top=-.0): wall('tile',x0,d0,x1,d1,WL-1.5,top,n,TILE,.6); wall('shell',x0,d0,x1,d1,BOT,WL-1.5,n,(1,1,1),1.5)
 W2(129,9.5,197,9.5,(0,-1,0)); W2(100,-26,100,-6.2,(1,0,0)); W2(129,-6.2,129,9.5,(-1,0,0) if 0 else (1,0,0),5.5); W2(100,-6.2,129,-6.2,(0,-1,0),5.5); W2(197,-26,197,9.5,(-1,0,0))
-for x1,z,b in((190.,-1.16,.0),(187.6,-4.2,0),(185.4,-7.2,0)):      # the ledge and the steps down
-    flat_('shell',np.arange(x1,197.01,.5 if z>-2 else 1.),np.arange(-26,9.51,.5 if z>-2 else 1.5),z,lambda x,d,x1=x1:(x<x1+(7 if z>-2 else 2.5))); wall('shell',x1,-26,x1,9.5,z-3.1,z,(-1,0,0),(1.04,1.04,1.04),1.)
+for x1,z,b in((195.,-1.03,2.),(187.,-2.02,8.),(184.6,-5.0,2.5),(182.2,-8.2,2.5)):      # the last step, the shelf he wades, the steps down
+    flat_('shell',np.linspace(x1,x1+b,int(b)+1),np.arange(-26,9.51,1.),z,lambda x,d:x>0); wall('shell',x1,-26,x1,9.5,z-3.4,z,(-1,0,0),(1.04,1.04,1.04),1.)
 coping(129.4,9.5,199,9.5,2.3,.06,1.0,(0,1)); coping(100,-26,100,-6.6,2.3,.06,1.0,(-1,0)); coping(197,-26,197,-3.9,2.3,.06,1.,(1,0)); coping(197,3.6,197,9.5,2.3,.06,1.,(1,0)); coping(197,-3.9,197,3.6,2.3,.02,1.,(1,0),3.8)
 # ---------------------------------------------------------------- the hot tub
 wall('wallc',92,-6.2,92,11,0,5.6,(-1,0,0),CON,.5); wall('wallc',92,-6.2,100,-6.2,0,5.6,(0,-1,0),CON,.5); wall('wallc',92,11,129,11,0,5.6,(0,1,0),CON,1.5)
@@ -38,8 +38,8 @@ NX=(114.2,119.)      # where it spills over
 for (a,b) in((91.7,NX[0]),(NX[1],129.3)): coping(a,-3.4,b,-3.4,3.2,7.,1.4,(0,-1),6.)
 bx(S,'tilec',((NX[0]+NX[1])/2,-5.0,5.55),((NX[1]-NX[0])/2+.05,1.35,.30),TILE,.06); wall('tile',NX[0],-6.5,NX[0],-3.4,5.5,6.4,(1,0,0),TILE); wall('tile',NX[1],-6.5,NX[1],-3.4,5.5,6.4,(-1,0,0),TILE)
 coping(95.6,-3.4,95.6,8.2,3.9,7.,1.4,(-1,0),5.8); coping(125.4,-3.4,125.4,8.2,3.9,7.,1.4,(1,0),5.8); coping(91.7,8.2,129.3,8.2,3.1,7.,1.4,(0,1),6.3)
-bx(S,'conc',(89.9,.6,2.),(1.95,4.2,2.),CON,.2,np.eye(3),3)      # the block he climbs in by
-bx(S,'conc',(131.1,.6,-3.2),(1.95,4.6,4.2),CON,.16,np.eye(3),3); bx(S,'conc',(130.05,.6,1.2),(.98,4.6,2.8),CON,.16,np.eye(3),3)      # the way back up out of the pool
+bx(S,'conc',(89.85,2.4,2.),(1.85,4.,2.),CON,.14,np.eye(3),3); bx(S,'conc',(87.0,2.4,1.),(1.0,4.,1.),CON,.12,np.eye(3),3)      # the block he climbs in by
+bx(S,'conc',(131.2,2.9,-3.2),(1.8,4.5,4.2),CON,.14,np.eye(3),3); bx(S,'conc',(130.2,2.9,1.2),(.8,4.5,2.8),CON,.14,np.eye(3),3)      # the way back up out of the pool
 # ---------------------------------------------------------------- the house
 wall('stucco',-60,12.5,26,12.5,-.5,26,(0,-1,0),(.80,.68,.62),.8); wall('stucco',26,12.5,26,40,-.5,26,(1,0,0),(.80,.68,.62),1.2)
 extr(S,'white',[(-62,21.),(28.4,21.),(28.4,22.6),(-62,22.6)],8.6,42,WHITE,.1)
@@ -58,16 +58,16 @@ for x,h,s in((9.2,6.,1),(21.,5.2,2),(27.5,5.6,3),(-6,5.,4)):
     for k in range(3): S.add(grass(h*U(rr,.8,1.1),s*7+k,60,((.30,.30,.14),(.66,.58,.36)),.42),np.eye(3),(x+U(rr,-.5,.5),11.3+U(rr,-.4,.4),0))
 # ---------------------------------------------------------------- furniture
 for i,(c,an) in enumerate((((.93,.91,.86),.04),((.20,.62,.66),-.07),((.93,.91,.86),.03),((.96,.52,.30),-.03))):      # pool towels, folded and stacked: a step up to the lounger
-    z=.02+i*.5; t_=np.linspace(0,1,40); a_=np.pi*np.clip((t_-.47)/.06,0,1); x_=np.where(t_<.47,-1.35+2.7*t_/.47,np.where(t_>.53,1.35-2.7*(t_-.53)/.47,1.35+.12*np.sin(a_))); zz=.125+np.where(t_<.47,0,np.where(t_>.53,.25,.125-.125*np.cos(a_))); o_=Dish(); sweep(o_,'towel',np.c_[x_,zz],2.5-.08*i,.125,c,26,6.,None,None,.02,i); S.add(o_,rot_z(an),(29.5,.35,z))
-S.add(chair(),rot_z(.05),(10.6,0.3,0)); S.add(table_(6.4,3.),rot_z(-.03),(21.9,.5,0)); S.add(cup(),rot_z(.5),(23.6,1.7,3.)); S.add(chaise(),rot_z(.02),(30.9,.2,0)); S.add(chaise(),rot_z(math.pi-.015),(88.1,.3,0)); S.add(bench(10.3,3.),rot_z(.02),(203.9,.2,0)); S.add(chair(),rot_z(2.5),(226.5,8.8,0)); S.add(chair(),rot_z(.9),(-7,6.,0))
-for u in UMB: S.add(pole(u['hub']),rot_z(.3),(u['x'],u['d'],0))
+    z=.02+i*.5; t_=np.linspace(0,1,64); a_=np.pi*np.clip((t_-.47)/.06,0,1); x_=np.where(t_<.47,-1.28+2.5*t_/.47,np.where(t_>.53,1.22-2.5*(t_-.53)/.47,1.22+.12*np.sin(a_))); zz=.125+np.where(t_<.47,0,np.where(t_>.53,.25,.125-.125*np.cos(a_))); o_=Dish(); sweep(o_,'towel',np.c_[x_,zz],2.5-.06*i,.125,c,26,8.,None,None,.014,i); S.add(o_,rot_z(an*.45),(29.38,.9,z))
+S.add(chair(3.2),rot_z(-math.pi/2+.0),(14.5,6.2,0)); S.add(table_(5.3,3.),rot_z(.0),(20.85,1.2,0)); S.add(cup(),rot_z(.5),(22.4,2.9,3.)); CH=chaise(); S.add(CH,np.eye(3),(32.,2.2,0)); S.add(chaise(),rot_z(.05),(62.,13.6,0)); S.add(table_(6.3,3.),rot_z(.0),(64.85,1.2,0)); S.add(bench(10.3,3.),rot_z(.0),(203.85,1.1,0)); S.add(chair(),rot_z(2.5),(226.5,8.8,0)); S.add(chair(),rot_z(.9),(-7,6.,0))
+for u in UMB: S.add(pole(u['hub']),np.eye(3),(u['x'],u['d'],0))
 for x,d,nx in((143.5,-3.2,0),(152.,-7.5,1),(171.,-4.8,2),(160.5,-11.,0)):      # his dive rings, on the bottom
     a=np.linspace(0,TAU,41); t=tube(np.stack([x+1.25*np.cos(a),d+1.25*np.sin(a),np.full(41,BOT+.16)],-1),.15,7,None,False); S.put('dark',t.V,t.F,None,[(.1,.25,.9),(.95,.75,.1),(.9,.15,.3)][nx])
 # ---------------------------------------------------------------- hedge, fence, what grows
-def hedge(x0,x1,d,h,sd,dens=13.):
-    r=rnd(sd); xs=np.arange(x0,x1+.1,1.); zs=np.linspace(-.2,1,16); X,Z_=np.meshgrid(xs,zs,indexing='ij'); hh=h+1.1*np.sin(X*.21+sd)+.7*np.sin(X*.53); P=np.stack([X,d+1.1*smooth_noise(np.stack([X,Z_*h,0*X],-1).reshape(-1,3),sd,.45).reshape(X.shape)+3.*np.clip(Z_-.80,0,1)**1.4*4,Z_*hh],-1).reshape(-1,3); n=len(zs); i,j=np.meshgrid(np.arange(len(xs)-1),np.arange(n-1),indexing='ij'); a=(i*n+j).ravel(); F=np.vstack([np.c_[a,a+n,a+n+1],np.c_[a,a+n+1,a+1]]); N=smooth_normals(P,F); N=N if N[:,1].mean()<0 else -N; S.put('hedge',P,F,N,(.62,.62,.62))
-    k=int((x1-x0)*h*dens); q=r.integers(0,len(F),k); w=r.dirichlet((1,1,1),k); C0=(P[F[q]]*w[...,None]).sum(1); NN=(N[F[q]]*w[...,None]).sum(1); ax=nrm(r.normal(0,1,(k,3))+[0,-.3,.5]); nn=nrm(NN*1.0+r.normal(0,.55,(k,3))); ax=nrm(ax-nn*(ax*nn).sum(1,keepdims=True)); sd_=np.cross(nn,ax); L=r.uniform(.30,.62,k)[:,None]; c=C0+NN*r.uniform(-.1,.75,k)[:,None]; V=np.stack([c-ax*L*.5,c+sd_*L*.27+nn*.06,c+ax*L*.55,c-sd_*L*.27+nn*.06],1).reshape(-1,3); b=np.arange(k)[:,None]*4; F=np.vstack([b+[0,1,2],b+[0,2,3]]); col=mix((.15,.25,.06),(.42,.52,.14),r.uniform(0,1,k)**1.4); S.put('leafk',V,F,np.repeat(nn,4,0),np.repeat(col,4,0))
-hedge(25,126,23.5,13.,1); hedge(166,262,23.5,13.2,2); hedge(118,172,33.,15.5,3,6.)
+def hedge(x0,x1,d,h,sd,dens=4.6):
+    r=rnd(sd); xs=np.arange(x0,x1+.1,1.); zs=np.linspace(-.2,1,16); X,Z_=np.meshgrid(xs,zs,indexing='ij'); hh=h+1.1*np.sin(X*.21+sd)+.7*np.sin(X*.53); P=np.stack([X,d+1.1*smooth_noise(np.stack([X,Z_*h,0*X],-1).reshape(-1,3),sd,.45).reshape(X.shape)+3.*np.clip(Z_-.80,0,1)**1.4*4,Z_*hh],-1).reshape(-1,3); n=len(zs); i,j=np.meshgrid(np.arange(len(xs)-1),np.arange(n-1),indexing='ij'); a=(i*n+j).ravel(); F=np.vstack([np.c_[a,a+n,a+n+1],np.c_[a,a+n+1,a+1]]); N=smooth_normals(P,F); N=N if N[:,1].mean()<0 else -N; S.put('hedge',P,F,N,(.40,.40,.40))
+    k=int((x1-x0)*h*dens); q=r.integers(0,len(F),k); w=r.dirichlet((1,1,1),k); C0=(P[F[q]]*w[...,None]).sum(1); NN=nrm((N[F[q]]*w[...,None]).sum(1)); nn=nrm(NN+r.normal(0,.42,(k,3))+[0,-.25,.25]); up_=nrm(np.array([0,0,1.])+r.normal(0,.75,(k,3))); ax=nrm(up_-nn*(up_*nn).sum(1,keepdims=True)); sd_=np.cross(ax,nn); L=r.uniform(.85,1.55,k)[:,None]; c=C0+NN*r.uniform(.05,.70,k)[:,None]; V=np.stack([c-sd_*L*.5-ax*L*.5,c+sd_*L*.5-ax*L*.5,c+sd_*L*.5+ax*L*.5,c-sd_*L*.5+ax*L*.5],1).reshape(-1,3); b=np.arange(k)[:,None]*4; F2=np.vstack([b+[0,1,2],b+[0,2,3]]); ce=r.integers(0,4,k); cx=(ce%2)*.5; cy=(ce//2)*.5; e=.006; uv=np.stack([np.c_[cx+e,cy+.5-e],np.c_[cx+.5-e,cy+.5-e],np.c_[cx+.5-e,cy+e],np.c_[cx+e,cy+e]],1).reshape(-1,2); tn=np.repeat(r.uniform(.45,1.,k),4)[:,None]; S.setdefault('sprig',[]).append(dict(P=V,F=F2,N=np.repeat(nn,4,0),C=np.repeat(tn,3,1),UV=uv))
+hedge(25,126,23.5,13.,1); hedge(166,262,23.5,13.2,2); hedge(118,172,33.,15.5,3,2.6)
 wall('fence',124,24.,169,24.,-.5,11.,(0,-1,0),(1,1,1),.7)
 for x in np.arange(126,169,8.): bx(S,'wood',(x,24.25,5.),(.35,.3,6.2),(.40,.34,.30),.05)
 q=dict(P=np.array([[151.5,23.85,6.6],[156.7,23.85,6.66],[156.64,23.85,10.5],[151.44,23.85,10.44]]),F=np.array([[0,1,2],[0,2,3]]),N=np.tile([0,-1.,0],(4,1)),C=np.ones((4,3)),UV=np.array([[0,1],[1,1],[1,0],[0,0.]])); S.setdefault('sign',[]).append(q)
@@ -91,13 +91,11 @@ for k,(z,d) in enumerate(((33.4,45.6),(33.4,46.4),(30.2,46))):
 r=rnd(77); n=30000; X=r.uniform(199,240,n); Q=np.where(r.uniform(0,1,n)<.80,r.uniform(-19,4.6,n),r.uniform(4,17,n)); ok=np.ones(n,bool)
 for a,b,c,d in PAV: ok&=~((X>a-.05)&(X<b+.05)&(Q>c-.05)&(Q<d+.05))
 X,Q=X[ok],Q[ok]; n=len(X); a=r.uniform(0,6.28,n); h=r.uniform(.30,.62,n); w=r.uniform(.035,.06,n); ln=r.normal(0,.16,(n,2)); V=np.stack([np.stack([X-np.cos(a)*w,Q-np.sin(a)*w,0*X-.1],-1),np.stack([X+np.cos(a)*w,Q+np.sin(a)*w,0*X-.1],-1),np.stack([X+ln[:,0],Q+ln[:,1],h],-1)],1).reshape(-1,3); c=mix((.22,.38,.08),(.50,.68,.20),r.uniform(0,1,n)); C=np.repeat(c,3,0); C[::3]*=.5; C[1::3]*=.5; S.put('leafk',V,np.arange(n*3).reshape(-1,3),np.tile([0,-.35,.94],(n*3,1)),C)
-r=rnd(8)      # a few dry leaves blown about
-V=[];F=[];C=[];
-for i in range(120):
-    x=U(r,-5,236); d=U(r,-8,8); 
-    if pool_(np.array([x]),np.array([d]))[0] or SB(np.array([x]),np.array([d]))[0] or abs(d)<.5: continue
-    a=U(r,0,6.28); L=U(r,.25,.5); u_=np.array([math.cos(a),math.sin(a),0]); v_=np.array([-u_[1],u_[0],0]); p=np.array([x,d,.05]); b=len(V); V+=[p-u_*L,p+v_*L*.45+[0,0,.14],p+u_*L,p-v_*L*.45+[0,0,.14]]; F+=[[b,b+2,b+1],[b,b+3,b+2]]; C+=[mix((.50,.30,.12),(.74,.56,.24),np.array(U(r,0,1)))]*4
-S.put('leafk',V,F,np.tile([0,0,1.],(len(V),1)),(1,1,1)); S['leafk'][-1]['C'][:]=np.array(C)
+r=rnd(8)      # a few dry leaves blown about, each curled its own way
+for i in range(70):
+    x=U(r,-5,236); d=U(r,-9,11)
+    if pool_(np.array([x]),np.array([d]))[0] or SB(np.array([x]),np.array([d]))[0] or abs(d)<1.1 or (8<x<58 and -3<d<9) or (62<x<92 and -3<d<9) or 199<x: continue
+    V,F=dryleaf(U(r,.5,.95),i); V=V@rot_z(U(r,0,6.28)).T+[x,d,.02]; S.put('leafk',V,F,np.tile([0,0,1.],(len(V),1)),mix((.46,.27,.11),(.70,.50,.22),np.array(U(r,0,1))))
 # lamps under water: a bright lens in a ring
 for x,d,z in LAMPS: t=revolve([(0,0),(1.0,0),(1.05,.05)],28); M=rot_x(math.pi/2); S.put('lens',t.V@M.T+[x,d-.12,z],t.F,np.tile([0,-1.,0],(len(t.V),1)),(1,1,1)); a=np.linspace(0,TAU,33); t=tube(np.stack([x+1.18*np.cos(a),np.full(33,d-.1),z+1.18*np.sin(a)],-1),.17,8,None,False); S.put('shell',t.V,t.F,None,(.8,.85,.88))
 print('still',sum(len(q['F']) for l in S.values() for q in l),round(time.time()-t0),flush=True)
@@ -112,4 +110,10 @@ def spill():
     def f(u,v): t=v; d=-5.0-1.45*np.clip(t/.20,0,1)-1.5*np.clip((t-.2)/.8,0,1)**.55; z=5.98-.10*np.clip(t/.2,0,1)-6.95*np.clip((t-.2)/.8,0,1)**1.7; x=NX[0]+.15+(NX[1]-NX[0]-.3)*u+.25*(u-.5)*-t; return np.stack([x,d+.07*np.sin(u*17)*t,z],-1)
     p=sheet(f,26,26); q=dict(P=p.V,F=p.F,N=smooth_normals(p.V,p.F),C=np.c_[p.u,p.v,0*p.u],raw=1); q['N']=np.where(q['N'][:,1:2]>0,-q['N'],q['N']); fn=np.cross(p.V[p.F[:,1]]-p.V[p.F[:,0]],p.V[p.F[:,2]]-p.V[p.F[:,0]]); q['F']=q['F'] if fn[:,1].mean()<0 else q['F'][:,::-1]; return q
 D['spill']={'spill':[spill()]}
+import trimesh; from trimesh.ray.ray_pyembree import RayMeshIntersector as RMI; import json
+def topline(P,F,x0,x1,st=.25):
+    R=RMI(trimesh.Trimesh(P,F,process=False)); xs=np.arange(x0,x1+.01,st); o=np.c_[xs,0*xs,0*xs+60]; loc,ir,_=R.intersects_location(o,np.tile([0,0,-1.],(len(xs),1)),multiple_hits=False); z=np.full(len(xs),-99.); z[ir]=loc[:,2]; return [round(float(x0),2),st,[round(float(v),3) for v in z]]
+g=CH['green'][0]; MK=dict(ch=topline(g['P']+[32.,2.2,0],g['F'],31.25,57.3)); MK['um']=[]
+for i,u in enumerate(UMB): q=D['umb%dopen'%i]['canvas'][0]; n_=NT*NV; f=q['F'][(q['F']<n_).all(1)]; MK['um'].append(topline(q['P']+[u['x'],u['d'],0],f,u['x']-9.,u['x']+9.,.5))
+json.dump(MK,open('/home/claude/work/np/marks.json','w')); print({k:(v if k=='ch' else v[0]) for k,v in MK.items()})
 pickle.dump(dict(S=dict(S),D={k:dict(v) for k,v in D.items()},LAMP=LAMP),open('/home/claude/work/np/scene.pkl','wb')); print({m:sum(len(q['F']) for q in l) for m,l in S.items()},{k:sum(len(q['F']) for l in v.values() for q in l) for k,v in D.items()},len(LAMP),round(time.time()-t0))

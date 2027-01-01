@@ -36,11 +36,12 @@ def chaise():      # foot at x=0, head at x=25; seat 4, head 11
     extr(o,'wicker',[(14.9,2.5),(25.2,9.75),(24.8,10.35),(14.5,3.1)],-w+.2,w-.2,WICK,.14,2)
     for sg in(-1,1): bx(o,'wicker',(19.3,sg*(w-.9),4.2),(.28,.24,1.75),WICK,.08,rot_y(.10))      # what props the back up
     t=np.linspace(0,1,60); P=spl(np.array([[-.55,2.05,0],[-.45,2.95,0],[.9,3.42,0],[5,3.46,0],[10,3.46,0],[14.2,3.50,0],[17.2,5.25,0],[21,8.1,0],[24.6,10.72,0]])[:,[0,1]],60) if 0 else None
-    k=np.array([[-.75,1.9],[-.70,2.75],[.15,3.34],[2.,3.48],[6,3.47],[11,3.46],[14.0,3.52],[15.6,4.28],[18.5,6.35],[22,8.85],[24.9,10.85]]); s=np.r_[0,np.cumsum(np.hypot(*np.diff(k,axis=0).T))]; from scipy.interpolate import PchipInterpolator as PI; u=np.linspace(0,s[-1],78); path=np.c_[PI(s,k[:,0])(u),PI(s,k[:,1])(u)]
-    S,N,L=sweep(o,'green',path,w-.15,.53,GREEN_,30,5.,lambda t:1-.10*math.exp(-((t-.55)/.02)**2)-.10*math.exp(-((t-.30)/.012)**2)-.1*math.exp(-((t-.78)/.012)**2),None,.045,3)
-    for sg in(-1,1):
-        for h in(-.40,.40): Q=S+N*h*.86+np.array([0,sg*(w-.21),0]); tb=tube(Q[3:-3:2],.075,6); o.put('green',tb.V,tb.F,None,tuple(c*.86 for c in GREEN_))      # piping
-    bx(o,'green',(-.95,-2.2,1.25),(.05,.22,.55),tuple(c*.8 for c in GREEN_),.03)      # the tie hanging off the foot
+    k=np.array([[-.62,1.75],[-.66,2.35],[-.50,2.92],[-.02,3.32],[.8,3.46],[2.4,3.48],[6,3.47],[11,3.46],[13.6,3.50],[15.2,4.10],[18.5,6.35],[22,8.85],[24.9,10.85]]); s=np.r_[0,np.cumsum(np.hypot(*np.diff(k,axis=0).T))]; from scipy.interpolate import PchipInterpolator as PI; u=np.linspace(0,s[-1],400); k=np.c_[PI(s,k[:,0])(u),PI(s,k[:,1])(u)]
+    for _ in range(60): k[1:-1]=(k[:-2]+k[1:-1]*2+k[2:])/4
+    path=res(np.c_[k[:,0],0*k[:,0],k[:,1]],130)[:,[0,2]]
+    S,N,L=sweep(o,'green',path,w-.15,.52,GREEN_,34,6.,lambda t:1-.07*math.exp(-((t-.30)/.012)**2)-.07*math.exp(-((t-.78)/.012)**2),None,.035,3)
+    for h in(-.40,.40):      # one cord, round the whole edge
+        a=S[4:-4]+N[4:-4]*h*.94; e0=a[0]; e1=a[-1]; T0=nrm(S[0]-S[6])*.22; T1=nrm(S[-1]-S[-7])*.22; b=w-.25; y=lambda q,v:q+np.array([0,v,0]); C=np.vstack([y(a,b),y(e1+T1,b-.35),y(e1+T1,0),y(e1+T1,-b+.35),y(a[::-1],-b),y(e0+T0,-b+.35),y(e0+T0,0),y(e0+T0,b-.35),y(a[:1],b)]); C=res(C,190); C[1:-1]=(C[:-2]+C[1:-1]+C[2:])/3; tb=tube(C,.065,6,None,False); o.put('green',tb.V,tb.F,None,tuple(c*.80 for c in GREEN_))
     for x in(1.6,19.6):
         for sg in(-1,1): bx(o,'dark',(x,sg*(w-.8),.08),(.35,.35,.1),(.06,.06,.06),.03)
     return o
@@ -59,10 +60,10 @@ def weave(o,f,nu,nv,w,col,th=.05,amp=.07,k=3):      # straps over and under one 
         v=(j+.5)/nv; u=np.linspace(0,1,nu*k+1); V_=np.full_like(u,v); p=f(u,V_); n=nn(u,V_); p=p-n*(amp*np.cos(u*nu*math.pi)*(1 if j%2 else -1))[:,None]; strap(o,'wicker',p,f(u,V_+eps)-f(u,V_-eps),w,th,tuple(c*(.9+.2*((j*5)%3)/2) for c in col))
 def bar(o,P,r,col=BRONZE,m='dark',sq=.5):      # a frame member: one bent piece, softly square
     Q=res(spl(np.asarray(P,float),40) if len(P)>2 else np.asarray(P,float),max(10,int(len(P)*6))); t=tube(Q,r,10,lambda a:1/(np.abs(np.cos(a))**5+np.abs(np.sin(a))**5)**(1/5.)*.94); o.put(m,t.V,t.F,None,col)
-def chair():      # side on, looking right: seat 3, back 9.4; x 0..8
+def chair(set_=0.):      # (set_: how far back the arms' front posts stand) side on, looking right: seat 3, back 9.4; x 0..8
     o=Dish(); w=3.7
     for sg in(-1,1):
-        d=sg*w; bar(o,[(7.6,d,0),(7.35,d,2.4),(7.2,d,5.55)],.27); bar(o,[(-.5,d,0),(.35,d,1.9),(1.1,d,2.7),(.9,d,4.2),(.1,d,7.),(-1.0,d,9.5)],.27); bar(o,[(7.5,d,5.7),(5.,d,5.85),(2.,d,5.6),(.55,d,5.35)],.30); bar(o,[(.9,d,2.5),(4,d,2.35),(7.3,d,2.55)],.24)
+        d=sg*w; bar(o,[(7.6,d,0),(7.35,d,2.4),(7.3,d,2.7)] if set_ else [(7.6,d,0),(7.35,d,2.4),(7.2,d,5.55)],.27); (bar(o,[(7.3-set_,d,2.5),(7.25-set_,d,5.5)],.25) if set_ else 0); bar(o,[(-.5,d,0),(.35,d,1.9),(1.1,d,2.7),(.9,d,4.2),(.1,d,7.),(-1.0,d,9.5)],.27); bar(o,[(7.5-set_,d,5.7),(5.-set_*.6,d,5.85),(2.,d,5.6),(.55,d,5.35)],.30); bar(o,[(.9,d,2.5),(4,d,2.35),(7.3,d,2.55)],.24)
     for x,z in((7.25,2.5),(1.15,2.6),(-1.0,9.45)): bar(o,[(x,-w,z),(x,w,z)],.25)
     weave(o,lambda u,v:np.stack([1.2+6.0*v,-w+.25+(2*w-.5)*u,2.78-.16*np.sin(math.pi*u)*np.sin(math.pi*v)],-1),11,9,.235,WICK); weave(o,lambda u,v:np.stack([1.05-.2*v-1.75*np.maximum(v,0)**1.7-.30*np.sin(math.pi*u)*np.sin(math.pi*np.clip(v,0,1)),-w+.25+(2*w-.5)*u,2.95+6.35*v],-1),11,10,.235,WICK)
     return o
@@ -101,7 +102,7 @@ def umbskin(R,hub,drop):
         o[nm]=dict(P=np.vstack(X[0]),F=np.vstack(X[1]),N=np.vstack(X[2]),C=np.vstack(X[3]),raw=1); o[nm]['UV']=np.vstack([UVs[0],np.tile([.03,.5],(len(o[nm]['P'])-NT*NV,1))])
     o['shut']['F']=o['open']['F']; return o
 def pole(hub):
-    o=Dish(); t=tube([(0,0,0),(0,0,hub*.5),(0,0,hub+.25)],.27,16); o.put('dark',t.V,t.F,None,(.24,.19,.16)); o.part('dark',rv([(0,hub+.1),(.34,hub+.15),(.40,hub+.35),(.22,hub+.55),(.28,hub+.8),(.12,hub+1.05),(0,hub+1.1)],20,.1),(.30,.24,.20)); bx(o,'dark',(0,0,.35),(1.9,1.9,.33),(.13,.12,.12),.12,np.eye(3),3); o.part('dark',rv([(0,.6),(.5,.62),(.46,1.5),(.34,1.62),(.34,1.7),(0,1.7)],20,.12),(.16,.14,.14)); t=tube([(.2,-.3,5.2),(.2,-.9,5.2),(.2,-.95,4.5),(.2,-1.4,4.5)],.09,8); o.put('dark',t.V,t.F,None,(.2,.18,.17)); bx(o,'dark',(0,0,5.2),(.36,.42,.42),(.15,.13,.13),.1); return o
+    o=Dish(); t=tube([(0,0,0),(0,0,hub*.5),(0,0,hub+.25)],.27,16); o.put('dark',t.V,t.F,None,(.24,.19,.16)); o.part('dark',rv([(0,hub+.1),(.34,hub+.15),(.40,hub+.35),(.22,hub+.55),(.28,hub+.8),(.12,hub+1.05),(0,hub+1.1)],20,.1),(.30,.24,.20)); o.part('dark',rv([(0,.02),(1.38,.02),(1.48,.12),(1.46,.42),(1.30,.58),(.5,.66),(0,.66)],32,.1),(.13,.12,.12)); o.part('dark',rv([(0,.6),(.5,.62),(.46,1.5),(.34,1.62),(.34,1.7),(0,1.7)],20,.12),(.16,.14,.14)); t=tube([(.2,-.3,5.2),(.2,-.9,5.2),(.2,-.95,4.5),(.2,-1.4,4.5)],.09,8); o.put('dark',t.V,t.F,None,(.2,.18,.17)); bx(o,'dark',(0,0,5.2),(.36,.42,.42),(.15,.13,.13),.1); return o
 # ---------------------------------------------------------------- what floats (z=0 is the water)
 def disc(hw,base,kind,sd):      # a fruit slice: a fat rim, a quilted middle
     n=10; f=lambda p:smin(np.hypot(np.hypot(p[...,0],p[...,1])-(hw-.62),p[...,2]-(base-.62))-.62,np.maximum(np.hypot(p[...,0],p[...,1])-(hw-.55),np.abs(p[...,2]-(base-.62))-(.50+.05*np.abs(np.cos(np.arctan2(p[...,1],p[...,0])*n/2))**.5*np.clip(np.hypot(p[...,0],p[...,1])/hw*2,0,1)-.10*np.exp(-(np.hypot(p[...,0],p[...,1])/.35)**2))),.10)
@@ -109,7 +110,7 @@ def disc(hw,base,kind,sd):      # a fruit slice: a fat rim, a quilted middle
     o.put('vinyl',P,F,N,(1,1,1)); q=o['vinyl'][0]; q['UV']=np.c_[P[:,0]/hw*.5+.5,P[:,1]/hw*.5+.5]; q['C'][:]=rind; q['kind']=kind
     v=revolve([(0,.10),(.10,.09),(.15,.04),(.16,-.06)][::-1],14).xf(t=(hw-.62,0,base-.01)); o.put('vinyl',v.V,v.F,None,rind); o['vinyl'][1]['UV']=np.full((len(v.V),2),.99); return o
 def bolster():      # his striped float: a soft bent roll
-    t=np.linspace(-1,1,60); P=np.stack([3.0*np.sin(t*1.25)*1.05,2.3*(np.cos(t*1.25)-.72)*-1.6+.3,.30+.0*t],-1); r=1.18*np.sqrt(np.clip(1-np.abs(t)**6,0.02,1)); o=Dish(); tb=tube(P,r,30,None,False); q=tb.V+normals(tb)*(.05*smooth_noise(tb.V,4,1.1)+.03*smooth_noise(tb.V,5,2.6))[:,None]; o.put('vinyl',q,tb.F,None,(1,1,1)); u=o['vinyl'][0]; u['UV']=tb.UV.copy(); u['kind']='stripe'; N=u['N']
+    t=np.linspace(-1,1,60); P=np.stack([3.0*np.sin(t*1.25)*1.05,1.0*(np.cos(t*1.25)-.72)*-1.6+.15,.30+.0*t],-1); r=1.18*np.sqrt(np.clip(1-np.abs(t)**6,0.02,1)); o=Dish(); tb=tube(P,r,30,None,False); q=tb.V+normals(tb)*(.05*smooth_noise(tb.V,4,1.1)+.03*smooth_noise(tb.V,5,2.6))[:,None]; o.put('vinyl',q,tb.F,None,(1,1,1)); u=o['vinyl'][0]; u['UV']=tb.UV.copy(); u['kind']='stripe'; N=u['N']
     if (N*(q-np.repeat(P[None],31,0).reshape(-1,3))).sum()<0: u['N']=-N; u['F']=u['F'][:,::-1]
     return o
 def mat_():      # an air mattress: fat ribs along it, a pillow at the head
@@ -166,3 +167,10 @@ def baretree(sd=3):      # the pollarded tree, leafless, lit from the ground: ev
     for p,d,rr in E:
         for j in range(5): s,b=frame(d); a=U(r,0,6.3); q=nrm(d*.9+(s*math.cos(a)+b*math.sin(a))*U(r,.3,.9)+np.array([0,0,.3])); L=U(r,2.,4.5); w=nrm(q+r.normal(0,.2,3)); t=tube(np.array([p,p+q*L*.4,p+q*L*.4+w*L*.35,p+q*L*.4+w*L*.7]),[.085,.06,.04,.015],4,None,False); o.put('bark',t.V,t.F,None,(.50,.42,.35))
     return o
+
+def dryleaf(L,sd):
+    r=rnd(sd); n=7; t=np.linspace(0,1,n); w=L*.24*np.sin(math.pi*np.clip(t*.94+.03,0,1))**.75; cu=U(r,.05,.25)*L; V=[];F=[]
+    for i in range(n): z=.03+cu*(t[i]*2-1)**2; V+=[[t[i]*L-L/2,-w[i],z+w[i]*.55],[t[i]*L-L/2,0,z],[t[i]*L-L/2,w[i],z+w[i]*.55]]
+    for i in range(n-1):
+        for k in(0,1): a=i*3+k; F+=[[a,a+3,a+4],[a,a+4,a+1]]
+    return np.array(V),np.array(F)

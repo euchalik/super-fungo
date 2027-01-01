@@ -1,5 +1,5 @@
 """the night on every corner, traced (embree): A the sky's share, W the warm lamps, Q the pool's own glow. python3.13 light.py -> np/lit.pkl"""
-import pickle,numpy as np,time,math,trimesh; from trimesh.ray.ray_pyembree import RayMeshIntersector; from plan import *; T0=time.time(); D=pickle.load(open('/home/claude/work/np/scene.pkl','rb')); rg=np.random.default_rng(4); THIN={'leafk','grass','petal','spine','horn','stem'}; SKIP={'shell','glow','lens'}
+import pickle,numpy as np,time,math,trimesh; from trimesh.ray.ray_pyembree import RayMeshIntersector; from plan import *; T0=time.time(); D=pickle.load(open('/home/claude/work/np/scene.pkl','rb')); rg=np.random.default_rng(4); THIN={'sprig','leafk','grass','petal','spine','horn','stem'}; SKIP={'shell','glow','lens'}
 def cat(l):
     o=np.r_[0,np.cumsum([len(q['P']) for q in l])][:-1].astype(int); g=lambda k,w:np.vstack([q.get(k,np.zeros((len(q['P']),w))) for q in l]); return dict(P=g('P',3),N=g('N',3),C=g('C',3),UV=g('UV',2),F=np.vstack([q['F']+b for q,b in zip(l,o)]))
 O={m:cat(l) for m,l in D['S'].items()}; V=[];F=[];b=0

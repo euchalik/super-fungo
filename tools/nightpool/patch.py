@@ -9,8 +9,10 @@ R('TH.cac=null; TH.oas=null;','TH.cac=null; TH.oas=null; TH.np=null;'); R('    i
 k=s.index('/* OASIS_END */')+len('/* OASIS_END */\n'); s=s[:k]+open(NP+'game.js').read()+s[k:]
 R('(typeof OAS!=="undefined" && OAS.on ? OAS.pitch : 0)','(typeof OAS!=="undefined" && OAS.on ? OAS.pitch : typeof NPL!=="undefined" && NPL.on ? NPL.pitch : 0)')
 R('(typeof OAS!=="undefined" && OAS.on)) || player.plane!==0','(typeof OAS!=="undefined" && (OAS.on || NPL.on))) || player.plane!==0')
+R('const NIGHT_PARAMS = ','const NP_MARKS = '+open('/home/claude/work/np/marks.json').read()+';\nconst NIGHT_PARAMS = ')
+R('LEVELS[levelIdx].theme==="oasis") && window.ZFGR','LEVELS[levelIdx].theme==="oasis" || LEVELS[levelIdx].theme==="nightpool") && window.ZFGR')
 # files
-R('const NMS=["po_set"','const NMS=["np_set","po_set"'); R('  const GROUPS={ oasis:','  const GROUPS={ nightpool:["np_set","bd_ant","bd_turtle","bd_bubble"], oasis:'); R('GZ=new Set(["models/po_set"','GZ=new Set(["models/np_set","models/po_set"') if 'GZ=new Set(["models/po_set"' in s else R('"models/po_set",','"models/np_set","models/po_set",'); R('window.__LAZY={ oasis:','window.__LAZY={ nightpool:["data_np.js?v=1280"], oasis:')
+R('const NMS=["po_set"','const NMS=["np_set","po_set"'); R('  const GROUPS={ oasis:','  const GROUPS={ nightpool:["np_set","bd_ant","bd_turtle","bd_bubble"], oasis:'); R('GZ=new Set(["models/po_set"','GZ=new Set(["models/np_set","models/po_set"') if 'GZ=new Set(["models/po_set"' in s else R('"models/po_set",','"models/np_set","models/po_set",'); R('window.__LAZY={ oasis:','window.__LAZY={ nightpool:["data_np.js?v=1281"], oasis:')
 # sound: his song slow and late, on vibes and nylon; crickets, the spill
 R('  if(t==="oasis") return "oasis";','  if(t==="oasis") return "oasis";\n  if(t==="nightpool") return "nightpool";')
 R('  oasis:   { bpm:118,','  nightpool:{ bpm:104, tr:-5, swing:0.20, lead:{i:"kalimba",g:0.95,o:0}, mid:{i:"epiano",g:0.50}, bass:{i:"upright",g:0.44}, pad:0.26, padCut:800,\n             kit:{K:"conga",H:"shaker",S:"wood",g:0.95}, rev:0.42, revT:3.2, echo:0.22, ding:"marimba" },\n  oasis:   { bpm:118,'); R('oasis:1.30, dish:0.88','oasis:1.30, nightpool:1.28, dish:0.88')
@@ -24,7 +26,7 @@ R('oasis:[20,22,12],','oasis:[20,22,12],nightpool:[10,8,18],')
 R('    if(t==="oasis") return {','''    if(t==="nightpool") return {   /* (v1280) after sunset: violet sky, a warm porch lamp from the left, the pool from below (moved by the level) */
       fogLo:[0.16,0.13,0.24], fogHi:[0.24,0.20,0.34], skyLo:[0.40,0.32,0.50], skyHi:[0.12,0.10,0.22], sun:[0.82,0.66,0.56], sky:[0.50,0.44,0.74], skyL:[0.34,0.28,0.44], cloud:[0.5,0.44,0.62], sunD:[-0.45,0.62,0.62], rim:[0.62,0.56,1.0,0.50] };
     if(t==="oasis") return {''')
-R('const ANTX_AT={ ','const ANTX_AT={ nightpool:[ [41,46,{k:"nap"},2], [80,46,{k:"stomp"}], [200.5,50,{k:"kick",ball:"berry"}], [209,47,{k:"nap"},1.2] ], ')
+R('const ANTX_AT={ ','const ANTX_AT={ nightpool:[ [41,46,{k:"nap"},2], [84,50,{k:"stomp"}], [200.5,50,{k:"kick",ball:"berry"}], [209,47,{k:"nap"},1.2] ], ')
 R('  if(th==="oasis"){ const g=L.gr;','  if(th==="nightpool"){ const g=L.gr; if(window.__charId!=="turtle") enemies.push({ x:8.8*TILE-15, y:g*TILE-46, w:30, h:46, vx:0, dead:0, plane:0, bd:"turtle", duo:1, friend:1, rwD:0.9 }); }\n  if(th==="oasis"){ const g=L.gr;')
 if _o.path.exists(NP+'card.jpg'): R('const PORTAL_CARDS = {','const PORTAL_CARDS = {"Night Pool":"data:image/jpeg;base64,'+_b.b64encode(open(NP+'card.jpg','rb').read()).decode()+'",')
-s=s.replace('v1279 · oasis','v1280 · night pool')
+s=s.replace('v1279 · oasis','v1281 · night pool')

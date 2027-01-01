@@ -16,6 +16,19 @@ at=(pics.atlas()[...,::-1]*255); cv2.imwrite(O+'atlas.png',at.astype(np.uint8));
 q=np.zeros((300,400,3),np.uint8); q[:]=(40,205,245); q[:78]=(20,20,20); f=cv2.FONT_HERSHEY_DUPLEX
 def tx(t,y,s,c,th=3,x=None): (w_,h_),_=cv2.getTextSize(t,f,s,th); cv2.putText(q,t,(int((400-w_)/2) if x is None else x,y),f,s,c,th,cv2.LINE_AA)
 tx('CAUTION',62,2.1,(40,205,245),6); tx('SHALLOW',132,1.5,(15,15,15),4,18); tx('WATER',190,1.5,(15,15,15),4,18); tx('NO DIVING',264,1.5,(15,15,15),4,18); cv2.circle(q,(325,160),44,(15,15,15),7,cv2.LINE_AA); cv2.line(q,(294,129),(356,191),(15,15,15),7,cv2.LINE_AA); cv2.circle(q,(312,146),7,(15,15,15),-1,cv2.LINE_AA); cv2.line(q,(316,152),(336,176),(15,15,15),8,cv2.LINE_AA); cv2.rectangle(q,(3,3),(396,296),(20,20,20),6); X['sign']=b(q,80)
+def sprigs(n=512):
+    im=np.zeros((n*2,n*2,4),np.float32); rg=np.random.default_rng(11)
+    for cell in range(4):
+        A=np.zeros((n,n,4),np.float32); yy,xx=np.mgrid[0:n,0:n].astype(np.float32); L_=[]
+        for tw in range(3):
+            a0=np.pi/2+(tw-1)*.62+rg.uniform(-.15,.15); p=np.array([n/2+rg.uniform(-20,20),n*.93]); 
+            for k in range(9):
+                a0+=rg.uniform(-.12,.12); p=p+np.array([np.cos(a0),-np.sin(a0)])*n*.078; L_.append((p.copy(),a0+(1 if k%2 else -1)*rg.uniform(.5,1.05),n*rg.uniform(.085,.125)*(1-.035*k),k))
+        for p,a,l,k in sorted(L_,key=lambda q:q[3]+rg.uniform(-3,3)):
+            c=p+np.array([np.cos(a),-np.sin(a)])*l*.9; u=((xx-c[0])*np.cos(a)-(yy-c[1])*np.sin(a))/l; v=((xx-c[0])*np.sin(a)+(yy-c[1])*np.cos(a))/l; u=np.clip(u,-1.2,1.2); w=.47*np.sqrt(np.clip(1-u*u,0,1))*(1-.22*u); m=np.clip((w-np.abs(v))*l/1.6+.5,0,1)*(np.abs(u)<1); sh=.72+.30*np.clip(v/np.maximum(w,.01),-1,1)*(1 if rg.random()<.5 else -1)+.10*np.sin(u*9+np.abs(v)*16); rib=np.exp(-(v/.035)**2)*.30; edge=np.clip(1-(w-np.abs(v))/.06,0,1)*.18; b=rg.uniform(.62,1.08); base=np.array([.16,.40,.24]) if rg.random()<.75 else np.array([.20,.52,.38]); col=(base*b)[None,None]*(sh+rib-edge)[...,None]+rib[...,None]*np.array([.10,.20,.14]); hl=np.exp(-((v-.16)/.10)**2-((u+.1)/.5)**2)*.12; col=col+hl[...,None]; A[...,:3]=A[...,:3]*(1-m[...,None])+col*m[...,None]; A[...,3]=np.maximum(A[...,3],m)
+        y0,x0=(cell//2)*n,(cell%2)*n; im[y0:y0+n,x0:x0+n]=A
+    a=im[...,3:]; bl=im[...,:3]*a; f=cv2.GaussianBlur(a[...,0],(0,0),9)[...,None]; im[...,:3]=np.where(a>.5,im[...,:3],cv2.GaussianBlur(bl,(0,0),9)/np.maximum(f,1e-3)); return cv2.resize(np.clip(im*255,0,255),(768,768),interpolation=cv2.INTER_AREA)
+q=sprigs(); cv2.imwrite(O+'sprig.png',q.astype(np.uint8)); X['sprig']=b(q,84)
 # the evening: clouds of the desert level's sky in the color of his photo 5, its mountains gone dark, the town's lights at their foot
 sk=cv2.imread('/home/claude/work/ct/ct_sky.webp').astype(np.float32)/255; mt=cv2.imread('/home/claude/work/ct/ct_mtn.webp',-1).astype(np.float32)/255; print('mtn',mt.shape,'sky',sk.shape); W_,H_=2048,760
 q=cv2.resize(sk[:int(sk.shape[0]*.90)],(W_,H_),interpolation=cv2.INTER_AREA); l=q.mean(2); base=cv2.GaussianBlur(l,(0,0),90); cl=np.clip((q[...,2]-q[...,0]*.45)*1.25,0,1); y=np.linspace(0,1,H_)[:,None]; lo=np.array([.115,.10,.20])[None,None]*(1-y[...,None])+np.array([.36,.30,.46])[None,None]*y[...,None]; hi=np.array([.33,.29,.45])[None,None]*(1-y[...,None])+np.array([.72,.60,.72])[None,None]*y[...,None]; c=cl[...,None]; im=lo*(1-c)+hi*c; glow=np.exp(-((1-y)/.16)**2)[...,None]*np.array([.30,.14,.10]); im=im+glow*(.5+.5*c)
