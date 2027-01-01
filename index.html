@@ -15346,7 +15346,7 @@ function bdBounce(e, dt){ if(e.bnc){ const B=e.bnc; B.t+=dt; const u=B.t/1.0; e.
       e.bnc={ t:0, vx:d*130 }; e.sd=d; e.hopT=-1; sh.sq=0.45; bdS(e,"frogLeap",0,0.3); try{ sfx("bounce",0,0.1); }catch(_){} return true; } }
   return false; }
 function bdBlocked(e){ if(!e.vx || typeof window.__liveSurf!=="function") return false; const foot=e.y+e.h, ax=e.vx>0 ? e.x+e.w+3 : e.x-3;
-  let s=null; try{ s=window.__liveSurf(ax, foot-TILE*2); }catch(_){} return s!==null && s<foot-5 && s>foot-TILE*2.5; }
+  let s=null; try{ s=window.__liveSurf(ax, foot-TILE*2); }catch(_){} if(s===null || s>=foot-5 || s<=foot-TILE*2.5) return false; const b=critSurf(e.x+e.w/2, foot); return (b===null ? foot : b)-s>Math.max(8,Math.abs(ax-e.x-e.w/2))*1.1; }
 /* (v1077, Eric: "I want some in bubbles just flying past") zats that are only ever in their bubbles: every so often one drifts across
    the view high over his head, bobbing, a little nearer the camera than his lane (so it never passes through the level), and is
    gone; then, after a while, another. */
@@ -15488,8 +15488,28 @@ function bdKnock(e, dir){ if(e.bd==="fuzz"){ if(e.emb){ emHit(e, dir, false); re
      a snail (in its shell) or a hedgehog (curled) is sent skidding and rolling along the ground, over the edges and down the steps, and
      if it rolls into water it sinks with a splash and is gone. Frogs still fly. */
   if(e.bd==="snail" || e.bd==="hedge"){ e.ko={ st:"slide", t:0, vx:dir*360, spin:0, sv:dir*-14, away:dir }; e.hopT=-1; e.curlT=e.bd==="hedge" ? 0.4 : 0;   /* the hedgehog rolls curled up */ e.hy=0; e.vx=0; try{ sfx("bounce"); sfx("bdYelp", e.bd==="hedge" ? 1.0 : 0.8); }catch(_){} return; }
-  e.ko={ st:"fly", t:0, vx:dir*230, vy:520, spin:0, sv:dir*-11, away:dir }; e.hopT=-1; e.curlT=0; try{ sfx("bounce"); sfx("bdYelp", e.bd==="frog" ? 1.15 : e.bd==="hedge" ? 1.0 : 0.8); }catch(_){} }
-function bdKoTick(e, dt){ const K=e.ko; K.t+=dt;
+  e.y-=(e.hy||0); e.hy=0; e.ko={ st:"fly", t:0, vx:dir*230, vy:520, spin:0, sv:dir*-11, away:dir }; e.hopT=-1; e.curlT=0; try{ sfx("bounce"); sfx("bdYelp", e.bd==="frog" ? 1.15 : e.bd==="hedge" ? 1.0 : 0.8); }catch(_){} }
+/* (v1282) CRITTER RULES. critPad: how far its body reaches past its box. critBlock: is there a wall, or no ground, just ahead. critLift: how far the surface you see stands above the level's own grid where it is */
+function critPad(e){ return e.bd==="ant" ? 15 : e.bd==="turtle" ? 12 : 3; }
+function critSol(c, r){ const g=tileAt(c, r); return g==="#" || g==="="; }
+function critBlock(e, d, edge){ const ax=d>0 ? e.x+e.w+critPad(e) : e.x-critPad(e), c=Math.floor(ax/TILE), foot=Math.round((e.y+e.h)/TILE); const r1=Math.floor((e.y+e.h-7)/TILE); for(let r=Math.max(0,Math.floor((e.y+2)/TILE));r<=r1;r++) if(solidAt(c,r)) return 1; if(edge && !critSol(c,foot)) return 2; return critRise(e, ax) ? 1 : 0; }
+function critSurf(x, foot){ if(typeof window.__liveSurf!=="function") return null; let s=null; try{ s=window.__liveSurf(x, foot-TILE*1.25); }catch(_){} return s!==null && s<foot+TILE*0.6 && s>foot-TILE*1.25 ? s : null; }
+function critRise(e, ax){ const foot=e.y+e.h, a=critSurf(ax, foot), b=critSurf(e.x+e.w/2, foot), d=Math.max(8,Math.abs(ax-e.x-e.w/2)); return a!==null && (b===null ? foot : b)-a>d*1.1+4; }
+function critNudge(e, dt){ const a=critBlock(e,1,false)===1, b=critBlock(e,-1,false)===1; if(a!==b) e.x+=(a ? -1 : 1)*150*dt; }      /* too close to a wall: it shuffles clear */
+/* put down by hand a little off: every critter starts on real ground */
+function critSettle(e){ if(e.zfly || e.swim!=null || e.plane!==0) return; const c=Math.floor((e.x+e.w/2)/TILE), f=Math.round((e.y+e.h)/TILE); if(c<1 || c>W-2) return; for(let d=0;d<4;d++) for(const r of [f+d,f-d]) if(critSol(c,r) && !solidAt(c,r-1)){ if(r!==f) e.y=r*TILE-e.h; for(let i=0;i<40;i++) critNudge(e,1/20); return; } }
+{ const _b=buildWorld; buildWorld=function(){ const r=_b.apply(this,arguments); try{ for(const e of enemies) if(e.duo) critSettle(e); }catch(_){} return r; }; }
+function critLift(e, dt){ if(e.duo) critNudge(e, dt); const foot=e.y+e.h, s=e.plane===0 && !e.zfly && e.swim==null ? critSurf(e.x+e.w/2, foot) : null, want=s===null ? 0 : Math.max(0, foot-s); e.sf=e.sf===undefined ? want : e.sf+(want-e.sf)*Math.min(1,dt*22); return e.sf; }
+/* knocked out and off he goes: thrown, landing, then running for it. Walls stop him, edges turn him, he drops if the ground is gone */
+function bdFlee(e, dt){ const K=e.ko, wet=(c,r)=>typeof npcRaw==="function" && npcRaw(c,r)==="~", cc=()=>Math.floor((e.x+e.w/2)/TILE);
+  if(K.st==="fly" || K.st==="fall"){ const d=Math.sign(K.vx); if(d && critBlock(e, d, false)===1){ K.vx=-K.vx*0.4; K.away=-d; } e.x+=K.vx*dt; const f0=e.y+e.h; K.vy=Math.max(-900, K.vy-1500*dt); let f1=f0-K.vy*dt; K.spin+=(K.st==="fly" ? K.sv : 0)*dt;
+    const r0=Math.floor((e.y)/TILE); if(K.vy>0 && solidAt(cc(), Math.floor((f1-e.h)/TILE))){ K.vy=0; f1=f0; }
+    if(K.vy<=0) for(let r=Math.max(0,Math.ceil((f0-1)/TILE)); r*TILE<=f1+0.01; r++){ if(wet(cc(),r)){ e.y=r*TILE-e.h; K.st="sink"; K.t=0; try{ sfx("splash",0,0.2); }catch(_){} return; } if(critSol(cc(),r)){ f1=r*TILE; K.st="run"; K.t=Math.min(K.t,0.01); K.spin=0; K.vy=0; e.sq=1; break; } }
+    e.y=f1-e.h; if(e.y>H*TILE+200){ e.dead=-1; e.ko=null; } return; }
+  /* running */ e.hy=0; K.bk=(K.bk||0)+dt; const b=critBlock(e, K.away, true); if(b){ if(K.bk<0.25){ e.vx=0; K.stuck=(K.stuck||0)+dt; } else { K.away=-K.away; K.bk=0; } } else { e.vx=K.away*170; e.x+=e.vx*dt; }
+  e.sd=K.away; const foot=Math.round((e.y+e.h)/TILE); if(!critSol(cc(),foot)){ K.st="fall"; K.vx=K.away*60; K.vy=0; return; }
+  const far=Math.abs(e.x+e.w/2-player.x-player.w/2)>11*TILE; if(far || K.t>6 || (K.stuck||0)>0.6){ K.gone=(K.gone||0)+dt; if(far || K.gone>0.45){ e.dead=-1; e.ko=null; e.hy=0; } } }
+function bdKoTick(e, dt){ const K=e.ko; K.t+=dt; critLift(e, dt); if(K.st==="fly" || K.st==="run" || K.st==="fall"){ bdFlee(e, dt); return; }
   if(K.st==="slide"){ const sol=(c,r)=>{ const g=tileAt(c,r); return g==="#" || g==="="; }, wet=(c,r)=>typeof npcRaw==="function" && npcRaw(c,r)==="~";
     const nx=e.x+K.vx*dt, cx=Math.floor((nx+e.w/2)/TILE); let foot=Math.round((e.y+e.h)/TILE);
     /* a wall ahead: up a one-tile step, else it bounces back off it */
@@ -15503,10 +15523,10 @@ function bdKoTick(e, dt){ const K=e.ko; K.t+=dt;
     if(Math.abs(K.vx)<40){ K.st="run"; K.t=0; K.spin=0; e.hy=0; e.curlT=0; }
     return; }
   if(K.st==="sink"){ e.hy=-K.t*K.t*90; K.spin+=K.sv*dt*0.3; if(K.t>0.7){ e.dead=-1; e.ko=null; e.hy=0; } return; }
-  if(K.st==="fly"){ e.x+=K.vx*dt; e.hy=(e.hy||0)+K.vy*dt; K.vy-=1500*dt; K.spin+=K.sv*dt; if(e.hy<=0 && K.vy<0){ e.hy=0; K.st="run"; K.t=0; K.spin=0; } }
-  else { e.vx=K.away*170; e.x+=e.vx*dt; e.hy=Math.abs(Math.sin(K.t*9))*10; if(K.t>2.2){ e.dead=-1; e.ko=null; e.hy=0; } } }
+  }
 function bdS(e, name, p, gap){ if(e.plane!==player.plane) return; const dx=(e.x+e.w/2)-(player.x+player.w/2), dy=(e.y+e.h)-(player.y+player.h); if(Math.abs(dx)>9*TILE || Math.abs(dy)>6*TILE) return; try{ sfx(name, p, gap||0.12); }catch(_){} }
-function bdPost(e){ if(e.bd!=="frog" && e.vx && typeof npcRaw==="function"){ const ax=e.vx>0 ? e.x+e.w+4 : e.x-4; if(npcRaw(Math.floor(ax/TILE), Math.floor((e.y+e.h-4)/TILE))==="~"){ e.x-=e.vx*0.02; e.vx=-e.vx; e.sd=Math.sign(e.vx)||e.sd; } }
+function continue_duo(e){ if(e.ds==="burst" || e.ds==="swipe") e.vx=0; }
+function bdPost(e){ if(e.duo) return; if(e.bd!=="frog" && e.vx && typeof npcRaw==="function"){ const ax=e.vx>0 ? e.x+e.w+4 : e.x-4; if(npcRaw(Math.floor(ax/TILE), Math.floor((e.y+e.h-4)/TILE))==="~"){ e.x-=e.vx*0.02; e.vx=-e.vx; e.sd=Math.sign(e.vx)||e.sd; } }
   if(!e.bnc && bdBlocked(e)){ e.x-=e.vx*0.02; e.vx=-e.vx; e.sd=Math.sign(e.vx)||e.sd; if(e.hd) e.hd=e.sd; } if(e.vx){ e.sd=Math.sign(e.vx); if(e.hopT>=0) e.hd=e.sd; } }
 /* DUO_START */
 /* (v1258, Eric: "Need both these guys rigged and added to the tutorial level. Both need eye expressions similar to fungo range or actions. The Ant is going to be a bad dude. The turtle may be playable like fungo.")
@@ -15575,7 +15595,7 @@ function antHit(e, prevBottom, ey){ if(e.ax && e.ax.k==="dig" && digHit(e, prevB
 const ANTX={ balls:[], LEN:{ stomp:34/25, kick:40/25, shot:62/25, miss:38/25 }, REL:{ kick:0.62, shot:0.785 }, R:{ berry:0.50, pea:0.36, seed:0.36, roll:0.6 }, TOP:{ roll:1.14, petal:0.46 }, HW:{ roll:0.95, petal:1.6 }, HEAD:1.60 };
 window.ANTX=ANTX;
 function antxAdd(x, row, ax, rg){ const e={ x:x*TILE-18, y:row*TILE-50, w:36, h:50, vx:0, dead:0, plane:0, bd:"ant", duo:1, rg:(rg||0)*TILE, rwD:0, ax, sd:-1, ds:ax.k==="dig" ? "hide" : ax.k==="nap" ? "nap" : ax.k==="carry" ? "carry" : "idle", stT:0, hp:2, home:x*TILE }; enemies=enemies.filter(q=>q.bd==="ant" || !(Math.abs((q.x+q.w/2)/TILE-x)<4.5 && Math.abs((q.y+q.h)/TILE-row)<2)); enemies.push(e); return e; }
-const ANTX_AT={ nightpool:[ [41,46,{k:"nap"},2], [84,50,{k:"stomp"}], [200.5,50,{k:"kick",ball:"berry"}], [209,47,{k:"nap"},1.2] ], oasis:[ [20.5,45,{k:"dig"},2], [53.5,46,{k:"dig",late:1},2.5], [80.5,51,{k:"kick",ball:"seed"}], [165.5,47,{k:"nap"},1.6] ], cactus:[ [22.5,44,{k:"dig"},3], [40.5,44,{k:"dig",late:1},3], [58.5,44,{k:"dig"},3], [70,44,{k:"dig",late:1},2], [92.5,44,{k:"dig"},3], [105,44,{k:"dig",late:1},2], [121,44,{k:"dig"},2] ], vase:[ [92,68,{k:"carry",load:"petal"},3.0], [66.4,67,{k:"stomp"}], [57,57,{k:"kick",ball:"seed"}], [94.2,57,{k:"nap"},2.4], [83,50,{k:"carry",load:"petal"},4.2], [77.3,40,{k:"throw",ball:"seed",up:12}],
+const ANTX_AT={ nightpool:[ [41,47,{k:"nap"},2], [84,50,{k:"stomp"}], [200.5,50,{k:"kick",ball:"berry"}], [209,47,{k:"nap"},1.2] ], oasis:[ [20.5,45,{k:"dig"},2], [53.5,46,{k:"dig",late:1},2.5], [80.5,51,{k:"kick",ball:"seed"}], [165.5,47,{k:"nap"},1.6] ], cactus:[ [22.5,44,{k:"dig"},3], [40.5,44,{k:"dig",late:1},3], [58.5,44,{k:"dig"},3], [70,44,{k:"dig",late:1},2], [92.5,44,{k:"dig"},3], [105,44,{k:"dig",late:1},2], [121,44,{k:"dig"},2] ], vase:[ [92,68,{k:"carry",load:"petal"},3.0], [66.4,67,{k:"stomp"}], [57,57,{k:"kick",ball:"seed"}], [94.2,57,{k:"nap"},2.4], [83,50,{k:"carry",load:"petal"},4.2], [77.3,40,{k:"throw",ball:"seed",up:12}],
   [41.4,112,{k:"throw",ball:"berry",up:9}], [112.6,112,{k:"throw",ball:"pea",up:9}], [180.6,112,{k:"nap"},1], [204.3,112,{k:"carry",load:"roll"},2.2], [98.4,112,{k:"kick",ball:"berry"}] ] };
 function antxPlace(){ ANTX.balls=[]; const L=LEVELS[levelIdx]; for(const q of ANTX_AT[(L&&L.theme)||""]||[]) { let x=q[0]; if(q[2].k!=="carry"){ const y=q[1]*TILE, S=spores.filter(s=>s.plane===0 && !s.hid && s.y<y+8 && s.y>y-3.4*TILE); let b=-1; for(let d=-1.2;d<=1.21;d+=0.2){ const m=Math.min(3,...S.map(s=>Math.abs(s.x/TILE-q[0]-d)))-Math.abs(d)*0.08; if(m>b){ b=m; x=q[0]+d; } } } antxAdd(x,q[1],Object.assign({},q[2]),q[3]); } }   /* standing ones keep clear of the crystals */
 function antxBall(e, k, vx, vy, y0){ const b={ id:(ANTX.id=(ANTX.id||0)+1), k, r:ANTX.R[k]*TILE, x:e.x+e.w/2+e.sd*0.75*TILE, y:y0, vx, vy, rot:0, t:0, by:e, pop:0 }; ANTX.balls.push(b); if(ANTX.balls.length>14) ANTX.balls.shift(); e.shot=b; return b; }
@@ -16640,7 +16660,7 @@ if(!window.__modelsInline && typeof location!=="undefined" && location.protocol!
   /* (v194) a small build tag in the corner: the build number and how many Blender models arrived */
   let got=0, tagEl=null; const tag=()=>{ try{ let d=tagEl; if(!d){ tagEl=d=document.createElement("div"); d.id="buildTag";
       d.style.cssText="position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5;font:600 9px/1 ui-monospace,monospace;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.04em;"; (document.body||document.documentElement).appendChild(d); }
-    d.textContent="v1281 · night pool "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
+    d.textContent="v1282 · night pool "+got+"/"+NMS.length; }catch(e){ window.__tagErr=String(e); } };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tag); else tag();
   const landed=(nm)=>{ if(window.__models[nm]) got++; tag(); window.__modelsPending--; if(window.__modelsPending<=0 && window.__modelsMissed.size){ window.__modelsMissed.clear(); window.__modelsDirty=true; } };
   /* (v194) each build asks for its own copy (a phone kept serving an old cached model), and tries twice */
@@ -18609,16 +18629,16 @@ function updatePlayer(dt){
       continue;
     }
     if(e.bd) bdPre(e, dt);
-    e.x += e.vx*dt;
+    critLift(e, dt); if(e.duo && e.vx && critBlock(e, Math.sign(e.vx), true)){ e.vx=-e.vx; if(e.ax && e.ax.vx) e.ax.vx=0; continue_duo(e); } else e.x += e.vx*dt;
     const footR = Math.floor((e.x+(e.vx>0?e.w+2:-2))/TILE);
     const footBelow = Math.floor((e.y+e.h+4)/TILE);
     const ahead = Math.floor((e.x+(e.vx>0?e.w+2:-2))/TILE);
     const groundAhead = tileAt(footR,footBelow)==="#"||tileAt(footR,footBelow)==="=";
-    if(!(e.bd && e.bnc) && (!groundAhead || solidAt(ahead, Math.floor((e.y+e.h/2)/TILE)))) e.vx*=-1;
+    if(!(e.bd && e.bnc) && !e.duo && (!groundAhead || solidAt(ahead, Math.floor((e.y+e.h/2)/TILE)))) e.vx*=-1;
     if(e.bd) bdPost(e);
     if(e.friend) continue;   /* (v1066) zats are friendly */
 
-    const ey=e.y-(e.hy||0);   /* (v1050) a frog in the air is up there */
+    const ey=e.y-(e.hy||0)-(e.sf||0);   /* (v1050) a frog in the air is up there */
     const hit = player.x+player.w>e.x && player.x<e.x+e.w &&
                 player.y+player.h>ey && player.y<ey+e.h;
     if(!hit) continue;
@@ -52908,7 +52928,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
             let vis=surf, tilt=0; const hw=o.w*0.42;
             if(surf!==null && typeof GND!=="undefined" && GND.b && GND.b[0] && typeof gndVis==="function"){ const gc=gndVis(0,[cx],surf), gl=gndVis(0,[cx-hw],surf), gr=gndVis(0,[cx+hw],surf);
               if(gc!==null) vis=gc; if(gl!==null && gr!==null) tilt=Math.max(-0.35,Math.min(0.35,Math.atan2(gl-gr, 2*hw))); }
-            if(vis!==null && Math.abs(vis-fy0)<TL*1.2) g.position.y=-vis; else g.position.y=-fy0; o.gvis=vis;   /* (v1068) nothing found under it: its feet where the game has them, never left hanging */   /* (v1068) kept for checks */
+            if(o.sf>0.5 && (vis===null || fy0-o.sf<vis)) vis=fy0-o.sf; if(o.ko && (o.ko.st==="fly" || o.ko.st==="fall")) g.position.y=-Math.min(fy0, vis===null ? fy0 : vis); else if(vis!==null && Math.abs(vis-fy0)<TL*1.3) g.position.y=-vis; else g.position.y=-fy0; o.gvis=vis;   /* (v1068) nothing found under it: its feet where the game has them, never left hanging */   /* (v1068) kept for checks */
             a.tl=(a.tl||0)+(tilt-(a.tl||0))*0.2; g.rotation.z=a.tl;
             /* its shadow, like his: under it on that surface, softer and fainter as a frog hops up */
             if(vis!==null && o.dead>=0 && k>0.5 && o.swim==null && !((o.hy||0)<-6)){ const hgt=(o.hy||0), w=Math.max(0,1-hgt/260)*(o.dead>0 ? k : 1);
@@ -52916,7 +52936,7 @@ window.__orbGeo=function(){ if(window.__orbG) return window.__orbG; const OL=ORB
               (window.__crs||(window.__crs=[])).push([wp.x, wp.y, wp.z, w, Math.max(26,o.w*1.05)*(1+hgt/220), Math.max(20,o.w*0.7)*(1+hgt/220), Math.abs(cx-player.x)]); } }
           if(o.swim!=null && !o.ko){ g.position.y=-(o.swim+9)+Math.sin(t*3.2+o.x*0.05)*1.2; g.rotation.z=0; }   /* (v1062) swimming: head and back above the water */
           g.position.y += (o.hy||0);
-          if(o.ko){ if(o.ko.st==="fly" || o.ko.st==="slide" || o.ko.st==="sink") g.rotation.z+=o.ko.spin; else { const f=Math.max(0,1-Math.max(0,o.ko.t-1.6)/0.6); g.scale.set(f,f,f); } if(o.ko.vx) a.face=o.ko.away; }
+          if(o.ko){ if(o.ko.st==="fly" || o.ko.st==="slide" || o.ko.st==="sink") g.rotation.z+=o.ko.spin; else { const f=Math.max(0.001,1-(o.ko.gone||0)/0.45); g.scale.set(f,f,f); } if(o.ko.vx) a.face=o.ko.away; }
           if(Math.abs(o.x-player.x)<16*TL){
             if(a.duo) duoAnim(a, o, t);
             else if(a.bd==="snail") bdPose(a.rig, "slide", (o.bdT||0)%1.2, false, "idle", t, (o.bdT||0)%1.2>0.75 ? 0 : 0);
@@ -55069,7 +55089,7 @@ document.getElementById("backBtn").addEventListener("click", toMenu);
   const L_=(dir,soft,ring,...st)=>({v:2, on:1, dir:0, soft:1, ring, stops:REPOS(st)});
   const LEVEL_PAL={
     "Airplane":L_(0,1,"#ffe6a0",[0.05,"#ffffff"],[0.5,"#ffb02e"],[0.95,"#f05a28"]),   /* (v1233) sunrise gold and orange: he stands out on navy */
-    "Night Pool":L_(0,1,"#5ff0d6",[0.05,"#fff1c4"],[0.45,"#ffb52e"],[0.95,"#ff4a86"]),   /* (v1280) cream, mango and hot pink: warm against the mint water and the violet evening */
+    "Night Pool":L_(3,1,"#ff4fa3",[0.06,"#f4ffd0"],[0.40,"#b6f52a"],[0.72,"#18d6b4"],[0.97,"#5a35e0"]),   /* (v1282) neon at night: lime into mint into ultraviolet */
     "Palm Oasis":L_(0,1,"#ffe14d",[0.05,"#f4fff2"],[0.5,"#2fd3d6"],[0.95,"#2456d6"]),   /* (v1279) pool blue: he stands out on straw and red rock */
     "Carousel":L_(0,1,"#ffd66a",[0.05,"#fff3d6"],[0.5,"#e8483e"],[0.95,"#1f6fd0"]),   /* (v1078) the rounding boards' cream, the skirt's red, the fence's blue */
     "Snowfall":L_(0,1,"#ffcc66",[0.05,"#9ff7ea"],[0.5,"#1f9ab8"],[0.95,"#12356e"]),
@@ -55097,7 +55117,7 @@ document.getElementById("backBtn").addEventListener("click", toMenu);
   /* (Eric) HOOD has a color combination for every level too: horns in the level's accent, head to hem in its colors */
   const HOOD_PAL={
     "Airplane":{v:2,on:1,dir:0,soft:1,stops:[[0.18,"#fff1c4"],[0.42,"#ffc13a"],[0.62,"#ff7a2e"],[0.82,"#c8323a"]]},
-    "Night Pool":{v:2,on:1,dir:0,soft:1,stops:[[0.18,"#ffe08a"],[0.42,"#ff8f5c"],[0.62,"#ea4a92"],[0.82,"#6a34b8"]]},
+    "Night Pool":{v:2,on:1,dir:0,soft:1,stops:[[0.18,"#8dffe0"],[0.42,"#ff5fc4"],[0.62,"#b63df0"],[0.82,"#3c2bc4"]]},
     "Palm Oasis":{v:2,on:1,dir:0,soft:1,stops:[[0.18,"#ffd24a"],[0.42,"#5fe0d0"],[0.62,"#1f9fd0"],[0.82,"#1c3f9c"]]},
     "Carousel":{v:2,on:1,dir:0,soft:1,stops:[[0.18,"#ffe9b0"],[0.42,"#f0a03c"],[0.62,"#d23a30"],[0.82,"#1d4f9c"]]},
     "Snowfall":{v:2,on:1,dir:0,soft:1,stops:[[0.18,"#fff0c8"],[0.42,"#e23a4e"],[0.62,"#9a1f3f"],[0.82,"#3a1238"]]},

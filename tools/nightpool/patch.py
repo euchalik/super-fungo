@@ -20,13 +20,13 @@ R('  oasis:   { beds:[','  nightpool:{ beds:[{f:1500,type:"bandpass",q:0.6,g:0.0
 R('  "Palm Oasis":{ feel:"bossa", bpm:112 },','  "Night Pool":{ feel:"bossa", bpm:100 },\n  "Palm Oasis":{ feel:"bossa", bpm:112 },')
 # the menu, his colors here and Hood's
 R('const LV_EMOJI={ ','const LV_EMOJI={ "Night Pool":"\\u{1F9A9}", '); R('const MENU_FIRST=["Practice Path",','const MENU_FIRST=["Practice Path","Night Pool",')
-R('    "Palm Oasis":L_(0,1,','    "Night Pool":L_(0,1,"#5ff0d6",[0.05,"#fff1c4"],[0.45,"#ffb52e"],[0.95,"#ff4a86"]),   /* (v1280) cream, mango and hot pink: warm against the mint water and the violet evening */\n    "Palm Oasis":L_(0,1,')
-R('    "Palm Oasis":{v:2,on:1,','    "Night Pool":{v:2,on:1,dir:0,soft:1,stops:[[0.18,"#ffe08a"],[0.42,"#ff8f5c"],[0.62,"#ea4a92"],[0.82,"#6a34b8"]]},\n    "Palm Oasis":{v:2,on:1,')
+R('    "Palm Oasis":L_(0,1,','    "Night Pool":L_(3,1,"#ff4fa3",[0.06,"#f4ffd0"],[0.40,"#b6f52a"],[0.72,"#18d6b4"],[0.97,"#5a35e0"]),   /* (v1282) neon at night: lime into mint into ultraviolet */\n    "Palm Oasis":L_(0,1,')
+R('    "Palm Oasis":{v:2,on:1,','    "Night Pool":{v:2,on:1,dir:0,soft:1,stops:[[0.18,"#8dffe0"],[0.42,"#ff5fc4"],[0.62,"#b63df0"],[0.82,"#3c2bc4"]]},\n    "Palm Oasis":{v:2,on:1,')
 R('oasis:[20,22,12],','oasis:[20,22,12],nightpool:[10,8,18],')
 R('    if(t==="oasis") return {','''    if(t==="nightpool") return {   /* (v1280) after sunset: violet sky, a warm porch lamp from the left, the pool from below (moved by the level) */
       fogLo:[0.16,0.13,0.24], fogHi:[0.24,0.20,0.34], skyLo:[0.40,0.32,0.50], skyHi:[0.12,0.10,0.22], sun:[0.82,0.66,0.56], sky:[0.50,0.44,0.74], skyL:[0.34,0.28,0.44], cloud:[0.5,0.44,0.62], sunD:[-0.45,0.62,0.62], rim:[0.62,0.56,1.0,0.50] };
     if(t==="oasis") return {''')
-R('const ANTX_AT={ ','const ANTX_AT={ nightpool:[ [41,46,{k:"nap"},2], [84,50,{k:"stomp"}], [200.5,50,{k:"kick",ball:"berry"}], [209,47,{k:"nap"},1.2] ], ')
+R('const ANTX_AT={ ','const ANTX_AT={ nightpool:[ [41,47,{k:"nap"},2], [84,50,{k:"stomp"}], [200.5,50,{k:"kick",ball:"berry"}], [209,47,{k:"nap"},1.2] ], ')
 R('  if(th==="oasis"){ const g=L.gr;','  if(th==="nightpool"){ const g=L.gr; if(window.__charId!=="turtle") enemies.push({ x:8.8*TILE-15, y:g*TILE-46, w:30, h:46, vx:0, dead:0, plane:0, bd:"turtle", duo:1, friend:1, rwD:0.9 }); }\n  if(th==="oasis"){ const g=L.gr;')
 if _o.path.exists(NP+'card.jpg'): R('const PORTAL_CARDS = {','const PORTAL_CARDS = {"Night Pool":"data:image/jpeg;base64,'+_b.b64encode(open(NP+'card.jpg','rb').read()).decode()+'",')
-s=s.replace('v1279 · oasis','v1281 · night pool')
+s=s.replace('v1279 · oasis','v1282 · night pool')
