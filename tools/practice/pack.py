@@ -28,5 +28,5 @@ for c in cells:
 HH=Y+rowh; sheet=np.zeros((HH,WW,4),np.uint8)
 for c,(a,b) in zip(cells,place): sheet[b:b+c.shape[0],a:a+c.shape[1]]=c; rects.append([a/WW,b/HH,c.shape[1]/WW,c.shape[0]/HH,round(c.shape[1]/c.shape[0],3)])
 e=lambda im,q:'data:image/webp;base64,'+base64.b64encode(cv2.imencode('.webp',im,[cv2.IMWRITE_WEBP_QUALITY,q])[1].tobytes()).decode(); print('clouds',sheet.shape)
-open(G+'data_pr.js','w').write('window.PR_TEX='+json.dumps(dict(band=e(band[...,::-1],96),stone=e(K.astype(np.uint8),84),clouds=e(sheet,84),wing=e(cv2.imread(W+'wing.png',cv2.IMREAD_UNCHANGED),90),glyph=e(cv2.imread(W+'glyph.png'),84)))+';\nwindow.PR_C='+json.dumps(rects)+';\nwindow.PR_PERCH='+json.dumps(P_['perch'].round(3).tolist(),separators=(',',':'))+';\n')
+open(G+'data_pr.js','w').write('window.PR_TEX='+json.dumps(dict(band=e(band[...,::-1],96),stone=e(K.astype(np.uint8),84),clouds=e(sheet,84),wing=e(cv2.imread(W+'wings.png',cv2.IMREAD_UNCHANGED),90),glyph=e(cv2.imread(W+'glyph.png'),84)))+';\nwindow.PR_C='+json.dumps(rects)+';\nwindow.PR_PERCH='+json.dumps(P_['perch'].round(3).tolist(),separators=(',',':'))+';\n')
 [print(f,len(gzip.compress(open(G+f,'rb').read(),9))//1024,'KB gz') for f in('models/pr_set.json','data_pr.js')]
