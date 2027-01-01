@@ -1,0 +1,2 @@
+# all.sh : the whole Palm Oasis again, from the plan to the page (add "cards" to re-photograph the far palms, "tex" to re-cut the surfaces)
+cd /home/claude/super-fungo/tools/oasis; case "$*" in *tex*) python3 tex.py >/dev/null 2>&1;; esac; python3 plan.py >/dev/null && python3.13 scene.py 2>&1 | grep "^set\|rror\|^lib" && python3.13 light.py | tail -1 && python3.13 pack.py; case "$*" in *cards*) python3.13 cards.py >/dev/null 2>&1;; esac; python3 texpack.py >/dev/null; cd ../plane; python3 patch.py | tail -1; cd /home/claude/work; node syn.js

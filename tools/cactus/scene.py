@@ -87,7 +87,7 @@ for i in range(900):
     x=U(r,-8,W+8); d=U(r,-10,13) if r.uniform()<.6 else U(r,-9,-1); z=abs(r.normal(0,.10))+.05
     if abs(d)<1.0 and z>.12: continue
     put(rock(z*1.3,z,z*.9,int(r.integers(40)),tris=44 if z<.15 else 90),x,d,U(r,0,6),u=float(hg(x,d))-z*.3)
-S.add(fence(-34,W+46,23.,8.2,3),np.eye(3),(0,25.,.2))
+# (v1279, Eric: "In desert, remove the barbed fence") no fence
 print('garden',round(time.time()-t0),flush=True)
 # ---- farther out: the same bushes as pictures standing in the field
 r=rnd(33); CELL=[(14.5,14.5),(13.,13.),(15.,15.),(8.5,8.5),(7.,7.),(8.5,8.5),(14.,14.),(4.6,4.6)]; pts=[]
