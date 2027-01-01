@@ -1,0 +1,1 @@
+cd /home/claude/super-fungo/tools/reef4; set -e; python3 plan.py >/dev/null; python3 eelpath.py; python3.13 scene.py | tail -2; python3.13 light.py | tail -1; python3.13 pack.py | head -2; cd ../plane; python3 patch.py | tail -1

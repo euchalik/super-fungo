@@ -1,0 +1,4 @@
+"""the moray at rest: out of its hole in the rock, across the gap at his feet, up behind the far rock, looking back. -> work/rf/eel.json (every half tile)"""
+import numpy as np,json; from scipy.interpolate import make_interp_spline as MS
+P=np.array([[38.5,6.2,1.6],[41.5,5.4,2.6],[44.2,3.9,3.5],[46.3,2.0,4.1],[48.6,.75,4.32],[53,.55,4.32],[59,.55,4.32],[64,.5,4.32],[68.,.75,4.34],[71.6,2.2,4.9],[74.9,3.9,6.9],[76.6,5.0,10.2],[75.4,5.1,13.6],[72.2,4.5,15.5],[68.6,3.7,15.4],[66.4,3.2,14.8]],float)
+s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; f=MS(s,P,3); u=np.linspace(0,s[-1],800); q=f(u); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; n=int(L[-1]/.5)+1; w=np.linspace(0,L[-1],n); q=np.stack([np.interp(w,L,q[:,i]) for i in range(3)],1); json.dump(q.round(3).tolist(),open('/home/claude/work/rf/eel.json','w')); print('length',L[-1])
