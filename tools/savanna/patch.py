@@ -16,7 +16,7 @@ R('ED=VC.dist+CAMOFF.dist+(typeof OAS!=="undefined" && OAS.on ? 0 : 0);','ED=(VC
 R('|| LEVELS[levelIdx].theme==="oasis" || LEVELS[levelIdx].theme==="nightpool") && window.ZFGR','|| LEVELS[levelIdx].theme==="oasis" || LEVELS[levelIdx].theme==="savanna" || LEVELS[levelIdx].theme==="nightpool") && window.ZFGR')
 _n='["sv_set","sv_lion","sv_zebra","sv_elephant"'
 i=s.index('  const NMS=['); s=s[:i]+'  const NMS='+_n+','+s[i+len('  const NMS=['):]
-R('  const GROUPS={ ','  const GROUPS={ savanna:'+_n+',"bd_turtle"], '); R('GZ=new Set([','GZ=new Set(["models/sv_set","models/sv_lion","models/sv_zebra","models/sv_elephant",'); R('window.__LAZY={ ','window.__LAZY={ savanna:["data_sv.js?v=1293"], ')
+R('  const GROUPS={ ','  const GROUPS={ savanna:'+_n+',"bd_turtle"], '); R('GZ=new Set([','GZ=new Set(["models/sv_set","models/sv_lion","models/sv_zebra","models/sv_elephant",'); R('window.__LAZY={ ','window.__LAZY={ savanna:["data_sv.js?v=1294"], ')
 R('  if(t==="oasis") return "oasis";','  if(t==="oasis" || t==="savanna") return t;')
 R('  oasis:   { bpm:118,','''  savanna: { bpm:126, tr:-2, swing:0.10, lead:{i:"marimba",g:1.0,o:0}, mid:{i:"nylon",g:0.55}, bass:{i:"upright",g:0.44}, pad:0.20, padCut:1000,
              kit:{K:"conga",H:"shaker",S:"wood",g:1.3}, rev:0.30, revT:2.4, echo:0.14, ding:"marimba" },
@@ -30,4 +30,4 @@ i=s.index('    if(t==="oasis") return {   /* (v1279)'); s=s[:i]+'''    if(t==="s
       fogLo:[0.80,0.66,0.44], fogHi:[0.86,0.80,0.66], skyLo:[0.94,0.82,0.58], skyHi:[0.30,0.48,0.76], sun:[1.22,0.98,0.68], sky:[0.56,0.64,0.78], skyL:[0.70,0.54,0.34], cloud:[0.95,0.95,0.96], sunD:[-0.60,0.655,0.46], rim:[1.0,0.84,0.52,0.55] };
 '''+s[i:]
 if _o.path.exists(SV+'card.jpg'): R('const PORTAL_CARDS = {','const PORTAL_CARDS = {"Savanna":"data:image/jpeg;base64,'+_b.b64encode(open(SV+'card.jpg','rb').read()).decode()+'",')
-s=s.replace('v1292 · in the clouds','v1293 · savanna')
+s=s.replace('v1292 · in the clouds','v1294 · savanna')

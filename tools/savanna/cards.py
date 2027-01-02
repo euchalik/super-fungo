@@ -6,7 +6,7 @@ def shoot(o,cx,cz,wd,res,out):
     for s in(2,6,18): bb=cv2.GaussianBlur(b,(0,0),s); ff=cv2.GaussianBlur(a,(0,0),s)[...,None]; rgb=np.where((a[...,None]<.5)&(ff>.02),bb/np.maximum(ff,1e-3),rgb) if s==2 else np.where((a[...,None]<.02)&(cv2.GaussianBlur(a,(0,0),s/3)[...,None]<=.02),bb/np.maximum(ff,1e-3),rgb)
     return np.dstack([np.clip(rgb,0,255),np.clip(a*1.6,0,1)*255]).astype(np.uint8)
 A=[]
-for i,(H,W,s) in enumerate(((24,15,1),(20,17,5),(27,16,9),(21,14,22))): A.append(shoot(acacia(H,W,s,26000),0,13.6,40,(768,576),'/tmp/ac%d.png'%i))
+for i,(H,W,s) in enumerate(((24,15,1),(20,17,5),(27,16,9),(21,14,22))): A.append(shoot(acacia(H,W,s,26000),0,13.6,40,(1024,768),'/tmp/ac%d.png'%i))
 A=np.vstack([np.hstack(A[:2]),np.hstack(A[2:])]); cv2.imwrite('/home/claude/work/sav/cards.png',A)
 S=Dish(); r=rnd(8); PALE=((.40,.36,.15),(1.02,.88,.54)); DRYG=((.36,.33,.12),(.92,.76,.40)); SAGE=((.26,.32,.10),(.74,.70,.34))
 for i in range(64):

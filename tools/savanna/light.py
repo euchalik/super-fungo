@@ -4,7 +4,7 @@ THIN={"spine","leafk","petal","grass","horn","wool","frond","straw","frondp","sh
 def cat(l):
     o=np.r_[0,np.cumsum([len(q['P']) for q in l])][:-1].astype(int); g=lambda k,w:np.vstack([q.get(k,np.zeros((len(q['P']),w))) for q in l]); return dict(P=g('P',3),N=g('N',3),C=g('C',3),UV=g('UV',2),F=np.vstack([q['F']+b for q,b in zip(l,o)]),raw=any('raw' in q for q in l))
 def ground():
-    xs=np.r_[-4000,-1200,np.arange(-400,-40,16.),np.arange(-40,-8,2.),np.arange(-8,176,.9),np.arange(176,276,.5),np.arange(276,W+8,.7),np.arange(W+8,W+50,2.),np.arange(W+50,W+400,16.),W+1200,W+4000]; ds=np.r_[np.arange(-30,-17,2.),np.arange(-17,-6,.7),np.arange(-6,6,.4),np.arange(6,20,.7),np.arange(20,62,.9),np.arange(62,100,2.5),np.arange(100,230,10.),240,400,800,2400]
+    xs=np.r_[-4000,-1200,np.arange(-400,-40,16.),np.arange(-40,-8,2.),np.arange(-8,176,.9),np.arange(176,300,.4),np.arange(300,W+8,.8),np.arange(W+8,W+50,2.),np.arange(W+50,W+400,16.),W+1200,W+4000]; ds=np.r_[np.arange(-30,-17,2.),np.arange(-17,-6,.7),np.arange(-6,6,.4),np.arange(6,62,.6),np.arange(62,100,2.5),np.arange(100,230,10.),240,400,800,2400]
     X,Q=np.meshgrid(xs,ds,indexing='ij'); Z=land(X,Q)-.02; n=len(ds); P=np.stack([X,Q,Z],-1).reshape(-1,3); i,j=np.meshgrid(np.arange(len(xs)-1),np.arange(n-1),indexing='ij'); a=(i*n+j).ravel(); F=np.vstack([np.c_[a,a+n,a+n+1],np.c_[a,a+n+1,a+1]]); gx,gd=np.gradient(Z,xs,ds); N=np.stack([-gx,-gd,np.ones_like(Z)],-1).reshape(-1,3); s=inside(X,Q)
     g=ss(1.3,2.9,np.abs(Q+.3*np.sin(X*.3)+.2*np.sin(X*.83))); return dict(P=P,F=F,N=N/np.linalg.norm(N,axis=1,keepdims=True),C=np.ones((len(P),3)),UV=np.stack([g,np.clip(s,-8,8)],-1).reshape(-1,2),raw=False)
 O={('set',m):cat(l) for m,l in D['S'].items()}; O[('set','ground')]=ground()

@@ -30,6 +30,10 @@ glq.write('/home/claude/super-fungo/models/sv_set.json',parts); s=open('/home/cl
 mk=dict(inst=[[i['nm'],*[round(v,2) for v in i['p']],round(i['az'],2),round(i['k'],3),round(i['b'],2)] for i in X['INST']]); json.dump(mk,open(O+'marks.json','w'),separators=(',',':'))
 T={}; b=lambda q,ql:'data:image/webp;base64,'+base64.b64encode(cv2.imencode('.webp',q,[cv2.IMWRITE_WEBP_QUALITY,ql])[1].tobytes()).decode(); P='/home/claude/work/po/'
 for k,f,ql in (('dust',P+'tx_dust.png',80),('soil',P+'tx_soil.png',80),('litter',P+'tx_litter.png',80),('rock',P+'tx_rock.png',78),('bark','/home/claude/work/ct/tx_bark.png',66),('skin','/home/claude/work/ct/tx_skin.png',60),('cards',O+'cards.png',84),('strip',O+'strip.png',84),('env',O+'env.png',72)): T[k]=b(cv2.imread(f,-1),ql)
+for k in('lion','zebra','elephant'):
+    f=O+k+'_4k.png'; import os
+    if os.path.exists(f): q=cv2.imread(f); T[k]=b(cv2.resize(q,(2048,2048),interpolation=cv2.INTER_AREA),90)
 T['back']='data:image/webp;base64,'+base64.b64encode(open(O+'back.webp','rb').read()).decode()
-for k in('lion','zebra','elephant'): T[k]='data:image/jpeg;base64,'+base64.b64encode(open(O+k+'_tex.jpg','rb').read()).decode()
+for k in('lion','zebra','elephant'):
+  if k not in T: T[k]='data:image/jpeg;base64,'+base64.b64encode(open(O+k+'_tex.jpg','rb').read()).decode()
 open('/home/claude/super-fungo/data_sv.js','w').write('window.SV_TEX='+json.dumps(T)+';'); print({k:len(v)//1024 for k,v in T.items()})
