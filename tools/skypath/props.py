@@ -28,28 +28,7 @@ for z,w_,q in((1.74,.115,C('7b4526')),(.05,.10,C('7b4526')),(.92,.05,C('9a5f34')
     x,y=sq(np.linspace(0,2*np.pi,49),1.64+.16*z/1.72,.76+.10*z/1.72); P,N,F,uv=tube(np.c_[x+bx,y+.35,np.full(49,bu+z)],np.full(49,w_),8,3); add('balloon',P,F,uv,q,3,N)
 for X in(-1.25,-.1,1.15): 
     P,F,uv=grid(lambda U,V:np.stack([X+.24*np.sin(np.pi*U)**.45*(1-.25*(1-U))*np.cos(2*np.pi*V)+bx,-.62+.20*np.sin(np.pi*U)**.45*np.sin(2*np.pi*V),bu+.15+.78*U],-1),(0,1),(0,1),12,17); add('balloon',P,out(P,F,np.array([X+bx,-.62,bu+.5])),uv,C('e9d9b8'),1); P,N,F,uv=tube([[X+bx,-.62,bu+.9],[X+bx,-.60,bu+1.3],[X+bx,-.52,bu+1.72]],[.03]*3,5,6); add('balloon',P,F,uv,C('c9a877'),3,N)
-P,N,F,uv=tube([[bx-1.5,-.1,bu+.1],[71.2,.2,-19.4],[69.8,.5,-20.9],[68.3,.8,-22.2]],[.035]*4,6,5); add('balloon',P,F,uv,C('d9bd8d'),3,N)
-# ---- the kite, and its tail (x 54.5, u -34..-22.3): a two-strand cord, tied with bows
-t=np.linspace(0,1,60); u=-34.1+12.2*t; cen=lambda s_:np.c_[54.5+.05*np.sin(s_*9),0*s_-.02+.04*np.cos(s_*11),-34.1+12.2*s_]
-for ph in(0,np.pi): q=cen(np.linspace(0,1,150)); w=np.linspace(0,1,150)*150+ph; P,N,F,uv=tube(q+np.c_[.060*np.cos(w),.060*np.sin(w),0*w],np.full(150,.072),7,14); add('kite',P,F,uv,C('f3e3c2'),3,N)
-K=np.array([53.9,1.1,-19.0]); ax=nr(np.array([.34,.25,1.])); wx=nr(np.cross(ax,np.array([.18,-1.,.25]))); fx=np.cross(wx,ax); H,Wd=2.5,1.75
-def panel(s1,s2,c):
-    def f(U,V): 
-        y=(1-U)*(H*.72 if s2>0 else -H*1.15)+0*V; x=s1*Wd*V*U; y=(1-U)*(H*.72 if s2>0 else -H*1.15); b=.30*np.sin(np.pi*V*.5)**2*U-.20*U*(1-U); return K+np.einsum('...,k->...k',x,wx)+np.einsum('...,k->...k',y,ax)-np.einsum('...,k->...k',b-.25*np.abs(x)/Wd,-fx)*.9
-    P,F,uv=grid(f,(0,1),(0,1),14,10); F=F if vn(P,F)[:,1].mean()<0 else F[:,::-1]; add('kite',P,F,uv,c,1)
-panel(-1,1,C('ffcf4d')); panel(1,1,C('2f9c9a')); panel(-1,-1,C('2f9c9a')); panel(1,-1,C('fff1d8'))
-a=K+ax*H*.72; b=K-ax*H*1.15; P,N,F,uv=tube([a,K+fx*-.10,b],[.045,.05,.04],6,8); add('kite',P,F,uv,C('8a5a32'),3,N); l,m_=K-wx*Wd,K+wx*Wd; P,N,F,uv=tube([l+fx*.0,K+(-fx)*-.02,m_],[.035,.045,.035],6,8); add('kite',P,F,uv,C('8a5a32'),3,N)
-P,N,F,uv=tube([b,b*.5+np.array([54.5,0,-22.0])*.5+[.25,0,-.1],[54.5,0,-22.0]],[.06,.07,.09],6,10); add('kite',P,F,uv,C('f3e3c2'),3,N)
-P,N,F,uv=tube([K+[0,-.3,0],[58,2.,-13.],[65,6,-4.],[75,12,6.]],[.020]*4,4,2); add('kite',P,F,uv,C('fff7e6'),3,N)
-bc=[C('ffcf4d'),C('2f9c9a'),C('f58fa6'),C('fff1d8'),C('7c8fe0')]
-for j in range(8):
-    c=cen(np.array([.07+.122*j]))[0]; w=.62-.02*j; a_=r.uniform(-.3,.3)
-    for s_ in(-1,1):
-        def f(U,V): x=s_*w*U; h=.34*(np.sin(np.pi*np.clip(U,0,1)*.62)**.8+.10); z=h*V*(1-.06*np.cos(V*9)); y=-.10-.14*np.sin(np.pi*U)+.05*np.sin(V*7+U*4); return np.stack([x,y,z+a_*x*.5],-1)+c
-        P,F,uv=grid(f,(0,1),(-1,1),11,11); add('kite',P,F if vn(P,F)[:,1].mean()<0 else F[:,::-1],uv,bc[j%5],1)
-        def f2(U,V): return np.stack([s_*(.06+.20*U)+.12*V*(.5+U),-.13+.05*np.sin(U*4+V),-.08-.52*U+.06*V*V],-1)+c
-        P,F,uv=grid(f2,(0,1),(-1,1),8,5); add('kite',P,F if vn(P,F)[:,1].mean()<0 else F[:,::-1],uv,bc[j%5]*.9,1)
-    P,F,uv=grid(lambda U,V:np.stack([.15*np.sin(np.pi*U)*np.cos(2*np.pi*V),-.12+.12*np.sin(np.pi*U)*np.sin(2*np.pi*V),.17*-np.cos(np.pi*U)],-1)+c,(0.02,.98),(0,1),9,13); add('kite',P,out(P,F,c+[0,-.12,0]),uv,bc[j%5]*.8,1)
+P,N,F,uv=tube([[bx-1.5,-.1,bu+.1],[71.2,.2,-19.4],[69.8,.5,-20.9],[68.3,.8,-22.2]],[.035]*4,6,5); add('tether',P,F,uv,C('d9bd8d'),3,N)
 # ---- floats, water at 0
 def lathe(pr,n=61): pr=np.array(pr); from scipy.interpolate import CubicSpline as CS; t=np.r_[0,np.cumsum(np.hypot(*np.diff(pr,axis=0).T))]; t/=t[-1]; c=CS(t,pr); return grid(lambda U,V:np.stack([c(U)[...,0]*np.cos(2*np.pi*V),c(U)[...,0]*np.sin(2*np.pi*V)*.92,c(U)[...,1]+.035*np.sin(4*np.pi*V+1)*np.clip(c(U)[...,0]-.8,0,1)*2],-1),(0,1),(0,1),44,n)
 P,F,uv=lathe([(.005,.34),(.35,.345),(.62,.325),(.76,.24),(.80,.10),(.86,.03),(1.05,.03),(1.28,.07),(1.44,.14),(1.47,.12),(1.44,.085),(1.25,.0),(1.0,-.06),(.6,-.10),(.005,-.11)]); add('hat',P,out(P,F,np.array([0,0,.05])) if True else F,uv,C('e8c47e'),4)
