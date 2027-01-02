@@ -1,7 +1,7 @@
 """THE HOLE CHECK (Eric, Dec 31: "The bananas have holes in models this is not acceptable ever and needs to be a constant check on modeling").
 Every model file, every piece: (a) faces turned inside out (the game does not draw them: they look like holes), (b) open ends with nothing over them.
 python3 solid.py            report on every model     python3 solid.py --fix [names]   turn and close them in the files themselves"""
-import json,base64,zlib,sys,glob,os,numpy as np
+import json,base64,zlib,sys,glob,os,numpy as np; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import px
 from collections import defaultdict
 MD='/home/claude/super-fungo/models/'; CT={5120:(np.int8,127),5121:(np.uint8,255),5122:(np.int16,32767),5123:(np.uint16,65535),5125:(np.uint32,1),5126:(np.float32,1)}; NC=dict(SCALAR=1,VEC2=2,VEC3=3,VEC4=4)
 class G:
@@ -9,7 +9,7 @@ class G:
         s.f=f; s.j=json.load(open(f)); s.wrap=None
         j=s.j
         if 'buffers' not in j: raise ValueError('not glTF')
-        u=j['buffers'][0]['uri']; h,b=u.split(',',1); s.h=h; r=base64.b64decode(b); s.z='zlib' in h; s.raw=zlib.decompress(r) if s.z else r
+        u=j['buffers'][0]['uri']; h,b=u.split(',',1); s.h=h; r=base64.b64decode(b); s.z='zlib' in h; s.raw=zlib.decompress(r) if s.z else r; s.raw=px.dec(j,s.raw)
     def acc(s,i):
         a=s.j['accessors'][i]; v=s.j['bufferViews'][a['bufferView']]; t,m=CT[a['componentType']]; n=NC[a['type']]; o=v.get('byteOffset',0)+a.get('byteOffset',0); st=v.get('byteStride',0); sz=np.dtype(t).itemsize*n
         if st and st!=sz: return np.stack([np.frombuffer(s.raw,t,n,o+k*st) for k in range(a['count'])])
@@ -152,7 +152,7 @@ def apply(g,ps,todo):
         nbv.append(v); a['bufferView']=i; a.pop('byteOffset',None); out+=b
     ex=[k for k,v in enumerate(j['bufferViews']) if k not in {a0 for a0 in used_views(g)}]
     if ex: raise ValueError('pictures inside')
-    j['bufferViews']=nbv; r=bytes(out); j['buffers']=[dict(byteLength=len(r),uri=g.h+','+base64.b64encode(zlib.compress(r,9) if g.z else r).decode())]; json.dump(j,open(g.f,'w'),separators=(',',':'))
+    j.pop('px',None); j['bufferViews']=nbv; r=bytes(out); j['buffers']=[dict(byteLength=len(r),uri=g.h+','+base64.b64encode(zlib.compress(r,9) if g.z else r).decode())]; json.dump(j,open(g.f,'w'),separators=(',',':'))
 def used_views(g): return g.uv0
 if __name__=='__main__':
     fix='--fix' in sys.argv; nm=[a for a in sys.argv[1:] if not a.startswith('--')]; T=[0,0]; k=0; skip=[]

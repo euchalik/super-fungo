@@ -31,3 +31,16 @@ i=s.index('    if(t==="oasis") return {   /* (v1279)'); s=s[:i]+'''    if(t==="s
 '''+s[i:]
 if _o.path.exists(SV+'card.jpg'): R('const PORTAL_CARDS = {','const PORTAL_CARDS = {"Savanna":"data:image/jpeg;base64,'+_b.b64encode(open(SV+'card.jpg','rb').read()).decode()+'",')
 s=s.replace('v1292 · in the clouds','v1294 · savanna')
+
+# (v1294) scenery files stored as steps in byte planes, lossless (tools/check/px.py); undone here, once, as each one loads
+R('window.__inflate=function(u8, outLen){',"""window.__unpx=function(j, buf){ if(!j.px) return buf; const CT={5126:4,5125:4,5123:2,5121:1,5120:1,5122:2}, NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16}, src=new Uint8Array(buf), out=new Uint8Array(src), dv=out.buffer;
+  j.accessors.forEach((a,i)=>{ const m=j.px[i]; if(!m) return; const w=CT[a.componentType], c=NC[a.type], n=a.count, N=n*c, o=j.bufferViews[a.bufferView].byteOffset||0, T=w===1?new Uint8Array(dv,o,N):w===2?new Uint16Array(dv,o,N):new Uint32Array(dv,o,N);
+    const at=w===1 ? (k)=>src[o+k] : w===2 ? (k)=>src[o+k]|(src[o+N+k]<<8) : (k)=>(src[o+k]|(src[o+N+k]<<8)|(src[o+2*N+k]<<16)|(src[o+3*N+k]<<24))>>>0;
+    if(m===2){ let hw=0; for(let k=0;k<n;k++){ const z=at(k), v=(hw-((z>>>1)^-(z&1)))>>>0; T[k]=v; if(T[k]>=hw) hw=T[k]+1; } return; }
+    for(let q=0;q<c;q++){ let s=0; for(let k=0;k<n;k++){ const z=at(q*n+k); if(m===3) T[k*c+q]=z; else { s=(s+((z>>>1)^-(z&1)))|0; T[k*c+q]=s; } } } });
+  return out.buffer; };
+window.__inflate=function(u8, outLen){""")
+R('window.__inflate(a, j.buffers[0].byteLength).then(buf=>{ window.__models[nm]={ json:j, bin:buf };','window.__inflate(a, j.buffers[0].byteLength).then(buf=>{ buf=window.__unpx(j,buf); window.__models[nm]={ json:j, bin:buf };')
+
+# (v1294) the Airplane's scene, cut out by mistake when the Carousel was rebuilt (v1286), goes back in
+R('  function buildSnow(){',open('/home/claude/super-fungo/tools/plane/monov.js').read()+open('/home/claude/super-fungo/tools/plane/build.js').read()+'  function buildSnow(){')
